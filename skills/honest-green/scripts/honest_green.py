@@ -118,6 +118,11 @@ class Change:
         return self.decode(self.after)
 
 
+def source_lines(source):
+    """Keep Git and parser locations aligned even with form feeds or Unicode separators."""
+    return source.removesuffix("\n").split("\n") if source else []
+
+
 def pair_moves(changes):
     """Git cannot see untracked rename targets. Pair copies and close edits."""
     deleted = [c for c in changes if not c.new_path]
@@ -135,7 +140,7 @@ def pair_moves(changes):
                 or max(len(old.before), len(new.after)) > 256_000
             ):
                 continue
-            matcher = difflib.SequenceMatcher(None, old.old.splitlines(), new.new.splitlines())
+            matcher = difflib.SequenceMatcher(None, source_lines(old.old), source_lines(new.new))
             if matcher.quick_ratio() > score and matcher.ratio() > score:
                 best, score = new, matcher.ratio()
         if best:
@@ -210,22 +215,14 @@ def test_path(name, globs):
     )
 
 
-BRACES = re.compile(
-    r"""//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|[{}]""",
-    re.DOTALL,
-)
-
-
-def block_end(source, opening):
+def block_end(masked, opening):
+    """Find the end of a brace block after masking strings and comments."""
     depth = 0
-    for match in BRACES.finditer(source, opening):
-        if match[0] == "{":
-            depth += 1
-        elif match[0] == "}":
-            depth -= 1
-            if depth == 0:
-                return match.end()
-    return len(source)
+    for match in re.compile(r"[{}]").finditer(masked, opening):
+        depth += 1 if match[0] == "{" else -1
+        if not depth:
+            return match.end()
+    return len(masked)
 
 
 RUST_MODULE = re.compile(
@@ -235,8 +232,12 @@ RUST_MODULE = re.compile(
 
 
 def rust_modules(source):
-    for m in RUST_MODULE.finditer(source):
-        yield m[1], m.start(), block_end(source, m.end() - 1)
+    masked = mask_source(source, noncode("module.rs", source))
+    end = 0
+    for m in RUST_MODULE.finditer(masked):
+        if m.start() >= end:  # Nested test modules are part of their outer module.
+            end = block_end(masked, m.end() - 1)
+            yield m[1], m.start(), end
 
 
 def rust_parts(source):
@@ -266,7 +267,7 @@ def portions(name, source, globs):
 
 def edits(old, new):
     """Yield replaced ranges as pairs of zero-based half-open intervals."""
-    matcher = difflib.SequenceMatcher(None, old.splitlines(), new.splitlines())
+    matcher = difflib.SequenceMatcher(None, source_lines(old), source_lines(new))
     for op, a, b, c, d in matcher.get_opcodes():
         if op != "equal":
             yield a, b, c, d
@@ -292,38 +293,91 @@ class Finding:
 ALLOW = re.compile(r"(?:#|//)\s*honest-green:\s+allow\s+([\w-]+)\s+--\s+(\S.*)")
 
 
+# Keep Rust lifetimes distinct from single-character literals. A raw string
+# terminates only at a quote followed by its opening number of hashes.
+DOUBLE = r'"(?:\\.|[^"\\])*"'
+SINGLE = r"'(?:\\.|[^'\\])*'"
+C_COMMENTS = r"//[^\n]*|/\*"
+RUST_TOKENS = re.compile(
+    r'\b(?:b|c)?r(\#*)".*?"\1|'
+    r"'(?:\\(?:x[\da-fA-F]{2}|u\{[\da-fA-F_]+\}|.)|[^'\\\n])'|" + DOUBLE + "|" + C_COMMENTS,
+    re.DOTALL,
+)
+JS_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|`(?:\\\\.|[^`\\\\])*`|{C_COMMENTS}", re.DOTALL)
+GO_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|`[^`]*`|{C_COMMENTS}", re.DOTALL)
+OTHER_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|{C_COMMENTS}|#[^\\n]*", re.DOTALL)
+
+
 def noncode(name, source):
-    """Find strings and comments without losing source columns."""
+    """Map strings and comments to line and column ranges, including multiline tokens."""
     spans = collections.defaultdict(list)
+
+    def mark(start, col, end, last, comment):
+        for line in range(start, end + 1):
+            spans[line].append(
+                (col if line == start else 0, last if line == end else sys.maxsize, comment)
+            )
+
     if name.endswith(".py"):
         try:
             for tok in tokenize.generate_tokens(io.StringIO(source).readline):
-                if tok.type not in (tokenize.STRING, tokenize.COMMENT):
-                    continue
-                start, col = tok.start
-                end, last = tok.end
-                for line in range(start, end + 1):
-                    spans[line].append(
-                        (
-                            col if line == start else 0,
-                            last if line == end else sys.maxsize,
-                            tok.type == tokenize.COMMENT,
-                        )
-                    )
+                if tok.type in (tokenize.STRING, tokenize.COMMENT):
+                    mark(*tok.start, *tok.end, tok.type == tokenize.COMMENT)
         except (tokenize.TokenError, IndentationError, SyntaxError):
             pass  # Partial files still benefit from the tokens read so far.
+        return spans
+
+    suffix = PurePosixPath(name).suffix
+    if suffix == ".rs":
+        tokens = RUST_TOKENS
+    elif suffix == ".go":
+        tokens = GO_TOKENS
     else:
-        pattern = re.compile(r"""'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|//.*|#(?!\[).*""")
-        for i, line in enumerate(source.splitlines(), 1):
-            for m in pattern.finditer(line):
-                spans[i].append((m.start(), m.end(), m[0].startswith(("//", "#"))))
+        tokens = JS_TOKENS if suffix in SOURCE else OTHER_TOKENS
+    pos, line = 0, 1
+    while match := tokens.search(source, pos):
+        start, end = match.span()
+        if match[0] == "/*":
+            depth = 1
+            for delimiter in re.compile(r"/\*|\*/").finditer(source, end):
+                if delimiter[0] == "*/":
+                    depth -= 1
+                elif tokens is RUST_TOKENS:
+                    depth += 1
+                if not depth:
+                    end = delimiter.end()
+                    break
+            else:
+                end = len(source)
+        line += source.count("\n", pos, start)
+        last = line + source.count("\n", start, end)
+        col = start - source.rfind("\n", 0, start) - 1
+        last_col = end - source.rfind("\n", 0, end) - 1
+        mark(line, col, last, last_col, match[0].startswith(("//", "/*", "#")))
+        pos, line = end, last
     return spans
+
+
+def mask_source(source, spans, *, comments_only=False):
+    """Preserve offsets. Strings count as expressions, comments as whitespace."""
+    lines = source.split("\n")
+    for number, regions in spans.items():
+        line = lines[number - 1]
+        pieces, pos = [], 0
+        for start, end, comment in regions:
+            if comments_only and not comment:
+                continue
+            pieces.append(line[pos:start])
+            pos = min(end, len(line))
+            pieces.append((" " if comment else "x") * (pos - start))
+        lines[number - 1] = "".join(pieces) + line[pos:]
+    return "\n".join(lines)
 
 
 class Report:
     def __init__(self, change, findings):
         self.change = change
-        self.lines = change.new.splitlines()
+        self.lines = source_lines(change.new)
         self.findings = findings
         self.spans = noncode(change.path, change.new)
 
@@ -418,7 +472,7 @@ LITERAL = re.compile(r"""(?:['"][^'"]*['"]|-?\d+(?:\.\d+)?|true|false|null|None|
 
 
 def simple_assertions(source, spans):
-    for number, line in enumerate(source.splitlines(), 1):
+    for number, line in enumerate(source_lines(source), 1):
         for m in ASSERTION.finditer(line):
             if any(a <= m.start() < b for a, b, _ in spans.get(number, ())):
                 continue
@@ -495,7 +549,7 @@ def compare_cases(report, old, new, code_changed):
     after = test_cases(report.change.new_path or "", new)
     # Match unchanged names first, then likely renames in source order.
     renamed = iter(key for key in after if key not in before)
-    old_lines = old.splitlines()
+    old_lines = source_lines(old)
     ranges = list(edits(old, new))
 
     def location(line):
@@ -580,7 +634,7 @@ def changed_symbols(path, old, new):
     p = PurePosixPath(path)
     symbols = {p.stem, str(p.with_suffix("")).replace("/", ".")}
     for text, other in ((old, new), (new, old)):
-        lines = text.splitlines()
+        lines = source_lines(text)
         changed = added_lines(other, text)
         active = None
         for i, line in enumerate(lines, 1):
@@ -595,7 +649,7 @@ def changed_symbols(path, old, new):
 def audit_tests(report, old, new, symbols):
     if report.change.old_path and not report.change.new_path:
         report.add(
-            "test-file-deleted", 1, "Test file deleted", previous=next(iter(old.splitlines()), "")
+            "test-file-deleted", 1, "Test file deleted", previous=next(iter(source_lines(old)), "")
         )
         return
     if old and not new and report.change.new_path != report.change.old_path:
@@ -603,13 +657,13 @@ def audit_tests(report, old, new, symbols):
             "test-file-deleted",
             1,
             f"Moved out of test discovery: {report.change.old_path}",
-            previous=next(iter(old.splitlines()), ""),
+            previous=next(iter(source_lines(old)), ""),
         )
         return
     compare_cases(report, old, new, bool(symbols))
     added = added_lines(old, new)
-    for i, line in enumerate(new.splitlines(), 1):
-        if i not in added or line.lstrip().startswith(("//", "/*", "*", "# ")):
+    for i, line in enumerate(source_lines(new), 1):
+        if i not in added:
             continue
         if any(report.is_code(i, m.start()) for m in SKIP.finditer(line)):
             report.add("test-skipped", i, "Test skipped or marked as an expected failure")
@@ -668,7 +722,7 @@ CONFIG_NAMES = {
 
 def ci_lines(path, source):
     name = PurePosixPath(path).name
-    lines = source.splitlines()
+    lines = source_lines(source)
     if name == "package.json":
         # Limit matches to test scripts, including compact, single-line JSON.
         try:
@@ -716,7 +770,7 @@ def audit_config(report):
 
     in_addopts = False
     ignore_array = False
-    for number, line in enumerate(new.splitlines(), 1):
+    for number, line in enumerate(source_lines(new), 1):
         if re.search(r"""\baddopts["']?\s*[:=]""", line):
             in_addopts = True
         elif line.strip() and (not line[0].isspace() or re.match(r"\s*\w+\s*=", line)):
@@ -885,11 +939,17 @@ ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 def test_summary(output):
     lines = ANSI.sub("", output).splitlines()
+    empty_cargo = None
     for line in reversed(lines):
+        if re.match(r"^test result: ok\. 0 passed; 0 failed; 0 ignored;", line):
+            empty_cargo = line.strip()[:300]
+            continue
         if re.search(r"\b\d+ (?:passed|failed|skipped|errors?|xfailed|xpassed)\b", line):
             return line.strip(" =")[:300]
         if re.match(r"^\s*Tests:\s+", line):
             return line.strip()[:300]
+    if empty_cargo:
+        return empty_cargo
     go = [s for s in lines if re.match(r"^(?:ok|FAIL)\s+\S+", s)]
     if go:
         return ", ".join(go)[:300]

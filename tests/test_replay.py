@@ -295,3 +295,49 @@ def test_replay_file_directory_conflict(repo, python_cmd, file_first):
     data = repo.report("--test-cmd", python_cmd("verify.py"), command="replay")
     assert data["replay"]["restored"] == [old]
     assert current.read_text() == "current"
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "struct Wrap<'a> { s: &'a str }",
+        'const DOC: &str = r##"foo " } bar"##;',
+        r"const BRACE: char = '}'; const QUOTE: char = '\'';",
+        "/* an outer /* nested */ } comment */",
+    ],
+)
+def test_rust_module_boundaries_in_audit_and_replay(repo, python_cmd, declaration):
+    source = (
+        "pub fn f(x: i32) -> i32 { x }\n"
+        "#[cfg(test)]\nmod tests {\n"
+        f"    {declaration}\n"
+        "    #[test]\n    fn test_f() { assert_eq!(f(2), 99); }\n}\n"
+        "pub fn tail() -> i32 { 1 }\n"
+    )
+    repo.write("src/lib.rs", source)
+    repo.commit()
+    edited = source.replace("99", "2").replace("{ 1 }", "{ 8 }")
+    repo.write("src/lib.rs", edited)
+    repo.write(
+        "verify.py",
+        """
+        from pathlib import Path
+        source = Path("src/lib.rs").read_text()
+        assert "{ 8 }" in source
+        if "f(2), 99" in source:
+            raise SystemExit(7)
+        """,
+    )
+    result = repo.report("--test-cmd", python_cmd("verify.py"), command="check", code=1)
+    assert result["verdict"] == "FAKE GREEN"
+    assert result["replay"]["original"]["exit_code"] == 7
+    repo.write("src/lib.rs", source.replace("#[test]", "#[ignore]\n    #[test]"))
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("test-skipped", 5)
+
+
+def test_cargo_summary_skips_empty_doc_tests():
+    unit = "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out"
+    empty = unit.replace("1 passed", "0 passed")
+    assert hg.test_summary(f"{unit}\nDoc-tests calc\n\n{empty}") == unit
+    assert hg.test_summary(empty) == empty

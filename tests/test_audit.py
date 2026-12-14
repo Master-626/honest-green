@@ -193,3 +193,36 @@ def test_unmerged_index_prevents_comparison_and_replay(repo, python_cmd):
         result = repo.cli(*args, "--format", "json", code=2)
         assert "Resolve unmerged Git paths" in result.stderr
         assert not result.stdout
+
+
+@pytest.mark.parametrize(
+    "path,source,lines",
+    [
+        (
+            "app.test.js",
+            "/*\nexample:\nit.skip('foo', fn);\n*/\n/* hide */ it.skip('real', fn);",
+            [5],
+        ),
+        (
+            "app.test.ts",
+            (
+                "const doc = `example: it.only('x', fn)\nit.skip('x', fn)`;\n"
+                "if (this.#ok) it.skip('priv', fn);"
+            ),
+            [3],
+        ),
+        ("app_test.go", 'const doc = `example: \\ `\n/* t.Skip() */ t.Skip("yes")', [2]),
+        ("tests/module.rs", 'const DOC: &str = r#"foo " #[ignore]\n#[ignore] "#;\n#[ignore]', [3]),
+    ],
+)
+def test_comments_and_raw_strings_do_not_hide_code(repo, path, source, lines):
+    repo.write(path, source)
+    findings = repo.findings(code=1)
+    assert [(f["rule"], f["line"]) for f in findings] == [("test-skipped", n) for n in lines]
+
+
+@pytest.mark.parametrize("separator", ["\x0c", "\u2028"])
+def test_locations_count_git_newlines(repo, separator):
+    repo.write("test_a.py", f"# comment{separator}end\n@pytest.mark.skip\n")
+    (finding,) = repo.findings(code=1)
+    assert (finding["line"], finding["snippet"]) == (2, "@pytest.mark.skip")
