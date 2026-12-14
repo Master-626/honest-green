@@ -440,6 +440,7 @@ class Assertion:
     kind: str
     subject: str
     expected: str | None = None
+    offset: int | None = None
 
 
 def literal(node):
@@ -536,9 +537,8 @@ def simple_assertions(path, source, masked):
                 number = source.count("\n", 0, check.start()) + 1
                 subject = source[slice(*check.span(1))]
                 value = source[slice(*check.span(2))]
-                yield Assertion(
-                    number, "equal", subject, value if LITERAL.fullmatch(value) else None
-                )
+                expected = value if LITERAL.fullmatch(value) else None
+                yield Assertion(number, "equal", subject, expected, check.start())
     for call in ASSERTION.finditer(masked):
         method = call[1]
         end, args = call_args(source, masked, call.end() - 1)
@@ -573,7 +573,7 @@ def simple_assertions(path, source, masked):
         expected = value if LITERAL.fullmatch(value) else None
         if expected and expected[0] in "'\"" and not path.endswith((".rs", ".go")):
             expected = repr(expected[1:-1].replace(r"\'", "'").replace(r"\"", '"'))
-        yield Assertion(number, kind, subject, expected)
+        yield Assertion(number, kind, subject, expected, call.start())
 
 
 @dataclass
@@ -584,15 +584,16 @@ class Case:
 
 
 def case_body(match, source, masked):
-    """Keep the body independent of the case name and surrounding tests."""
+    """Return the body without the case name, and its exclusive end offset."""
     if match[2]:  # JS/TS case with a quoted title
         opening = source.rfind("(", match.start(), match.start(2))
         end, _ = call_args(source, masked, opening)
-        return source[match.end(2) + 1 : end].strip()
+        return source[match.end(2) + 1 : end].strip(), end
     opening = masked.find("{", match.end())
     if opening < 0:
-        return ""
-    return source[opening : block_end(masked, opening)]
+        return "", match.end()
+    end = block_end(masked, opening)
+    return source[opening:end], end
 
 
 def test_cases(path, source):
@@ -614,7 +615,7 @@ def test_cases(path, source):
                 ):
                     name = prefix + n.name
                     n.name = ""  # Compare ASTs without names, formatting or source locations.
-                    starts.append((n.lineno, name, n.end_lineno, ast.dump(n)))
+                    starts.append((n.lineno, n.end_lineno + 1, name, Case(n.lineno, ast.dump(n))))
         assertions = [a for node in ast.walk(tree) if (a := python_assertion(node))]
     else:
         spans = noncode(path, source)
@@ -625,27 +626,72 @@ def test_cases(path, source):
             line = source.count("\n", 0, m.start()) + 1
             col = m.start() - source.rfind("\n", 0, m.start()) - 1
             if not any(a <= col < b for a, b, _ in spans.get(line, ())):
-                body = case_body(m, clean, masked)
-                starts.append((line, next(filter(None, m.groups())), None, body))
-        assertions = list(simple_assertions(path, clean, masked))
+                body, end = case_body(m, clean, masked)
+                starts.append((m.start(), end, next(filter(None, m.groups())), Case(line, body)))
+        assertions = simple_assertions(path, clean, masked)
     cases[""] = Case(1, "")
-    by_line = {}
+    # AST nodes use line numbers. Delimited cases can share a line with
+    # another case or a helper, so use exact source offsets for those.
+    boundaries = {}
     counts = collections.Counter()
-    for line, name, end, body in sorted(starts):
+    for start, end, name, case in sorted(starts):
         counts[name] += 1
         key = name if counts[name] == 1 else f"{name} #{counts[name]}"
-        cases[key] = Case(line, body)
-        by_line[line] = (key, end)
+        cases[key] = case
+        boundaries[start] = (key, end)
     key, end = "", None
     grouped = collections.defaultdict(list)
     for item in assertions:
-        grouped[item.line].append(item)
-    for line in sorted(set(by_line) | set(grouped)):
-        key, end = by_line.get(line, (key, end))
-        if end and line > end:
+        grouped[item.line if item.offset is None else item.offset].append(item)
+    for pos in sorted(boundaries.keys() | grouped.keys()):
+        key, end = boundaries.get(pos, (key, end))
+        if end is not None and pos >= end:
             key, end = "", None
-        cases[key].assertions.extend(grouped[line])
+        cases[key].assertions.extend(grouped[pos])
     return cases
+
+
+HELPER = re.compile(r"\b(?:function|func|fn)\s+\w+\s*\([^;{}]*\{")
+
+
+def helper_blocks(path, source):
+    """Match named functions independently of export modifiers and comments."""
+    if PurePosixPath(path).suffix not in SOURCE or path.endswith(".py"):
+        return
+    spans = noncode(path, source)
+    masked = mask_source(source, spans)
+    clean = mask_source(source, spans, comments_only=True)
+    for match in HELPER.finditer(masked):
+        end = block_end(masked, match.end() - 1)
+        yield clean[match.start() : end], match.end(), end
+
+
+def pair_helpers(parts, pairs):
+    """An intact helper can move outside test discovery. Only credit new copies."""
+    losses = {}
+    for path, cases in pairs.items():
+        original, current = cases[""]
+        if (
+            len(original.assertions) > len(current.assertions)
+            and original.assertions[0].offset is not None
+        ):
+            losses[path] = original
+    if not losses:
+        return
+    removed = []
+    added = collections.Counter()
+    for change, *_ in parts:
+        copies = collections.Counter(body for body, _, _ in helper_blocks(change.path, change.new))
+        for body, start, end in helper_blocks(change.path, change.old):
+            if copies[body]:
+                copies[body] -= 1
+            elif change.path in losses:
+                removed.append((body, losses[change.path], start, end))
+        added.update(copies)
+    for body, case, start, end in removed:
+        if added[body] and any(start <= a.offset < end for a in case.assertions):
+            added[body] -= 1
+            case.assertions = [a for a in case.assertions if not start <= a.offset < end]
 
 
 def pair_cases(parts):
@@ -664,6 +710,7 @@ def pair_cases(parts):
             if case.body:
                 moved[name, case.body].append(path)
 
+    pair_helpers(parts, pairs)
     for cases in pairs.values():
         for name, (case, target) in cases.items():
             destinations = moved.get((name, case.body))

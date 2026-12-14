@@ -96,6 +96,80 @@ def test_lost_assertion_is_local_to_case(repo):
 
 
 @pytest.mark.parametrize(
+    "path,case,helper",
+    [
+        (
+            "math_test.go",
+            'func TestA(t *testing.T) { if f(1) != 2 { t.Errorf("bad") } }',
+            'func checkHelper(t *testing.T, v int) { if v != 1 { t.Errorf("bad") } }',
+        ),
+        (
+            "app.test.ts",
+            "it('a', () => { expect(f(1)).toBe(2); });",
+            "function checkHelper(v: number) { expect(v).toBe(1); }",
+        ),
+        (
+            "tests/unit.rs",
+            "#[test] fn a() { assert_eq!(1, 1); }",
+            "fn helper() { assert_eq!(2, 2); }",
+        ),
+    ],
+)
+def test_helper_reordering_does_not_change_test_assertions(repo, path, case, helper):
+    repo.write(path, f"{case}\n{helper}")
+    repo.commit()
+    repo.write(path, f"{helper}\n{case}")
+    assert not repo.findings()
+    repo.write(path, case)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-removed"
+    assert finding["message"] == "File lost assertions (1 to 0)"
+    repo.write("helpers." + path.rsplit(".", 1)[1], helper)
+    assert not repo.findings()
+
+
+def test_helper_extracted_into_another_module(repo):
+    case = "it('a', () => { checkHelper(f(1)); expect(f(1)).toBe(2); });"
+    helper = "function checkHelper(v: number) {\n    expect(v).toBe(1);\n}"
+    repo.write("app.test.ts", f"{case}\n{helper}")
+    repo.commit()
+    repo.write("app.test.ts", f"import {{ checkHelper }} from './helpers';\n{case}")
+    repo.write("helpers.ts", "export " + helper)
+    assert not repo.findings()
+    repo.write("helpers.ts", "export " + helper.replace("toBe(1)", "toBeTruthy()"))
+    assert repo.findings(code=1)[0]["rule"] == "assertion-removed"
+
+
+def test_only_new_helper_copies_can_account_for_removed_checks(repo):
+    case = "it('a', () => { checkHelper(f(1)); });"
+    helper = "function checkHelper(v) { expect(v).toBe(1); }"
+    for path in ("a.test.js", "b.test.js"):
+        repo.write(path, f"{case}\n{helper}")
+    repo.write("old.js", helper)
+    repo.commit()
+    for path in ("a.test.js", "b.test.js"):
+        repo.write(path, case)
+    repo.write("old.js", helper + "\n// unrelated edit")
+    repo.write("new.js", helper)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-removed"
+
+
+@pytest.mark.parametrize("separator", ["\n", " "])
+def test_new_helper_check_cannot_replace_lost_case_assertion(repo, separator):
+    case = "it('a', () => { expect(f(1)).toBe(2); });"
+    repo.write("app.test.js", case)
+    repo.commit()
+    repo.write(
+        "app.test.js",
+        "it('a', () => { f(1); });" + separator + "function helper() { expect(v).toBe(1); }",
+    )
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-removed"
+    assert finding["message"] == "a lost assertions (1 to 0)"
+
+
+@pytest.mark.parametrize(
     "path,old,new",
     [
         ("test_pay.py", "assert amount() == 42", "assert amount()"),
