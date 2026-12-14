@@ -451,21 +451,41 @@ def literal(node):
     return ast.unparse(node)
 
 
-def python_assertion(node):
+def pytest_raises_names(tree):
+    names = {"pytest.raises"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "pytest" and alias.asname:
+                    names.add(alias.asname + ".raises")
+        elif isinstance(node, ast.ImportFrom) and node.module == "pytest" and not node.level:
+            for alias in node.names:
+                if alias.name == "raises":
+                    names.add(alias.asname or alias.name)
+    return names
+
+
+def python_assertion(node, raises_names):
     if isinstance(node, ast.Assert):
         test = node.test
+        if isinstance(test, ast.BoolOp):
+            if isinstance(test.op, ast.And):
+                return Assertion(node.lineno, "other", ast.unparse(test))
+            # Keep the original subject in "assert x == expected or fallback".
+            test = test.values[0]
         if isinstance(test, ast.Compare) and len(test.ops) == 1:
-            kind = "equal" if isinstance(test.ops[0], (ast.Eq, ast.Is)) else "loose"
+            exact = test is node.test and isinstance(test.ops[0], (ast.Eq, ast.Is))
             left, right = test.left, test.comparators[0]
             if literal(left) is not None and literal(right) is None:
                 left, right = right, left
-            return Assertion(node.lineno, kind, ast.unparse(left), literal(right))
-        kind = "other" if isinstance(test, ast.BoolOp) else "loose"
-        return Assertion(node.lineno, kind, ast.unparse(test))
+            return Assertion(
+                node.lineno, "equal" if exact else "loose", ast.unparse(left), literal(right)
+            )
+        return Assertion(node.lineno, "loose", ast.unparse(test))
     if isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute)):
         name = node.func.id if isinstance(node.func, ast.Name) else node.func.attr
         if name.startswith("assertRaises") or (
-            name == "raises" and ast.unparse(node.func) == "pytest.raises"
+            (name == "raises" or name in raises_names) and ast.unparse(node.func) in raises_names
         ):
             return Assertion(node.lineno, "raises", ast.unparse(node))
         if name.startswith("assert"):
@@ -478,6 +498,8 @@ def python_assertion(node):
                 "assertTrue",
                 "assertFalse",
                 "assertIsNotNone",
+                "assertIsInstance",
+                "assertNotIsInstance",
                 "assertNotEqual",
                 "assertIsNot",
                 "assertIn",
@@ -616,7 +638,8 @@ def test_cases(path, source):
                     name = prefix + n.name
                     n.name = ""  # Compare ASTs without names, formatting or source locations.
                     starts.append((n.lineno, n.end_lineno + 1, name, Case(n.lineno, ast.dump(n))))
-        assertions = [a for node in ast.walk(tree) if (a := python_assertion(node))]
+        raises_names = pytest_raises_names(tree)
+        assertions = [a for node in ast.walk(tree) if (a := python_assertion(node, raises_names))]
     else:
         spans = noncode(path, source)
         masked = mask_source(source, spans)

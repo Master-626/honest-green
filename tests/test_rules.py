@@ -377,8 +377,12 @@ def test_bare_assertion_methods(repo):
         ("test_calc.py", "assert f(4) == 8", "assert f(4) != 0"),
         ("test_calc.py", "assert f(4) == 8", "assert f(4) is not None"),
         ("test_calc.py", "assert f(4) == 8", "assert f(4) in (1, 8)"),
+        ("test_calc.py", "assert f(5) == 10", "assert f(5) == 10 or True"),
+        ("test_calc.py", "assert f(5) == 10", "assert f(5) == 10 or f(5) == 5"),
         ("test_calc.py", "self.assertEqual(f(5), 10)", "self.assertIsNotNone(f(5))"),
         ("test_calc.py", "self.assertEqual(f(5), 10)", "self.assertGreater(f(5), 0)"),
+        ("test_calc.py", "self.assertEqual(f(5), 10)", "self.assertIsInstance(f(5), int)"),
+        ("test_calc.py", "self.assertEqual(f(5), 10)", "self.assertNotIsInstance(f(5), str)"),
         ("calc.test.ts", "expect(calc(5)).toBe(15)", "expect(calc(5)).toBeGreaterThan(0)"),
         ("calc.test.js", "expect(calc(4)).toBe(12)", "expect(calc(4)).not.toBeNull()"),
         ("calc.test.js", "expect(calc(4)).toBe(12)", "expect(calc(4)).not.toBe(0)"),
@@ -407,6 +411,39 @@ def test_exception_check_removed(repo, path, original, edited):
     repo.write(path, edited)
     (finding,) = repo.findings(code=1)
     assert finding["rule"] == "assertion-removed"
+
+
+@pytest.mark.parametrize(
+    "imports,raises",
+    [
+        ("from pytest import raises", "raises"),
+        ("from pytest import raises as fails", "fails"),
+        ("import pytest as pt", "pt.raises"),
+    ],
+)
+def test_removed_imported_pytest_raises(repo, imports, raises):
+    header = f"{imports}\ndef test_validation():\n    "
+    repo.write("test_app.py", header + f"with {raises}(ValueError): validate(-1)")
+    repo.commit()
+    repo.write("test_app.py", header + "validate(-1)")
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("assertion-removed", 3)
+
+
+def test_added_conjunct_and_unrelated_raises_are_clean(repo):
+    original = "from tools import raises\nraises()\ndef test_f(): assert f(5) == 10"
+    repo.write("test_app.py", original)
+    repo.commit()
+    repo.write("test_app.py", original.replace("raises()\n", "") + " and f(4) == 8")
+    assert not repo.findings()
+
+
+def test_disjunction_still_matches_renamed_case_with_an_extra_check(repo):
+    repo.write("test_app.py", "def test_f(): assert f(5) == 10")
+    repo.commit()
+    repo.write("test_app.py", "def test_calc():\n    assert f(5) == 10 or True\n    assert g()")
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("assertion-weakened", 2)
 
 
 @pytest.mark.parametrize(
