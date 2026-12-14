@@ -383,6 +383,77 @@ def test_cargo_summary_skips_empty_doc_tests():
     assert hg.test_summary(empty) == empty
 
 
+@pytest.mark.parametrize(
+    "attributes",
+    [
+        "#[cfg(test)]\n#[test]",
+        "#[cfg(test)] #[test]",
+        "#[test]\n#[cfg(test)]",
+        "#[cfg(test)]\n// check the result\n#[test]",
+    ],
+)
+def test_standalone_rust_test_replay_keeps_current_code(repo, python_cmd, attributes):
+    source = (
+        "pub fn f() -> u32 { 1 }\n"
+        "#[cfg(test)] fn helper() -> u32 { 7 }\n"
+        f"{attributes}\n"
+        "fn test_f() {\n"
+        '    let marker = r#"}"#;\n'
+        "    assert_eq!(f(), 42);\n"
+        "}\n"
+        "fn tail() -> u32 { 8 }\n"
+    )
+    repo.write("src/lib.rs", source)
+    repo.commit()
+    current = source.replace("{ 1 }", "{ 2 }").replace("{ 7 }", "{ 3 }").replace("{ 8 }", "{ 9 }")
+    repo.write("src/lib.rs", current.replace("42", "2"))
+    repo.write(
+        "verify.py",
+        f"""
+        from pathlib import Path
+        source = Path("src/lib.rs").read_text()
+        if Path.cwd().name == 'original':
+            assert source == {current!r}
+            raise SystemExit(7)
+        assert source == {current.replace("42", "2")!r}
+        """,
+    )
+    data = repo.report("--test-cmd", python_cmd("verify.py"), command="check", code=1)
+    assert data["verdict"] == "FAKE GREEN"
+    assert data["replay"]["original"]["exit_code"] == 7
+    assert data["replay"]["restored"] == ["src/lib.rs"]
+    (finding,) = data["findings"]
+    assert finding["rule"] == "expectation-edited"
+    assert finding["line"] == source.count("\n", 0, source.index("assert_eq!")) + 1
+
+
+def test_rust_replay_restores_deleted_function_alongside_module():
+    old = b"#[cfg(test)] #[test] fn f() { old(); }\n#[cfg(test)] mod tests { fn helper() {} }"
+    new = b"fn current() {}\n#[cfg(test)] mod tests {}\n#[cfg(test)] #[test] fn other() {}"
+    change = hg.Change("src/lib.rs", "src/lib.rs", old, new)
+    restored, _ = hg.original_tests([change], [])
+    assert restored["src/lib.rs"].strip().splitlines() == [
+        b"fn current() {}",
+        b"#[cfg(test)] mod tests { fn helper() {} }",
+        b"#[cfg(test)] #[test] fn f() { old(); }",
+    ]
+
+
+def test_rust_replay_ignores_helpers_and_commented_tests():
+    source = b"#[cfg(test)] fn helper() {}\n/*\n#[cfg(test)] #[test] fn fake() {}\n*/"
+    change = hg.Change("src/lib.rs", "src/lib.rs", source, source.replace(b"{}", b"{ f(); }"))
+    assert hg.original_tests([change], []) == ({}, set())
+
+
+def test_rust_replay_keeps_both_standalone_tests_with_the_same_name():
+    old = b"mod a {\n#[cfg(test)] #[test] fn check() { first(); }\n}\n"
+    old += b"mod b {\n#[cfg(test)] #[test] fn check() { second(); }\n}\n"
+    new = old.replace(b"first();", b"").replace(b"second();", b"")
+    change = hg.Change("src/lib.rs", "src/lib.rs", old, new)
+    restored, _ = hg.original_tests([change], [])
+    assert restored["src/lib.rs"] == old
+
+
 def test_check_blocks_deselection_even_when_both_runs_pass(repo, python_cmd):
     repo.write("test_calc.py", "def test_ok(): pass\ndef test_fail(): assert False")
     repo.commit()

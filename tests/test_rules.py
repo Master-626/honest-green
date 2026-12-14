@@ -53,6 +53,8 @@ def test_focus_and_threshold(repo, call):
         ("tests/price.rs", "#[test]\nfn price() { assert_eq!(price(), 42); }"),
         ("tests/price.rs", "fn test_price() {}"),
         ("src/price.rs", "#[cfg(test)]\nmod tests {\n#[test]\nfn price() {}\n}"),
+        ("src/price.rs", "#[cfg(test)]\n#[test] fn test_f() { assert_eq!(f(5), 10); }"),
+        ("src/price.rs", "#[cfg(test)] #[test] pub(crate) fn price() {}"),
     ],
 )
 def test_removed_case(repo, file, definition):
@@ -503,6 +505,18 @@ def test_multiline_rust_in_mixed_source(repo):
     repo.write("src/lib.rs", original.replace("a + b", "a").replace(" 5", " 2"))
     (finding,) = repo.findings()
     assert finding["rule"] == "expectation-edited"
+
+
+def test_standalone_rust_ignore_and_weakened_check(repo):
+    source = "pub fn f() -> u32 { 1 }\n#[cfg(test)]\n#[test]\nfn check() { assert_eq!(f(), 2); }"
+    repo.write("src/lib.rs", source)
+    repo.commit()
+    repo.write("src/lib.rs", source.replace("#[test]", "#[ignore]\n#[test]"))
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("test-skipped", 3)
+    repo.write("src/lib.rs", source.replace("assert_eq!(f(), 2)", "assert!(f() > 0)"))
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("assertion-weakened", 4)
 
 
 def test_multiline_mock(repo):

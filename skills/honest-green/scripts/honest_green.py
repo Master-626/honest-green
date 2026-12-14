@@ -245,36 +245,57 @@ def block_end(masked, opening):
     return len(masked)
 
 
-RUST_MODULE = re.compile(
-    r"(?m)^[ \t]*#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*"
-    r"(?:#\[[^\]]+\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*\{"
+RUST_CFG_TEST = re.compile(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]")
+RUST_TEST = r"\#\s*\[\s*(?:\w+::)?test\s*\]"
+RUST_ITEM = re.compile(
+    r"(?m)^[ \t]*((?:#\s*\[[^\]]+\]\s*)+)"
+    r"(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(mod|fn)\s+(\w+)\s*"
+    r"(?:\([^)]*\)\s*(?:->[^;{}]*)?)?\{"
 )
 
 
-def rust_modules(source):
+def rust_test_items(source):
+    """Select whole cfg(test) modules and individually gated test functions."""
+    if "cfg" not in source:
+        return
     masked = mask_source(source, noncode("module.rs", source))
+    counts = collections.Counter()
     end = 0
-    for m in RUST_MODULE.finditer(masked):
-        if m.start() >= end:  # Nested test modules are part of their outer module.
-            end = block_end(masked, m.end() - 1)
-            yield m[1], m.start(), end
+    for m in RUST_ITEM.finditer(masked):
+        attrs, kind, name = m.groups()
+        if m.start() < end or not RUST_CFG_TEST.search(attrs):
+            continue  # Nested tests are part of their outer test module.
+        if kind == "fn" and not re.search(RUST_TEST, attrs):
+            continue  # Leave cfg(test) helpers in the current implementation.
+        end = block_end(masked, m.end() - 1)
+        counts[kind, name] += 1
+        yield (kind, name, counts[kind, name]), m.start(), end
 
 
 def rust_parts(source):
     """Mask the other half with spaces so Git line numbers stay intact."""
     tests, code, pos = [], [], 0
-    for _, start, end in rust_modules(source):
+    for _, start, end in rust_test_items(source):
         tests.extend((re.sub(r"[^\n]", " ", source[pos:start]), source[start:end]))
         code.extend((source[pos:start], re.sub(r"[^\n]", " ", source[start:end])))
         pos = end
     return "".join(tests), "".join(code) + source[pos:]
 
 
-def with_original_modules(old, new):
-    modules = {name: old[start:end] for name, start, end in rust_modules(old)}
-    for name, start, end in reversed(list(rust_modules(new))):
-        new = new[:start] + modules.pop(name, "") + new[end:]
-    return new + "".join("\n" + module + "\n" for module in modules.values())
+def with_original_rust_tests(old, new):
+    original = {key: old[start:end] for key, start, end in rust_test_items(old)}
+    current = list(rust_test_items(new))
+    if not original and not current:
+        return None
+    parts, pos = [], 0
+    for key, start, end in current:
+        parts.extend((new[pos:start], original.pop(key, "")))
+        pos = end
+    parts.append(new[pos:])
+    restored = "".join(parts)
+    if original and restored and not restored.endswith("\n"):
+        restored += "\n"
+    return restored + "".join(item + "\n" for item in original.values())
 
 
 def portions(name, source, globs):
@@ -516,12 +537,12 @@ def python_assertion(node, raises_names):
 
 
 CASE = re.compile(
-    r"""(?mx)
+    rf"""(?mx)
     (?: ^[ \t]*(?:async\s+)?def\s+(test\w*)\s*\(
     | \b(?:x?it|fit|x?test)(?:\.concurrent)?(?:\.(?:skip|only|todo|skipIf\s*\([^()\n]*\)))?
       \s*\(\s*['"\x60]([^\n'"\x60]+)
     | ^[ \t]*func\s+(Test\w*)\s*\(
-    | (?:\#\[(?:\w+::)?test\](?:\s*\#\[[^\]]+\])*\s*(?:async\s+)?fn\s+(\w+)
+    | (?:{RUST_TEST}(?:\s*\#\s*\[[^\]]+\])*\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+(\w+)
       | ^[ \t]*(?:pub\s+)?(?:async\s+)?fn\s+(test\w*))
     )"""
 )
@@ -1297,12 +1318,10 @@ def original_tests(changes, globs):
             restored[c.old_path] = c.before
             if c.new_path:
                 omit.add(c.new_path)
-        elif (
-            c.old_path.endswith(".rs")
-            and not c.binary
-            and (RUST_MODULE.search(c.old) or RUST_MODULE.search(c.new))
-        ):
-            restored[c.path] = with_original_modules(c.old, c.new).encode()
+        elif c.old_path.endswith(".rs") and not c.binary:
+            source = with_original_rust_tests(c.old, c.new)
+            if source is not None:
+                restored[c.path] = source.encode()
     return restored, omit
 
 
