@@ -10,3 +10,6 @@ htmlcov/
 build/
 dist/
 .DS_Store
+
+# Local build handoff
+/codex-last.md
