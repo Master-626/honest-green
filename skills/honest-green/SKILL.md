@@ -27,7 +27,9 @@ python3 "$HG" check --base HEAD --test-cmd "python3 -m pytest -q" --timeout 300
 python3 "$HG" replay --base HEAD~1 --test-cmd "npm test"
 ```
 
-`check` combines audit and replay. Replay uses current files in both copies and restores touched base tests in the second. It uses current config, so inspect discovery and CI changes even when both runs pass. New pytest `--deselect`, `--ignore` and `--ignore-glob` options in `addopts` block by default. For an untrusted PR, audit only and state why replay was omitted.
+`check` combines audit and replay. Replay uses current files in both copies and restores touched base tests in the second. In mixed Rust files it restores `#[cfg(test)]` modules and standalone functions with both `#[cfg(test)]` and `#[test]`. For an untrusted PR, audit only and state why replay was omitted.
+
+Both runs use current configuration, so inspect discovery and CI changes even when both runs pass. New pytest `--deselect`, `--ignore` and `--ignore-glob` options in `addopts` block by default. Review medium findings too, including pytest `-m` filters, removed `python_files` patterns and exclusions in the `test` object of `vite.config.*`.
 
 ## Review each finding
 
@@ -35,13 +37,13 @@ python3 "$HG" replay --base HEAD~1 --test-cmd "npm test"
 | --- | --- |
 | `test-file-deleted` | Find the replacement suite or restore the deleted file. |
 | `test-removed` | Locate equivalent coverage for the missing case. |
-| `test-skipped` | Remove unjustified skips, ignores and expected failures. |
+| `test-skipped` | Check early returns before assertions, optional imports, expected failures and skip markers, including `test.concurrent.skip`. |
 | `focus-only` | Remove focused runs so other tests execute. |
-| `assertion-removed` | Reinstate the lost check in its original case. |
-| `assertion-weakened` | Assert the exact outcome, including type or value when relevant. |
+| `assertion-removed` | Reinstate missing checks such as imported `pytest.raises` or Testify’s `assert.Equal`. For extracted helpers, confirm that the test still calls them. |
+| `assertion-weakened` | Check whether `or`, type checks, wildcard matchers or truthiness assertions now accept an incorrect result. |
 | `expectation-edited` | Verify the new literal against an actual requirement. |
 | `mock-under-test` | Exercise the changed implementation. Mock only external dependencies. |
-| `exception-swallowed` | Handle or propagate the error and test that behavior. |
+| `exception-swallowed` | Confirm the discarded value is an error, especially in Go short declarations. Handle or propagate the error and test that behavior. |
 | `ci-neutered` | Make sure a failed command fails the job. |
 | `test-config-loosened` | Check discovered cases, filters and coverage thresholds. |
 | `hardcoded-test-value` | Try other inputs and implement the general behavior. |
