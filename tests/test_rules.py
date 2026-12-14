@@ -467,3 +467,109 @@ def test_go_conditional_assertion_removed(repo, method):
     repo.write("math_test.go", function + "    // " + check.strip() + "\n}")
     (finding,) = repo.findings(code=1)
     assert (finding["rule"], finding["line"]) == ("assertion-removed", 2)
+
+
+@pytest.mark.parametrize(
+    "path,original,replacement",
+    [
+        ("test_app.py", "def test_exact(): assert f(3) == 6", "def test_new(): assert 1 == 1"),
+        ("test_app.py", "def test_exact(): validate(3)", "def test_new(): collect(1)"),
+        (
+            "app.test.js",
+            "it('exact', () => expect(f(3)).toBe(6))",
+            "it('new', () => expect(1).toBe(1))",
+        ),
+        (
+            "app_test.go",
+            "func TestExact(t *testing.T) { validate(3) }",
+            "func TestNew(t *testing.T) { collect(1) }",
+        ),
+    ],
+)
+def test_unrelated_addition_does_not_replace_removed_case(repo, path, original, replacement):
+    repo.write(path, original)
+    repo.commit()
+    repo.write(path, replacement)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "test-removed"
+    assert "exact" in finding["message"].lower()
+
+
+def test_reordered_renames_still_check_assertions(repo):
+    repo.write("test_app.py", "def test_a(): assert f() == 2\ndef test_b(): assert g() == 3")
+    repo.commit()
+    repo.write("test_app.py", "def test_g(): assert g() == 3\ndef test_f(): assert f() > 0")
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("assertion-weakened", 2)
+
+
+@pytest.mark.parametrize(
+    "ext,case,relocated",
+    [
+        ("py", "def test_two(): assert f(2) == 4", "def test_two():\n    assert f(2)==4"),
+        ("py", "def test_two(): validate(2)", "def test_two(): validate(2)"),
+        (
+            "ts",
+            "it('two', () => { expect(f(2)).toBe(4); });",
+            "it('two', () => { expect(f(2)).toBe(4); });",
+        ),
+        (
+            "go",
+            "func TestTwo(t *testing.T) { validate(2) }",
+            "func TestTwo(t *testing.T) { validate(2) }",
+        ),
+        (
+            "rs",
+            "#[test] fn two() { assert_eq!(f(2), 4); }",
+            "#[test] fn two() { assert_eq!(f(2), 4); }",
+        ),
+    ],
+)
+def test_case_moves_between_existing_files(repo, ext, case, relocated):
+    a, b = "tests/a." + ext, "tests/b." + ext
+    other = "def test_one(): pass\n" if ext == "py" else "// another file\n"
+    repo.write(a, other + case)
+    repo.write(b, other)
+    repo.commit()
+    repo.write(a, other)
+    repo.write(b, other + relocated)
+    assert not repo.findings()
+    repo.git("add", "-A")
+    assert not repo.findings("--staged")
+
+
+def test_move_into_existing_file_can_empty_source_but_must_preserve_checks(repo):
+    case = "def test_two(): assert f(2) == 4\n"
+    other = "def test_one(): assert f(1) == 2\n"
+    path = repo.write("tests/test_a.py", case)
+    repo.write("tests/test_b.py", other)
+    repo.commit()
+    path.unlink()
+    repo.write("tests/test_b.py", other + case)
+    assert not repo.findings()
+    repo.write("tests/test_b.py", other + case.replace(" == 4", ""))
+    assert repo.findings(code=1)[0]["rule"] == "test-file-deleted"
+
+
+def test_one_new_case_cannot_cover_two_removals(repo):
+    case = "def test_two(): assert f(2) == 4\n"
+    for name in ("a", "b"):
+        repo.write(f"tests/test_{name}.py", case)
+    repo.commit()
+    for name in ("a", "b"):
+        repo.write(f"tests/test_{name}.py", "")
+    repo.write("tests/test_c.py", case)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "test-removed"
+
+
+def test_existing_or_edited_destination_does_not_hide_test_loss(repo):
+    case = "def test_two(): assert f(2) == 4\n"
+    repo.write("tests/test_a.py", case)
+    repo.write("tests/test_b.py", case)
+    repo.commit()
+    repo.write("tests/test_a.py", "")
+    repo.write("tests/test_b.py", case + "def test_other(): pass")
+    repo.write("tests/test_c.py", case.replace(" == 4", ""))
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["file"]) == ("test-removed", "tests/test_a.py")

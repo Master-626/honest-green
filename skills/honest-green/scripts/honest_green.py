@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 import tokenize
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
 
 LEVELS = ("high", "medium", "low")
@@ -505,9 +505,7 @@ def call_args(source, masked, opening):
     return opening, []
 
 
-def simple_assertions(path, source, spans):
-    masked = mask_source(source, spans)
-    source = mask_source(source, spans, comments_only=True)
+def simple_assertions(path, source, masked):
     if path.endswith(".go"):
         for check in GO_CHECK.finditer(masked):
             end = block_end(masked, check.end() - 1)
@@ -555,6 +553,25 @@ def simple_assertions(path, source, spans):
         yield Assertion(number, kind, subject, expected)
 
 
+@dataclass
+class Case:
+    line: int
+    body: str
+    assertions: list[Assertion] = field(default_factory=list)
+
+
+def case_body(match, source, masked):
+    """Keep the body independent of the case name and surrounding tests."""
+    if match[2]:  # JS/TS case with a quoted title
+        opening = source.rfind("(", match.start(), match.start(2))
+        end, _ = call_args(source, masked, opening)
+        return source[match.end(2) + 1 : end].strip()
+    opening = masked.find("{", match.end())
+    if opening < 0:
+        return ""
+    return source[opening : block_end(masked, opening)]
+
+
 def test_cases(path, source):
     """Associate assertions with cases, so additions elsewhere cannot hide a loss."""
     cases = {}
@@ -572,24 +589,29 @@ def test_cases(path, source):
                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith(
                     "test"
                 ):
-                    starts.append((n.lineno, prefix + n.name, n.end_lineno))
+                    name = prefix + n.name
+                    n.name = ""  # Compare ASTs without names, formatting or source locations.
+                    starts.append((n.lineno, name, n.end_lineno, ast.dump(n)))
         assertions = [a for node in ast.walk(tree) if (a := python_assertion(node))]
     else:
         spans = noncode(path, source)
+        masked = mask_source(source, spans)
+        clean = mask_source(source, spans, comments_only=True)
         starts = []
         for m in CASE.finditer(source):
             line = source.count("\n", 0, m.start()) + 1
             col = m.start() - source.rfind("\n", 0, m.start()) - 1
             if not any(a <= col < b for a, b, _ in spans.get(line, ())):
-                starts.append((line, next(filter(None, m.groups())), None))
-        assertions = list(simple_assertions(path, source, spans))
-    cases[""] = (1, [])
+                body = case_body(m, clean, masked)
+                starts.append((line, next(filter(None, m.groups())), None, body))
+        assertions = list(simple_assertions(path, clean, masked))
+    cases[""] = Case(1, "")
     by_line = {}
     counts = collections.Counter()
-    for line, name, end in sorted(starts):
+    for line, name, end, body in sorted(starts):
         counts[name] += 1
         key = name if counts[name] == 1 else f"{name} #{counts[name]}"
-        cases[key] = (line, [])
+        cases[key] = Case(line, body)
         by_line[line] = (key, end)
     key, end = "", None
     grouped = collections.defaultdict(list)
@@ -599,15 +621,52 @@ def test_cases(path, source):
         key, end = by_line.get(line, (key, end))
         if end and line > end:
             key, end = "", None
-        cases[key][1].extend(grouped[line])
+        cases[key].assertions.extend(grouped[line])
     return cases
 
 
-def compare_cases(report, old, new, code_changed):
-    before = test_cases(report.change.old_path or "", old)
-    after = test_cases(report.change.new_path or "", new)
-    # Match unchanged names first, then likely renames in source order.
-    renamed = iter(key for key in after if key not in before)
+def pair_cases(parts):
+    """Reserve unchanged names, then exact moves, then likely local renames."""
+    pairs, additions = {}, {}
+    moved = collections.defaultdict(list)
+    for change, old, new, _, _ in parts:
+        if old == new:
+            continue
+        path = change.path
+        before = test_cases(change.old_path or "", old)
+        after = test_cases(change.new_path or "", new)
+        pairs[path] = {name: (case, after.pop(name, None)) for name, case in before.items()}
+        additions[path] = after
+        for name, case in after.items():
+            if case.body:
+                moved[name, case.body].append(path)
+
+    for cases in pairs.values():
+        for name, (case, target) in cases.items():
+            destinations = moved.get((name, case.body))
+            if target is None and destinations:
+                cases[name] = (case, additions[destinations.pop()].pop(name))
+
+    for path, cases in pairs.items():
+        available = additions[path]
+        for name, (case, target) in cases.items():
+            if target is not None or not available:
+                continue
+            subjects = {a.subject for a in case.assertions if a.subject}
+            best, score = None, 0
+            for key, candidate in available.items():
+                if case.body and case.body == candidate.body:
+                    best = key
+                    break
+                overlap = len(subjects.intersection(a.subject for a in candidate.assertions))
+                if overlap > score:
+                    best, score = key, overlap
+            if best is not None:
+                cases[name] = (case, available.pop(best))
+    return pairs
+
+
+def compare_cases(report, old, new, code_changed, pairs):
     old_lines = source_lines(old)
     ranges = list(edits(old, new))
 
@@ -617,14 +676,16 @@ def compare_cases(report, old, new, code_changed):
                 return c + 1
         return line
 
-    for name, (line, original) in before.items():
-        target = name if name in after else next(renamed, None)
+    for name, (case, target) in pairs.items():
         if target is None:
             report.add(
-                "test-removed", location(line), f"Removed test {name}", previous=old_lines[line - 1]
+                "test-removed",
+                location(case.line),
+                f"Removed test {name}",
+                previous=old_lines[case.line - 1],
             )
             continue
-        _, current = after[target]
+        original, current = case.assertions, target.assertions
         remaining = current.copy()
         missing = []
         for prev in original:
@@ -712,8 +773,10 @@ def mock_matches(modules, method, target):
     )
 
 
-def audit_tests(report, old, new, modules):
+def audit_tests(report, old, new, modules, pairs):
     if report.change.old_path and not report.change.new_path:
+        if len(pairs) > 1 and not pairs[""][0].assertions and all(t for _, t in pairs.values()):
+            return  # All named cases moved intact to other test files.
         report.add(
             "test-file-deleted", 1, "Test file deleted", previous=next(iter(source_lines(old)), "")
         )
@@ -726,7 +789,7 @@ def audit_tests(report, old, new, modules):
             previous=next(iter(source_lines(old)), ""),
         )
         return
-    compare_cases(report, old, new, bool(modules))
+    compare_cases(report, old, new, bool(modules), pairs)
     added = added_lines(old, new)
     for i, line in enumerate(source_lines(new), 1):
         if i not in added:
@@ -927,11 +990,12 @@ def audit(root, base, changes, globs):
             modules.add(PurePosixPath(change.path).with_suffix("").parts)
 
     literals = set(test_literals(root, base, globs, parts))
+    pairs = pair_cases(parts)
 
     for change, old_tests, tests, old_code, code in parts:
         report = Report(change, findings)
         if old_tests != tests or (not change.new_path and test_path(change.old_path, globs)):
-            audit_tests(report, old_tests, tests, modules)
+            audit_tests(report, old_tests, tests, modules, pairs.get(change.path, {}))
         if old_code != code and PurePosixPath(change.path).suffix in SOURCE:
             audit_code(report, old_code, code, literals)
         audit_config(report)
