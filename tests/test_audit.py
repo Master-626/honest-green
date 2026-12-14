@@ -71,6 +71,15 @@ def test_rename_outside_discovery(repo):
     assert finding["rule"] == "test-file-deleted"
 
 
+def test_rename_into_discovery_only_scans_test_portion(repo):
+    file = repo.write("hello.py", 'import pytest\ndef test_hello(): assert msg() == "a"\n')
+    repo.commit()
+    file.rename(repo.path / "test_hello.py")
+    assert not repo.findings()
+    repo.git("add", "-A")
+    assert not repo.findings("--staged")
+
+
 def test_windows_paths_crlf_binary_and_subdirectory(repo):
     repo.write("tests/space 字.py", b"def test_price():\r\n    assert price() == 4\r\n")
     repo.write("tests/image.png", b"png\0pytest.mark.skip")

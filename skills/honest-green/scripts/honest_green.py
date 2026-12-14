@@ -1087,7 +1087,7 @@ def audit(root, base, changes, globs):
         report = Report(change, findings)
         if old_tests != tests or (not change.new_path and test_path(change.old_path, globs)):
             audit_tests(report, old_tests, tests, modules, pairs.get(change.path, {}))
-        if old_code != code and PurePosixPath(change.path).suffix in SOURCE:
+        if code and old_code != code and PurePosixPath(change.path).suffix in SOURCE:
             audit_code(report, old_code, code, literals)
         audit_config(report)
     return sorted(
