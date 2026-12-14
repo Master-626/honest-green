@@ -180,12 +180,44 @@ def test_link_writes_are_local(repo, python_cmd):
     assert (repo.path / "data").read_text() == "value"
 
 
+def mock_symlink(monkeypatch, link, target):
+    # Match the path under snapshot's resolved root. Path.resolve() may itself call readlink.
+    link = link.parent.resolve() / link.name
+    real_is_symlink = Path.is_symlink
+    real_readlink = os.readlink
+
+    def readlink(path, **kwargs):
+        if os.fspath(path) == str(link):
+            return str(target)
+        return real_readlink(path, **kwargs)
+
+    monkeypatch.setattr(Path, "is_symlink", lambda path: path == link or real_is_symlink(path))
+    monkeypatch.setattr(os, "readlink", readlink)
+
+
 def test_external_link_refused(repo, monkeypatch, tmp_path):
-    link = repo.write("link", "")
-    monkeypatch.setattr(Path, "is_symlink", lambda path: path == link)
-    monkeypatch.setattr(os, "readlink", lambda path: str(tmp_path / "external"))
+    mock_symlink(monkeypatch, repo.write("link", ""), tmp_path / "external")
     with pytest.raises(hg.Error, match="external link"):
         hg.snapshot(repo.path, tmp_path / "copy", ["link"])
+
+
+def test_symlink_loop_reported(repo, monkeypatch, tmp_path, capsys, python_cmd):
+    root = repo.path.resolve()
+    real_resolve = Path.resolve
+    message = f"Symlink loop from {str(root)!r}"
+
+    def resolve(path, strict=False):
+        if path == root:
+            raise RuntimeError(message)
+        return real_resolve(path, strict=strict)
+
+    monkeypatch.setattr(Path, "resolve", resolve)
+    with pytest.raises(hg.Error, match="Symlink loop"):
+        hg.snapshot(root, tmp_path / "copy", [])
+
+    monkeypatch.chdir(root)
+    assert hg.main(["replay", "--test-cmd", python_cmd("-c", "pass")]) == 2
+    assert capsys.readouterr().err == f"honest-green: {message}\n"
 
 
 @pytest.mark.parametrize(
@@ -300,11 +332,7 @@ def test_snapshot_through_symlinked_root(repo, tmp_path, link_mode, monkeypatch)
     repo.write("helper", "data")
     (repo.path / "link").symlink_to("helper")
     if link_mode == "hardlink":
-        readlink = os.readlink
-        monkeypatch.setattr(Path, "is_symlink", lambda path: path.name == "link")
-        monkeypatch.setattr(
-            os, "readlink", lambda p: "helper" if Path(p).name == "link" else readlink(p)
-        )
+        mock_symlink(monkeypatch, repo.path / "link", "helper")
     dest = tmp_path / "copy"
     hg.snapshot(alias, dest, ["helper", "link"])
     assert (dest / "link").read_text() == "data"

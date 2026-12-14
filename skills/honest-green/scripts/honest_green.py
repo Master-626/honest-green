@@ -1297,8 +1297,16 @@ def restored_modes(root, base, restored):
     return modes
 
 
+def resolve_path(path):
+    try:
+        return path.resolve()
+    except RuntimeError as exc:
+        # Before Python 3.13, pathlib reports symlink loops as RuntimeError.
+        raise Error(str(exc)) from exc
+
+
 def snapshot(root, dest, names, omit=(), replacements=None, modes=None):
-    root, dest = root.resolve(), dest.resolve()
+    root, dest = resolve_path(root), resolve_path(dest)
     replacements = replacements or {}
     # A restored file may replace a whole subtree, or need a directory where
     # the current checkout has a file or link. Never copy those conflicts.
@@ -1317,7 +1325,7 @@ def snapshot(root, dest, names, omit=(), replacements=None, modes=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         if src.is_symlink():
             link = os.readlink(src)
-            if os.path.isabs(link) or not src.resolve().is_relative_to(root):
+            if os.path.isabs(link) or not resolve_path(src).is_relative_to(root):
                 raise Error(f"Replay cannot safely copy external link {name}")
             links.append((target, link, src.is_dir()))
         else:
@@ -1328,7 +1336,7 @@ def snapshot(root, dest, names, omit=(), replacements=None, modes=None):
         mode = (modes or {}).get(name)
         if mode == b"120000":
             link = os.fsdecode(data)
-            if os.path.isabs(link) or not (target.parent / link).resolve().is_relative_to(dest):
+            if os.path.isabs(link) or not resolve_path(target.parent / link).is_relative_to(dest):
                 raise Error(f"Replay cannot safely restore external link {name}")
             links.append((target, link, False))
             continue
@@ -1339,7 +1347,7 @@ def snapshot(root, dest, names, omit=(), replacements=None, modes=None):
         target.symlink_to(link, target_is_directory=is_dir)
     # Restoring links may have changed the resolution of other relative links.
     for target, _, _ in links:
-        if not target.resolve().is_relative_to(dest):
+        if not resolve_path(target).is_relative_to(dest):
             raise Error(f"Replay cannot safely copy external link {target.relative_to(dest)}")
 
 
