@@ -860,7 +860,7 @@ def mock_matches(modules, method, target):
         parts = parts[:-1]
     return any(
         parts == module[-len(parts) :]
-        or module == parts[-len(module) :]
+        or (len(module) > 1 and module == parts[-len(module) :])
         or module == parts[: len(module)]
         for module in modules
     )

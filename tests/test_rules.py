@@ -504,6 +504,40 @@ def test_mock_of_unrelated_module_with_same_function_name(repo):
     assert not repo.findings()
 
 
+@pytest.mark.parametrize(
+    "mock",
+    [
+        "@patch('requests.utils.get_encodings_from_content')",
+        "monkeypatch.setattr('requests.utils.get', fake)",
+    ],
+)
+def test_root_module_does_not_match_third_party_submodule(repo, mock):
+    repo.write("utils.py", "version = 1")
+    repo.write("test_http.py", "def test_http(): pass")
+    repo.commit()
+    repo.write("utils.py", "version = 2")
+    repo.write("test_http.py", mock + "\ndef test_http(): pass")
+    assert not repo.findings()
+    repo.write("test_http.py", mock.replace("requests.", "") + "\ndef test_http(): pass")
+    (finding,) = repo.findings()
+    assert (finding["rule"], finding["severity"]) == ("mock-under-test", "medium")
+
+
+@pytest.mark.parametrize(
+    "path,target",
+    [
+        ("utils.py", "utils.Client.get"),
+        ("app/utils.py", "project.app.utils.get"),
+        ("src/app/utils.py", "app.utils.get"),
+    ],
+)
+def test_qualified_mock_of_changed_module(repo, path, target):
+    repo.write(path, "version = 2")
+    repo.write("test_http.py", f"@patch('{target}')\ndef test_http(): pass")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "mock-under-test"
+
+
 def test_quoted_strings_compare_by_value(repo):
     repo.write("calc.test.ts", "expect(getLabel()).toBe('ok')")
     repo.commit()
