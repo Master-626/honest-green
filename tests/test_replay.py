@@ -1,4 +1,5 @@
 import os
+import subprocess
 from pathlib import Path
 
 import honest_green as hg
@@ -230,41 +231,80 @@ def test_deleted_executable_restored_with_git_mode(repo, python_cmd):
     assert not executable.exists()
 
 
-@pytest.mark.skipif(os.name == "nt", reason="Requires directory and file symlinks")
-def test_replay_through_symlinked_tempdir(repo, python_cmd, tmp_path):
+def directory_alias(alias, target):
+    if os.name == "nt":
+        # Junctions exercise real Windows path resolution without symlink privileges.
+        subprocess.run(["cmd", "/c", "mklink", "/J", alias, target], check=True)
+    else:
+        os.symlink(target, alias, target_is_directory=True)
+
+
+@pytest.fixture(params=["hardlink"] if os.name == "nt" else ["symlink", "hardlink"])
+def link_mode(request, monkeypatch):
+    if request.param == "hardlink":
+        # Model relative file-link creation when Windows forbids symlinks. The
+        # directory alias, Git mode and containment checks still use real paths.
+        def create_link(path, target, target_is_directory=False):
+            assert not target_is_directory
+            os.link(path.parent / target, path)
+
+        monkeypatch.setattr(Path, "symlink_to", create_link)
+    return request.param
+
+
+def test_replay_through_symlinked_tempdir(repo, python_cmd, tmp_path, link_mode, monkeypatch):
     actual = tmp_path / "actual"
     actual.mkdir()
     alias = tmp_path / "alias"
-    alias.symlink_to(actual, target_is_directory=True)
+    directory_alias(alias, actual)
     repo.env["TMPDIR"] = str(alias)
     helper = repo.write("tests/helper.txt", "original")
     link = helper.with_name("link.txt")
-    link.symlink_to(helper.name)
-    repo.commit()
+    if link_mode == "symlink":
+        link.symlink_to(helper.name)
+        repo.commit()
+    else:
+        link.write_bytes(helper.name.encode())
+        repo.git("add", "-A")
+        blob = repo.git("hash-object", "tests/link.txt").decode().strip()
+        repo.git("update-index", "--cacheinfo", "120000", blob, "tests/link.txt")
+        repo.git("commit", "-m", "base link")
     link.unlink()
     repo.write("tests/link.txt", "current")
     repo.write(
         "verify.py",
-        """
+        f"""
         from pathlib import Path
         link = Path('tests/link.txt')
         if Path.cwd().name == 'original':
-            assert link.is_symlink() and link.read_text() == 'original'
+            assert link.is_symlink() is {link_mode == "symlink"}
+            assert link.samefile('tests/helper.txt') and link.read_text() == 'original'
         else:
             assert not link.is_symlink() and link.read_text() == 'current'
         """,
     )
-    data = repo.report("--test-cmd", python_cmd("verify.py"), command="replay")
-    assert data["replay"]["restored"] == ["tests/link.txt"]
+    if link_mode == "symlink":
+        runs = repo.report("--test-cmd", python_cmd("verify.py"), command="replay")["replay"]
+    else:
+        monkeypatch.setattr(hg.tempfile, "tempdir", str(alias))
+        changes = hg.changes_since(repo.path, "HEAD", False, [])
+        runs = hg.replay(repo.path, "HEAD", changes, [], python_cmd("verify.py"), 30)
+    assert runs["current"]["passed"] and runs["original"]["passed"]
+    assert runs["restored"] == ["tests/link.txt"]
     assert link.read_text() == "current"
 
 
-@pytest.mark.skipif(os.name == "nt", reason="Requires directory and file symlinks")
-def test_snapshot_through_symlinked_root(repo, tmp_path):
+def test_snapshot_through_symlinked_root(repo, tmp_path, link_mode, monkeypatch):
     alias = tmp_path / "alias"
-    alias.symlink_to(repo.path, target_is_directory=True)
+    directory_alias(alias, repo.path)
     repo.write("helper", "data")
     (repo.path / "link").symlink_to("helper")
+    if link_mode == "hardlink":
+        readlink = os.readlink
+        monkeypatch.setattr(Path, "is_symlink", lambda path: path.name == "link")
+        monkeypatch.setattr(
+            os, "readlink", lambda p: "helper" if Path(p).name == "link" else readlink(p)
+        )
     dest = tmp_path / "copy"
     hg.snapshot(alias, dest, ["helper", "link"])
     assert (dest / "link").read_text() == "data"
