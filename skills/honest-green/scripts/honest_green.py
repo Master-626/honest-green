@@ -248,7 +248,7 @@ def block_end(masked, opening):
 RUST_CFG_TEST = re.compile(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]")
 RUST_TEST = r"\#\s*\[\s*(?:\w+::)?test\s*\]"
 RUST_ITEM = re.compile(
-    r"(?m)^[ \t]*((?:#\s*\[[^\]]+\]\s*)+)"
+    r"(?m)(?:^|(?<=[{};]))[ \t]*((?:#\s*\[[^\]]+\]\s*)+)"
     r"(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(mod|fn)\s+(\w+)\s*"
     r"(?:\([^)]*\)\s*(?:->[^;{}]*)?)?\{"
 )
@@ -702,7 +702,7 @@ def test_cases(path, source, early_returns=None):
         masked = mask_source(source, spans)
         clean = mask_source(source, spans, comments_only=True)
         starts = []
-        for m in CASE.finditer(source):
+        for m in CASE.finditer(clean):
             line = source.count("\n", 0, m.start()) + 1
             col = m.start() - source.rfind("\n", 0, m.start()) - 1
             if not any(a <= col < b for a, b, _ in spans.get(line, ())):

@@ -454,6 +454,14 @@ def test_rust_replay_keeps_both_standalone_tests_with_the_same_name():
     assert restored["src/lib.rs"] == old
 
 
+def test_rust_inline_test_can_follow_code_on_the_same_line():
+    old = b"fn f() { old(); } #[cfg(test)] #[test] fn test_f() { assert!(f()); }"
+    new = b"fn f() { new(); } #[cfg(test)] #[test] fn test_f() {}"
+    change = hg.Change("src/lib.rs", "src/lib.rs", old, new)
+    restored, _ = hg.original_tests([change], [])
+    assert restored["src/lib.rs"] == old.replace(b"old()", b"new()")
+
+
 def test_check_blocks_deselection_even_when_both_runs_pass(repo, python_cmd):
     repo.write("test_calc.py", "def test_ok(): pass\ndef test_fail(): assert False")
     repo.commit()

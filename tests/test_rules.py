@@ -55,6 +55,7 @@ def test_focus_and_threshold(repo, call):
         ("src/price.rs", "#[cfg(test)]\nmod tests {\n#[test]\nfn price() {}\n}"),
         ("src/price.rs", "#[cfg(test)]\n#[test] fn test_f() { assert_eq!(f(5), 10); }"),
         ("src/price.rs", "#[cfg(test)] #[test] pub(crate) fn price() {}"),
+        ("src/price.rs", "#[cfg(test)]\n#[test]\n// a comment\nfn price() {}"),
     ],
 )
 def test_removed_case(repo, file, definition):
