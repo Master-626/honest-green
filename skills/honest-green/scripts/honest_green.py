@@ -344,7 +344,8 @@ RUST_TOKENS = re.compile(
     r"'(?:\\(?:x[\da-fA-F]{2}|u\{[\da-fA-F_]+\}|.)|[^'\\\n])'|" + DOUBLE + "|" + C_COMMENTS,
     re.DOTALL,
 )
-JS_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|`(?:\\\\.|[^`\\\\])*`|{C_COMMENTS}", re.DOTALL)
+JS_TEMPLATE = r"`(?:\\.|[^`\\])*`"
+JS_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|{JS_TEMPLATE}|{C_COMMENTS}", re.DOTALL)
 GO_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|`[^`]*`|{C_COMMENTS}", re.DOTALL)
 OTHER_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|{C_COMMENTS}|#[^\\n]*", re.DOTALL)
 
@@ -997,8 +998,10 @@ THRESHOLD = re.compile(
     r"""(?i)\b(fail[_-]under|cov-fail-under|branches|functions|statements|lines|coverageThreshold)"""
     r"""["']?\s*[:= ]\s*["']?(\d+(?:\.\d+)?)"""
 )
-# Match quoted config keys as a whole, including scopes such as './src/**/*.ts'.
-SCOPE = re.compile(rf"""(?:({SINGLE}|{DOUBLE}|\b[\w.-]+)\s*:\s*)?\{{|\}}""")
+# Consume quoted keys (including './src/**/*.ts') and skip braces in string values.
+SCOPE = re.compile(
+    rf"""(?:({SINGLE}|{DOUBLE}|\b[\w.-]+)\s*:\s*)?\{{|\}}|({SINGLE}|{DOUBLE}|{JS_TEMPLATE})"""
+)
 ARRAY = rf"""\[(?:{SINGLE}|{DOUBLE}|[^\]"'])*\]"""
 JS_CONFIG = ("jest.", "vitest.config", "vite.config.")
 JS_SETTING = re.compile(
@@ -1086,16 +1089,22 @@ def ci_lines(path, source, old):
 def scoped_matches(source, pattern):
     """Keep each setting with its enclosing object, even if keys move."""
     scope = []
+    literal_end = 0
     braces = iter(SCOPE.finditer(source))
     brace = next(braces, None)
     for match in pattern.finditer(source):
         while brace and brace.start() < match.start():
-            if brace[0] == "}":
+            if brace[2]:
+                literal_end = brace.end()
+            elif brace[0] == "}":
                 if scope:
                     scope.pop()
             else:
                 scope.append((brace[1] or "").strip("'\""))
             brace = next(braces, None)
+        # A quoted JS key ends before its value. A quoted example encloses both.
+        if pattern is JS_SETTING and match.start(2) < literal_end:
+            continue
         yield tuple(scope), match
 
 
@@ -1109,13 +1118,33 @@ def thresholds(source, name):
         yield (key, counts[key]), float(match[2]), match
 
 
+def pytest_settings(source):
+    """Skip settings belonging to other tools in shared TOML and INI files."""
+    sections = re.compile(r"(?m)^[ \t]*\[\[?([\w.:-]+)\]\]?[ \t]*$").finditer(source)
+    header = next(sections, None)
+    section = None
+    for match in PYTEST_SETTING.finditer(source):
+        while header and header.start() < match.start():
+            section = header[1]
+            header = next(sections, None)
+        if section in (
+            None,
+            "pytest",
+            "pytest.ini_options",
+            "tool:pytest",
+            "tool.pytest",
+            "tool.pytest.ini_options",
+        ):
+            yield (), match
+
+
 def discovery_settings(name, source):
     """Index each selector by value and retain the line of the offending entry."""
     settings = collections.defaultdict(dict)
     if name.startswith(JS_CONFIG) or name == "package.json":
         selectors = scoped_matches(source, JS_SETTING)
     else:
-        selectors = (((), match) for match in PYTEST_SETTING.finditer(source))
+        selectors = pytest_settings(source)
     for scope, match in selectors:
         key, values = match.groups()
         if name.startswith("vite.config.") and scope[-1:] != ("test",):
@@ -1130,6 +1159,9 @@ def discovery_settings(name, source):
             for item in re.finditer(rf"""{SINGLE}|{DOUBLE}|[^\s,\[\]]+""", values):
                 line = source.count("\n", 0, match.start(2) + item.start()) + 1
                 settings[key][item[0].strip("'\"")] = line
+            if key == "python_files" and not settings[key]:
+                # An explicitly empty pattern list disables file discovery.
+                settings[key][""] = source.count("\n", 0, match.start()) + 1
     return settings
 
 
@@ -1153,9 +1185,11 @@ def audit_config(report):
         for key, current in discovery_settings(name, new).items():
             if key in ("testpaths", "python_files"):
                 prior = previous[key].keys()
-                if key == "python_files" and not prior:
-                    prior = {"test_*.py", "*_test.py"}
-                if not prior or prior - current.keys():
+                if key == "python_files":
+                    if current.keys() & {"*", "*.py"}:
+                        continue
+                    prior = prior or {"test_*.py", "*_test.py"}
+                if not prior or prior - current.keys() - {""}:
                     report.add(
                         "test-config-loosened",
                         min(current.values()),
