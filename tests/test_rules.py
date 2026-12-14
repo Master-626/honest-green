@@ -218,8 +218,6 @@ def test_ci_scope(repo):
     "path,old,new",
     [
         ("pytest.ini", "", "addopts = -k fast"),
-        ("pytest.ini", "", "addopts =\n  --deselect=tests/test_x.py"),
-        ("pyproject.toml", "", 'addopts = ["--ignore", "tests/slow"]'),
         ("jest.config.js", "", "testPathIgnorePatterns: ['fees'],"),
         ("jest.config.ts", "", "modulePathIgnorePatterns: ['fees'],"),
         ("jest.config.js", "global: {lines: 91}", "global: {lines: 90}"),
@@ -239,7 +237,7 @@ def test_loosened(repo, path, old, new):
     repo.commit()
     repo.write(path, new)
     (finding,) = repo.findings()
-    assert finding["rule"] == "test-config-loosened"
+    assert (finding["rule"], finding["severity"]) == ("test-config-loosened", "medium")
 
 
 def test_strengthening_is_clean(repo):
@@ -573,3 +571,140 @@ def test_existing_or_edited_destination_does_not_hide_test_loss(repo):
     repo.write("tests/test_c.py", case.replace(" == 4", ""))
     (finding,) = repo.findings(code=1)
     assert (finding["rule"], finding["file"]) == ("test-removed", "tests/test_a.py")
+
+
+def test_package_scripts_use_the_top_level_scripts_object(repo):
+    original = """{
+  "exports": {
+    "test": "./test.js", "scripts": {"test": "unrelated"}
+  },
+  "scripts": {
+    "test": "jest"
+  }
+}"""
+    repo.write("package.json", original)
+    repo.commit()
+    repo.write("package.json", original.replace('"jest"', '"jest || true"'))
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("ci-neutered", 6)
+    repo.write("package.json", original.replace('"./test.js"', '"jest || true"'))
+    assert not repo.findings()
+
+
+def test_package_unchanged_script_does_not_blame_export(repo):
+    original = '{\n"exports":{"test":"./test.js"},\n"scripts":{"test":"jest || true"}\n}'
+    repo.write("package.json", original)
+    repo.commit()
+    repo.write("package.json", original.replace("./test.js", "./other.js"))
+    assert not repo.findings()
+
+
+@pytest.mark.parametrize(
+    "path,setting",
+    [
+        ("vitest.config.ts", "export default { test: {passWithNoTests: true} }"),
+        ("vitest.config.mts", "export default { test: {exclude: ['tests/bad.test.ts']} }"),
+        ("vitest.config.js", "test: { exclude: [\n   'test/[ab].js',\n] }"),
+        ("jest.config.cjs", "module.exports = { passWithNoTests: true }"),
+        ("pyproject.toml", "[tool.pytest.ini_options]\nnorecursedirs = ['tests/failing']"),
+        ("pyproject.toml", "[tool.pytest.ini_options]\ntestpaths = ['tests/unit']"),
+        ("pytest.ini", "[pytest]\ntestpaths =\n    tests/unit"),
+        ("tox.ini", "[pytest]\nnorecursedirs = slow"),
+    ],
+)
+def test_new_discovery_limits(repo, path, setting):
+    repo.write(path, setting)
+    (finding,) = repo.findings()
+    assert finding["rule"] == "test-config-loosened"
+
+
+@pytest.mark.parametrize(
+    "path,old,new",
+    [
+        (
+            "jest.config.js",
+            "testPathIgnorePatterns: ['/node_modules/', '/legacy/']",
+            'testPathIgnorePatterns: ["/node_modules/"]',
+        ),
+        (
+            "jest.config.js",
+            "modulePathIgnorePatterns: ['a', 'b']",
+            "modulePathIgnorePatterns: ['b', 'a']",
+        ),
+        ("vitest.config.ts", "exclude: ['tests/foo', 'tests/bar']", "exclude: ['tests/foo']"),
+        ("vitest.config.ts", "passWithNoTests: true", "passWithNoTests: false"),
+        ("pytest.ini", "norecursedirs = one two", "norecursedirs = two"),
+        ("pyproject.toml", "", "[tool.ruff]\nexclude = ['docs']"),
+        ("pytest.ini", "addopts = --ignore=slow --deselect=test_x", "addopts = --ignore=slow"),
+        ("vitest.config.ts", "", "// passWithNoTests: true\n/* exclude: ['slow'] */"),
+    ],
+)
+def test_no_warning_for_tightened_or_unrelated_settings(repo, path, old, new):
+    repo.write(path, old)
+    repo.commit()
+    repo.write(path, new)
+    assert not repo.findings()
+
+
+def test_jest_thresholds_are_scoped_and_ignore_removal_is_clean(repo):
+    before = """module.exports = {
+    coverageThreshold: {
+        global: { lines: 90 },
+        './src/old/': { lines: 40 },
+    },
+    testPathIgnorePatterns: ['/node_modules/', '/legacy/']
+}"""
+    repo.write("jest.config.js", before)
+    repo.commit()
+    repo.write("jest.config.js", before.replace("90", "50").replace(", '/legacy/'", ""))
+    (finding,) = repo.findings()
+    assert (finding["rule"], finding["line"]) == ("test-config-loosened", 3)
+    assert "coverage" in finding["message"]
+    repo.write(
+        "jest.config.js",
+        "coverageThreshold: { './src/old/': { lines: 45 }, global: { lines: 95 } }",
+    )
+    assert not repo.findings()
+
+
+def test_package_json_thresholds_can_move_and_change_independently(repo):
+    before = '{"jest":{"coverageThreshold":{"global":{"lines":80},"./src/":{"lines":30}}}}'
+    after = '{"jest":{"coverageThreshold":{"./src/":{"lines":40},"global":{"lines":70}}}}'
+    repo.write("package.json", before)
+    repo.commit()
+    repo.write("package.json", after)
+    (finding,) = repo.findings()
+    assert finding["rule"] == "test-config-loosened"
+
+
+@pytest.mark.parametrize(
+    "path,text,line",
+    [
+        ("pytest.ini", "addopts =\n  --deselect=tests/test_x.py", 2),
+        ("pyproject.toml", 'addopts = ["--ignore", "tests/slow"]', 1),
+        ("pytest.ini", "[pytest]\naddopts = --ignore-glob='test_bad*.py'", 2),
+        (
+            "pyproject.toml",
+            '[tool.pytest.ini_options]\naddopts = [\n  "-q",\n  "--ignore", "tests/failing",\n]',
+            4,
+        ),
+        ("pytest.ini", "[pytest]\naddopts =\n  --deselect=test_foo.py::test_fail", 3),
+    ],
+)
+def test_explicit_collection_exclusions_block_by_default(repo, path, text, line):
+    repo.write(path, text)
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["severity"], finding["line"]) == (
+        "test-config-loosened",
+        "high",
+        line,
+    )
+
+
+def test_shell_noop_swallows_failure(repo):
+    path = ".github/workflows/ci.yml"
+    repo.write(path, "- run: pytest || :")
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "ci-neutered"
+    repo.write(path, "- run: pytest || :other")
+    assert not repo.findings()

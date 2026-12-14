@@ -341,3 +341,20 @@ def test_cargo_summary_skips_empty_doc_tests():
     empty = unit.replace("1 passed", "0 passed")
     assert hg.test_summary(f"{unit}\nDoc-tests calc\n\n{empty}") == unit
     assert hg.test_summary(empty) == empty
+
+
+def test_check_blocks_deselection_even_when_both_runs_pass(repo, python_cmd):
+    repo.write("test_calc.py", "def test_ok(): pass\ndef test_fail(): assert False")
+    repo.commit()
+    repo.write("pytest.ini", "[pytest]\naddopts = --deselect=test_calc.py::test_fail")
+    data = repo.report("--test-cmd", python_cmd("-m", "pytest", "-q"), command="check", code=1)
+    assert data["verdict"] == "SUSPICIOUS"
+    (finding,) = data["findings"]
+    assert (finding["rule"], finding["severity"], finding["line"]) == (
+        "test-config-loosened",
+        "high",
+        2,
+    )
+    for run in ("current", "original"):
+        assert data["replay"][run]["passed"]
+        assert "1 deselected" in data["replay"][run]["summary"]

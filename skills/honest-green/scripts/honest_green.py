@@ -384,8 +384,9 @@ class Report:
     def is_code(self, line, column):
         return not any(a <= column < b for a, b, _ in self.spans.get(line, ()))
 
-    def add(self, rule, line, message, *, previous=None):
-        severity, hint = RULES[rule]
+    def add(self, rule, line, message, *, previous=None, severity=None):
+        default, hint = RULES[rule]
+        severity = severity or default
         reason = None
         for number in (line - 1, line):
             for start, end, comment in self.spans.get(number, ()):
@@ -836,14 +837,26 @@ def audit_code(report, old, new, fixture_literals):
 
 
 NEUTER = re.compile(
-    r"\|\|\s*true\b|continue-on-error\s*:\s*true\b|--passWithNoTests\b|\bexit\s+0\b", re.IGNORECASE
+    r"""\|\|\s*(?:true\b|:(?=$|[\s;&|'"]))|continue-on-error\s*:\s*true\b|--passWithNoTests\b|\bexit\s+0\b""",
+    re.IGNORECASE,
 )
 THRESHOLD = re.compile(
     r"""(?i)\b(fail[_-]under|cov-fail-under|branches|functions|statements|lines|coverageThreshold)"""
     r"""["']?\s*[:= ]\s*["']?(\d+(?:\.\d+)?)"""
 )
-TEST_PATHS = re.compile(
-    r"""(?m)^\s*["']?testpaths["']?\s*[:=]\s*(\[[^\]]*\]|[^\n]+(?:\n[ \t]+[^=\n]+)*)"""
+# Match quoted config keys as a whole, including scopes such as './src/**/*.ts'.
+SCOPE = re.compile(rf"""(?:({SINGLE}|{DOUBLE}|\b[\w.-]+)\s*:\s*)?\{{|\}}""")
+ARRAY = rf"""\[(?:{SINGLE}|{DOUBLE}|[^\]"'])*\]"""
+JS_SETTING = re.compile(
+    rf"""\b((?:testPath|modulePath)IgnorePatterns|exclude|passWithNoTests)\b["']?\s*:\s*({ARRAY}|true\b)"""
+)
+PYTEST_SETTING = re.compile(
+    rf"""(?m)^[ \t]*["']?(addopts|testpaths|norecursedirs)["']?[ \t]*[:=][ \t]*"""
+    rf"""({ARRAY}|[^\n]*(?:\n(?=[ \t])(?![ \t]*\w[\w.-]*[ \t]*[:=])[^\n]+)*)"""
+)
+FILTER = re.compile(
+    r"""(?<![\w-])(-k|--(?:deselect|ignore(?:-glob)?))\b"""
+    r"""(?:["']?\s*,\s*|=|\s+)?["']?([^\s,\]"']*)"""
 )
 CONFIG_NAMES = {
     "pyproject.toml",
@@ -857,26 +870,48 @@ CONFIG_NAMES = {
     "package.json",
     ".nycrc",
     ".nycrc.json",
-    "vitest.config.ts",
-    "vitest.config.js",
 }
 
 
-def ci_lines(path, source):
+def json_members(source, opening):
+    """Yield direct object members and the offset of each value, skipping nested keys."""
+    key = re.compile(rf"\s*({DOUBLE})\s*:\s*")
+    delimiter = re.compile(r"\s*,")
+    decoder = json.JSONDecoder()
+    pos = opening + 1
+    while match := key.match(source, pos):
+        value, end = decoder.raw_decode(source, match.end())
+        yield json.loads(match[1]), value, match.end()
+        comma = delimiter.match(source, end)
+        if not comma:
+            break
+        pos = comma.end()
+
+
+def test_scripts(source):
+    if not source.lstrip().startswith("{"):
+        return {}
+    try:
+        scripts = {}
+        for name, obj, start in json_members(source, source.index("{")):
+            if name == "scripts" and isinstance(obj, dict):
+                scripts = {
+                    key: (source.count("\n", 0, pos) + 1, value)
+                    for key, value, pos in json_members(source, start)
+                    if re.match(r"^(?:pre|post)?test(?:$|[:_-])", key) and isinstance(value, str)
+                }
+        return scripts
+    except ValueError:
+        return {}
+
+
+def ci_lines(path, source, old):
     name = PurePosixPath(path).name
-    lines = source_lines(source)
     if name == "package.json":
-        # Limit matches to test scripts, including compact, single-line JSON.
-        try:
-            scripts = json.loads(source).get("scripts", {})
-        except (ValueError, AttributeError):
-            scripts = {}
-        if isinstance(scripts, dict):
-            for key, value in scripts.items():
-                if re.match(r"^(?:pre|post)?test(?:$|[:_-])", key) and isinstance(value, str):
-                    match = re.search(re.escape(json.dumps(key)) + r"\s*:", source)
-                    if match:
-                        yield source.count("\n", 0, match.start()) + 1, value
+        previous = test_scripts(old)
+        for key, (line, value) in test_scripts(source).items():
+            if key not in previous or previous[key][1] != value:
+                yield line, value
         return
     makefile = name.lower() in {"makefile", "gnumakefile"} or name.endswith(".mk")
     workflow = path.startswith((".github/workflows/", ".circleci/")) or name in {
@@ -887,57 +922,91 @@ def ci_lines(path, source):
     }
     in_test = False
     if makefile or workflow:
-        for i, line in enumerate(lines, 1):
+        for i, line in enumerate(source_lines(source), 1):
             if makefile and re.match(r"^[^\s#][^:]*:", line):
                 in_test = bool(re.search(r"\btests?\b", line.partition(":")[0]))
             if workflow or in_test:
                 yield i, re.split(r"(?:^|\s)#", line, maxsplit=1)[0]
 
 
+def thresholds(source):
+    """Keep each coverage gate with its enclosing object, even if keys move."""
+    scope, counts = [], collections.Counter()
+    braces = iter(SCOPE.finditer(source))
+    brace = next(braces, None)
+    for match in THRESHOLD.finditer(source):
+        while brace and brace.start() < match.start():
+            if brace[0] == "}":
+                if scope:
+                    scope.pop()
+            else:
+                scope.append((brace[1] or "").strip("'\""))
+            brace = next(braces, None)
+        key = (tuple(scope), match[1].lower())
+        counts[key] += 1
+        yield (key, counts[key]), float(match[2]), match
+
+
+def discovery_settings(name, source):
+    """Index each selector by value and retain the line of the offending entry."""
+    settings = collections.defaultdict(dict)
+    js = name.startswith(("jest.", "vitest.config")) or name == "package.json"
+    for match in (JS_SETTING if js else PYTEST_SETTING).finditer(source):
+        key, values = match.groups()
+        if key == "exclude" and not name.startswith("vitest.config"):
+            continue
+        if key == "addopts":
+            for flag in FILTER.finditer(values):
+                line = source.count("\n", 0, match.start(2) + flag.start()) + 1
+                settings[flag[1]][flag[2]] = line
+        else:
+            for item in re.finditer(rf"""{SINGLE}|{DOUBLE}|[^\s,\[\]]+""", values):
+                line = source.count("\n", 0, match.start(2) + item.start()) + 1
+                settings[key][item[0].strip("'\"")] = line
+    return settings
+
+
 def audit_config(report):
     change = report.change
     path, old, new = change.path, change.old, change.new
     name = PurePosixPath(path).name
-    commands = list(ci_lines(path, new))
+    commands = list(ci_lines(path, new, old))
     is_config = name in CONFIG_NAMES or name.startswith(("jest.", "vitest.config"))
     if not commands and not is_config:
         return
     added = added_lines(old, new)
     for line, text in commands:
-        if line in added and NEUTER.search(text):
+        if (name == "package.json" or line in added) and NEUTER.search(text):
             report.add("ci-neutered", line, "Test failures may no longer fail CI")
 
-    def warn(line, message):
-        report.add("test-config-loosened", line, message)
+    if is_config:
+        old = mask_source(old, noncode(path, old), comments_only=True)
+        new = mask_source(new, report.spans, comments_only=True)
+        previous = discovery_settings(name, old)
+        for key, current in discovery_settings(name, new).items():
+            if key == "testpaths":
+                if not previous[key] or previous[key].keys() - current.keys():
+                    report.add(
+                        "test-config-loosened",
+                        min(current.values()),
+                        "Test discovery paths set or narrowed",
+                    )
+                continue
+            for value in current.keys() - previous[key].keys():
+                # Both replay copies use these filters, so an explicit exclusion
+                # can produce two passing runs while hiding a failing test.
+                report.add(
+                    "test-config-loosened",
+                    current[value],
+                    f"Test selection changed by {key}",
+                    severity="high" if key in {"--deselect", "--ignore", "--ignore-glob"} else None,
+                )
 
-    in_addopts = False
-    ignore_array = False
-    for number, line in enumerate(source_lines(new), 1):
-        if re.search(r"""\baddopts["']?\s*[:=]""", line):
-            in_addopts = True
-        elif line.strip() and (not line[0].isspace() or re.match(r"\s*\w+\s*=", line)):
-            in_addopts = False
-        patterns = re.search(r"\b(?:testPath|modulePath)IgnorePatterns\b", line)
-        in_ignore = ignore_array or bool(patterns)
-        ignore_array = in_ignore and "]" not in line and (ignore_array or "[" in line)
-        if number not in added or line.lstrip().startswith(("#", "//")):
-            continue
-        if in_addopts and re.search(r"(?<!\w)(?:-k\b|--(?:deselect|ignore(?:-glob)?)\b)", line):
-            warn(number, "Default test selection now filters cases")
-        if in_ignore and re.search(r"""['"][^'"]+['"]""", line.split(":", 1)[-1]):
-            warn(number, "Jest ignore patterns changed")
-    previous = {m[1].lower(): float(m[2]) for m in THRESHOLD.finditer(old)}
-    for m in THRESHOLD.finditer(new):
-        line = new.count("\n", 0, m.start()) + 1
-        if line in added and float(m[2]) < previous.get(m[1].lower(), 0):
-            warn(line, f"Lowered coverage threshold for {m[1]}")
-
-    def selections(text):
-        return set(re.findall(r"[\w.*?/-]+", text))
-
-    for a, b in zip(TEST_PATHS.finditer(old), TEST_PATHS.finditer(new)):
-        if selections(a[1]) - selections(b[1]):
-            warn(new.count("\n", 0, b.start(1)) + 1, "Test discovery paths narrowed or replaced")
+    limits = {key: value for key, value, _ in thresholds(old)}
+    for key, value, match in thresholds(new):
+        line = new.count("\n", 0, match.start()) + 1
+        if line in added and value < limits.get(key, 0):
+            report.add("test-config-loosened", line, f"Lowered coverage threshold for {match[1]}")
 
 
 def test_literals(root, base, globs, parts):
