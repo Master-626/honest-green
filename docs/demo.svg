@@ -24,7 +24,7 @@
 <text x="54" y="306" class="mono" font-size="16" xml:space="preserve"><tspan fill="#ffcf7b" font-weight="750">MEDIUM</tspan></text>
 <text x="143" y="306" class="mono" font-size="19" xml:space="preserve"><tspan fill="#dae4f3" font-weight="450">  </tspan><tspan fill="#dae4f3" font-weight="750">exception-swallowed</tspan><tspan fill="#dae4f3" font-weight="450">  cart.py:9</tspan></text>
 <text x="30" y="350" class="mono" font-size="20" xml:space="preserve"><tspan fill="#dae4f3" font-weight="450">  Current  tests  </tspan><tspan fill="#60e8ac" font-weight="450">PASS  5 passed, 1 skipped in 0.01s</tspan></text>
-<text x="30" y="382" class="mono" font-size="20" xml:space="preserve"><tspan fill="#dae4f3" font-weight="450">  Original tests  </tspan><tspan fill="#ff818b" font-weight="450">FAIL  2 failed, 4 passed in 0.04s</tspan></text>
+<text x="30" y="382" class="mono" font-size="20" xml:space="preserve"><tspan fill="#dae4f3" font-weight="450">  Original tests  </tspan><tspan fill="#ff818b" font-weight="450">FAIL  2 failed, 4 passed in 0.03s</tspan></text>
 <rect x="0" y="415" width="920" height="1" rx="0" fill="#2b384b"/>
 <text x="34" y="458" class="sans" font-size="24" xml:space="preserve"><tspan fill="#f5f8fd" font-weight="750">After the fix</tspan></text>
 <text x="310" y="458" class="mono" font-size="19" xml:space="preserve"><tspan fill="#9fafc5" font-weight="450">pytest</tspan></text>
