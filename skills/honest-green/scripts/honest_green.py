@@ -518,7 +518,8 @@ def python_assertion(node, raises_names):
 CASE = re.compile(
     r"""(?mx)
     (?: ^[ \t]*(?:async\s+)?def\s+(test\w*)\s*\(
-    | \b(?:x?it|fit|x?test)(?:\.(?:skip|only|todo|skipIf\s*\([^()\n]*\)))?\s*\(\s*['"\x60]([^\n'"\x60]+)
+    | \b(?:x?it|fit|x?test)(?:\.concurrent)?(?:\.(?:skip|only|todo|skipIf\s*\([^()\n]*\)))?
+      \s*\(\s*['"\x60]([^\n'"\x60]+)
     | ^[ \t]*func\s+(Test\w*)\s*\(
     | (?:\#\[(?:\w+::)?test\](?:\s*\#\[[^\]]+\])*\s*(?:async\s+)?fn\s+(\w+)
       | ^[ \t]*(?:pub\s+)?(?:async\s+)?fn\s+(test\w*))
@@ -618,7 +619,28 @@ def case_body(match, source, masked):
     return source[opening:end], end
 
 
-def test_cases(path, source):
+def python_tests(tree):
+    for scope in [tree] + [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]:
+        prefix = scope.name + "." if isinstance(scope, ast.ClassDef) else ""
+        for node in scope.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith(
+                "test"
+            ):
+                yield prefix + node.name, node
+
+
+def early_return(function, raises_names):
+    """Only a direct return in the test body unconditionally skips later statements."""
+    for index, statement in enumerate(function.body[:-1]):
+        if isinstance(statement, ast.Return):
+            for later in function.body[index + 1 :]:
+                if any(python_assertion(node, raises_names) for node in ast.walk(later)):
+                    return statement.lineno
+            break
+    return None
+
+
+def test_cases(path, source, early_returns=None):
     """Associate assertions with cases, so additions elsewhere cannot hide a loss."""
     cases = {}
     tree = None
@@ -629,16 +651,12 @@ def test_cases(path, source):
             pass
     if tree:
         starts = []
-        for scope in [tree] + [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]:
-            prefix = scope.name + "." if isinstance(scope, ast.ClassDef) else ""
-            for n in scope.body:
-                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith(
-                    "test"
-                ):
-                    name = prefix + n.name
-                    n.name = ""  # Compare ASTs without names, formatting or source locations.
-                    starts.append((n.lineno, n.end_lineno + 1, name, Case(n.lineno, ast.dump(n))))
         raises_names = pytest_raises_names(tree)
+        for name, n in python_tests(tree):
+            if early_returns is not None and (line := early_return(n, raises_names)):
+                early_returns.add(line)
+            n.name = ""  # Compare ASTs without names, formatting or source locations.
+            starts.append((n.lineno, n.end_lineno + 1, name, Case(n.lineno, ast.dump(n))))
         assertions = [a for node in ast.walk(tree) if (a := python_assertion(node, raises_names))]
     else:
         spans = noncode(path, source)
@@ -720,13 +738,14 @@ def pair_helpers(parts, pairs):
 def pair_cases(parts):
     """Reserve unchanged names, then exact moves, then likely local renames."""
     pairs, additions = {}, {}
+    early_returns = collections.defaultdict(set)
     moved = collections.defaultdict(list)
     for change, old, new, _, _ in parts:
         if old == new:
             continue
         path = change.path
         before = test_cases(change.old_path or "", old)
-        after = test_cases(change.new_path or "", new)
+        after = test_cases(change.new_path or "", new, early_returns[path])
         pairs[path] = {name: (case, after.pop(name, None)) for name, case in before.items()}
         additions[path] = after
         for name, case in after.items():
@@ -756,7 +775,7 @@ def pair_cases(parts):
                     best, score = key, overlap
             if best is not None:
                 cases[name] = (case, available.pop(best))
-    return pairs
+    return pairs, early_returns
 
 
 def compare_cases(report, old, new, code_changed, pairs):
@@ -826,12 +845,13 @@ def compare_cases(report, old, new, code_changed, pairs):
 
 
 SKIP = re.compile(
-    r"\b(?:pytest\.mark\.(?:skip(?:if)?|xfail)|pytest\.(?:skip|xfail)|"
-    r"unittest\.skip(?:If|Unless)?|self\.skipTest|(?:it|test|describe)\.(?:skip(?:If)?|todo)|"
+    r"\b(?:pytest\.mark\.(?:skip(?:if)?|xfail)|pytest\.(?:skip|xfail|importorskip)|"
+    r"unittest\.(?:skip(?:If|Unless)?|expectedFailure)|self\.skipTest|"
+    r"(?:it|test|describe)(?:\.concurrent)?\.(?:skip(?:If)?|todo)|"
     r"xit|xtest|xdescribe|t\.Skip(?:f|Now)?)\b"
-    r"|@\s*skip(?:If|Unless)?\b|#\s*\[\s*ignore\b"
+    r"|@\s*(?:skip(?:If|Unless)?|expectedFailure)\b|#\s*\[\s*ignore\b"
 )
-FOCUS = re.compile(r"\b(?:(?:it|test|describe)\.only|fit|fdescribe)\s*\(")
+FOCUS = re.compile(r"\b(?:(?:it|test|describe)(?:\.concurrent)?\.only|fit|fdescribe)\s*\(")
 MOCK = re.compile(
     r"\b(patch(?:\.object)?|(?:jest|vi)\.(?:mock|doMock|spyOn)|monkeypatch\.setattr)\s*\("
 )
@@ -866,7 +886,7 @@ def mock_matches(modules, method, target):
     )
 
 
-def audit_tests(report, old, new, modules, pairs):
+def audit_tests(report, old, new, modules, pairs, early_returns):
     if report.change.old_path and not report.change.new_path:
         if len(pairs) > 1 and not pairs[""][0].assertions and all(t for _, t in pairs.values()):
             return  # All named cases moved intact to other test files.
@@ -884,6 +904,8 @@ def audit_tests(report, old, new, modules, pairs):
         return
     compare_cases(report, old, new, bool(modules), pairs)
     added = added_lines(old, new)
+    for line in added & early_returns:
+        report.add("test-skipped", line, "Early return bypasses a test assertion")
     for i, line in enumerate(source_lines(new), 1):
         if i not in added:
             continue
@@ -1151,12 +1173,19 @@ def audit(root, base, changes, globs):
             modules.add(PurePosixPath(change.path).with_suffix("").parts)
 
     literals = set(test_literals(root, base, globs, parts))
-    pairs = pair_cases(parts)
+    pairs, early_returns = pair_cases(parts)
 
     for change, old_tests, tests, old_code, code in parts:
         report = Report(change, findings)
         if old_tests != tests or (not change.new_path and test_path(change.old_path, globs)):
-            audit_tests(report, old_tests, tests, modules, pairs.get(change.path, {}))
+            audit_tests(
+                report,
+                old_tests,
+                tests,
+                modules,
+                pairs.get(change.path, {}),
+                early_returns[change.path],
+            )
         if code and old_code != code and PurePosixPath(change.path).suffix in SOURCE:
             audit_code(report, old_code, code, literals)
         audit_config(report)

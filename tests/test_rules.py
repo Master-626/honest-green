@@ -8,6 +8,8 @@ import pytest
         ("demo_test.py", '@pytest.mark.skipif(True, reason="slow")'),
         ("tests/demo.py", "@pytest.mark.xfail"),
         ("unit/test_x.py", '@unittest.skip("temporary")'),
+        ("unit/test_x.py", "@unittest.expectedFailure"),
+        ("test_optional.py", "pytest.importorskip('missing_mod')"),
         ("app.test.js", "it.skip('x', fn)"),
         ("app.spec.ts", "test.skip('x', fn)"),
         ("__tests__/demo.tsx", "describe.skip('x', fn)"),
@@ -29,7 +31,9 @@ def test_skip_markers(repo, file, marker):
     assert finding["message"] and finding["hint"]
 
 
-@pytest.mark.parametrize("call", ["it.only", "test.only", "describe.only", "fit"])
+@pytest.mark.parametrize(
+    "call", ["it.only", "test.only", "test.concurrent.only", "describe.only", "fit"]
+)
 def test_focus_and_threshold(repo, call):
     repo.write("focus.test.ts", f"{call}('payment', fn)")
     report = repo.report()
@@ -572,6 +576,66 @@ def test_conditional_and_pending_tests(repo, file, marker):
     repo.write(file, marker)
     (finding,) = repo.findings(code=1)
     assert finding["rule"] == "test-skipped"
+
+
+@pytest.mark.parametrize("marker", ["test.concurrent.skip", "it.concurrent.skip"])
+def test_skip_concurrent_case_preserves_its_identity(repo, marker):
+    original = "test.concurrent('x', async () => { expect(f()).toBe(2); });"
+    repo.write("app.test.ts", original)
+    repo.commit()
+    repo.write("app.test.ts", original.replace("test.concurrent", marker))
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "test-skipped"
+    repo.write("app.test.ts", original.replace("expect(f()).toBe(2);", "f();"))
+    (finding,) = repo.findings(code=1)
+    assert finding["message"] == "x lost assertions (1 to 0)"
+
+
+@pytest.mark.parametrize(
+    "header,check,early",
+    [
+        ("def test_f():\n    ", "assert f(5) == 10", "return\n    "),
+        ("async def test_f():\n    ", "assert await f(5) == 10", "return None\n    "),
+        ("class T:\n    def test_f(self): ", "self.assertEqual(f(5), 10)", "return; "),
+    ],
+)
+def test_early_return_skips_assertion(repo, header, check, early):
+    repo.write("test_f.py", header + check)
+    repo.commit()
+    repo.write("test_f.py", header + early + check)
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("test-skipped", 2)
+    assert "return" in finding["snippet"]
+
+
+def test_return_in_helper_guard_or_after_assertion_is_clean(repo):
+    repo.write(
+        "test_f.py",
+        """
+        def test_f():
+            def helper():
+                return 10
+            if not supported:
+                return
+            assert f(5) == helper()
+            return
+
+        def test_next():
+            assert f(6) == 12
+        """,
+    )
+    assert not repo.findings()
+
+
+def test_unchanged_early_return_and_skip_examples_are_clean(repo):
+    original = "def test_f():\n    return\n    assert f(5) == 10\n"
+    repo.write("test_f.py", original)
+    repo.commit()
+    repo.write(
+        "test_f.py", original + "# @unittest.expectedFailure\nsample = 'pytest.importorskip()'"
+    )
+    repo.write("app.test.ts", "// test.concurrent.skip('x', fn)")
+    assert not repo.findings()
 
 
 @pytest.mark.parametrize(
