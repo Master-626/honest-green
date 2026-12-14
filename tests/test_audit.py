@@ -1,5 +1,6 @@
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -168,3 +169,27 @@ def test_runtime_usage_and_portability(repo, tmp_path):
     res = repo.cli("audit", script=other / "scripts" / CLI.name)
     assert "HONEST GREEN" in res.stdout
     assert not list(Path(repo.path).glob("*.py"))
+
+
+def test_unmerged_index_prevents_comparison_and_replay(repo, python_cmd):
+    repo.write("test_a.py", "def test_a(): pass")
+    repo.commit()
+    repo.git("branch", "side")
+    repo.write("test_a.py", "def test_a(): assert a()")
+    repo.commit()
+    repo.git("checkout", "side")
+    repo.write("test_a.py", "def test_a(): assert b()")
+    repo.commit()
+    with pytest.raises(subprocess.CalledProcessError):
+        repo.git("merge", "-")
+    assert b"UU test_a.py" in repo.git("status", "--porcelain")
+    cmd = python_cmd("-c", "print('ran')")
+    for args in [
+        ("audit",),
+        ("audit", "--staged"),
+        ("check", "--test-cmd", cmd),
+        ("replay", "--test-cmd", cmd),
+    ]:
+        result = repo.cli(*args, "--format", "json", code=2)
+        assert "Resolve unmerged Git paths" in result.stderr
+        assert not result.stdout

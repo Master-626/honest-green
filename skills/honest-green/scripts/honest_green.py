@@ -145,6 +145,9 @@ def pair_moves(changes):
 
 
 def changes_since(root, base, staged, filters):
+    # A working-tree diff against a commit can report unmerged files as modified.
+    if git(root, "ls-files", "--unmerged", "-z"):
+        raise Error("Resolve unmerged Git paths before comparing tests.")
     pairs = []
     if base:
         args = [
@@ -159,8 +162,6 @@ def changes_since(root, base, staged, filters):
             args.append("--cached")
         entries = iter(paths(root, *args, base))
         for status in entries:
-            if status == "U":
-                raise Error("Resolve unmerged Git paths before comparing tests.")
             name = next(entries)
             dest = next(entries) if status.startswith("R") else name
             pairs.append((None if status == "A" else name, None if status == "D" else dest))
@@ -816,10 +817,17 @@ def restored_modes(root, base, restored):
 
 
 def snapshot(root, dest, names, omit=(), replacements=None, modes=None):
+    root, dest = root.resolve(), dest.resolve()
     replacements = replacements or {}
+    # A restored file may replace a whole subtree, or need a directory where
+    # the current checkout has a file or link. Never copy those conflicts.
+    restored = {Path(name) for name in replacements}
+    directories = {parent for path in restored for parent in path.parents}
     links = []
-    for name in names:
+    for name in dict.fromkeys(names):
         if name in omit or name in replacements:
+            continue
+        if restored and (Path(name) in directories or restored.intersection(Path(name).parents)):
             continue
         src = local_file(root, name)
         if not src:
@@ -848,6 +856,10 @@ def snapshot(root, dest, names, omit=(), replacements=None, modes=None):
             target.chmod(target.stat().st_mode | 0o111)
     for target, link, is_dir in links:
         target.symlink_to(link, target_is_directory=is_dir)
+    # Restoring links may have changed the resolution of other relative links.
+    for target, _, _ in links:
+        if not target.resolve().is_relative_to(dest):
+            raise Error(f"Replay cannot safely copy external link {target.relative_to(dest)}")
 
 
 def original_tests(changes, globs):

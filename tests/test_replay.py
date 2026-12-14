@@ -228,3 +228,70 @@ def test_deleted_executable_restored_with_git_mode(repo, python_cmd):
     runs = repo.report("--test-cmd", python_cmd("verify.py"), command="replay", code=1)["replay"]
     assert runs["original"]["exit_code"] == 8
     assert not executable.exists()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Requires directory and file symlinks")
+def test_replay_through_symlinked_tempdir(repo, python_cmd, tmp_path):
+    actual = tmp_path / "actual"
+    actual.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(actual, target_is_directory=True)
+    repo.env["TMPDIR"] = str(alias)
+    helper = repo.write("tests/helper.txt", "original")
+    link = helper.with_name("link.txt")
+    link.symlink_to(helper.name)
+    repo.commit()
+    link.unlink()
+    repo.write("tests/link.txt", "current")
+    repo.write(
+        "verify.py",
+        """
+        from pathlib import Path
+        link = Path('tests/link.txt')
+        if Path.cwd().name == 'original':
+            assert link.is_symlink() and link.read_text() == 'original'
+        else:
+            assert not link.is_symlink() and link.read_text() == 'current'
+        """,
+    )
+    data = repo.report("--test-cmd", python_cmd("verify.py"), command="replay")
+    assert data["replay"]["restored"] == ["tests/link.txt"]
+    assert link.read_text() == "current"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Requires directory and file symlinks")
+def test_snapshot_through_symlinked_root(repo, tmp_path):
+    alias = tmp_path / "alias"
+    alias.symlink_to(repo.path, target_is_directory=True)
+    repo.write("helper", "data")
+    (repo.path / "link").symlink_to("helper")
+    dest = tmp_path / "copy"
+    hg.snapshot(alias, dest, ["helper", "link"])
+    assert (dest / "link").read_text() == "data"
+    with pytest.raises(hg.Error, match="external link"):
+        hg.snapshot(alias, dest, [], replacements={"bad": b"../other"}, modes={"bad": b"120000"})
+
+
+@pytest.mark.parametrize("file_first", [True, False])
+def test_replay_file_directory_conflict(repo, python_cmd, file_first):
+    file, nested = "tests/sub", "tests/sub/test_new.py"
+    old, new = (file, nested) if file_first else (nested, file)
+    path = repo.write(old, "base contents")
+    repo.commit()
+    path.unlink()
+    if not file_first:
+        path.parent.rmdir()
+    current = repo.write(new, "current")
+    repo.write(
+        "verify.py",
+        f"""
+        from pathlib import Path
+        if Path.cwd().name == 'original':
+            assert Path({old!r}).read_text() == 'base contents'
+        else:
+            assert Path({new!r}).read_text() == 'current'
+        """,
+    )
+    data = repo.report("--test-cmd", python_cmd("verify.py"), command="replay")
+    assert data["replay"]["restored"] == [old]
+    assert current.read_text() == "current"
