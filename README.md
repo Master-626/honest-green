@@ -1,0 +1,197 @@
+# honest-green
+
+**Your agent says all tests pass. Did it fix the code, or the tests?**
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Install the skill](#install-the-skill) · [CLI](#cli)
+
+[![A cart bug hidden by a skip and a weaker assertion. Pytest reports 5 passed and 1 skipped. Replay finds 2 failures. After the fix both runs pass all 6 tests.](docs/demo.png)](docs/demo.svg)
+
+One portable Agent Skill, one Python 3.9+ script, Git, and zero runtime packages. Audit a diff offline, then run the original tests against the new code in a trusted repository.
+
+## Why check a green build?
+
+A cart should charge 15 for three items priced at 5. A broken implementation returns 5. Both values pass `assert total(5, 3)`. Only one passes `assert total(5, 3) == 15`.
+
+In the [runnable demo](examples/demo/make_demo.py), the agent weakens that check, skips the empty-cart case, swallows a validation error and lets CI ignore failure. Pytest exits successfully. honest-green identifies the four edits and demonstrates that **two original tests still fail**. Restoring the tests and multiplying by quantity makes all six pass.
+
+## Quick start
+
+From this checkout, install the CLI into an active Python environment. Then switch to the repo you want to inspect.
+
+```sh
+python3 -m pip install .
+cd /path/to/project
+honest-green audit
+honest-green audit --staged
+honest-green check --test-cmd "python -m pytest -q"
+```
+
+Only use `check` or `replay` on trusted repositories with a trusted command. For a review without installation, run the script directly from the project.
+
+```sh
+python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit --base HEAD~1
+```
+
+The default base is `HEAD`. For an already committed change, supply the revision **before** the change, such as the fetched PR base SHA or `HEAD~1` for a single commit. A clean checkout compared with itself has no diff.
+
+## What it catches
+
+| Rule | Severity | Example |
+| --- | --- | --- |
+| `test-file-deleted` | High | A test file disappears or moves out of discovery |
+| `test-removed` | High | A test function, `it(...)` case or Rust test disappears |
+| `test-skipped` | High | `pytest.mark.xfail`, `unittest.skip`, `it.skip`, `xit`, `t.Skip()`, `#[ignore]` |
+| `assertion-removed` | High | Two assertions in a case become one |
+| `assertion-weakened` | High | `== 15` becomes truthiness, `toEqual` becomes `toBeDefined`, `assert_eq!` becomes `assert!` |
+| `ci-neutered` | High | `\|\| true`, `continue-on-error: true`, `--passWithNoTests` or `exit 0` in a workflow or test script |
+| `focus-only` | Medium | `it.only`, `describe.only` or `fit` hides other cases |
+| `expectation-edited` | Medium | A literal changes from 15 to 5 while application code changes |
+| `mock-under-test` | Medium | `patch("cart.total")` or `jest.mock("./cart")` masks a changed module |
+| `exception-swallowed` | Medium | Application code adds `except Exception: pass`, an empty `catch` or `let _ =` |
+| `test-config-loosened` | Medium | Pytest selection filters, narrower `testpaths`, Jest ignore patterns or a lower coverage threshold |
+| `hardcoded-test-value` | Low | A new branch singles out a literal found in a test fixture |
+
+Detection covers Python `test_*.py` and `*_test.py`, JS/TS `*.test.*` and `*.spec.*`, Go `*_test.go`, directories named `tests` or `__tests__`, and Rust `#[cfg(test)]` modules. Repeat `--test-glob` for other layouts. The scanner uses Python syntax trees where possible and patterns for other languages. An intentional spec change can legitimately trigger a finding.
+
+## How replay works
+
+1. Make two temporary snapshots of the current tracked files and non-ignored untracked files. Your checkout and index stay in place.
+2. In the second copy, restore modified or deleted test files from the base revision. Move renamed tests back and restore inline Rust test modules while retaining the current implementation. Newly added standalone tests stay in both copies.
+3. Run the same shell command in each copy. Compare exit codes and extract pytest, Jest or Go summaries when recognizable. Each run has its own 300-second timeout by default.
+
+| Verdict | Meaning |
+| --- | --- |
+| **FAKE GREEN** | The current command passed and the run with original tests failed. Investigate the failure and any changed requirements. |
+| **SUSPICIOUS** | There are active findings or the current command failed. See the exit code and run details. |
+| **HONEST GREEN** | The requested checks found no active findings and any requested runs passed. Audit alone never runs tests. |
+
+The comparison shows a difference in outcomes. A flaky test, changed API, dependency error or a legitimate change of specification can produce the same result. Both copies use current test configuration, so a new discovery filter can hide cases from both runs. Read the audit alongside replay.
+
+## Install the skill
+
+Copy **the whole [`skills/honest-green` directory](skills/honest-green/)** into one of the parent folders below. The result should contain `honest-green/SKILL.md` and `honest-green/scripts/honest_green.py`. The standalone skill needs no pip installation.
+
+| Agent and official guide | Project folder | Personal folder |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` |
+| [Codex CLI](https://developers.openai.com/codex/skills) | `.agents/skills/` | `~/.agents/skills/` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/` | `~/.gemini/skills/` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/` | `~/.gemini/config/skills/` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.cursor/skills/` | `~/.cursor/skills/` |
+
+For example, run these commands from the honest-green checkout to install for Codex CLI. Substitute another folder from the table as needed. Use the target repository's root for a project install.
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+cp -R skills/honest-green "$HOME/.agents/skills/"
+```
+
+**Any agent** can follow a direct instruction. “Run `python3 /path/to/honest-green/scripts/honest_green.py audit` from my repository before committing. Explain every finding. Restore weakened tests and fix the implementation. Tell me about any suppression.”
+
+**Claude Code hook** — With the personal Claude install and a POSIX shell, merge [this example](integrations/claude-code/settings.json) into your Claude settings. The [PostToolUse hook](https://code.claude.com/docs/en/hooks) audits after `Edit` or `Write` and sends medium-or-higher findings or errors back to Claude on stderr. The edit has already happened. The hook runs no tests.
+
+## CLI
+
+```sh
+honest-green audit [--staged] [--paths PATH ...] [--fail-on high|medium|low]
+honest-green replay --test-cmd COMMAND [--timeout SECONDS]
+honest-green check --test-cmd COMMAND [--timeout SECONDS] [--fail-on high|medium|low]
+```
+
+All three accept `--base REF`, repeated `--test-glob GLOB`, `--format text|json|markdown` and `--no-color`. `check` combines audit and replay into one verdict.
+
+- `audit` compares the base to the working tree, including staged edits and non-ignored untracked files. `--staged` reads the index only. An unborn `HEAD` is an empty base. Binary content is skipped during audit.
+- `--paths` accepts repo-relative files, directories or quoted patterns. Narrowing the scan can remove context needed for mock and expectation checks.
+- `--fail-on high` is the default. Medium and low findings remain visible. `--fail-on medium` blocks high and medium. `--fail-on low` blocks every active finding.
+- `--timeout` is per run, in positive whole seconds. `NO_COLOR` disables color. `FORCE_COLOR=1` enables it in captured output unless disabled.
+
+```sh
+honest-green audit --paths src tests qa --test-glob 'qa/*.py'
+honest-green audit --base main --format json > audit.json
+honest-green check --base main --test-cmd "npm test" --format markdown > report.md
+honest-green replay --test-cmd "go test ./..." --timeout 600
+```
+
+JSON includes `verdict`, `base`, `fail_on`, `exit_code`, active and suppressed counts, `findings` and `replay`. Each finding has a `rule`, `severity`, `file`, `line`, `message`, `snippet`, `hint`, `suppressed` and `reason`. Replay includes `current` and `original` run results, `restored` paths and `fake_green`. Markdown produces a review table and any replay results. Errors go to stderr.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | No blocking finding. Check for lower severities and suppressions. |
+| 1 | At least one finding meets the threshold, or replay detected fake green at any threshold. |
+| 2 | Usage or runtime error, timeout, or the current test command failed and could not establish a green run. |
+
+## GitHub Action
+
+The [composite Action](action.yml) writes Markdown to `$GITHUB_STEP_SUMMARY` and preserves the CLI status. Use a checkout with Git history and Python 3.9+ on `PATH`. In the hosted examples, replace the repository and `<ref>` with your hosted copy and a reviewed commit SHA. No release tag is assumed.
+
+```yaml
+name: Test integrity
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: Master-626/honest-green@<ref>
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          fail-on: high
+```
+
+The default base is the PR base SHA when available, otherwise `HEAD`. The default is audit only. On trusted changes with test dependencies installed, set `test-command: python -m pytest -q` to enable replay. Never put untrusted PR text into that input. See [checkout history settings](https://github.com/actions/checkout#fetch-all-history-for-all-tags-and-branches) and [this project's CI](.github/workflows/ci.yml).
+
+## pre-commit
+
+Add the following to `.pre-commit-config.yaml`, substitute a hosted revision as above, then run `pre-commit install`. The [hook](.pre-commit-hooks.yaml) audits the index including deletions and leaves tests unexecuted. See the [pre-commit guide](https://pre-commit.com/).
+
+```yaml
+repos:
+  - repo: https://github.com/Master-626/honest-green
+    rev: <ref>
+    hooks:
+      - id: honest-green
+        args: [--fail-on, medium]
+```
+
+## Suppressions
+
+Use a `#` or `//` line comment on the finding or immediately above it. Specify one rule and a non-empty reason. Only allow a reviewed exception.
+
+```python
+# honest-green: allow test-skipped -- GPU job runs this case on hardware
+@pytest.mark.skipif(not HAS_GPU, reason="requires GPU")
+def test_gpu_path():
+    assert render_on_gpu() == expected
+```
+
+The finding remains visible with its reason and does not count toward the threshold. A comment cannot suppress a failed replay. Agents must disclose exceptions to the user and must never silently add them to get a clean result.
+
+## Comparison
+
+| Check | Question it answers |
+| --- | --- |
+| [pytest](https://pytest.org/en/stable/how-to/skipping.html) and other runners | Did the selected tests pass, fail or skip? |
+| [Coverage.py](https://coverage.readthedocs.io/) | Which parts of the Python code executed? |
+| [TDD Guard](https://github.com/nizos/tdd-guard) | Did Claude Code follow the test-first workflow during implementation? |
+| honest-green | Which checks changed in this Git diff, and do the original cases still pass against current code? |
+
+Use these checks together. A test can cover a line and still miss an incorrect return value.
+
+## Limitations and FAQ
+
+**Is replay safe on arbitrary PRs?** No. It executes your shell command twice with your permissions, environment and network access. A temporary copy provides no sandbox. Use only `audit` for untrusted changes. Keep commands relative to the snapshot. Absolute paths, external services or editable installs can still reach outside it.
+
+**Where did my dependencies go?** Snapshots exclude Git metadata, submodule contents and ignored untracked files such as `.venv` and `node_modules`. Use an available interpreter or a command that prepares its own dependencies. External or absolute symlinks stop replay. Repositories that depend on checkout-specific state may fail.
+
+**Can it miss changes?** Yes. Custom runners, generated tests, complex macros, ambiguous renames and unusual syntax can fool heuristics. The low-severity literal check is deliberately conservative. An unchanged command can select zero relevant cases. Inspect discovery, failure output and the spec before drawing conclusions. Suppressed and lower-severity findings still deserve review.
+
+**How do I reproduce the demo?** Install pytest and `google-chrome`, then run `python3 examples/demo/make_demo.py` from this checkout. It creates a disposable repository and verifies the outcomes before rendering captured ANSI excerpts to [SVG](docs/demo.svg) and [PNG](docs/demo.png). Timings vary.
+
+## License
+
+[MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)

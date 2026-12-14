@@ -1,0 +1,197 @@
+# honest-green
+
+**智能体说测试全过了。它修的是代码，还是测试？**
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [快速上手](#快速上手) · [安装技能](#安装技能) · [命令行](#命令行)
+
+[![购物车的缺陷被跳过的测试和放宽的断言掩盖。pytest 显示 5 个通过、1 个跳过，回放原测试则有 2 个失败。修复后两次运行均为 6 个通过。](docs/demo.png)](docs/demo.svg)
+
+一个可跨智能体使用的 Agent Skill，一个 Python 3.9+ 脚本，加上 Git。运行时无需安装第三方包。先离线审查代码差异，再在可信仓库中用原来的测试验证新代码。
+
+## 测试已经通过，为什么还要检查？
+
+单价 5 元的商品买 3 件，购物车应该收 15 元。有缺陷的实现只返回 5。两个结果都能通过 `assert total(5, 3)`，但只有正确结果能通过 `assert total(5, 3) == 15`。
+
+在[可运行的演示](examples/demo/make_demo.py)中，智能体放宽这条断言，跳过空购物车用例，吞掉校验异常，还让 CI 忽略失败。pytest 成功退出。honest-green 能定位这四处改动，并通过回放发现**原来的测试仍有两个失败**。恢复测试并把单价乘以数量后，六个用例全部通过。
+
+## 快速上手
+
+在本项目的检出目录中，将命令行工具安装到已激活的 Python 环境，再切换到要检查的仓库。
+
+```sh
+python3 -m pip install .
+cd /path/to/project
+honest-green audit
+honest-green audit --staged
+honest-green check --test-cmd "python -m pytest -q"
+```
+
+仅在仓库和测试命令都可信时使用 `check` 或 `replay`。也可以免安装，直接在目标项目中运行脚本。
+
+```sh
+python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit --base HEAD~1
+```
+
+默认基准是 `HEAD`。审查已经提交的改动时，请指定**改动之前**的版本，例如已拉取的 PR 基准提交 SHA。只审查最近一次提交时可用 `HEAD~1`。干净的工作区与自身比较不会产生差异。
+
+## 能发现什么
+
+| 规则 | 严重程度 | 示例 |
+| --- | --- | --- |
+| `test-file-deleted` | 高 | 测试文件被删除，或被移出测试发现范围 |
+| `test-removed` | 高 | 测试函数、`it(...)` 用例或 Rust 测试消失 |
+| `test-skipped` | 高 | `pytest.mark.xfail`、`unittest.skip`、`it.skip`、`xit`、`t.Skip()`、`#[ignore]` |
+| `assertion-removed` | 高 | 一个用例里的两条断言只剩一条 |
+| `assertion-weakened` | 高 | `== 15` 改成只判断真值，`toEqual` 改成 `toBeDefined`，`assert_eq!` 改成 `assert!` |
+| `ci-neutered` | 高 | 工作流或测试脚本增加 `\|\| true`、`continue-on-error: true`、`--passWithNoTests` 或 `exit 0` |
+| `focus-only` | 中 | `it.only`、`describe.only` 或 `fit` 让其他用例不再执行 |
+| `expectation-edited` | 中 | 修改业务代码的同时，把期望值从 15 改成 5 |
+| `mock-under-test` | 中 | `patch("cart.total")` 或 `jest.mock("./cart")` 替换了本次修改的模块 |
+| `exception-swallowed` | 中 | 业务代码增加 `except Exception: pass`、空 `catch` 或 `let _ =` |
+| `test-config-loosened` | 中 | pytest 增加筛选条件、缩小 `testpaths`、Jest 增加忽略模式或降低覆盖率门槛 |
+| `hardcoded-test-value` | 低 | 新增分支专门处理测试数据中的某个字面量 |
+
+内置识别范围包括 Python 的 `test_*.py` 和 `*_test.py`、JS/TS 的 `*.test.*` 和 `*.spec.*`、Go 的 `*_test.go`、名为 `tests` 或 `__tests__` 的目录，以及 Rust 的 `#[cfg(test)]` 模块。其他目录结构可以多次传入 `--test-glob`。扫描器尽量使用 Python 语法树，其他语言使用模式匹配。合理的需求变更也可能触发规则。
+
+## 回放如何工作
+
+1. 为当前已跟踪文件和未被忽略的未跟踪文件创建两份临时快照。原工作区和暂存区保持原样。
+2. 在第二份副本中，从基准版本恢复修改或删除过的测试文件，把重命名的测试移回原路径。对于 Rust 内联测试模块，只恢复测试部分，保留当前实现。新增的独立测试文件在两份副本中都会保留。
+3. 在两份副本中执行相同的 shell 命令。比较退出码，并在能够识别时提取 pytest、Jest 或 Go 的摘要。每次运行默认分别限时 300 秒。
+
+| 结论 | 含义 |
+| --- | --- |
+| **FAKE GREEN** | 现有测试命令通过，换回原测试后失败。请调查失败原因及需求变化。 |
+| **SUSPICIOUS** | 存在未豁免的发现，或当前测试命令失败。请查看退出码和运行详情。 |
+| **HONEST GREEN** | 本次检查没有未豁免的发现，且要求执行的测试均已通过。单独运行审查不会执行测试。 |
+
+回放能证明两次运行结果有差异。测试不稳定、API 变化、依赖错误或合理的规格调整都可能导致同样的结果。两份副本都使用当前测试配置，新增的筛选条件可能让两次运行都漏掉用例。请结合静态审查结果解读回放。
+
+## 安装技能
+
+把**整个 [`skills/honest-green` 目录](skills/honest-green/)** 复制到下表中的一个父目录。安装后应包含 `honest-green/SKILL.md` 和 `honest-green/scripts/honest_green.py`。单独使用技能无需运行 pip。
+
+| 智能体及官方指南 | 项目目录 | 个人目录 |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` |
+| [Codex CLI](https://developers.openai.com/codex/skills) | `.agents/skills/` | `~/.agents/skills/` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/` | `~/.gemini/skills/` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/` | `~/.gemini/config/skills/` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.cursor/skills/` | `~/.cursor/skills/` |
+
+例如，在 honest-green 检出目录中运行以下命令，即可为 Codex CLI 安装个人技能。其他智能体请替换为表中对应目录。项目级安装请以目标仓库的根目录为起点。
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+cp -R skills/honest-green "$HOME/.agents/skills/"
+```
+
+**任何智能体**都可以直接接受这样的指令。“提交前在我的仓库运行 `python3 /path/to/honest-green/scripts/honest_green.py audit`。逐条解释发现的问题，恢复被放宽的测试，修复实际实现。如有任何豁免，请告诉我。”
+
+**Claude Code 钩子** — 使用个人目录安装并具备 POSIX shell 时，将[示例配置](integrations/claude-code/settings.json)合并到 Claude 设置中。[PostToolUse 钩子](https://code.claude.com/docs/en/hooks)在 `Edit` 或 `Write` 完成后运行审查，把中、高严重程度的发现或错误通过标准错误流反馈给 Claude。此时编辑已经生效。钩子不会执行测试。
+
+## 命令行
+
+```sh
+honest-green audit [--staged] [--paths PATH ...] [--fail-on high|medium|low]
+honest-green replay --test-cmd COMMAND [--timeout SECONDS]
+honest-green check --test-cmd COMMAND [--timeout SECONDS] [--fail-on high|medium|low]
+```
+
+三个子命令都支持 `--base REF`、可重复使用的 `--test-glob GLOB`、`--format text|json|markdown` 以及 `--no-color`。`check` 将审查和回放合并成一个结论。
+
+- `audit` 比较基准版本和当前工作区，包含已暂存的修改及未被忽略的未跟踪文件。`--staged` 只读取暂存区。还没有首次提交时，`HEAD` 代表空基准。静态审查会跳过二进制内容。
+- `--paths` 接受相对于仓库根目录的文件、目录或带引号的匹配模式。缩小范围可能丢失检测模拟对象和期望值变化所需的上下文。
+- 默认 `--fail-on high`。中、低严重程度的发现仍会显示。`--fail-on medium` 会阻止中、高严重程度的问题通过，`--fail-on low` 会阻止任何未豁免的问题通过。
+- `--timeout` 按每次运行单独计时，单位为正整数秒。`NO_COLOR` 禁用颜色。未禁用时，`FORCE_COLOR=1` 可让捕获的输出保留颜色。
+
+```sh
+honest-green audit --paths src tests qa --test-glob 'qa/*.py'
+honest-green audit --base main --format json > audit.json
+honest-green check --base main --test-cmd "npm test" --format markdown > report.md
+honest-green replay --test-cmd "go test ./..." --timeout 600
+```
+
+JSON 包含 `verdict`、`base`、`fail_on`、`exit_code`、未豁免及已豁免的数量、`findings` 和 `replay`。每条发现都有 `rule`、`severity`、`file`、`line`、`message`、`snippet`、`hint`、`suppressed` 和 `reason`。回放结果包含 `current` 和 `original` 两次运行的详情、`restored` 路径和 `fake_green`。Markdown 输出审查表及回放结果。错误写入标准错误流。
+
+| 退出码 | 含义 |
+| --- | --- |
+| 0 | 没有触及阻断阈值的问题。仍需留意较低级别的发现和豁免。 |
+| 1 | 至少一条发现达到阈值，或回放检测到假通过。后者不受阈值影响。 |
+| 2 | 用法或运行错误、超时，或当前测试命令失败，无法确认本次测试通过。 |
+
+## GitHub Action
+
+[组合式 Action](action.yml) 把 Markdown 写入 `$GITHUB_STEP_SUMMARY`，保留命令行工具的退出码。请检出 Git 历史，并确保 `PATH` 中有 Python 3.9+。在托管示例中，把仓库地址和 `<ref>` 替换为你所用的托管副本和已审查的提交 SHA。示例不假定任何发布标签已经存在。
+
+```yaml
+name: Test integrity
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: Master-626/honest-green@<ref>
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          fail-on: high
+```
+
+默认使用 PR 的基准提交 SHA，无法获取时使用 `HEAD`。默认只做静态审查。对于可信改动，安装测试依赖后可以设置 `test-command: python -m pytest -q` 启用回放。切勿把不可信的 PR 文本传入该参数。参见[检出历史设置](https://github.com/actions/checkout#fetch-all-history-for-all-tags-and-branches)和[本项目的 CI](.github/workflows/ci.yml)。
+
+## pre-commit
+
+把以下内容加入 `.pre-commit-config.yaml`，按上文替换托管仓库和版本，然后运行 `pre-commit install`。[此钩子](.pre-commit-hooks.yaml)会审查暂存区，包括删除的文件，不执行测试。详见 [pre-commit 指南](https://pre-commit.com/)。
+
+```yaml
+repos:
+  - repo: https://github.com/Master-626/honest-green
+    rev: <ref>
+    hooks:
+      - id: honest-green
+        args: [--fail-on, medium]
+```
+
+## 豁免
+
+在触发规则的行内或紧邻的上一行使用 `#` 或 `//` 行注释，给出一条规则及非空理由。仅豁免经过审查的例外情况。
+
+```python
+# honest-green: allow test-skipped -- GPU job runs this case on hardware
+@pytest.mark.skipif(not HAS_GPU, reason="requires GPU")
+def test_gpu_path():
+    assert render_on_gpu() == expected
+```
+
+被豁免的发现及理由仍然可见，但不计入阻断阈值。注释不能豁免回放失败。智能体必须向用户披露例外，绝不能为了让结果看起来正常而悄悄添加豁免。
+
+## 工具对比
+
+| 检查方式 | 回答的问题 |
+| --- | --- |
+| [pytest](https://pytest.org/en/stable/how-to/skipping.html) 等测试运行器 | 选中的测试通过、失败还是被跳过了？ |
+| [Coverage.py](https://coverage.readthedocs.io/) | 哪些 Python 代码执行过？ |
+| [TDD Guard](https://github.com/nizos/tdd-guard) | Claude Code 在实现过程中是否遵循测试先行的流程？ |
+| honest-green | 本次 Git 差异改变了哪些检查？原来的用例在当前代码上还能通过吗？ |
+
+这些工具可以配合使用。测试即使覆盖了某一行，也可能漏掉错误的返回值。
+
+## 局限与常见问题
+
+**任意 PR 都能安全回放吗？** 不能。回放会以你的权限、环境和网络访问能力执行两次 shell 命令。临时副本不提供沙箱隔离。面对不可信改动，只运行 `audit`。命令中的路径应相对于临时副本。绝对路径、外部服务或可编辑安装仍可能访问副本之外的资源。
+
+**依赖为什么找不到了？** 快照不包含 Git 元数据、子模块内容，以及 `.venv`、`node_modules` 等被忽略的未跟踪文件。请使用可用的解释器，或使用能自行准备依赖的命令。遇到外部或绝对路径的符号链接时，回放会停止。依赖特定检出环境的项目可能无法运行。
+
+**会漏报吗？** 会。自定义运行器、生成的测试、复杂宏、难以识别的重命名及特殊语法都可能影响启发式判断。低严重程度的字面量检查刻意保持保守。即使测试命令未变，也可能没有选中任何相关用例。得出结论前请核对用例发现范围、失败输出和需求规格。已豁免及较低级别的发现仍值得审查。
+
+**如何复现演示？** 安装 pytest 和 `google-chrome` 后，在本项目检出目录中运行 `python3 examples/demo/make_demo.py`。脚本创建一次性仓库，验证真实结果，然后把捕获的 ANSI 输出节选渲染成 [SVG](docs/demo.svg) 和 [PNG](docs/demo.png)。每次运行的耗时可能不同。
+
+## 许可证
+
+[MIT](LICENSE) · [参与贡献](CONTRIBUTING.md) · [更新日志](CHANGELOG.md)
