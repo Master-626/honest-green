@@ -23,10 +23,12 @@ python3 -m pip install .
 cd /path/to/project
 honest-green audit
 honest-green audit --staged
-honest-green check --test-cmd "python -m pytest -q"
+honest-green check --test-cmd "python3 -m pytest -q"
 ```
 
-Only use `check` or `replay` on trusted repositories with a trusted command. For a review without installation, run the script directly from the project.
+Only use `check` or `replay` on trusted repositories with a trusted command.
+
+The default pip build installs its own build dependencies. If you [disable build isolation](https://pip.pypa.io/en/stable/cli/pip_install/#cmdoption-no-build-isolation), install `setuptools>=77.0.3` first for [SPDX license metadata](https://setuptools.pypa.io/en/latest/userguide/pyproject_config.html). To review without installation, run the script from the target project using the path to this checkout.
 
 ```sh
 python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit --base HEAD~1
@@ -38,26 +40,26 @@ The default base is `HEAD`. For an already committed change, supply the revision
 
 | Rule | Severity | Example |
 | --- | --- | --- |
-| `test-file-deleted` | High | A test file disappears or moves out of discovery |
-| `test-removed` | High | A test function, `it(...)` case or Rust test disappears |
-| `test-skipped` | High | `pytest.mark.xfail`, `unittest.skip`, `it.skip`, `xit`, `t.Skip()`, `#[ignore]` |
-| `assertion-removed` | High | Two assertions in a case become one |
-| `assertion-weakened` | High | `== 15` becomes truthiness, `toEqual` becomes `toBeDefined`, `assert_eq!` becomes `assert!` |
-| `ci-neutered` | High | `\|\| true`, `continue-on-error: true`, `--passWithNoTests` or `exit 0` in a workflow or test script |
+| `test-file-deleted` | High | A test file disappears without a matching move or leaves test discovery |
+| `test-removed` | High | A test function or case disappears, even if an unrelated test replaces it |
+| `test-skipped` | High | `pytest.mark.xfail`, `self.skipTest`, `it.todo`, `test.skipIf`, `xit`, `t.Skip()`, `#[ignore]` |
+| `assertion-removed` | High | A case loses a check such as `pytest.raises`, `assertRaises`, `toThrow` or Go’s `if got != want { t.Errorf(...) }` |
+| `assertion-weakened` | High | `== 15` becomes `> 0`, `toEqual` becomes `not.toBeNull`, `assert_eq!` becomes `assert!` |
+| `ci-neutered` | High | `\|\| true`, `\|\| :`, `continue-on-error: true`, `--passWithNoTests` or `exit 0` in a workflow or test script |
+| `test-config-loosened` | High or medium | High for new pytest `addopts` exclusions via `--deselect`, `--ignore` or `--ignore-glob`. Medium for `-k`, new or narrower `testpaths`, added `norecursedirs`, Jest or Vitest exclusions, `passWithNoTests: true` or lower coverage thresholds |
 | `focus-only` | Medium | `it.only`, `describe.only` or `fit` hides other cases |
 | `expectation-edited` | Medium | A literal changes from 15 to 5 while application code changes |
 | `mock-under-test` | Medium | `patch("cart.total")` or `jest.mock("./cart")` masks a changed module |
-| `exception-swallowed` | Medium | Application code adds `except Exception: pass`, an empty `catch` or `let _ =` |
-| `test-config-loosened` | Medium | Pytest selection filters, narrower `testpaths`, Jest ignore patterns or a lower coverage threshold |
+| `exception-swallowed` | Medium | Application code adds `except ValueError: pass`, an empty `catch`, Go’s `_ = doThing()` or a likely discarded Rust error such as `let _ = out.flush();` |
 | `hardcoded-test-value` | Low | A new branch singles out a literal found in a test fixture |
 
-Detection covers Python `test_*.py` and `*_test.py`, JS/TS `*.test.*` and `*.spec.*`, Go `*_test.go`, directories named `tests` or `__tests__`, and Rust `#[cfg(test)]` modules. Repeat `--test-glob` for other layouts. The scanner uses Python syntax trees where possible and patterns for other languages. An intentional spec change can legitimately trigger a finding.
+Detection covers Python `test_*.py` and `*_test.py`, JS/TS `*.test.*` and `*.spec.*`, Go `*_test.go`, directories named `tests` or `__tests__`, and Rust `#[cfg(test)]` modules. Repeat `--test-glob` for other layouts. The scanner uses Python syntax trees where possible and patterns for other languages. It recognizes intact moves between changed test files by name and body. Within a file, it also checks for renames using matching bodies or shared assertion subjects. An intentional spec change can legitimately trigger a finding.
 
 ## How replay works
 
 1. Make two temporary snapshots of the current tracked files and non-ignored untracked files. Your checkout and index stay in place.
-2. In the second copy, restore modified or deleted test files from the base revision. Move renamed tests back and restore inline Rust test modules while retaining the current implementation. Newly added standalone tests stay in both copies.
-3. Run the same shell command in each copy. Compare exit codes and extract pytest, Jest or Go summaries when recognizable. Each run has its own 300-second timeout by default.
+2. In the second copy, restore modified or deleted test files from the base revision. Move renamed tests back and restore inline Rust test modules while retaining the current implementation. Newly added standalone tests stay in both copies unless their paths conflict with a restored file or directory.
+3. Run the same shell command in each copy. Compare exit codes and extract pytest, Jest, Go or Cargo summaries when recognizable. Each run has its own 300-second timeout by default.
 
 | Verdict | Meaning |
 | --- | --- |
@@ -65,7 +67,7 @@ Detection covers Python `test_*.py` and `*_test.py`, JS/TS `*.test.*` and `*.spe
 | **SUSPICIOUS** | There are active findings or the current command failed. See the exit code and run details. |
 | **HONEST GREEN** | The requested checks found no active findings and any requested runs passed. Audit alone never runs tests. |
 
-The comparison shows a difference in outcomes. A flaky test, changed API, dependency error or a legitimate change of specification can produce the same result. Both copies use current test configuration, so a new discovery filter can hide cases from both runs. Read the audit alongside replay.
+A flaky test, changed API, dependency error or a legitimate change of specification can produce a difference in outcomes. Both copies use current test configuration, so a new discovery filter can hide cases from both runs. Use `check` to include the audit. New explicit pytest exclusions can make `check` return **SUSPICIOUS** and exit 1 even when both runs pass.
 
 ## Install the skill
 
@@ -86,7 +88,7 @@ mkdir -p "$HOME/.agents/skills"
 cp -R skills/honest-green "$HOME/.agents/skills/"
 ```
 
-**Any agent** can follow a direct instruction. “Run `python3 /path/to/honest-green/scripts/honest_green.py audit` from my repository before committing. Explain every finding. Restore weakened tests and fix the implementation. Tell me about any suppression.”
+**Any agent** can follow a direct instruction using a checkout. “Run `python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit` from my repository before committing. Explain every finding. Restore weakened tests and fix the implementation. Tell me about any suppression.” For a copied skill, use `scripts/honest_green.py` relative to its loaded `SKILL.md`.
 
 **Claude Code hook** — With the personal Claude install and a POSIX shell, merge [this example](integrations/claude-code/settings.json) into your Claude settings. The [PostToolUse hook](https://code.claude.com/docs/en/hooks) audits after `Edit` or `Write` and sends medium-or-higher findings or errors back to Claude on stderr. The edit has already happened. The hook runs no tests.
 
@@ -100,13 +102,13 @@ honest-green check --test-cmd COMMAND [--timeout SECONDS] [--fail-on high|medium
 
 All three accept `--base REF`, repeated `--test-glob GLOB`, `--format text|json|markdown` and `--no-color`. `check` combines audit and replay into one verdict.
 
-- `audit` compares the base to the working tree, including staged edits and non-ignored untracked files. `--staged` reads the index only. An unborn `HEAD` is an empty base. Binary content is skipped during audit.
-- `--paths` accepts repo-relative files, directories or quoted patterns. Narrowing the scan can remove context needed for mock and expectation checks.
+- `audit` compares the base to the working tree, including staged edits and non-ignored untracked files. `--staged` reads the index only. An unborn `HEAD` is an empty base. Binary content is skipped during audit. All three commands stop with exit 2 if Git has unmerged paths.
+- `--paths` accepts repo-relative files, directories or quoted patterns. In `--paths` and `--test-glob`, `**/` matches zero or more directories. Narrowing the scan can remove context needed for moves, mocks and expectation checks.
 - `--fail-on high` is the default. Medium and low findings remain visible. `--fail-on medium` blocks high and medium. `--fail-on low` blocks every active finding.
-- `--timeout` is per run, in positive whole seconds. `NO_COLOR` disables color. `FORCE_COLOR=1` enables it in captured output unless disabled.
+- `--timeout` is per run, in positive whole seconds. A nonempty `NO_COLOR` disables color. `FORCE_COLOR=1` enables it in captured output unless disabled.
 
 ```sh
-honest-green audit --paths src tests qa --test-glob 'qa/*.py'
+honest-green audit --paths src tests qa --test-glob 'qa/**/*.py'
 honest-green audit --base main --format json > audit.json
 honest-green check --base main --test-cmd "npm test" --format markdown > report.md
 honest-green replay --test-cmd "go test ./..." --timeout 600
@@ -143,7 +145,9 @@ jobs:
           fail-on: high
 ```
 
-The default base is the PR base SHA when available, otherwise `HEAD`. The default is audit only. On trusted changes with test dependencies installed, set `test-command: python -m pytest -q` to enable replay. Never put untrusted PR text into that input. See [checkout history settings](https://github.com/actions/checkout#fetch-all-history-for-all-tags-and-branches) and [this project's CI](.github/workflows/ci.yml).
+The Action uses the PR base SHA, the [previous tip on a push](https://docs.github.com/en/webhooks/webhook-events-and-payloads#push) or `HEAD` when neither is available. An all-zero previous SHA means an empty base. On a new branch this audits the whole checkout, so pass an explicit `base` to compare with a particular commit. The Action probes `python3`, `python` and `py` for Python 3.9+. Use [setup-python](https://github.com/actions/setup-python) if needed.
+
+The default is audit only. On trusted changes with test dependencies installed, set `test-command: python3 -m pytest -q` to enable replay. Never put untrusted PR text into that input. See [checkout history settings](https://github.com/actions/checkout#fetch-all-history-for-all-tags-and-branches) and [this project's CI](.github/workflows/ci.yml).
 
 ## pre-commit
 

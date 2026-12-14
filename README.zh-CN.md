@@ -23,10 +23,12 @@ python3 -m pip install .
 cd /path/to/project
 honest-green audit
 honest-green audit --staged
-honest-green check --test-cmd "python -m pytest -q"
+honest-green check --test-cmd "python3 -m pytest -q"
 ```
 
-仅在仓库和测试命令都可信时使用 `check` 或 `replay`。也可以免安装，直接在目标项目中运行脚本。
+仅在仓库和测试命令都可信时使用 `check` 或 `replay`。
+
+pip 默认会自动安装构建依赖。如果[关闭构建隔离](https://pip.pypa.io/en/stable/cli/pip_install/#cmdoption-no-build-isolation)，请先安装 `setuptools>=77.0.3`，以支持 [SPDX 许可证元数据](https://setuptools.pypa.io/en/latest/userguide/pyproject_config.html)。也可以免安装，在目标项目中直接运行本项目检出目录里的脚本。
 
 ```sh
 python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit --base HEAD~1
@@ -38,26 +40,26 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 
 | 规则 | 严重程度 | 示例 |
 | --- | --- | --- |
-| `test-file-deleted` | 高 | 测试文件被删除，或被移出测试发现范围 |
-| `test-removed` | 高 | 测试函数、`it(...)` 用例或 Rust 测试消失 |
-| `test-skipped` | 高 | `pytest.mark.xfail`、`unittest.skip`、`it.skip`、`xit`、`t.Skip()`、`#[ignore]` |
-| `assertion-removed` | 高 | 一个用例里的两条断言只剩一条 |
-| `assertion-weakened` | 高 | `== 15` 改成只判断真值，`toEqual` 改成 `toBeDefined`，`assert_eq!` 改成 `assert!` |
-| `ci-neutered` | 高 | 工作流或测试脚本增加 `\|\| true`、`continue-on-error: true`、`--passWithNoTests` 或 `exit 0` |
+| `test-file-deleted` | 高 | 测试文件消失且找不到对应的迁移，或文件被移出测试发现范围 |
+| `test-removed` | 高 | 测试函数或用例消失，即使同时新增了无关测试也会报告 |
+| `test-skipped` | 高 | `pytest.mark.xfail`、`self.skipTest`、`it.todo`、`test.skipIf`、`xit`、`t.Skip()`、`#[ignore]` |
+| `assertion-removed` | 高 | 用例缺少原有检查，如 `pytest.raises`、`assertRaises`、`toThrow` 或 Go 的 `if got != want { t.Errorf(...) }` |
+| `assertion-weakened` | 高 | `== 15` 改成 `> 0`，`toEqual` 改成 `not.toBeNull`，`assert_eq!` 改成 `assert!` |
+| `ci-neutered` | 高 | 工作流或测试脚本增加 `\|\| true`、`\|\| :`、`continue-on-error: true`、`--passWithNoTests` 或 `exit 0` |
+| `test-config-loosened` | 高或中 | pytest 的 `addopts` 新增 `--deselect`、`--ignore` 或 `--ignore-glob` 排除项为高。新增 `-k`、设置或缩小 `testpaths`、增加 `norecursedirs`、Jest 或 Vitest 增加排除项、启用 `passWithNoTests: true` 或降低覆盖率门槛为中 |
 | `focus-only` | 中 | `it.only`、`describe.only` 或 `fit` 让其他用例不再执行 |
 | `expectation-edited` | 中 | 修改业务代码的同时，把期望值从 15 改成 5 |
 | `mock-under-test` | 中 | `patch("cart.total")` 或 `jest.mock("./cart")` 替换了本次修改的模块 |
-| `exception-swallowed` | 中 | 业务代码增加 `except Exception: pass`、空 `catch` 或 `let _ =` |
-| `test-config-loosened` | 中 | pytest 增加筛选条件、缩小 `testpaths`、Jest 增加忽略模式或降低覆盖率门槛 |
+| `exception-swallowed` | 中 | 业务代码增加 `except ValueError: pass`、空 `catch`、Go 的 `_ = doThing()` 或 Rust 中可能忽略错误的 `let _ = out.flush();` |
 | `hardcoded-test-value` | 低 | 新增分支专门处理测试数据中的某个字面量 |
 
-内置识别范围包括 Python 的 `test_*.py` 和 `*_test.py`、JS/TS 的 `*.test.*` 和 `*.spec.*`、Go 的 `*_test.go`、名为 `tests` 或 `__tests__` 的目录，以及 Rust 的 `#[cfg(test)]` 模块。其他目录结构可以多次传入 `--test-glob`。扫描器尽量使用 Python 语法树，其他语言使用模式匹配。合理的需求变更也可能触发规则。
+内置识别范围包括 Python 的 `test_*.py` 和 `*_test.py`、JS/TS 的 `*.test.*` 和 `*.spec.*`、Go 的 `*_test.go`、名为 `tests` 或 `__tests__` 的目录，以及 Rust 的 `#[cfg(test)]` 模块。其他目录结构可以多次传入 `--test-glob`。扫描器尽量使用 Python 语法树，其他语言使用模式匹配。它根据用例名称和内容识别改动文件之间的完整迁移。在同一文件中，还会根据相同的用例内容或共同的断言对象识别重命名。合理的需求变更也可能触发规则。
 
 ## 回放如何工作
 
 1. 为当前已跟踪文件和未被忽略的未跟踪文件创建两份临时快照。原工作区和暂存区保持原样。
-2. 在第二份副本中，从基准版本恢复修改或删除过的测试文件，把重命名的测试移回原路径。对于 Rust 内联测试模块，只恢复测试部分，保留当前实现。新增的独立测试文件在两份副本中都会保留。
-3. 在两份副本中执行相同的 shell 命令。比较退出码，并在能够识别时提取 pytest、Jest 或 Go 的摘要。每次运行默认分别限时 300 秒。
+2. 在第二份副本中，从基准版本恢复修改或删除过的测试文件，把重命名的测试移回原路径。对于 Rust 内联测试模块，只恢复测试部分，保留当前实现。新增的独立测试文件在两份副本中都会保留，除非路径与要恢复的文件或目录冲突。
+3. 在两份副本中执行相同的 shell 命令。比较退出码，并在能够识别时提取 pytest、Jest、Go 或 Cargo 的摘要。每次运行默认分别限时 300 秒。
 
 | 结论 | 含义 |
 | --- | --- |
@@ -65,7 +67,7 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 | **SUSPICIOUS** | 存在未豁免的发现，或当前测试命令失败。请查看退出码和运行详情。 |
 | **HONEST GREEN** | 本次检查没有未豁免的发现，且要求执行的测试均已通过。单独运行审查不会执行测试。 |
 
-回放能证明两次运行结果有差异。测试不稳定、API 变化、依赖错误或合理的规格调整都可能导致同样的结果。两份副本都使用当前测试配置，新增的筛选条件可能让两次运行都漏掉用例。请结合静态审查结果解读回放。
+测试不稳定、API 变化、依赖错误或合理的规格调整都可能导致两次运行结果有差异。两份副本都使用当前测试配置，新增的筛选条件可能让两次运行都漏掉用例。请使用 `check` 同时进行静态审查。即使两次运行都通过，新增的 pytest 显式排除项也可能让 `check` 返回 **SUSPICIOUS**，退出码为 1。
 
 ## 安装技能
 
@@ -86,7 +88,7 @@ mkdir -p "$HOME/.agents/skills"
 cp -R skills/honest-green "$HOME/.agents/skills/"
 ```
 
-**任何智能体**都可以直接接受这样的指令。“提交前在我的仓库运行 `python3 /path/to/honest-green/scripts/honest_green.py audit`。逐条解释发现的问题，恢复被放宽的测试，修复实际实现。如有任何豁免，请告诉我。”
+使用检出目录时，可以直接给**任何智能体**这样的指令。“提交前在我的仓库运行 `python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit`。逐条解释发现的问题，恢复被放宽的测试，修复实际实现。如有任何豁免，请告诉我。” 如果复制安装了技能，请从已加载的 `SKILL.md` 所在目录定位 `scripts/honest_green.py`。
 
 **Claude Code 钩子** — 使用个人目录安装并具备 POSIX shell 时，将[示例配置](integrations/claude-code/settings.json)合并到 Claude 设置中。[PostToolUse 钩子](https://code.claude.com/docs/en/hooks)在 `Edit` 或 `Write` 完成后运行审查，把中、高严重程度的发现或错误通过标准错误流反馈给 Claude。此时编辑已经生效。钩子不会执行测试。
 
@@ -100,13 +102,13 @@ honest-green check --test-cmd COMMAND [--timeout SECONDS] [--fail-on high|medium
 
 三个子命令都支持 `--base REF`、可重复使用的 `--test-glob GLOB`、`--format text|json|markdown` 以及 `--no-color`。`check` 将审查和回放合并成一个结论。
 
-- `audit` 比较基准版本和当前工作区，包含已暂存的修改及未被忽略的未跟踪文件。`--staged` 只读取暂存区。还没有首次提交时，`HEAD` 代表空基准。静态审查会跳过二进制内容。
-- `--paths` 接受相对于仓库根目录的文件、目录或带引号的匹配模式。缩小范围可能丢失检测模拟对象和期望值变化所需的上下文。
+- `audit` 比较基准版本和当前工作区，包含已暂存的修改及未被忽略的未跟踪文件。`--staged` 只读取暂存区。还没有首次提交时，`HEAD` 代表空基准。静态审查会跳过二进制内容。如果 Git 中仍有未解决的合并冲突，三个命令都会以退出码 2 停止。
+- `--paths` 接受相对于仓库根目录的文件、目录或带引号的匹配模式。在 `--paths` 和 `--test-glob` 中，`**/` 可匹配零层或多层目录。缩小范围可能丢失检测用例迁移、模拟对象和期望值变化所需的上下文。
 - 默认 `--fail-on high`。中、低严重程度的发现仍会显示。`--fail-on medium` 会阻止中、高严重程度的问题通过，`--fail-on low` 会阻止任何未豁免的问题通过。
-- `--timeout` 按每次运行单独计时，单位为正整数秒。`NO_COLOR` 禁用颜色。未禁用时，`FORCE_COLOR=1` 可让捕获的输出保留颜色。
+- `--timeout` 按每次运行单独计时，单位为正整数秒。`NO_COLOR` 的值非空时禁用颜色。未禁用时，`FORCE_COLOR=1` 可让捕获的输出保留颜色。
 
 ```sh
-honest-green audit --paths src tests qa --test-glob 'qa/*.py'
+honest-green audit --paths src tests qa --test-glob 'qa/**/*.py'
 honest-green audit --base main --format json > audit.json
 honest-green check --base main --test-cmd "npm test" --format markdown > report.md
 honest-green replay --test-cmd "go test ./..." --timeout 600
@@ -143,7 +145,9 @@ jobs:
           fail-on: high
 ```
 
-默认使用 PR 的基准提交 SHA，无法获取时使用 `HEAD`。默认只做静态审查。对于可信改动，安装测试依赖后可以设置 `test-command: python -m pytest -q` 启用回放。切勿把不可信的 PR 文本传入该参数。参见[检出历史设置](https://github.com/actions/checkout#fetch-all-history-for-all-tags-and-branches)和[本项目的 CI](.github/workflows/ci.yml)。
+Action 默认使用 PR 的基准提交 SHA 或[推送前的提交 SHA](https://docs.github.com/en/webhooks/webhook-events-and-payloads#push)，两者都没有时使用 `HEAD`。推送前的 SHA 全为零表示空基准。创建新分支时，这会审查整个检出目录。若要与特定提交比较，请显式传入 `base`。Action 会依次检查 `python3`、`python` 和 `py`，寻找可用的 Python 3.9+。必要时可使用 [setup-python](https://github.com/actions/setup-python)。
+
+默认只做静态审查。对于可信改动，安装测试依赖后可以设置 `test-command: python3 -m pytest -q` 启用回放。切勿把不可信的 PR 文本传入该参数。参见[检出历史设置](https://github.com/actions/checkout#fetch-all-history-for-all-tags-and-branches)和[本项目的 CI](.github/workflows/ci.yml)。
 
 ## pre-commit
 
