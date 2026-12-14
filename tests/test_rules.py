@@ -411,3 +411,59 @@ def test_branch_matches_fixture_with_other_quotes(repo, committed):
     repo.write("tax.py", 'if name == "fixture-123": return 123')
     (finding,) = repo.findings()
     assert finding["rule"] == "hardcoded-test-value"
+
+
+@pytest.mark.parametrize(
+    "file,marker",
+    [
+        (
+            "test_demo.py",
+            "class T(unittest.TestCase):\n    def test_x(self): self.skipTest('later')",
+        ),
+        ("app.test.ts", "it.todo('c')"),
+        ("app.test.js", "test.todo('c')"),
+        ("app.test.ts", "test.skipIf(true)('d', fn)"),
+    ],
+)
+def test_conditional_and_pending_tests(repo, file, marker):
+    repo.write(file, marker)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "test-skipped"
+
+
+@pytest.mark.parametrize(
+    "file,statement",
+    [
+        ("app.py", "try: work()\nexcept ValueError: pass"),
+        ("app.py", "try: work()\nexcept Exception: ..."),
+        ("app.py", "try: work()\nexcept (KeyError, ValueError) as err:\n    # ignore\n    pass"),
+        ("app.ts", "try { work() } catch (e) { /* ok */ }"),
+        ("app.js", "try { work() } catch { // ok\n}"),
+        ("app.go", "func work() { _ = doThing() }"),
+        ("app.go", "func work() { _ = err }"),
+        ("app.rs", 'fn save() { let _ = out.write_all(b"test"); }'),
+    ],
+)
+def test_discarded_failure(repo, file, statement):
+    repo.write(file, statement)
+    (finding,) = repo.findings()
+    assert finding["rule"] == "exception-swallowed"
+
+
+def test_handled_errors_and_ordinary_discards(repo):
+    repo.write("app.rs", "fn add() { let _ = map.insert(a, b); let _ = log(); }")
+    repo.write("app.go", "func work() { _ = unused }")
+    repo.write("app.py", "try: work()\nexcept ValueError: raise")
+    repo.write("app.ts", "try { work() } catch (e) { /* ok */ throw e }")
+    assert not repo.findings()
+
+
+@pytest.mark.parametrize("method", ["Error", "Errorf", "Fatal", "Fatalf"])
+def test_go_conditional_assertion_removed(repo, method):
+    function = "func TestMul(t *testing.T) {\n"
+    check = f'    if got := Mul(5, 3); got != 15 {{ t.{method}("bad") }}\n'
+    repo.write("math_test.go", function + check + "}")
+    repo.commit()
+    repo.write("math_test.go", function + "    // " + check.strip() + "\n}")
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("assertion-removed", 2)

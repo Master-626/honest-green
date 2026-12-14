@@ -472,7 +472,7 @@ def python_assertion(node):
 CASE = re.compile(
     r"""(?mx)
     (?: ^[ \t]*(?:async\s+)?def\s+(test\w*)\s*\(
-    | \b(?:x?it|fit|x?test)(?:\.(?:skip|only|todo))?\s*\(\s*['"\x60]([^\n'"\x60]+)
+    | \b(?:x?it|fit|x?test)(?:\.(?:skip|only|todo|skipIf\s*\([^()\n]*\)))?\s*\(\s*['"\x60]([^\n'"\x60]+)
     | ^[ \t]*func\s+(Test\w*)\s*\(
     | (?:\#\[(?:\w+::)?test\](?:\s*\#\[[^\]]+\])*\s*(?:async\s+)?fn\s+(\w+)
       | ^[ \t]*(?:pub\s+)?(?:async\s+)?fn\s+(test\w*))
@@ -481,6 +481,8 @@ CASE = re.compile(
 ASSERTION = re.compile(r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)?)\s*\(")
 MATCHER = re.compile(r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*)?(to\w+)\s*\(")
 LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
+GO_CHECK = re.compile(r"\bif\s+([^{}\n]+?)\s*!=\s*([^{}\n]+?)\s*\{")
+GO_FAILURE = re.compile(r"\bt\.(?:Error|Fatal)f?\s*\(")
 DELIMITERS = re.compile(r"[][(){},]")
 
 
@@ -506,6 +508,16 @@ def call_args(source, masked, opening):
 def simple_assertions(path, source, spans):
     masked = mask_source(source, spans)
     source = mask_source(source, spans, comments_only=True)
+    if path.endswith(".go"):
+        for check in GO_CHECK.finditer(masked):
+            end = block_end(masked, check.end() - 1)
+            if GO_FAILURE.search(masked, check.end(), end):
+                number = source.count("\n", 0, check.start()) + 1
+                subject = source[slice(*check.span(1))]
+                value = source[slice(*check.span(2))]
+                yield Assertion(
+                    number, "equal", subject, value if LITERAL.fullmatch(value) else None
+                )
     for call in ASSERTION.finditer(masked):
         method = call[1]
         end, args = call_args(source, masked, call.end() - 1)
@@ -661,17 +673,25 @@ def compare_cases(report, old, new, code_changed):
 
 SKIP = re.compile(
     r"\b(?:pytest\.mark\.(?:skip(?:if)?|xfail)|pytest\.(?:skip|xfail)|"
-    r"unittest\.skip(?:If|Unless)?|(?:it|test|describe)\.skip|xit|xdescribe|t\.Skip(?:f|Now)?)\b"
+    r"unittest\.skip(?:If|Unless)?|self\.skipTest|(?:it|test|describe)\.(?:skip(?:If)?|todo)|"
+    r"xit|xtest|xdescribe|t\.Skip(?:f|Now)?)\b"
     r"|@\s*skip(?:If|Unless)?\b|#\s*\[\s*ignore\b"
 )
 FOCUS = re.compile(r"\b(?:(?:it|test|describe)\.only|fit|fdescribe)\s*\(")
 MOCK = re.compile(
     r"\b(patch(?:\.object)?|(?:jest|vi)\.(?:mock|doMock|spyOn)|monkeypatch\.setattr)\s*\("
 )
-SWALLOWED = re.compile(
-    r"\bexcept\s*(?:Exception(?:\s+as\s+\w+)?)?\s*:\s*(?:#[^\n]*\n\s*)?pass\b"
-    r"|\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}|\blet\s+_\s*="
-)
+EMPTY_CATCH = re.compile(r"\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}")
+SWALLOWED = {
+    ".py": re.compile(r"\bexcept(?:[ \t]+[^:\n]+)?\s*:\s*(?:pass\b|\.\.\.)"),
+    ".go": re.compile(r"\b_\s*=\s*(?:err\b|[\w.]+\s*\()"),
+    # Rust discards are common for Option and unit. Limit this to likely Result
+    # producers, including qualified functions and method calls.
+    ".rs": re.compile(
+        r"\blet\s+_\s*=\s*(?:[\w.:]+(?:\.|::))?"
+        r"(?:try_\w+|read(?:_\w+)?|write(?:_\w+)?|flush|send|recv|open|create|remove_file|rename)\s*\("
+    ),
+}
 BRANCH = re.compile(r"""\b(?:if|elif)\b[^\n]*?(?:==[=]?|===)\s*(['"][^'"]+['"]|-?\d+(?:\.\d+)?)""")
 SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs", ".mts", ".cts"}
 
@@ -734,11 +754,13 @@ def audit_tests(report, old, new, modules):
 
 def audit_code(report, old, new, fixture_literals):
     added = added_lines(old, new)
-    for pattern, rule, message in [
-        (SWALLOWED, "exception-swallowed", "Failure silently discarded"),
-        (BRANCH, "hardcoded-test-value", "Branch matches a test literal"),
+    swallowed = SWALLOWED.get(PurePosixPath(report.change.path).suffix, EMPTY_CATCH)
+    masked = mask_source(new, report.spans)
+    for pattern, source, rule, message in [
+        (swallowed, masked, "exception-swallowed", "Failure silently discarded"),
+        (BRANCH, new, "hardcoded-test-value", "Branch matches a test literal"),
     ]:
-        for match in pattern.finditer(new):
+        for match in pattern.finditer(source):
             line = new.count("\n", 0, match.start()) + 1
             if not added.intersection(range(line, line + match[0].count("\n") + 1)):
                 continue
