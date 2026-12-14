@@ -252,3 +252,28 @@ def test_literal_branch(repo):
     repo.write("tax.py", 'if name == "fixture-123": return 123')
     (finding,) = repo.findings("--fail-on", "low", code=1)
     assert (finding["rule"], finding["severity"]) == ("hardcoded-test-value", "low")
+
+
+def test_unchanged_fixture_for_hardcoded_branch(repo):
+    repo.write("tests/data.py", 'value = "rare-example"')
+    repo.write("values.py", 'key = "non-fixture"')
+    repo.commit()
+    repo.write("calc.py", 'if v == "rare-example": return 5\nif v == "non-fixture": return 3')
+    (finding,) = repo.findings("--fail-on", "low", code=1)
+    assert finding["rule"] == "hardcoded-test-value" and finding["line"] == 1
+
+
+def test_commented_out_js_case_and_assertion(repo):
+    path = "cart.test.ts"
+    repo.write(path, "it('empty', fn)\nit('one', () => {\n  expect(x).toBe(2);\n})")
+    repo.commit()
+    repo.write(path, "// it('empty', fn)\nit('one', () => {\n  // expect(x).toBe(2);\n})")
+    assert {f["rule"] for f in repo.findings(code=1)} == {"test-removed", "assertion-removed"}
+
+
+def test_multiline_ignore(repo):
+    repo.write("jest.config.ts", "testPathIgnorePatterns: [\n  '/old/',\n]")
+    repo.commit()
+    repo.write("jest.config.ts", "testPathIgnorePatterns: [\n  '/old/',\n  '/new/',\n]")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "test-config-loosened" and finding["line"] == 3

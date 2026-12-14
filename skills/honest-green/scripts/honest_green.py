@@ -159,6 +159,8 @@ def changes_since(root, base, staged, filters):
             args.append("--cached")
         entries = iter(paths(root, *args, base))
         for status in entries:
+            if status == "U":
+                raise Error("Resolve unmerged Git paths before comparing tests.")
             name = next(entries)
             dest = next(entries) if status.startswith("R") else name
             pairs.append((None if status == "A" else name, None if status == "D" else dest))
@@ -414,9 +416,11 @@ ASSERTION = re.compile(
 LITERAL = re.compile(r"""(?:['"][^'"]*['"]|-?\d+(?:\.\d+)?|true|false|null|None|True|False)\Z""")
 
 
-def simple_assertions(source):
+def simple_assertions(source, spans):
     for number, line in enumerate(source.splitlines(), 1):
         for m in ASSERTION.finditer(line):
+            if any(a <= m.start() < b for a, b, _ in spans.get(number, ())):
+                continue
             method, args, bare, negated, matcher, value = m.groups()
             subject = (args or bare or "").strip()
             kind = "other"
@@ -457,11 +461,14 @@ def test_cases(path, source):
                     starts.append((n.lineno, prefix + n.name, n.end_lineno))
         assertions = [a for node in ast.walk(tree) if (a := python_assertion(node))]
     else:
-        starts = [
-            (source.count("\n", 0, m.start()) + 1, next(filter(None, m.groups())), None)
-            for m in CASE.finditer(source)
-        ]
-        assertions = list(simple_assertions(source))
+        spans = noncode(path, source)
+        starts = []
+        for m in CASE.finditer(source):
+            line = source.count("\n", 0, m.start()) + 1
+            col = m.start() - source.rfind("\n", 0, m.start()) - 1
+            if not any(a <= col < b for a, b, _ in spans.get(line, ())):
+                starts.append((line, next(filter(None, m.groups())), None))
+        assertions = list(simple_assertions(source, spans))
     cases[""] = (1, [])
     by_line = {}
     counts = collections.Counter()
@@ -705,16 +712,20 @@ def audit_config(report):
         report.add("test-config-loosened", line, message)
 
     in_addopts = False
+    ignore_array = False
     for number, line in enumerate(new.splitlines(), 1):
         if re.search(r"""\baddopts["']?\s*[:=]""", line):
             in_addopts = True
         elif line.strip() and (not line[0].isspace() or re.match(r"\s*\w+\s*=", line)):
             in_addopts = False
+        patterns = re.search(r"\b(?:testPath|modulePath)IgnorePatterns\b", line)
+        in_ignore = ignore_array or bool(patterns)
+        ignore_array = in_ignore and "]" not in line and (ignore_array or "[" in line)
         if number not in added or line.lstrip().startswith(("#", "//")):
             continue
         if in_addopts and re.search(r"(?<!\w)(?:-k\b|--(?:deselect|ignore(?:-glob)?)\b)", line):
             warn(number, "Default test selection now filters cases")
-        if re.search(r"\b(?:testPath|modulePath)IgnorePatterns\b", line):
+        if in_ignore and re.search(r"""['"][^'"]+['"]""", line.split(":", 1)[-1]):
             warn(number, "Jest ignore patterns changed")
     previous = {m[1].lower(): float(m[2]) for m in THRESHOLD.finditer(old)}
     for m in THRESHOLD.finditer(new):
@@ -730,9 +741,38 @@ def audit_config(report):
             warn(new.count("\n", 0, b.start(1)) + 1, "Test discovery paths narrowed or replaced")
 
 
-def audit(changes, globs):
+def test_literals(root, base, globs, parts):
+    """Check new branch constants against changed files and untouched base tests."""
+    fixtures = set()
+    production = collections.Counter()
+    candidates = set()
+    constants = re.compile(r"""'[^'\n]*'|"[^"\n]*"|\b\d{2,}\b""")
+    for change, _, tests, old, code in parts:
+        fixtures.update(constants.findall(tests))
+        if PurePosixPath(change.path).suffix in SOURCE:
+            production.update(constants.findall(old))
+            production.update(constants.findall(code))
+            candidates.update(m[1] for m in BRANCH.finditer(code))
+    for value in candidates:
+        if production[value] != 1 or (value.startswith(("'", '"')) and len(value) < 6):
+            continue
+        seen_test = value in fixtures
+        if base:
+            # Only filenames are needed. Never execute diff drivers or checkout a ref.
+            raw = git(
+                root, "grep", "-IlzF", "--no-textconv", "-e", value, base, "--", optional=True
+            )
+            names = [os.fsdecode(p).partition(":")[2] for p in (raw or b"").split(b"\0") if p]
+            if any(PurePosixPath(p).suffix in SOURCE and not test_path(p, globs) for p in names):
+                continue
+            seen_test |= any(test_path(p, globs) for p in names)
+        if seen_test:
+            yield value
+
+
+def audit(root, base, changes, globs):
     findings = []
-    symbols, literals, parts = set(), set(), []
+    symbols, parts = set(), []
     for change in changes:
         if change.binary:
             continue
@@ -742,10 +782,11 @@ def audit(changes, globs):
         if (
             old_code != code
             and PurePosixPath(change.path).suffix in SOURCE
-            and old_code.strip() != code.strip()
+            and old_code.split() != code.split()
         ):
             symbols.update(changed_symbols(change.path, old_code, code))
-        literals.update(re.findall(r"""['"][^'"\n]+['"]|\b\d{2,}\b""", tests))
+
+    literals = set(test_literals(root, base, globs, parts))
 
     for change, old_tests, tests, old_code, code in parts:
         report = Report(change, findings)
@@ -911,6 +952,11 @@ def safe(text):
     return "".join(ch if ch.isprintable() else " " for ch in str(text))
 
 
+def restored_label(runs):
+    count = len(runs["restored"])
+    return f"{count} test file{'s' if count != 1 else ''} restored"
+
+
 def render_text(data, color):
     def paint(value, code):
         return f"\033[{code}m{value}\033[0m" if color else value
@@ -920,18 +966,19 @@ def render_text(data, color):
     title = paint(verdict, colors[verdict])
     lines = [f"honest-green  {title}  {count} finding{'s' if count != 1 else ''}"]
     previous = None
+    width = max((len(f["rule"]) for f in data["findings"]), default=0)
     for f in data["findings"]:
         level = "suppressed" if f["suppressed"] else f["severity"]
         if previous != level:
             tint = {"high": "1;31", "medium": "1;33", "low": "1;36", "suppressed": "2"}
             lines.append(paint(level.upper(), tint[level]))
             previous = level
-        lines.append(f"  {paint(f['rule'], '1')}  {safe(f['file'])}:{f['line']}")
+        lines.append(f"  {paint(f['rule'].ljust(width), '1')}  {safe(f['file'])}:{f['line']}")
         lines.append(f"    {safe(f['message'])}  {paint(safe(f['snippet']), '2')}")
         lines.append("    " + (f"Allowed: {safe(f['reason'])}" if f["suppressed"] else f["hint"]))
     runs = data["replay"]
     if runs:
-        lines.append(f"REPLAY  {len(runs['restored'])} test file(s) restored")
+        lines.append(f"REPLAY  {restored_label(runs)}")
         for label in ("current", "original"):
             run = runs[label]
             status = paint(safe(run_label(run)), "32" if run["passed"] else "31")
@@ -972,7 +1019,7 @@ def render_markdown(data):
             )
     runs = data["replay"]
     if runs:
-        lines.extend(["", f"### Replay · {len(runs['restored'])} test file(s) restored", ""])
+        lines.extend(["", f"### Replay · {restored_label(runs)}", ""])
         for label in ("current", "original"):
             lines.append(f"- {label.capitalize()} tests — {esc(run_label(runs[label]))}")
     return "\n".join(lines)
@@ -1036,7 +1083,7 @@ def main(argv=None):
             p.replace("\\", "/").removeprefix("./") for p in getattr(args, "paths", []) or []
         ]
         changes = changes_since(root, base, getattr(args, "staged", False), filters)
-        findings = [] if args.command == "replay" else audit(changes, globs)
+        findings = [] if args.command == "replay" else audit(root, base, changes, globs)
         runs = None
         if args.command != "audit":
             if not args.test_cmd.strip():
