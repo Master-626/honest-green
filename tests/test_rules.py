@@ -277,3 +277,19 @@ def test_multiline_ignore(repo):
     repo.write("jest.config.ts", "testPathIgnorePatterns: [\n  '/old/',\n  '/new/',\n]")
     (finding,) = repo.findings()
     assert finding["rule"] == "test-config-loosened" and finding["line"] == 3
+
+
+def test_threshold_in_ci(repo):
+    workflow = ".github/workflows/coverage.yml"
+    repo.write(workflow, "- run: pytest --cov-fail-under=95")
+    repo.commit()
+    repo.write(workflow, "- run: pytest --cov-fail-under=80")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "test-config-loosened"
+
+
+def test_bare_assertion_methods(repo):
+    repo.write("test_x.py", "assertEqual(cost(), 42)")
+    repo.commit()
+    repo.write("test_x.py", "assertTrue(cost())")
+    assert repo.findings(code=1)[0]["rule"] == "assertion-weakened"

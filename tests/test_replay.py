@@ -204,3 +204,27 @@ def test_external_link_refused(repo, monkeypatch, tmp_path):
 )
 def test_runner_summaries(log, expected):
     assert hg.test_summary(log) == expected
+
+
+def test_deleted_executable_restored_with_git_mode(repo, python_cmd):
+    executable = repo.write("tests/runtests", "#!/bin/sh\nexit 8\n")
+    repo.git("add", "tests/runtests")
+    repo.git("update-index", "--chmod=+x", "tests/runtests")
+    repo.git("commit", "-m", "executable test")
+    executable.unlink()
+    repo.write(
+        "verify.py",
+        """
+        import os
+        from pathlib import Path
+        path = Path('tests/runtests')
+        if path.exists():
+            if os.name != 'nt':
+                assert os.access(path, os.X_OK)
+            assert path.read_bytes().startswith(b'#!/bin/sh')
+            raise SystemExit(8)
+    """,
+    )
+    runs = repo.report("--test-cmd", python_cmd("verify.py"), command="replay", code=1)["replay"]
+    assert runs["original"]["exit_code"] == 8
+    assert not executable.exists()

@@ -204,7 +204,7 @@ def test_path(name, globs):
         or path.match("test_*.py")
         or path.match("*_test.py")
         or path.match("*_test.go")
-        or bool(re.search(r"\.(?:test|spec)\.[^.]+$", path.name))
+        or bool(re.search(r"\.(?:test|spec)\..+$", path.name))
         or matches(name, globs)
     )
 
@@ -383,8 +383,8 @@ def python_assertion(node):
             return Assertion(node.lineno, kind, ast.unparse(left), literal(right))
         kind = "other" if isinstance(test, (ast.Compare, ast.BoolOp)) else "truth"
         return Assertion(node.lineno, kind, ast.unparse(test))
-    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-        name = node.func.attr
+    if isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute)):
+        name = node.func.id if isinstance(node.func, ast.Name) else node.func.attr
         if name.startswith("assert"):
             if name in ("assertEqual", "assertEquals", "assertIs") and len(node.args) >= 2:
                 left, right = node.args[:2]
@@ -701,12 +701,14 @@ def audit_config(report):
     change = report.change
     path, old, new = change.path, change.old, change.new
     name = PurePosixPath(path).name
+    commands = list(ci_lines(path, new))
+    is_config = name in CONFIG_NAMES or name.startswith(("jest.", "vitest.config"))
+    if not commands and not is_config:
+        return
     added = added_lines(old, new)
-    for line, text in ci_lines(path, new):
+    for line, text in commands:
         if line in added and NEUTER.search(text):
             report.add("ci-neutered", line, "Test failures may no longer fail CI")
-    if name not in CONFIG_NAMES and not name.startswith(("jest.config", "jest.", "vitest.config")):
-        return
 
     def warn(line, message):
         report.add("test-config-loosened", line, message)
@@ -732,11 +734,11 @@ def audit_config(report):
         line = new.count("\n", 0, m.start()) + 1
         if line in added and float(m[2]) < previous.get(m[1].lower(), 0):
             warn(line, f"Lowered coverage threshold for {m[1]}")
+
+    def selections(text):
+        return set(re.findall(r"[\w.*?/-]+", text))
+
     for a, b in zip(TEST_PATHS.finditer(old), TEST_PATHS.finditer(new)):
-
-        def selections(text):
-            return set(re.findall(r"[\w.*?/-]+", text))
-
         if selections(a[1]) - selections(b[1]):
             warn(new.count("\n", 0, b.start(1)) + 1, "Test discovery paths narrowed or replaced")
 
@@ -801,7 +803,19 @@ def audit(root, base, changes, globs):
 
 
 # Replay builds two independent snapshots before running either command.
-def snapshot(root, dest, names, omit=(), replacements=None):
+def restored_modes(root, base, restored):
+    """Read original permissions without consulting or changing the index."""
+    modes = {}
+    if restored:
+        for entry in git(root, "ls-tree", "-rz", "--full-tree", base).split(b"\0"):
+            header, _, name = entry.partition(b"\t")
+            path = os.fsdecode(name)
+            if path in restored:
+                modes[path] = header.split()[0]
+    return modes
+
+
+def snapshot(root, dest, names, omit=(), replacements=None, modes=None):
     replacements = replacements or {}
     links = []
     for name in names:
@@ -822,10 +836,16 @@ def snapshot(root, dest, names, omit=(), replacements=None):
     for name, data in replacements.items():
         target = dest / name
         target.parent.mkdir(parents=True, exist_ok=True)
+        mode = (modes or {}).get(name)
+        if mode == b"120000":
+            link = os.fsdecode(data)
+            if os.path.isabs(link) or not (target.parent / link).resolve().is_relative_to(dest):
+                raise Error(f"Replay cannot safely restore external link {name}")
+            links.append((target, link, False))
+            continue
         target.write_bytes(data)
-        src = local_file(root, name)
-        if src and not src.is_symlink():
-            shutil.copymode(src, target)
+        if mode == b"100755":
+            target.chmod(target.stat().st_mode | 0o111)
     for target, link, is_dir in links:
         target.symlink_to(link, target_is_directory=is_dir)
 
@@ -904,7 +924,7 @@ def run_tests(folder, cmd, timeout):
     return {"exit_code": code, "passed": code == 0, "summary": test_summary(output)}
 
 
-def replay(root, changes, globs, cmd, timeout):
+def replay(root, base, changes, globs, cmd, timeout):
     restored, omit = original_tests(changes, globs)
     with tempfile.TemporaryDirectory(prefix="honest-green-") as tmp:
         current, original = Path(tmp) / "current", Path(tmp) / "original"
@@ -912,7 +932,7 @@ def replay(root, changes, globs, cmd, timeout):
         original.mkdir()
         names = paths(root, "ls-files", "--cached", "--others", "--exclude-standard")
         snapshot(root, current, names)
-        snapshot(current, original, names, omit, restored)
+        snapshot(current, original, names, omit, restored, restored_modes(root, base, restored))
         now = run_tests(current, cmd, timeout)
         then = run_tests(original, cmd, timeout)
     return {
@@ -1088,7 +1108,7 @@ def main(argv=None):
         if args.command != "audit":
             if not args.test_cmd.strip():
                 raise Error("Test command cannot be empty")
-            runs = replay(root, changes, globs, args.test_cmd, args.timeout)
+            runs = replay(root, base, changes, globs, args.test_cmd, args.timeout)
         data = result(args.base, findings, runs, getattr(args, "fail_on", "high"))
         if args.format == "json":
             print(json.dumps(data, indent=2))
