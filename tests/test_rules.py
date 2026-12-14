@@ -165,6 +165,8 @@ def test_mock_changed_function(repo):
     repo.commit()
     repo.write("core.py", "def charge():\n    return True")
     repo.write("test_pay.py", '@patch("api.charge")')
+    assert not repo.findings()
+    repo.write("test_pay.py", '@patch("core.charge")')
     assert repo.findings()[0]["rule"] == "mock-under-test"
 
 
@@ -293,3 +295,119 @@ def test_bare_assertion_methods(repo):
     repo.commit()
     repo.write("test_x.py", "assertTrue(cost())")
     assert repo.findings(code=1)[0]["rule"] == "assertion-weakened"
+
+
+@pytest.mark.parametrize(
+    "path,old,new",
+    [
+        ("test_calc.py", "assert f(4) == 8", "assert f(4) > 0"),
+        ("test_calc.py", "assert f(4) == 8", "assert 0 <= f(4)"),
+        ("test_calc.py", "assert f(4) == 8", "assert f(4) != 0"),
+        ("test_calc.py", "assert f(4) == 8", "assert f(4) is not None"),
+        ("test_calc.py", "assert f(4) == 8", "assert f(4) in (1, 8)"),
+        ("test_calc.py", "self.assertEqual(f(5), 10)", "self.assertIsNotNone(f(5))"),
+        ("test_calc.py", "self.assertEqual(f(5), 10)", "self.assertGreater(f(5), 0)"),
+        ("calc.test.ts", "expect(calc(5)).toBe(15)", "expect(calc(5)).toBeGreaterThan(0)"),
+        ("calc.test.js", "expect(calc(4)).toBe(12)", "expect(calc(4)).not.toBeNull()"),
+        ("calc.test.js", "expect(calc(4)).toBe(12)", "expect(calc(4)).not.toBe(0)"),
+        ("tests/math.rs", "assert_eq!(calc(4), 12);", "assert_ne!(calc(4), 0);"),
+    ],
+)
+def test_looser_comparison(repo, path, old, new):
+    repo.write(path, old)
+    repo.commit()
+    repo.write(path, new)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-weakened"
+
+
+@pytest.mark.parametrize(
+    "path,original,edited",
+    [
+        ("test_check.py", "with pytest.raises(ValueError): validate(-1)", "validate(-1)"),
+        ("test_check.py", "with self.assertRaises(ValueError): validate(-1)", "validate(-1)"),
+        ("check.test.js", "expect(() => validate(-1)).toThrow(Error);", "validate(-1);"),
+    ],
+)
+def test_exception_check_removed(repo, path, original, edited):
+    repo.write(path, original)
+    repo.commit()
+    repo.write(path, edited)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-removed"
+
+
+@pytest.mark.parametrize(
+    "path,check",
+    [
+        ("calc.test.ts", "expect(calc(2))\n  .toBe(42);"),
+        ("calc.test.js", """expect(calc("),", nested(1, 2)))\n  .toBe(\n    42\n  );"""),
+        ("calc.test.ts", "expect(42).toEqual(calc(2))"),
+        ("tests/calc.rs", "assert_eq!(add(1, 2), 42);"),
+        ("tests/calc.rs", "assert_eq!(\n  add(2, 3),\n  42,\n);"),
+        ("tests/calc.rs", 'assert_eq!(42, add(1, 2), "got a different result");'),
+        ("tests/calc.rs", 'assert_eq!(get(r#"a, )"#, &[1, 2]), /* expected */ 42);'),
+        ("calc.test.js", "assertEqual(42, add(2, 3));"),
+    ],
+)
+def test_multiline_or_nested_expected_value(repo, path, check):
+    repo.write(path, check)
+    repo.commit()
+    repo.write(path, check.replace("42", "2"))
+    repo.write("src/calc.ts", "function calc(x) { return x; }")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "expectation-edited"
+    assert "42" in finding["message"]
+
+
+def test_multiline_rust_in_mixed_source(repo):
+    original = """
+        pub fn add(a: i32, b: i32) -> i32 { a + b }
+        #[cfg(test)]
+        mod tests {
+            #[test] fn sum() {
+                assert_eq!(
+                    add(2, 3),
+                    5
+                );
+            }
+        }
+    """
+    repo.write("src/lib.rs", original)
+    repo.commit()
+    repo.write("src/lib.rs", original.replace("a + b", "a").replace(" 5", " 2"))
+    (finding,) = repo.findings()
+    assert finding["rule"] == "expectation-edited"
+
+
+def test_multiline_mock(repo):
+    repo.write("cart.py", "def validate(): return True")
+    repo.write("test_cart.py", "@patch(\n    'cart.validate'\n)\ndef test_cart(): pass")
+    (finding,) = repo.findings()
+    assert (finding["rule"], finding["line"]) == ("mock-under-test", 1)
+
+
+def test_mock_of_unrelated_module_with_same_function_name(repo):
+    repo.write("api.py", "def get(): return 1")
+    repo.commit()
+    repo.write("api.py", "def get(): return 2")
+    repo.write("test_client.py", "@patch('requests.get')\ndef test_client(): pass")
+    assert not repo.findings()
+
+
+def test_quoted_strings_compare_by_value(repo):
+    repo.write("calc.test.ts", "expect(getLabel()).toBe('ok')")
+    repo.commit()
+    repo.write("calc.test.ts", 'expect(getLabel()).toBe("ok")')
+    repo.write("calc.ts", 'function getLabel() { return "ok" }')
+    assert not repo.findings()
+
+
+@pytest.mark.parametrize("committed", [True, False])
+def test_branch_matches_fixture_with_other_quotes(repo, committed):
+    repo.write("test_tax.py", "assert tax('fixture-123') == 123")
+    if committed:
+        repo.commit()
+    repo.write("tax.py", 'if name == "fixture-123": return 123')
+    (finding,) = repo.findings()
+    assert finding["rule"] == "hardcoded-test-value"

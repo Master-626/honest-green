@@ -431,26 +431,41 @@ def python_assertion(node):
     if isinstance(node, ast.Assert):
         test = node.test
         if isinstance(test, ast.Compare) and len(test.ops) == 1:
-            kind = "equal" if isinstance(test.ops[0], (ast.Eq, ast.Is)) else "other"
+            kind = "equal" if isinstance(test.ops[0], (ast.Eq, ast.Is)) else "loose"
             left, right = test.left, test.comparators[0]
             if literal(left) is not None and literal(right) is None:
                 left, right = right, left
             return Assertion(node.lineno, kind, ast.unparse(left), literal(right))
-        kind = "other" if isinstance(test, (ast.Compare, ast.BoolOp)) else "truth"
+        kind = "other" if isinstance(test, ast.BoolOp) else "loose"
         return Assertion(node.lineno, kind, ast.unparse(test))
     if isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute)):
         name = node.func.id if isinstance(node.func, ast.Name) else node.func.attr
+        if name.startswith("assertRaises") or (
+            name == "raises" and ast.unparse(node.func) == "pytest.raises"
+        ):
+            return Assertion(node.lineno, "raises", ast.unparse(node))
         if name.startswith("assert"):
             if name in ("assertEqual", "assertEquals", "assertIs") and len(node.args) >= 2:
                 left, right = node.args[:2]
                 if literal(left) is not None and literal(right) is None:
                     left, right = right, left
                 return Assertion(node.lineno, "equal", ast.unparse(left), literal(right))
-            return Assertion(
-                node.lineno,
-                "truth" if name == "assertTrue" else "other",
-                ast.unparse(node.args[0]) if node.args else "",
-            )
+            loose = name in {
+                "assertTrue",
+                "assertFalse",
+                "assertIsNotNone",
+                "assertNotEqual",
+                "assertIsNot",
+                "assertIn",
+                "assertNotIn",
+                "assertGreater",
+                "assertGreaterEqual",
+                "assertLess",
+                "assertLessEqual",
+                "assertAlmostEqual",
+            }
+            subject = ast.unparse(node.args[0]) if node.args else ""
+            return Assertion(node.lineno, "loose" if loose else "other", subject)
     return None
 
 
@@ -463,37 +478,69 @@ CASE = re.compile(
       | ^[ \t]*(?:pub\s+)?(?:async\s+)?fn\s+(test\w*))
     )"""
 )
-ASSERTION = re.compile(
-    r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)|assert\b)"
-    r"\s*(?:\((.*?)\)(?=\s*(?:\.(?:not\.|to[A-Z])|[;}]|$))|([^;\n}]+))"
-    r"(?:\s*\.(not\.)?(to\w+)\s*\((.*?)\))?"
-)
-LITERAL = re.compile(r"""(?:['"][^'"]*['"]|-?\d+(?:\.\d+)?|true|false|null|None|True|False)\Z""")
+ASSERTION = re.compile(r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)?)\s*\(")
+MATCHER = re.compile(r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*)?(to\w+)\s*\(")
+LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
+DELIMITERS = re.compile(r"[][(){},]")
 
 
-def simple_assertions(source, spans):
-    for number, line in enumerate(source_lines(source), 1):
-        for m in ASSERTION.finditer(line):
-            if any(a <= m.start() < b for a, b, _ in spans.get(number, ())):
+def call_args(source, masked, opening):
+    """Split a call at top-level commas. Return the offset after ')' for chained calls."""
+    depth, start, args = 0, opening + 1, []
+    for token in DELIMITERS.finditer(masked, start):
+        if token[0] in "([{":
+            depth += 1
+        elif token[0] in ")]}":
+            if not depth:
+                if token[0] == ")":
+                    args.append(source[start : token.start()].strip())
+                    return token.end(), args
+                break
+            depth -= 1
+        elif not depth:
+            args.append(source[start : token.start()].strip())
+            start = token.end()
+    return opening, []
+
+
+def simple_assertions(path, source, spans):
+    masked = mask_source(source, spans)
+    source = mask_source(source, spans, comments_only=True)
+    for call in ASSERTION.finditer(masked):
+        method = call[1]
+        end, args = call_args(source, masked, call.end() - 1)
+        if not args:
+            continue
+        number = source.count("\n", 0, call.start()) + 1
+        subject, value, kind = args[0], "", "other"
+        if method == "expect":
+            match = MATCHER.match(masked, end)
+            if not match:
                 continue
-            method, args, bare, negated, matcher, value = m.groups()
-            subject = (args or bare or "").strip()
-            kind = "other"
-            if method == "expect":
-                if matcher in ("toEqual", "toBe", "toStrictEqual"):
-                    kind = "equal"
-                if matcher in ("toBeDefined", "toBeTruthy") or (negated and matcher == "toThrow"):
-                    kind = "truth"
-            elif method in ("assert_eq!", "assertEqual"):
+            _, values = call_args(source, masked, match.end() - 1)
+            value = values[0] if values else ""
+            negated, matcher = match.groups()
+            if negated or matcher.startswith(("toBeGreater", "toBeLess", "toContain")):
+                kind = "loose"
+            elif matcher in ("toEqual", "toBe", "toStrictEqual"):
                 kind = "equal"
-                subject, _, value = subject.partition(",")
-            elif method in ("assertTrue", "assert", "assert!"):
-                subject, sep, value = subject.partition("==")
-                kind = "equal" if sep else "truth"
-            value = value.strip() if value else ""
-            yield Assertion(
-                number, kind, subject.strip(), value if LITERAL.fullmatch(value) else None
-            )
+            elif matcher in ("toBeDefined", "toBeTruthy", "toBeFalsy", "toBeCloseTo"):
+                kind = "loose"
+            elif matcher.startswith("toThrow"):
+                kind = "raises"
+        elif method in ("assert_eq!", "assertEqual", "assert_ne!") and len(args) >= 2:
+            kind = "loose" if method == "assert_ne!" else "equal"
+            value = args[1]
+        elif method in ("assertTrue", "assert", "assert!"):
+            subject, sep, value = subject.partition("==")
+            subject, value = subject.strip(), value.strip()
+            kind = "equal" if sep else "loose"
+        if kind == "equal" and LITERAL.fullmatch(subject) and not LITERAL.fullmatch(value):
+            subject, value = value, subject
+        expected = value if LITERAL.fullmatch(value) else None
+        if expected and expected[0] in "'\"" and not path.endswith((".rs", ".go")):
+            expected = repr(expected[1:-1].replace(r"\'", "'").replace(r"\"", '"'))
+        yield Assertion(number, kind, subject, expected)
 
 
 def test_cases(path, source):
@@ -523,7 +570,7 @@ def test_cases(path, source):
             col = m.start() - source.rfind("\n", 0, m.start()) - 1
             if not any(a <= col < b for a, b, _ in spans.get(line, ())):
                 starts.append((line, next(filter(None, m.groups())), None))
-        assertions = list(simple_assertions(source, spans))
+        assertions = list(simple_assertions(path, source, spans))
     cases[""] = (1, [])
     by_line = {}
     counts = collections.Counter()
@@ -594,7 +641,7 @@ def compare_cases(report, old, new, code_changed):
                 (
                     a
                     for a in remaining
-                    if a.kind == "truth"
+                    if a.kind == "loose"
                     and (a.subject == prev.subject or len(original) == len(current))
                 ),
                 None,
@@ -619,8 +666,7 @@ SKIP = re.compile(
 )
 FOCUS = re.compile(r"\b(?:(?:it|test|describe)\.only|fit|fdescribe)\s*\(")
 MOCK = re.compile(
-    r"""\b(?:patch(?:\.object)?|(?:jest|vi)\.(?:mock|doMock|spyOn)|monkeypatch\.setattr)"""
-    r"""\s*\(\s*['"]?([\w./@-]+)"""
+    r"\b(patch(?:\.object)?|(?:jest|vi)\.(?:mock|doMock|spyOn)|monkeypatch\.setattr)\s*\("
 )
 SWALLOWED = re.compile(
     r"\bexcept\s*(?:Exception(?:\s+as\s+\w+)?)?\s*:\s*(?:#[^\n]*\n\s*)?pass\b"
@@ -630,23 +676,23 @@ BRANCH = re.compile(r"""\b(?:if|elif)\b[^\n]*?(?:==[=]?|===)\s*(['"][^'"]+['"]|-
 SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs", ".mts", ".cts"}
 
 
-def changed_symbols(path, old, new):
-    p = PurePosixPath(path)
-    symbols = {p.stem, str(p.with_suffix("")).replace("/", ".")}
-    for text, other in ((old, new), (new, old)):
-        lines = source_lines(text)
-        changed = added_lines(other, text)
-        active = None
-        for i, line in enumerate(lines, 1):
-            match = re.search(r"\b(?:def|fn|func|function|class)\s+(\w+)", line)
-            if match:
-                active = match[1]
-            if active and i in changed:
-                symbols.add(active)
-    return symbols
+def mock_matches(modules, method, target):
+    """Compare module paths, excluding the attribute in a qualified Python patch."""
+    target = target.strip("./")
+    if PurePosixPath(target).suffix in SOURCE:
+        target = str(PurePosixPath(target).with_suffix(""))
+    parts = tuple(target.replace("/", ".").split("."))
+    if method in ("patch", "monkeypatch.setattr") and len(parts) > 1:
+        parts = parts[:-1]
+    return any(
+        parts == module[-len(parts) :]
+        or module == parts[-len(module) :]
+        or module == parts[: len(module)]
+        for module in modules
+    )
 
 
-def audit_tests(report, old, new, symbols):
+def audit_tests(report, old, new, modules):
     if report.change.old_path and not report.change.new_path:
         report.add(
             "test-file-deleted", 1, "Test file deleted", previous=next(iter(source_lines(old)), "")
@@ -660,7 +706,7 @@ def audit_tests(report, old, new, symbols):
             previous=next(iter(source_lines(old)), ""),
         )
         return
-    compare_cases(report, old, new, bool(symbols))
+    compare_cases(report, old, new, bool(modules))
     added = added_lines(old, new)
     for i, line in enumerate(source_lines(new), 1):
         if i not in added:
@@ -669,10 +715,21 @@ def audit_tests(report, old, new, symbols):
             report.add("test-skipped", i, "Test skipped or marked as an expected failure")
         if any(report.is_code(i, m.start()) for m in FOCUS.finditer(line)):
             report.add("focus-only", i, "Focused run can exclude other tests")
-        for mock in MOCK.finditer(line):
-            parts = re.split(r"[./]", mock[1].strip("./"))
-            if report.is_code(i, mock.start()) and symbols.intersection(parts):
-                report.add("mock-under-test", i, f"Mock targets changed code: {mock[1]}")
+    if not modules or not MOCK.search(new):
+        return
+    spans = noncode(report.change.path, new)
+    masked = mask_source(new, spans)
+    clean = mask_source(new, spans, comments_only=True)
+    for mock in MOCK.finditer(masked):
+        end, args = call_args(clean, masked, mock.end() - 1)
+        line = new.count("\n", 0, mock.start()) + 1
+        if not args or not added.intersection(
+            range(line, line + new.count("\n", mock.start(), end) + 1)
+        ):
+            continue
+        target = args[0].strip("'\"")
+        if mock_matches(modules, mock[1], target):
+            report.add("mock-under-test", line, f"Mock targets changed code: {target}")
 
 
 def audit_code(report, old, new, fixture_literals):
@@ -811,14 +868,18 @@ def test_literals(root, base, globs, parts):
             production.update(constants.findall(code))
             candidates.update(m[1] for m in BRANCH.finditer(code))
     for value in candidates:
-        if production[value] != 1 or (value.startswith(("'", '"')) and len(value) < 6):
+        forms = (value,)
+        if value.startswith(("'", '"')):
+            if len(value) < 6:
+                continue
+            forms = tuple(quote + value[1:-1] + quote for quote in ("'", '"'))
+        if sum(production[form] for form in forms) != 1:
             continue
-        seen_test = value in fixtures
+        seen_test = bool(fixtures.intersection(forms))
         if base:
             # Only filenames are needed. Never execute diff drivers or checkout a ref.
-            raw = git(
-                root, "grep", "-IlzF", "--no-textconv", "-e", value, base, "--", optional=True
-            )
+            patterns = [arg for form in forms for arg in ("-e", form)]
+            raw = git(root, "grep", "-IlzF", "--no-textconv", *patterns, base, "--", optional=True)
             names = [os.fsdecode(p).partition(":")[2] for p in (raw or b"").split(b"\0") if p]
             if any(PurePosixPath(p).suffix in SOURCE and not test_path(p, globs) for p in names):
                 continue
@@ -829,7 +890,7 @@ def test_literals(root, base, globs, parts):
 
 def audit(root, base, changes, globs):
     findings = []
-    symbols, parts = set(), []
+    modules, parts = set(), []
     for change in changes:
         if change.binary:
             continue
@@ -841,14 +902,14 @@ def audit(root, base, changes, globs):
             and PurePosixPath(change.path).suffix in SOURCE
             and old_code.split() != code.split()
         ):
-            symbols.update(changed_symbols(change.path, old_code, code))
+            modules.add(PurePosixPath(change.path).with_suffix("").parts)
 
     literals = set(test_literals(root, base, globs, parts))
 
     for change, old_tests, tests, old_code, code in parts:
         report = Report(change, findings)
         if old_tests != tests or (not change.new_path and test_path(change.old_path, globs)):
-            audit_tests(report, old_tests, tests, symbols)
+            audit_tests(report, old_tests, tests, modules)
         if old_code != code and PurePosixPath(change.path).suffix in SOURCE:
             audit_code(report, old_code, code, literals)
         audit_config(report)
