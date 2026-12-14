@@ -57,6 +57,8 @@ def paths(root, *args):
 
 
 def resolve_base(root, ref):
+    if ref in ("0" * 40, "0" * 64):  # A push creating a new ref has no previous tip.
+        return None
     rev = git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", optional=True)
     if rev:
         return rev.strip().decode("ascii")

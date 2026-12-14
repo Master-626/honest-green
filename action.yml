@@ -4,7 +4,7 @@ description: Audit changes to tests and optionally replay the original tests aga
 inputs:
   base:
     description: Git revision to compare against. Fetch it before running the action.
-    default: ${{ github.event.pull_request.base.sha || 'HEAD' }}
+    default: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD' }}
   test-command:
     description: Optional shell command for replay. Only set on trusted code.
     default: ""
@@ -27,8 +27,17 @@ runs:
           args=(check --test-cmd "$HG_CMD")
         fi
         script="$GITHUB_ACTION_PATH/skills/honest-green/scripts/honest_green.py"
-        interpreter=python
-        if ! command -v python >/dev/null; then interpreter=python3; fi
+        interpreter=""
+        for candidate in python3 python py; do
+          if [[ "$("$candidate" -c 'import sys; print(int(sys.version_info >= (3, 9)))' 2>/dev/null)" == 1 ]]; then
+            interpreter="$candidate"
+            break
+          fi
+        done
+        if [[ -z "$interpreter" ]]; then
+          echo '**Check incomplete.** Install Python 3.9+ with actions/setup-python or add it to PATH.' | tee -a "$GITHUB_STEP_SUMMARY" >&2
+          exit 2
+        fi
         status=0
         "$interpreter" "$script" "${args[@]}" --base "$HG_BASE" --fail-on "$HG_LEVEL" \
           --format markdown >> "$GITHUB_STEP_SUMMARY" || status=$?

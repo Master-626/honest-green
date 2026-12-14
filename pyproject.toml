@@ -13,6 +13,10 @@ license-files = ["LICENSE"]
 authors = [{ name = "Master-626" }]
 dependencies = []
 
+[project.urls]
+Repository = "https://github.com/Master-626/honest-green"
+Issues = "https://github.com/Master-626/honest-green/issues"
+
 [project.scripts]
 honest-green = "honest_green:main"
 
