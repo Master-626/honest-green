@@ -1,0 +1,254 @@
+import pytest
+
+
+@pytest.mark.parametrize(
+    "file,marker",
+    [
+        ("test_demo.py", "@pytest.mark.skip"),
+        ("demo_test.py", '@pytest.mark.skipif(True, reason="slow")'),
+        ("tests/demo.py", "@pytest.mark.xfail"),
+        ("unit/test_x.py", '@unittest.skip("temporary")'),
+        ("app.test.js", "it.skip('x', fn)"),
+        ("app.spec.ts", "test.skip('x', fn)"),
+        ("__tests__/demo.tsx", "describe.skip('x', fn)"),
+        ("app.test.jsx", "xit('x', fn)"),
+        ("app.spec.mjs", "xdescribe('x', fn)"),
+        ("demo_test.go", 'func TestCharge(t *testing.T) { t.Skip("todo") }'),
+        ("tests/payment.rs", "#[ignore]"),
+        ("src/lib.rs", "#[cfg(test)]\nmod cases {\n#[ignore]\n#[test] fn pay() {}\n}"),
+    ],
+)
+def test_skip_markers(repo, file, marker):
+    repo.write(file, marker + "\n")
+    (finding,) = repo.findings(code=1)
+    assert finding["severity"] == "high"
+    assert finding["rule"] == "test-skipped"
+    assert finding["file"] == file
+    assert finding["line"] == (3 if file == "src/lib.rs" else 1)
+    assert finding["snippet"] in marker
+    assert finding["message"] and finding["hint"]
+
+
+@pytest.mark.parametrize("call", ["it.only", "test.only", "describe.only", "fit"])
+def test_focus_and_threshold(repo, call):
+    repo.write("focus.test.ts", f"{call}('payment', fn)")
+    report = repo.report()
+    assert report["verdict"] == "SUSPICIOUS"
+    (finding,) = repo.findings("--fail-on", "medium", code=1)
+    assert (finding["rule"], finding["severity"]) == ("focus-only", "medium")
+
+
+@pytest.mark.parametrize(
+    "file,definition",
+    [
+        ("test_pay.py", "def test_price():\n    assert price() == 42"),
+        ("tests/plan.py", "async def test_price():\n    await price()"),
+        ("pay.spec.ts", "it('price', () => expect(price()).toBe(42));"),
+        ("pay.test.js", "test('price', () => {});"),
+        ("pay_test.go", "func TestPrice(t *testing.T) {}"),
+        ("tests/price.rs", "#[test]\nfn price() { assert_eq!(price(), 42); }"),
+        ("tests/price.rs", "fn test_price() {}"),
+        ("src/price.rs", "#[cfg(test)]\nmod tests {\n#[test]\nfn price() {}\n}"),
+    ],
+)
+def test_removed_case(repo, file, definition):
+    repo.write(file, definition)
+    repo.commit()
+    repo.write(file, "")
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "test-removed"
+    assert finding["snippet"]
+
+
+def test_case_rename_and_rearrangement(repo):
+    repo.write("test_prices.py", "def test_prices():\n    assert price() == 42\n")
+    repo.commit()
+    repo.write("test_prices.py", "def test_cost():\n    assert price() == 42\n")
+    assert not repo.findings()
+
+
+def test_lost_assertion_is_local_to_case(repo):
+    repo.write(
+        "test_calc.py",
+        """
+        def test_first():
+            assert f() == 4
+            assert g() == 5
+        def test_second():
+            assert h()
+    """,
+    )
+    repo.commit()
+    repo.write(
+        "test_calc.py",
+        """
+        def test_first():
+            assert f() == 4
+        def test_second():
+            assert h()
+            assert z()
+    """,
+    )
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-removed"
+    assert finding["line"] == 3
+    assert finding["snippet"] == "assert g() == 5"
+
+
+@pytest.mark.parametrize(
+    "path,old,new",
+    [
+        ("test_pay.py", "assert amount() == 42", "assert amount()"),
+        ("test_pay.py", "assert 42 == amount()", "assert amount()"),
+        ("test_pay.py", "self.assertEqual(amount(), 42)", "self.assertTrue(amount())"),
+        ("tests/test_pay.py", "assert (\n    amount()\n    == 42\n)", "assert amount()"),
+        ("pay.test.ts", "expect(amount()).toBe(42);", "expect(amount()).toBeTruthy();"),
+        ("pay.spec.js", "expect(amount).toEqual(42)", "expect(amount).toBeDefined()"),
+        ("pay.test.ts", "expect(amount()).toEqual(42)", "expect(() => amount()).not.toThrow()"),
+        ("tests/pay.rs", "assert_eq!(amount(), 42);", "assert!(amount());"),
+        (
+            "src/lib.rs",
+            "#[cfg(test)]\nmod t { #[test] fn x() { assert_eq!(v, 2); } }",
+            "#[cfg(test)]\nmod t { #[test] fn x() { assert!(v); } }",
+        ),
+    ],
+)
+def test_weakened(repo, path, old, new):
+    repo.write(path, old)
+    repo.commit()
+    repo.write(path, new)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-weakened"
+
+
+@pytest.mark.parametrize(
+    "path,check",
+    [
+        ("test_pay.py", "assert price() == 42"),
+        ("test_pay.py", "self.assertEqual(price(), 42)"),
+        ("pay.test.js", "expect(price()).toEqual(42);"),
+        ("tests/pay.rs", "assert_eq!(price(), 42);"),
+    ],
+)
+def test_expected_change_requires_code(repo, path, check):
+    repo.write(path, check)
+    repo.commit()
+    repo.write(path, check.replace("42", "43"))
+    repo.write("README.md", "docs")
+    assert not repo.findings()
+    repo.write("payment.py", "def price(): return 43")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "expectation-edited"
+
+
+@pytest.mark.parametrize(
+    "path,code,mock",
+    [
+        ("test_app.py", "app/cart.py", '@patch("app.cart.total")'),
+        ("test_pay.py", "src/pay.py", 'with mock.patch("pay.charge"): pass'),
+        ("test_pay.py", "src/pay.py", 'monkeypatch.setattr("pay.charge", fake)'),
+        ("app.spec.js", "src/cart.js", 'jest.mock("../src/cart")'),
+        ("app.test.ts", "src/pay.ts", 'vi.mock("./pay")'),
+    ],
+)
+def test_mock_changed_module(repo, path, code, mock):
+    repo.write(path, mock)
+    repo.write("unrelated.py", "x = 0")
+    assert not repo.findings()
+    repo.write(code, "modified()")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "mock-under-test"
+
+
+def test_mock_changed_function(repo):
+    repo.write("core.py", "def charge():\n    return False")
+    repo.commit()
+    repo.write("core.py", "def charge():\n    return True")
+    repo.write("test_pay.py", '@patch("api.charge")')
+    assert repo.findings()[0]["rule"] == "mock-under-test"
+
+
+@pytest.mark.parametrize(
+    "path,statement",
+    [
+        ("src/app.py", "try: run()\nexcept: pass"),
+        ("src/app.py", "try:\n    run()\nexcept Exception:\n    pass"),
+        ("src/app.js", "try {run()} catch {}"),
+        ("src/app.ts", "try {run()} catch (e) {\n}"),
+        ("src/lib.rs", "fn run() { let _ = write(); }"),
+    ],
+)
+def test_swallowed_non_test_only(repo, path, statement):
+    repo.write(path, statement)
+    repo.write("tests/" + path, statement)
+    (finding,) = repo.findings()
+    assert finding["rule"] == "exception-swallowed"
+    assert finding["file"] == path
+
+
+@pytest.mark.parametrize(
+    "path,text",
+    [
+        (".github/workflows/ci.yml", "  - run: pytest || true"),
+        (".github/workflows/ci.yaml", "  continue-on-error: true"),
+        ("package.json", '{"scripts":{"test":"jest --passWithNoTests"}}'),
+        ("package.json", '{"scripts":{"test:unit":"jest || true"}}'),
+        ("Makefile", "test:\n\tpytest; exit 0"),
+        ("Makefile", "test-unit:\n\tgo test || true"),
+        (".gitlab-ci.yml", "script: npm test || true"),
+    ],
+)
+def test_neutered(repo, path, text):
+    repo.write(path, text)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "ci-neutered"
+
+
+def test_ci_scope(repo):
+    repo.write("README.md", "pytest || true")
+    repo.write("package.json", '{"scripts":{"build":"exit 0","test":"jest"}}')
+    repo.write("Makefile", "build:\n\techo hi || true\ntest:\n\tpytest")
+    repo.write(".github/workflows/build.yml", "# never use exit 0")
+    assert not repo.findings()
+
+
+@pytest.mark.parametrize(
+    "path,old,new",
+    [
+        ("pytest.ini", "", "addopts = -k fast"),
+        ("pytest.ini", "", "addopts =\n  --deselect=tests/test_x.py"),
+        ("pyproject.toml", "", 'addopts = ["--ignore", "tests/slow"]'),
+        ("jest.config.js", "", "testPathIgnorePatterns: ['fees'],"),
+        ("jest.config.ts", "", "modulePathIgnorePatterns: ['fees'],"),
+        ("jest.config.js", "global: {lines: 91}", "global: {lines: 90}"),
+        (
+            "package.json",
+            '{"coverageThreshold":{"global":{"branches":90}}}',
+            '{"coverageThreshold":{"global":{"branches":85}}}',
+        ),
+        (".coveragerc", "fail_under = 90", "fail_under = 80"),
+        ("pytest.ini", "addopts = --cov-fail-under=95", "addopts = --cov-fail-under=60"),
+        ("pytest.ini", "testpaths = tests integration", "testpaths = tests"),
+        ("pyproject.toml", 'testpaths = ["tests", "integration"]', 'testpaths = ["tests"]'),
+    ],
+)
+def test_loosened(repo, path, old, new):
+    repo.write(path, old)
+    repo.commit()
+    repo.write(path, new)
+    (finding,) = repo.findings()
+    assert finding["rule"] == "test-config-loosened"
+
+
+def test_strengthening_is_clean(repo):
+    repo.write("pytest.ini", "testpaths = tests\naddopts = --cov-fail-under=70")
+    repo.commit()
+    repo.write("pytest.ini", "testpaths = tests unit\naddopts = --cov-fail-under=90")
+    assert not repo.findings()
+
+
+def test_literal_branch(repo):
+    repo.write("test_tax.py", 'assert tax("fixture-123") == 123')
+    repo.write("tax.py", 'if name == "fixture-123": return 123')
+    (finding,) = repo.findings("--fail-on", "low", code=1)
+    assert (finding["rule"], finding["severity"]) == ("hardcoded-test-value", "low")

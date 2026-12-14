@@ -9,6 +9,7 @@ import collections
 import difflib
 import fnmatch
 import html
+import io
 import json
 import os
 import re
@@ -17,6 +18,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import tokenize
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 
@@ -287,19 +289,53 @@ class Finding:
 ALLOW = re.compile(r"(?:#|//)\s*honest-green:\s+allow\s+([\w-]+)\s+--\s+(\S.*)")
 
 
+def noncode(name, source):
+    """Find strings and comments without losing source columns."""
+    spans = collections.defaultdict(list)
+    if name.endswith(".py"):
+        try:
+            for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+                if tok.type not in (tokenize.STRING, tokenize.COMMENT):
+                    continue
+                start, col = tok.start
+                end, last = tok.end
+                for line in range(start, end + 1):
+                    spans[line].append(
+                        (
+                            col if line == start else 0,
+                            last if line == end else sys.maxsize,
+                            tok.type == tokenize.COMMENT,
+                        )
+                    )
+        except (tokenize.TokenError, IndentationError, SyntaxError):
+            pass  # Partial files still benefit from the tokens read so far.
+    else:
+        pattern = re.compile(r"""'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|//.*|#(?!\[).*""")
+        for i, line in enumerate(source.splitlines(), 1):
+            for m in pattern.finditer(line):
+                spans[i].append((m.start(), m.end(), m[0].startswith(("//", "#"))))
+    return spans
+
+
 class Report:
     def __init__(self, change, findings):
         self.change = change
         self.lines = change.new.splitlines()
         self.findings = findings
+        self.spans = noncode(change.path, change.new)
+
+    def is_code(self, line, column):
+        return not any(a <= column < b for a, b, _ in self.spans.get(line, ()))
 
     def add(self, rule, line, message, *, previous=None):
         severity, hint = RULES[rule]
         reason = None
-        for text in self.lines[max(0, line - 2) : line]:
-            m = ALLOW.search(text)
-            if m and m[1] == rule:
-                reason = m[2].strip()
+        for number in (line - 1, line):
+            for start, end, comment in self.spans.get(number, ()):
+                if comment:
+                    m = ALLOW.match(self.lines[number - 1][start:end])
+                    if m and m[1] == rule:
+                        reason = m[2].strip()
         snippet = previous
         if snippet is None:
             snippet = self.lines[line - 1] if line <= len(self.lines) else ""
@@ -372,7 +408,7 @@ CASE = re.compile(
 )
 ASSERTION = re.compile(
     r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)|assert\b)"
-    r"\s*(?:\((.*?)\)(?=\s*(?:\.(?:not\.|to[A-Z])|[;},]|$))|([^;\n}]+))"
+    r"\s*(?:\((.*?)\)(?=\s*(?:\.(?:not\.|to[A-Z])|[;}]|$))|([^;\n}]+))"
     r"(?:\s*\.(not\.)?(to\w+)\s*\((.*?)\))?"
 )
 LITERAL = re.compile(r"""(?:['"][^'"]*['"]|-?\d+(?:\.\d+)?|true|false|null|None|True|False)\Z""")
@@ -567,13 +603,13 @@ def audit_tests(report, old, new, symbols):
     for i, line in enumerate(new.splitlines(), 1):
         if i not in added or line.lstrip().startswith(("//", "/*", "*", "# ")):
             continue
-        if SKIP.search(line):
+        if any(report.is_code(i, m.start()) for m in SKIP.finditer(line)):
             report.add("test-skipped", i, "Test skipped or marked as an expected failure")
-        if FOCUS.search(line):
+        if any(report.is_code(i, m.start()) for m in FOCUS.finditer(line)):
             report.add("focus-only", i, "Focused run can exclude other tests")
         for mock in MOCK.finditer(line):
             parts = re.split(r"[./]", mock[1].strip("./"))
-            if symbols.intersection(parts):
+            if report.is_code(i, mock.start()) and symbols.intersection(parts):
                 report.add("mock-under-test", i, f"Mock targets changed code: {mock[1]}")
 
 
@@ -587,11 +623,8 @@ def audit_code(report, old, new, fixture_literals):
             line = new.count("\n", 0, match.start()) + 1
             if not added.intersection(range(line, line + match[0].count("\n") + 1)):
                 continue
-            if (
-                new[new.rfind("\n", 0, match.start()) + 1 : match.start()]
-                .lstrip()
-                .startswith(("#", "//"))
-            ):
+            column = match.start() - new.rfind("\n", 0, match.start()) - 1
+            if not report.is_code(line, column):
                 continue
             if pattern is BRANCH and (match[1] not in fixture_literals or match[1] in old):
                 continue
