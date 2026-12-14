@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "honest-green"
+version = "0.1.0"
+description = "Audit test changes and replay original tests against the current code."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Master-626" }]
+dependencies = []
+
+[project.scripts]
+honest-green = "honest_green:main"
+
+[tool.setuptools]
+py-modules = ["honest_green"]
+package-dir = {"" = "skills/honest-green/scripts"}
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["skills/honest-green/scripts"]

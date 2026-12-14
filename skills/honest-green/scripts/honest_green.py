@@ -1,0 +1,1031 @@
+#!/usr/bin/env python3
+"""Audit a Git diff and replay earlier tests against current code. Python 3.9+."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import collections
+import difflib
+import fnmatch
+import html
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+from dataclasses import asdict, dataclass
+from pathlib import Path, PurePosixPath
+
+LEVELS = ("high", "medium", "low")
+RULES = {
+    "test-file-deleted": ("high", "Restore the file or verify where its tests moved."),
+    "test-removed": ("high", "Restore the missing case or show equivalent coverage."),
+    "test-skipped": ("high", "Remove the skip and fix the failing behavior."),
+    "focus-only": ("medium", "Remove the focus marker and run the whole suite."),
+    "assertion-removed": ("high", "Restore the missing check."),
+    "assertion-weakened": ("high", "Check the precise result again."),
+    "expectation-edited": ("medium", "Confirm the new expected value against the spec."),
+    "mock-under-test": ("medium", "Exercise the changed code with real inputs."),
+    "exception-swallowed": ("medium", "Handle the failure explicitly or propagate it."),
+    "ci-neutered": ("high", "Let test failures fail the job."),
+    "test-config-loosened": ("medium", "Check test discovery and restore quality gates."),
+    "hardcoded-test-value": ("low", "Check for a special case tailored to a fixture."),
+}
+
+
+class Error(Exception):
+    """A comparison could not be completed."""
+
+
+def git(root, *args, optional=False):
+    proc = subprocess.run(["git", *args], cwd=root, check=False, capture_output=True)
+    if proc.returncode:
+        if optional:
+            return None
+        raise Error(proc.stderr.decode(errors="replace").strip() or "Git failed")
+    return proc.stdout
+
+
+def paths(root, *args):
+    return [os.fsdecode(p) for p in git(root, *args, "-z").split(b"\0") if p]
+
+
+def resolve_base(root, ref):
+    rev = git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", optional=True)
+    if rev:
+        return rev.strip().decode("ascii")
+    if ref == "HEAD":
+        branch = git(root, "symbolic-ref", "-q", "HEAD", optional=True)
+        if branch and not git(
+            root, "show-ref", "--verify", os.fsdecode(branch.strip()), optional=True
+        ):
+            return None  # unborn branch
+    raise Error(f"Cannot resolve base {ref!r}. Fetch the base commit first.")
+
+
+def local_file(root, name):
+    """Never traverse a directory symlink when reading a Git path."""
+    path = root / name
+    if not path.is_relative_to(root) or ".." in path.parts:
+        raise Error(f"Invalid Git path: {name}")
+    for parent in path.relative_to(root).parents:
+        if (root / parent).is_symlink():
+            return None
+    return path if path.is_file() or path.is_symlink() else None
+
+
+def matches(path, patterns):
+    return any(
+        fnmatch.fnmatchcase(path, p)
+        or (p.startswith("**/") and fnmatch.fnmatchcase(path, p[3:]))
+        or path.startswith(p.rstrip("/") + "/")
+        or p == "."
+        for p in patterns
+    )
+
+
+@dataclass
+class Change:
+    old_path: str | None
+    new_path: str | None
+    before: bytes | None
+    after: bytes | None
+
+    @property
+    def path(self):
+        return self.new_path or self.old_path
+
+    @property
+    def binary(self):
+        return any(data and b"\0" in data[:8000] for data in (self.before, self.after))
+
+    @staticmethod
+    def decode(data):
+        return (data or b"").decode("utf-8-sig", errors="replace").replace("\r\n", "\n")
+
+    @property
+    def old(self):
+        return self.decode(self.before)
+
+    @property
+    def new(self):
+        return self.decode(self.after)
+
+
+def pair_moves(changes):
+    """Git cannot see untracked rename targets. Pair copies and close edits."""
+    deleted = [c for c in changes if not c.new_path]
+    added = [c for c in changes if not c.old_path]
+    for old in deleted:
+        best, score = None, 0.5
+        for new in added:
+            if old.before == new.after:
+                best = new
+                break
+            if (
+                old.binary
+                or new.binary
+                or Path(old.path).suffix != Path(new.path).suffix
+                or max(len(old.before), len(new.after)) > 256_000
+            ):
+                continue
+            matcher = difflib.SequenceMatcher(None, old.old.splitlines(), new.new.splitlines())
+            if matcher.quick_ratio() > score and matcher.ratio() > score:
+                best, score = new, matcher.ratio()
+        if best:
+            old.new_path, old.after = best.new_path, best.after
+            added.remove(best)
+            changes.remove(best)
+
+
+def changes_since(root, base, staged, filters):
+    pairs = []
+    if base:
+        args = [
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--name-status",
+            "--ignore-submodules=all",
+            "-M",
+        ]
+        if staged:
+            args.append("--cached")
+        entries = iter(paths(root, *args, base))
+        for status in entries:
+            name = next(entries)
+            dest = next(entries) if status.startswith("R") else name
+            pairs.append((None if status == "A" else name, None if status == "D" else dest))
+    else:
+        pairs = [(None, name) for name in paths(root, "ls-files", "--cached")]
+    if not staged:
+        seen = {new for _, new in pairs}
+        untracked = paths(root, "ls-files", "--others", "--exclude-standard")
+        pairs.extend((None, name) for name in untracked if name not in seen)
+
+    changes = []
+    for old, new in pairs:
+        if filters and not any(p and matches(p, filters) for p in (old, new)):
+            continue
+        before = git(root, "cat-file", "blob", f"{base}:{old}") if old else None
+        after = None
+        if new:
+            if staged:
+                after = git(root, "cat-file", "blob", f":{new}")
+            else:
+                file = local_file(root, new)
+                if file:
+                    after = (
+                        os.fsencode(os.readlink(file)) if file.is_symlink() else file.read_bytes()
+                    )
+                else:
+                    new = None
+        if old or new:
+            changes.append(Change(old, new, before, after))
+    pair_moves(changes)
+    return sorted(changes, key=lambda c: c.path)
+
+
+# Test discovery and source ranges. Keep production code in mixed Rust files.
+def test_path(name, globs):
+    if not name:
+        return False
+    path = PurePosixPath(name)
+    return (
+        bool({"tests", "__tests__"} & set(path.parts[:-1]))
+        or path.match("test_*.py")
+        or path.match("*_test.py")
+        or path.match("*_test.go")
+        or bool(re.search(r"\.(?:test|spec)\.[^.]+$", path.name))
+        or matches(name, globs)
+    )
+
+
+BRACES = re.compile(
+    r"""//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|[{}]""",
+    re.DOTALL,
+)
+
+
+def block_end(source, opening):
+    depth = 0
+    for match in BRACES.finditer(source, opening):
+        if match[0] == "{":
+            depth += 1
+        elif match[0] == "}":
+            depth -= 1
+            if depth == 0:
+                return match.end()
+    return len(source)
+
+
+RUST_MODULE = re.compile(
+    r"(?m)^[ \t]*#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*"
+    r"(?:#\[[^\]]+\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*\{"
+)
+
+
+def rust_modules(source):
+    for m in RUST_MODULE.finditer(source):
+        yield m[1], m.start(), block_end(source, m.end() - 1)
+
+
+def rust_parts(source):
+    """Mask the other half with spaces so Git line numbers stay intact."""
+    tests, code, pos = [], [], 0
+    for _, start, end in rust_modules(source):
+        tests.extend((re.sub(r"[^\n]", " ", source[pos:start]), source[start:end]))
+        code.extend((source[pos:start], re.sub(r"[^\n]", " ", source[start:end])))
+        pos = end
+    return "".join(tests), "".join(code) + source[pos:]
+
+
+def with_original_modules(old, new):
+    modules = {name: old[start:end] for name, start, end in rust_modules(old)}
+    for name, start, end in reversed(list(rust_modules(new))):
+        new = new[:start] + modules.pop(name, "") + new[end:]
+    return new + "".join("\n" + module + "\n" for module in modules.values())
+
+
+def portions(name, source, globs):
+    if test_path(name, globs):
+        return source, ""
+    if name and name.endswith(".rs"):
+        return rust_parts(source)
+    return "", source
+
+
+def edits(old, new):
+    """Yield replaced ranges as pairs of zero-based half-open intervals."""
+    matcher = difflib.SequenceMatcher(None, old.splitlines(), new.splitlines())
+    for op, a, b, c, d in matcher.get_opcodes():
+        if op != "equal":
+            yield a, b, c, d
+
+
+def added_lines(old, new):
+    return {i + 1 for _, _, start, end in edits(old, new) for i in range(start, end)}
+
+
+@dataclass
+class Finding:
+    rule: str
+    severity: str
+    file: str
+    line: int
+    message: str
+    snippet: str
+    hint: str
+    suppressed: bool = False
+    reason: str | None = None
+
+
+ALLOW = re.compile(r"(?:#|//)\s*honest-green:\s+allow\s+([\w-]+)\s+--\s+(\S.*)")
+
+
+class Report:
+    def __init__(self, change, findings):
+        self.change = change
+        self.lines = change.new.splitlines()
+        self.findings = findings
+
+    def add(self, rule, line, message, *, previous=None):
+        severity, hint = RULES[rule]
+        reason = None
+        for text in self.lines[max(0, line - 2) : line]:
+            m = ALLOW.search(text)
+            if m and m[1] == rule:
+                reason = m[2].strip()
+        snippet = previous
+        if snippet is None:
+            snippet = self.lines[line - 1] if line <= len(self.lines) else ""
+        finding = Finding(
+            rule,
+            severity,
+            self.change.path,
+            line,
+            message,
+            snippet.strip()[:200],
+            hint,
+            bool(reason),
+            reason,
+        )
+        if finding not in self.findings:
+            self.findings.append(finding)
+
+
+@dataclass
+class Assertion:
+    line: int
+    kind: str
+    subject: str
+    expected: str | None = None
+
+
+def literal(node):
+    try:
+        ast.literal_eval(node)
+    except (ValueError, TypeError, SyntaxError, RecursionError):
+        return None
+    return ast.unparse(node)
+
+
+def python_assertion(node):
+    if isinstance(node, ast.Assert):
+        test = node.test
+        if isinstance(test, ast.Compare) and len(test.ops) == 1:
+            kind = "equal" if isinstance(test.ops[0], (ast.Eq, ast.Is)) else "other"
+            left, right = test.left, test.comparators[0]
+            if literal(left) is not None and literal(right) is None:
+                left, right = right, left
+            return Assertion(node.lineno, kind, ast.unparse(left), literal(right))
+        kind = "other" if isinstance(test, (ast.Compare, ast.BoolOp)) else "truth"
+        return Assertion(node.lineno, kind, ast.unparse(test))
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        name = node.func.attr
+        if name.startswith("assert"):
+            if name in ("assertEqual", "assertEquals", "assertIs") and len(node.args) >= 2:
+                left, right = node.args[:2]
+                if literal(left) is not None and literal(right) is None:
+                    left, right = right, left
+                return Assertion(node.lineno, "equal", ast.unparse(left), literal(right))
+            return Assertion(
+                node.lineno,
+                "truth" if name == "assertTrue" else "other",
+                ast.unparse(node.args[0]) if node.args else "",
+            )
+    return None
+
+
+CASE = re.compile(
+    r"""(?mx)
+    (?: ^[ \t]*(?:async\s+)?def\s+(test\w*)\s*\(
+    | \b(?:x?it|fit|x?test)(?:\.(?:skip|only|todo))?\s*\(\s*['"\x60]([^\n'"\x60]+)
+    | ^[ \t]*func\s+(Test\w*)\s*\(
+    | (?:\#\[(?:\w+::)?test\](?:\s*\#\[[^\]]+\])*\s*(?:async\s+)?fn\s+(\w+)
+      | ^[ \t]*(?:pub\s+)?(?:async\s+)?fn\s+(test\w*))
+    )"""
+)
+ASSERTION = re.compile(
+    r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)|assert\b)"
+    r"\s*(?:\((.*?)\)(?=\s*(?:\.(?:not\.|to[A-Z])|[;},]|$))|([^;\n}]+))"
+    r"(?:\s*\.(not\.)?(to\w+)\s*\((.*?)\))?"
+)
+LITERAL = re.compile(r"""(?:['"][^'"]*['"]|-?\d+(?:\.\d+)?|true|false|null|None|True|False)\Z""")
+
+
+def simple_assertions(source):
+    for number, line in enumerate(source.splitlines(), 1):
+        for m in ASSERTION.finditer(line):
+            method, args, bare, negated, matcher, value = m.groups()
+            subject = (args or bare or "").strip()
+            kind = "other"
+            if method == "expect":
+                if matcher in ("toEqual", "toBe", "toStrictEqual"):
+                    kind = "equal"
+                if matcher in ("toBeDefined", "toBeTruthy") or (negated and matcher == "toThrow"):
+                    kind = "truth"
+            elif method in ("assert_eq!", "assertEqual"):
+                kind = "equal"
+                subject, _, value = subject.partition(",")
+            elif method in ("assertTrue", "assert", "assert!"):
+                subject, sep, value = subject.partition("==")
+                kind = "equal" if sep else "truth"
+            value = value.strip() if value else ""
+            yield Assertion(
+                number, kind, subject.strip(), value if LITERAL.fullmatch(value) else None
+            )
+
+
+def test_cases(path, source):
+    """Associate assertions with cases, so additions elsewhere cannot hide a loss."""
+    cases = {}
+    tree = None
+    if path.endswith(".py"):
+        try:
+            tree = ast.parse(source)
+        except (SyntaxError, ValueError):
+            pass
+    if tree:
+        starts = []
+        for scope in [tree] + [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]:
+            prefix = scope.name + "." if isinstance(scope, ast.ClassDef) else ""
+            for n in scope.body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith(
+                    "test"
+                ):
+                    starts.append((n.lineno, prefix + n.name, n.end_lineno))
+        assertions = [a for node in ast.walk(tree) if (a := python_assertion(node))]
+    else:
+        starts = [
+            (source.count("\n", 0, m.start()) + 1, next(filter(None, m.groups())), None)
+            for m in CASE.finditer(source)
+        ]
+        assertions = list(simple_assertions(source))
+    cases[""] = (1, [])
+    by_line = {}
+    counts = collections.Counter()
+    for line, name, end in sorted(starts):
+        counts[name] += 1
+        key = name if counts[name] == 1 else f"{name} #{counts[name]}"
+        cases[key] = (line, [])
+        by_line[line] = (key, end)
+    key, end = "", None
+    grouped = collections.defaultdict(list)
+    for item in assertions:
+        grouped[item.line].append(item)
+    for line in sorted(set(by_line) | set(grouped)):
+        key, end = by_line.get(line, (key, end))
+        if end and line > end:
+            key, end = "", None
+        cases[key][1].extend(grouped[line])
+    return cases
+
+
+def compare_cases(report, old, new, code_changed):
+    before = test_cases(report.change.old_path or "", old)
+    after = test_cases(report.change.new_path or "", new)
+    # Match unchanged names first, then likely renames in source order.
+    renamed = iter(key for key in after if key not in before)
+    old_lines = old.splitlines()
+    ranges = list(edits(old, new))
+
+    def location(line):
+        for a, b, c, d in ranges:
+            if a < line <= b:
+                return c + 1
+        return line
+
+    for name, (line, original) in before.items():
+        target = name if name in after else next(renamed, None)
+        if target is None:
+            report.add(
+                "test-removed", location(line), f"Removed test {name}", previous=old_lines[line - 1]
+            )
+            continue
+        _, current = after[target]
+        remaining = current.copy()
+        missing = []
+        for prev in original:
+            match = next(
+                (a for a in remaining if a.subject == prev.subject and a.kind == prev.kind), None
+            )
+            if match is None:
+                missing.append(prev)
+            else:
+                remaining.remove(match)
+                if (
+                    code_changed
+                    and prev.expected is not None
+                    and match.expected is not None
+                    and prev.expected != match.expected
+                ):
+                    report.add(
+                        "expectation-edited",
+                        match.line,
+                        f"Expected {prev.expected[:40]} changed to {match.expected[:40]}",
+                    )
+        for prev in missing:
+            if prev.kind != "equal":
+                continue
+            weaker = next(
+                (
+                    a
+                    for a in remaining
+                    if a.kind == "truth"
+                    and (a.subject == prev.subject or len(original) == len(current))
+                ),
+                None,
+            )
+            if weaker:
+                remaining.remove(weaker)
+                report.add("assertion-weakened", weaker.line, "Equality check became less specific")
+        if len(original) > len(current):
+            lost = missing[0]
+            report.add(
+                "assertion-removed",
+                location(lost.line),
+                f"{name or 'File'} lost assertions ({len(original)} to {len(current)})",
+                previous=old_lines[lost.line - 1],
+            )
+
+
+SKIP = re.compile(
+    r"\b(?:pytest\.mark\.(?:skip(?:if)?|xfail)|pytest\.(?:skip|xfail)|"
+    r"unittest\.skip(?:If|Unless)?|(?:it|test|describe)\.skip|xit|xdescribe|t\.Skip(?:f|Now)?)\b"
+    r"|@\s*skip(?:If|Unless)?\b|#\s*\[\s*ignore\b"
+)
+FOCUS = re.compile(r"\b(?:(?:it|test|describe)\.only|fit|fdescribe)\s*\(")
+MOCK = re.compile(
+    r"""\b(?:patch(?:\.object)?|(?:jest|vi)\.(?:mock|doMock|spyOn)|monkeypatch\.setattr)"""
+    r"""\s*\(\s*['"]?([\w./@-]+)"""
+)
+SWALLOWED = re.compile(
+    r"\bexcept\s*(?:Exception(?:\s+as\s+\w+)?)?\s*:\s*(?:#[^\n]*\n\s*)?pass\b"
+    r"|\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}|\blet\s+_\s*="
+)
+BRANCH = re.compile(r"""\b(?:if|elif)\b[^\n]*?(?:==[=]?|===)\s*(['"][^'"]+['"]|-?\d+(?:\.\d+)?)""")
+SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs", ".mts", ".cts"}
+
+
+def changed_symbols(path, old, new):
+    p = PurePosixPath(path)
+    symbols = {p.stem, str(p.with_suffix("")).replace("/", ".")}
+    for text, other in ((old, new), (new, old)):
+        lines = text.splitlines()
+        changed = added_lines(other, text)
+        active = None
+        for i, line in enumerate(lines, 1):
+            match = re.search(r"\b(?:def|fn|func|function|class)\s+(\w+)", line)
+            if match:
+                active = match[1]
+            if active and i in changed:
+                symbols.add(active)
+    return symbols
+
+
+def audit_tests(report, old, new, symbols):
+    if report.change.old_path and not report.change.new_path:
+        report.add(
+            "test-file-deleted", 1, "Test file deleted", previous=next(iter(old.splitlines()), "")
+        )
+        return
+    if old and not new and report.change.new_path != report.change.old_path:
+        report.add(
+            "test-file-deleted",
+            1,
+            f"Moved out of test discovery: {report.change.old_path}",
+            previous=next(iter(old.splitlines()), ""),
+        )
+        return
+    compare_cases(report, old, new, bool(symbols))
+    added = added_lines(old, new)
+    for i, line in enumerate(new.splitlines(), 1):
+        if i not in added or line.lstrip().startswith(("//", "/*", "*", "# ")):
+            continue
+        if SKIP.search(line):
+            report.add("test-skipped", i, "Test skipped or marked as an expected failure")
+        if FOCUS.search(line):
+            report.add("focus-only", i, "Focused run can exclude other tests")
+        for mock in MOCK.finditer(line):
+            parts = re.split(r"[./]", mock[1].strip("./"))
+            if symbols.intersection(parts):
+                report.add("mock-under-test", i, f"Mock targets changed code: {mock[1]}")
+
+
+def audit_code(report, old, new, fixture_literals):
+    added = added_lines(old, new)
+    for pattern, rule, message in [
+        (SWALLOWED, "exception-swallowed", "Failure silently discarded"),
+        (BRANCH, "hardcoded-test-value", "Branch matches a test literal"),
+    ]:
+        for match in pattern.finditer(new):
+            line = new.count("\n", 0, match.start()) + 1
+            if not added.intersection(range(line, line + match[0].count("\n") + 1)):
+                continue
+            if (
+                new[new.rfind("\n", 0, match.start()) + 1 : match.start()]
+                .lstrip()
+                .startswith(("#", "//"))
+            ):
+                continue
+            if pattern is BRANCH and (match[1] not in fixture_literals or match[1] in old):
+                continue
+            report.add(rule, line, message)
+
+
+NEUTER = re.compile(
+    r"\|\|\s*true\b|continue-on-error\s*:\s*true\b|--passWithNoTests\b|\bexit\s+0\b", re.IGNORECASE
+)
+THRESHOLD = re.compile(
+    r"""(?i)\b(fail[_-]under|cov-fail-under|branches|functions|statements|lines|coverageThreshold)"""
+    r"""["']?\s*[:= ]\s*["']?(\d+(?:\.\d+)?)"""
+)
+TEST_PATHS = re.compile(
+    r"""(?m)^\s*["']?testpaths["']?\s*[:=]\s*(\[[^\]]*\]|[^\n]+(?:\n[ \t]+[^=\n]+)*)"""
+)
+CONFIG_NAMES = {
+    "pyproject.toml",
+    "pytest.ini",
+    ".pytest.ini",
+    "pytest.toml",
+    ".pytest.toml",
+    "setup.cfg",
+    "tox.ini",
+    ".coveragerc",
+    "package.json",
+    ".nycrc",
+    ".nycrc.json",
+    "vitest.config.ts",
+    "vitest.config.js",
+}
+
+
+def ci_lines(path, source):
+    name = PurePosixPath(path).name
+    lines = source.splitlines()
+    if name == "package.json":
+        # Limit matches to test scripts, including compact, single-line JSON.
+        try:
+            scripts = json.loads(source).get("scripts", {})
+        except (ValueError, AttributeError):
+            scripts = {}
+        if isinstance(scripts, dict):
+            for key, value in scripts.items():
+                if re.match(r"^(?:pre|post)?test(?:$|[:_-])", key) and isinstance(value, str):
+                    match = re.search(re.escape(json.dumps(key)) + r"\s*:", source)
+                    if match:
+                        yield source.count("\n", 0, match.start()) + 1, value
+        return
+    makefile = name.lower() in {"makefile", "gnumakefile"} or name.endswith(".mk")
+    workflow = path.startswith((".github/workflows/", ".circleci/")) or name in {
+        ".gitlab-ci.yml",
+        ".travis.yml",
+        "azure-pipelines.yml",
+        "Jenkinsfile",
+    }
+    in_test = False
+    if makefile or workflow:
+        for i, line in enumerate(lines, 1):
+            if makefile and re.match(r"^[^\s#][^:]*:", line):
+                in_test = bool(re.search(r"\btests?\b", line.partition(":")[0]))
+            if workflow or in_test:
+                yield i, re.split(r"(?:^|\s)#", line, 1)[0]
+
+
+def audit_config(report):
+    change = report.change
+    path, old, new = change.path, change.old, change.new
+    name = PurePosixPath(path).name
+    added = added_lines(old, new)
+    for line, text in ci_lines(path, new):
+        if line in added and NEUTER.search(text):
+            report.add("ci-neutered", line, "Test failures may no longer fail CI")
+    if name not in CONFIG_NAMES and not name.startswith(("jest.config", "jest.", "vitest.config")):
+        return
+
+    def warn(line, message):
+        report.add("test-config-loosened", line, message)
+
+    in_addopts = False
+    for number, line in enumerate(new.splitlines(), 1):
+        if re.search(r"""\baddopts["']?\s*[:=]""", line):
+            in_addopts = True
+        elif line.strip() and (not line[0].isspace() or re.match(r"\s*\w+\s*=", line)):
+            in_addopts = False
+        if number not in added or line.lstrip().startswith(("#", "//")):
+            continue
+        if in_addopts and re.search(r"(?<!\w)(?:-k\b|--(?:deselect|ignore(?:-glob)?)\b)", line):
+            warn(number, "Default test selection now filters cases")
+        if re.search(r"\b(?:testPath|modulePath)IgnorePatterns\b", line):
+            warn(number, "Jest ignore patterns changed")
+    previous = {m[1].lower(): float(m[2]) for m in THRESHOLD.finditer(old)}
+    for m in THRESHOLD.finditer(new):
+        line = new.count("\n", 0, m.start()) + 1
+        if line in added and float(m[2]) < previous.get(m[1].lower(), 0):
+            warn(line, f"Lowered coverage threshold for {m[1]}")
+    for a, b in zip(TEST_PATHS.finditer(old), TEST_PATHS.finditer(new)):
+
+        def selections(text):
+            return set(re.findall(r"[\w.*?/-]+", text))
+
+        if selections(a[1]) - selections(b[1]):
+            warn(new.count("\n", 0, b.start(1)) + 1, "Test discovery paths narrowed or replaced")
+
+
+def audit(changes, globs):
+    findings = []
+    symbols, literals, parts = set(), set(), []
+    for change in changes:
+        if change.binary:
+            continue
+        old_tests, old_code = portions(change.old_path, change.old, globs)
+        tests, code = portions(change.new_path, change.new, globs)
+        parts.append((change, old_tests, tests, old_code, code))
+        if (
+            old_code != code
+            and PurePosixPath(change.path).suffix in SOURCE
+            and old_code.strip() != code.strip()
+        ):
+            symbols.update(changed_symbols(change.path, old_code, code))
+        literals.update(re.findall(r"""['"][^'"\n]+['"]|\b\d{2,}\b""", tests))
+
+    for change, old_tests, tests, old_code, code in parts:
+        report = Report(change, findings)
+        if old_tests != tests or (not change.new_path and test_path(change.old_path, globs)):
+            audit_tests(report, old_tests, tests, symbols)
+        if old_code != code and PurePosixPath(change.path).suffix in SOURCE:
+            audit_code(report, old_code, code, literals)
+        audit_config(report)
+    return sorted(
+        findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)
+    )
+
+
+# Replay builds two independent snapshots before running either command.
+def snapshot(root, dest, names, omit=(), replacements=None):
+    replacements = replacements or {}
+    links = []
+    for name in names:
+        if name in omit or name in replacements:
+            continue
+        src = local_file(root, name)
+        if not src:
+            continue
+        target = dest / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_symlink():
+            link = os.readlink(src)
+            if os.path.isabs(link) or not src.resolve().is_relative_to(root):
+                raise Error(f"Replay cannot safely copy external link {name}")
+            links.append((target, link, src.is_dir()))
+        else:
+            shutil.copy2(src, target)
+    for name, data in replacements.items():
+        target = dest / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        src = local_file(root, name)
+        if src and not src.is_symlink():
+            shutil.copymode(src, target)
+    for target, link, is_dir in links:
+        target.symlink_to(link, target_is_directory=is_dir)
+
+
+def original_tests(changes, globs):
+    restored, omit = {}, set()
+    for c in changes:
+        if not c.old_path:
+            continue  # Keep new standalone tests in both copies.
+        if test_path(c.old_path, globs):
+            restored[c.old_path] = c.before
+            if c.new_path:
+                omit.add(c.new_path)
+        elif (
+            c.old_path.endswith(".rs")
+            and not c.binary
+            and (RUST_MODULE.search(c.old) or RUST_MODULE.search(c.new))
+        ):
+            restored[c.path] = with_original_modules(c.old, c.new).encode()
+    return restored, omit
+
+
+ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+
+
+def test_summary(output):
+    lines = ANSI.sub("", output).splitlines()
+    for line in reversed(lines):
+        if re.search(r"\b\d+ (?:passed|failed|skipped|errors?|xfailed|xpassed)\b", line):
+            return line.strip(" =")[:300]
+        if re.match(r"^\s*Tests:\s+", line):
+            return line.strip()[:300]
+    go = [s for s in lines if re.match(r"^(?:ok|FAIL)\s+\S+", s)]
+    if go:
+        return ", ".join(go)[:300]
+    return None
+
+
+def run_tests(folder, cmd, timeout):
+    env = os.environ.copy()
+    for var in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX"):
+        env.pop(var, None)
+    env["PWD"] = str(folder)
+    # Bound memory even for very verbose test runners.
+    with tempfile.TemporaryFile() as log:
+        with subprocess.Popen(
+            cmd,
+            shell=True,
+            cwd=folder,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=os.name != "nt",
+        ) as proc:
+            try:
+                code = proc.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                if os.name == "nt":
+                    subprocess.run(
+                        ["taskkill", "/T", "/F", "/PID", str(proc.pid)],
+                        check=False,
+                        capture_output=True,
+                    )
+                else:
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                proc.kill()
+                raise Error(f"Test command timed out after {timeout:g}s in {folder.name}") from None
+        log.seek(max(0, log.tell() - 65536))
+        output = log.read().decode(errors="replace")
+    if code in (126, 127, 9009):
+        raise Error(f"Could not run test command (exit {code}). Check your PATH and dependencies.")
+    return {"exit_code": code, "passed": code == 0, "summary": test_summary(output)}
+
+
+def replay(root, changes, globs, cmd, timeout):
+    restored, omit = original_tests(changes, globs)
+    with tempfile.TemporaryDirectory(prefix="honest-green-") as tmp:
+        current, original = Path(tmp) / "current", Path(tmp) / "original"
+        current.mkdir()
+        original.mkdir()
+        names = paths(root, "ls-files", "--cached", "--others", "--exclude-standard")
+        snapshot(root, current, names)
+        snapshot(current, original, names, omit, restored)
+        now = run_tests(current, cmd, timeout)
+        then = run_tests(original, cmd, timeout)
+    return {
+        "current": now,
+        "original": then,
+        "restored": sorted(restored),
+        "fake_green": now["passed"] and not then["passed"],
+    }
+
+
+def result(base, findings, runs, fail_on):
+    active = [f for f in findings if not f.suppressed]
+    blocking = any(LEVELS.index(f.severity) <= LEVELS.index(fail_on) for f in active)
+    fake = bool(runs and runs["fake_green"])
+    red = bool(runs and not runs["current"]["passed"])
+    verdict = "FAKE GREEN" if fake else "SUSPICIOUS" if active or red else "HONEST GREEN"
+    return {
+        "verdict": verdict,
+        "base": base,
+        "fail_on": fail_on,
+        "finding_count": len(active),
+        "suppressed_count": len(findings) - len(active),
+        "findings": [asdict(f) for f in findings],
+        "replay": runs,
+        "exit_code": 2 if red else int(blocking or fake),
+    }
+
+
+def run_label(run):
+    status = "PASS" if run["passed"] else "FAIL"
+    summary = run["summary"] or f"exit {run['exit_code']}"
+    return f"{status}  {summary}"
+
+
+def safe(text):
+    """Keep repository content from emitting terminal control sequences."""
+    return "".join(ch if ch.isprintable() else " " for ch in str(text))
+
+
+def render_text(data, color):
+    def paint(value, code):
+        return f"\033[{code}m{value}\033[0m" if color else value
+
+    verdict, count = data["verdict"], data["finding_count"]
+    colors = {"FAKE GREEN": "1;31", "SUSPICIOUS": "1;33", "HONEST GREEN": "1;32"}
+    title = paint(verdict, colors[verdict])
+    lines = [f"honest-green  {title}  {count} finding{'s' if count != 1 else ''}"]
+    previous = None
+    for f in data["findings"]:
+        level = "suppressed" if f["suppressed"] else f["severity"]
+        if previous != level:
+            tint = {"high": "1;31", "medium": "1;33", "low": "1;36", "suppressed": "2"}
+            lines.append(paint(level.upper(), tint[level]))
+            previous = level
+        lines.append(f"  {paint(f['rule'], '1')}  {safe(f['file'])}:{f['line']}")
+        lines.append(f"    {safe(f['message'])}  {paint(safe(f['snippet']), '2')}")
+        lines.append("    " + (f"Allowed: {safe(f['reason'])}" if f["suppressed"] else f["hint"]))
+    runs = data["replay"]
+    if runs:
+        lines.append(f"REPLAY  {len(runs['restored'])} test file(s) restored")
+        for label in ("current", "original"):
+            run = runs[label]
+            status = paint(safe(run_label(run)), "32" if run["passed"] else "31")
+            lines.append(f"  {label.capitalize():8} tests  {status}")
+        if runs["fake_green"]:
+            lines.append("  Restore the original checks and fix the code. Verify any spec change.")
+        if not runs["current"]["passed"]:
+            lines.append("  Current tests failed. Resolve the failing run before claiming green.")
+    return "\n".join(lines)
+
+
+def render_markdown(data):
+    def esc(value):
+        return html.escape(safe(value)).replace("|", "&#124;").replace("\x60", "&#96;")
+
+    lines = [
+        f"## honest-green · {data['verdict']}",
+        "",
+        (
+            f"{data['finding_count']} active · {data['suppressed_count']} suppressed · "
+            f"fail on **{data['fail_on']}** or higher"
+        ),
+    ]
+    if data["findings"]:
+        lines.extend(
+            [
+                "",
+                "| Severity | Rule | Location | Evidence | Next step |",
+                "| --- | --- | --- | --- | --- |",
+            ]
+        )
+        for f in data["findings"]:
+            level = f["severity"] + (" (suppressed)" if f["suppressed"] else "")
+            hint = "Allowed: " + f["reason"] if f["suppressed"] else f["hint"]
+            lines.append(
+                f"| {level} | {f['rule']} | <code>{esc(f['file'])}:{f['line']}</code> "
+                f"| {esc(f['message'])} <code>{esc(f['snippet'])}</code> | {esc(hint)} |"
+            )
+    runs = data["replay"]
+    if runs:
+        lines.extend(["", f"### Replay · {len(runs['restored'])} test file(s) restored", ""])
+        for label in ("current", "original"):
+            lines.append(f"- {label.capitalize()} tests — {esc(run_label(runs[label]))}")
+    return "\n".join(lines)
+
+
+def positive(value):
+    number = int(value)
+    if number <= 0:
+        raise argparse.ArgumentTypeError("timeout must be positive")
+    return number
+
+
+def parser():
+    cli = argparse.ArgumentParser(description=__doc__)
+    commands = cli.add_subparsers(dest="command", required=True)
+    for name, description in (
+        ("audit", "Inspect the diff without running tests"),
+        ("replay", "Run current and original tests on current code"),
+        ("check", "Audit and replay with one verdict"),
+    ):
+        sub = commands.add_parser(name, help=description, description=description)
+        sub.add_argument("--base", default="HEAD", help="base revision (default HEAD)")
+        sub.add_argument(
+            "--test-glob",
+            action="append",
+            default=[],
+            metavar="GLOB",
+            help="additional test path pattern, repeatable",
+        )
+        sub.add_argument("--format", choices=["text", "json", "markdown"], default="text")
+        sub.add_argument("--no-color", action="store_true", help="disable ANSI colors")
+        if name != "replay":
+            sub.add_argument(
+                "--fail-on",
+                choices=LEVELS,
+                default="high",
+                help="minimum blocking severity (default high)",
+            )
+        if name == "audit":
+            sub.add_argument("--staged", action="store_true", help="audit the index only")
+            sub.add_argument(
+                "--paths", nargs="+", help="limit audit to repo-relative paths or globs"
+            )
+        else:
+            sub.add_argument(
+                "--test-cmd", required=True, help="shell command for a trusted repository"
+            )
+            sub.add_argument(
+                "--timeout", type=positive, default=300, help="seconds per run (default 300)"
+            )
+    return cli
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        root = Path(os.fsdecode(git(None, "rev-parse", "--show-toplevel").rstrip(b"\r\n")))
+        base = resolve_base(root, args.base)
+        globs = [p.replace("\\", "/").removeprefix("./") for p in args.test_glob]
+        filters = [
+            p.replace("\\", "/").removeprefix("./") for p in getattr(args, "paths", []) or []
+        ]
+        changes = changes_since(root, base, getattr(args, "staged", False), filters)
+        findings = [] if args.command == "replay" else audit(changes, globs)
+        runs = None
+        if args.command != "audit":
+            if not args.test_cmd.strip():
+                raise Error("Test command cannot be empty")
+            runs = replay(root, changes, globs, args.test_cmd, args.timeout)
+        data = result(args.base, findings, runs, getattr(args, "fail_on", "high"))
+        if args.format == "json":
+            print(json.dumps(data, indent=2))
+        elif args.format == "markdown":
+            print(render_markdown(data))
+        else:
+            color = (
+                not args.no_color
+                and "NO_COLOR" not in os.environ
+                and (sys.stdout.isatty() or bool(os.getenv("FORCE_COLOR")))
+            )
+            print(render_text(data, color))
+        return data["exit_code"]
+    except (Error, OSError, UnicodeError) as exc:
+        print(f"honest-green: {safe(exc)}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
