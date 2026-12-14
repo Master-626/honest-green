@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 \"$HOME/.claude/skills/honest-green/scripts/honest_green.py\" audit --fail-on medium --no-color >&2 || exit 2",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+name: honest-green
+author: Master-626
+description: Audit changes to tests and optionally replay the original tests against current code.
+inputs:
+  base:
+    description: Git revision to compare against. Fetch it before running the action.
+    default: ${{ github.event.pull_request.base.sha || 'HEAD' }}
+  test-command:
+    description: Optional shell command for replay. Only set on trusted code.
+    default: ""
+  fail-on:
+    description: Lowest blocking severity (high, medium or low).
+    default: high
+runs:
+  using: composite
+  steps:
+    - name: Check test integrity
+      shell: bash
+      env:
+        HG_BASE: ${{ inputs.base }}
+        HG_CMD: ${{ inputs.test-command }}
+        HG_LEVEL: ${{ inputs.fail-on }}
+        PYTHONUTF8: "1"
+      run: |
+        args=(audit)
+        if [[ -n "$HG_CMD" ]]; then
+          args=(check --test-cmd "$HG_CMD")
+        fi
+        script="$GITHUB_ACTION_PATH/skills/honest-green/scripts/honest_green.py"
+        interpreter=python
+        if ! command -v python >/dev/null; then interpreter=python3; fi
+        status=0
+        "$interpreter" "$script" "${args[@]}" --base "$HG_BASE" --fail-on "$HG_LEVEL" \
+          --format markdown >> "$GITHUB_STEP_SUMMARY" || status=$?
+        if [[ "$status" == 2 ]]; then
+          echo '**Check incomplete.** Inspect the current test result and the step log.' >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$status"

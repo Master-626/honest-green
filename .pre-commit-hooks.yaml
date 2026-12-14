@@ -1,0 +1,8 @@
+- id: honest-green
+  name: Audit staged test changes
+  description: Flag weakened tests, swallowed errors and disabled CI checks.
+  entry: honest-green audit --staged
+  language: python
+  pass_filenames: false
+  always_run: true
+  stages: [pre-commit]

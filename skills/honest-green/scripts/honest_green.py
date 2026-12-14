@@ -687,7 +687,7 @@ def ci_lines(path, source):
             if makefile and re.match(r"^[^\s#][^:]*:", line):
                 in_test = bool(re.search(r"\btests?\b", line.partition(":")[0]))
             if workflow or in_test:
-                yield i, re.split(r"(?:^|\s)#", line, 1)[0]
+                yield i, re.split(r"(?:^|\s)#", line, maxsplit=1)[0]
 
 
 def audit_config(report):
