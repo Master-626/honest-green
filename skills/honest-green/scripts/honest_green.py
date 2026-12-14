@@ -81,13 +81,31 @@ def local_file(root, name):
 
 
 def matches(path, patterns):
-    return any(
-        fnmatch.fnmatchcase(path, p)
-        or (p.startswith("**/") and fnmatch.fnmatchcase(path, p[3:]))
-        or path.startswith(p.rstrip("/") + "/")
-        or p == "."
-        for p in patterns
-    )
+    for pattern in patterns:
+        if pattern == "." or path.startswith(pattern.rstrip("/") + "/"):
+            return True
+        if fnmatch.fnmatchcase(path, pattern):
+            return True
+        if "**/" not in pattern:
+            continue
+        # fnmatch treats the slashes around ** as mandatory. Track the next
+        # possible path components so any number of ** segments can be empty.
+        parts = path.split("/")
+        positions = {0}
+        for component in pattern.split("/"):
+            if not positions:
+                break
+            if component == "**":
+                positions = range(min(positions), len(parts) + 1)
+            else:
+                positions = {
+                    i + 1
+                    for i in positions
+                    if i < len(parts) and fnmatch.fnmatchcase(parts[i], component)
+                }
+        if len(parts) in positions:
+            return True
+    return False
 
 
 @dataclass
@@ -319,9 +337,11 @@ def noncode(name, source):
             )
 
     if name.endswith(".py"):
+        # Python 3.12+ splits f-strings into literal chunks and expressions.
+        literals = (tokenize.STRING, getattr(tokenize, "FSTRING_MIDDLE", None))
         try:
             for tok in tokenize.generate_tokens(io.StringIO(source).readline):
-                if tok.type in (tokenize.STRING, tokenize.COMMENT):
+                if tok.type in literals or tok.type == tokenize.COMMENT:
                     mark(*tok.start, *tok.end, tok.type == tokenize.COMMENT)
         except (tokenize.TokenError, IndentationError, SyntaxError):
             pass  # Partial files still benefit from the tokens read so far.
@@ -1405,7 +1425,7 @@ def main(argv=None):
         else:
             color = (
                 not args.no_color
-                and "NO_COLOR" not in os.environ
+                and not os.environ.get("NO_COLOR")
                 and (sys.stdout.isatty() or bool(os.getenv("FORCE_COLOR")))
             )
             print(render_text(data, color))

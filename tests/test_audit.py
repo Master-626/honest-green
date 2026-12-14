@@ -226,3 +226,24 @@ def test_locations_count_git_newlines(repo, separator):
     repo.write("test_a.py", f"# comment{separator}end\n@pytest.mark.skip\n")
     (finding,) = repo.findings(code=1)
     assert (finding["line"], finding["snippet"]) == (2, "@pytest.mark.skip")
+
+
+@pytest.mark.parametrize("pattern", ["qa/**/*.py", r"qa\**\*.py", "**/qa/**/*.py"])
+def test_recursive_globs_match_zero_or_more_directories(repo, pattern):
+    files = ["qa/demo.py", "qa/sub/demo.py", "qa/sub/other/demo.py"]
+    for path in [*files, "qa/demo.txt", "other/demo.py"]:
+        repo.write(path, "@pytest.mark.skip")
+    assert [f["file"] for f in repo.findings("--test-glob", pattern, code=1)] == files
+    findings = repo.findings("--test-glob", pattern, "--paths", "qa/**/sub/**/*.py", code=1)
+    assert [f["file"] for f in findings] == files[1:]
+
+
+def test_syntax_markers_in_formatted_strings(repo):
+    repo.write("test_strings.py", 'example = f"{prefix} @pytest.mark.skip"')
+    assert not repo.findings()
+
+
+def test_empty_no_color_keeps_forced_colors(repo):
+    repo.env.update(NO_COLOR="", FORCE_COLOR="1")
+    assert "\x1b[" in repo.cli("audit").stdout
+    assert "\x1b[" not in repo.cli("audit", "--no-color").stdout

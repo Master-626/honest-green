@@ -5,10 +5,10 @@ description: Audit Git changes for weakened tests and replay original tests agai
 
 # honest-green
 
-Check whether the original behavior is still tested. Run from the target Git repository. Set `HG` to the absolute path of `scripts/honest_green.py` next to this file. For example, with a user install under `.agents`, use the following commands.
+Check whether the original behavior is still tested. Run from the target Git repository. Set `SKILL_FILE` to the absolute path of this loaded `SKILL.md`. Resolve the script relative to that file, wherever the agent installed the skill.
 
 ```sh
-HG="$HOME/.agents/skills/honest-green/scripts/honest_green.py"
+HG="$(dirname "$SKILL_FILE")/scripts/honest_green.py"
 python3 "$HG" audit
 python3 "$HG" audit --staged
 ```
@@ -20,14 +20,14 @@ python3 "$HG" audit --base HEAD~1 --format markdown
 python3 "$HG" audit --test-glob 'qa/**/*.py' --format json
 ```
 
-Only run a test command you trust in a trusted repository. Replay runs shell code twice with your permissions. The temporary directories provide separate file copies, with no sandbox. Use the project's normal, unfiltered test command and the same base as the audit.
+The `qa/**/*.py` pattern includes both `qa/demo.py` and nested files. Only run a test command you trust in a trusted repository. Replay runs shell code twice with your permissions. The temporary directories provide separate file copies, with no sandbox. Git-ignored untracked files and directories such as `.venv` and `node_modules` are absent from both copies. Use an interpreter with the dependencies available, the project's normal unfiltered command and the same base as the audit.
 
 ```sh
-python3 "$HG" check --base HEAD --test-cmd "python -m pytest -q" --timeout 300
+python3 "$HG" check --base HEAD --test-cmd "python3 -m pytest -q" --timeout 300
 python3 "$HG" replay --base HEAD~1 --test-cmd "npm test"
 ```
 
-`check` combines audit and replay. Replay uses current files in both copies and restores touched base tests in the second. It uses current config, so inspect discovery and CI changes even when both runs pass. For an untrusted PR, audit only and state why replay was omitted.
+`check` combines audit and replay. Replay uses current files in both copies and restores touched base tests in the second. It uses current config, so inspect discovery and CI changes even when both runs pass. New pytest `--deselect`, `--ignore` and `--ignore-glob` options in `addopts` block by default. For an untrusted PR, audit only and state why replay was omitted.
 
 ## Review each finding
 

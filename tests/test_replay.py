@@ -358,3 +358,15 @@ def test_check_blocks_deselection_even_when_both_runs_pass(repo, python_cmd):
     for run in ("current", "original"):
         assert data["replay"][run]["passed"]
         assert "1 deselected" in data["replay"][run]["summary"]
+
+
+def test_replay_includes_root_and_nested_glob_matches(repo, python_cmd):
+    for path in ["qa/demo.py", "qa/sub/demo.py"]:
+        repo.write(path, "old")
+    repo.commit()
+    for path in ["qa/demo.py", "qa/sub/demo.py"]:
+        repo.write(path, "new")
+    runs = repo.report(
+        "--test-glob", "qa/**/*.py", "--test-cmd", python_cmd("-c", "print(1)"), command="replay"
+    )["replay"]
+    assert runs["restored"] == ["qa/demo.py", "qa/sub/demo.py"]
