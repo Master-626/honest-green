@@ -296,6 +296,12 @@ def test_ci_scope(repo):
     "path,old,new",
     [
         ("pytest.ini", "", "addopts = -k fast"),
+        ("pytest.ini", "[pytest]\n", '[pytest]\naddopts = -m "not slow"'),
+        ("pytest.ini", 'addopts = -m "not slow"', 'addopts = -m "not broken"'),
+        ("pyproject.toml", "", '[tool.pytest.ini_options]\naddopts = ["-m", "not slow"]'),
+        ("pytest.ini", "[pytest]\n", "[pytest]\npython_files = only_fast_*.py"),
+        ("pytest.ini", "python_files = fast*.py slow*.py", "python_files = fast*.py"),
+        ("pyproject.toml", "", '[tool.pytest.ini_options]\npython_files = ["fast*.py"]'),
         ("jest.config.js", "", "testPathIgnorePatterns: ['fees'],"),
         ("jest.config.ts", "", "modulePathIgnorePatterns: ['fees'],"),
         ("jest.config.js", "global: {lines: 91}", "global: {lines: 90}"),
@@ -857,6 +863,38 @@ def test_new_discovery_limits(repo, path, setting):
     assert finding["rule"] == "test-config-loosened"
 
 
+@pytest.mark.parametrize("path", ["vite.config.ts", "web/vite.config.mjs"])
+def test_vitest_settings_in_vite_config(repo, path):
+    repo.write(path, "export default defineConfig({ test: {} })")
+    repo.commit()
+    repo.write(
+        path,
+        """
+        export default defineConfig({
+            optimizeDeps: { exclude: ['dependency'] },
+            test: {
+                exclude: ['tests/bad.test.ts'],
+                passWithNoTests: true,
+            },
+        })
+        """,
+    )
+    findings = repo.findings()
+    assert [(f["rule"], f["severity"], f["line"]) for f in findings] == [
+        ("test-config-loosened", "medium", 4),
+        ("test-config-loosened", "medium", 5),
+    ]
+
+
+def test_vite_thresholds_only_apply_in_test_settings(repo):
+    source = "export default {\n  plugin: { lines: 90 },\n  test: { coverage: { lines: 90 } }\n}"
+    repo.write("vite.config.ts", source)
+    repo.commit()
+    repo.write("vite.config.ts", source.replace("90", "60"))
+    (finding,) = repo.findings()
+    assert (finding["rule"], finding["line"]) == ("test-config-loosened", 3)
+
+
 @pytest.mark.parametrize(
     "path,old,new",
     [
@@ -876,6 +914,12 @@ def test_new_discovery_limits(repo, path, setting):
         ("pyproject.toml", "", "[tool.ruff]\nexclude = ['docs']"),
         ("pytest.ini", "addopts = --ignore=slow --deselect=test_x", "addopts = --ignore=slow"),
         ("vitest.config.ts", "", "// passWithNoTests: true\n/* exclude: ['slow'] */"),
+        ("vite.config.ts", "", "export default { optimizeDeps: { exclude: ['lib'] } }"),
+        ("vite.config.ts", "", "// test: { passWithNoTests: true, exclude: ['test.ts'] }"),
+        ("vite.config.ts", "test: { exclude: ['a', 'b'] }", "test: { exclude: ['b'] }"),
+        ("pytest.ini", 'addopts = -m "not slow"', "addopts = -q -m 'not slow'"),
+        ("pytest.ini", "", "python_files = test_*.py *_test.py check_*.py"),
+        ("pytest.ini", "python_files = fast*.py", "python_files = fast*.py slow*.py"),
     ],
 )
 def test_no_warning_for_tightened_or_unrelated_settings(repo, path, old, new):

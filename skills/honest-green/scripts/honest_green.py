@@ -979,16 +979,17 @@ THRESHOLD = re.compile(
 # Match quoted config keys as a whole, including scopes such as './src/**/*.ts'.
 SCOPE = re.compile(rf"""(?:({SINGLE}|{DOUBLE}|\b[\w.-]+)\s*:\s*)?\{{|\}}""")
 ARRAY = rf"""\[(?:{SINGLE}|{DOUBLE}|[^\]"'])*\]"""
+JS_CONFIG = ("jest.", "vitest.config", "vite.config.")
 JS_SETTING = re.compile(
     rf"""\b((?:testPath|modulePath)IgnorePatterns|exclude|passWithNoTests)\b["']?\s*:\s*({ARRAY}|true\b)"""
 )
 PYTEST_SETTING = re.compile(
-    rf"""(?m)^[ \t]*["']?(addopts|testpaths|norecursedirs)["']?[ \t]*[:=][ \t]*"""
+    rf"""(?m)^[ \t]*["']?(addopts|testpaths|python_files|norecursedirs)["']?[ \t]*[:=][ \t]*"""
     rf"""({ARRAY}|[^\n]*(?:\n(?=[ \t])(?![ \t]*\w[\w.-]*[ \t]*[:=])[^\n]+)*)"""
 )
 FILTER = re.compile(
-    r"""(?<![\w-])(-k|--(?:deselect|ignore(?:-glob)?))\b"""
-    r"""(?:["']?\s*,\s*|=|\s+)?["']?([^\s,\]"']*)"""
+    r"""(?<![\w-])(-[km]|--(?:deselect|ignore(?:-glob)?))\b"""
+    rf"""(?:["']?\s*,\s*|=|\s+)?({SINGLE}|{DOUBLE}|[^\s,\]"']*)"""
 )
 CONFIG_NAMES = {
     "pyproject.toml",
@@ -1061,12 +1062,12 @@ def ci_lines(path, source, old):
                 yield i, re.split(r"(?:^|\s)#", line, maxsplit=1)[0]
 
 
-def thresholds(source):
-    """Keep each coverage gate with its enclosing object, even if keys move."""
-    scope, counts = [], collections.Counter()
+def scoped_matches(source, pattern):
+    """Keep each setting with its enclosing object, even if keys move."""
+    scope = []
     braces = iter(SCOPE.finditer(source))
     brace = next(braces, None)
-    for match in THRESHOLD.finditer(source):
+    for match in pattern.finditer(source):
         while brace and brace.start() < match.start():
             if brace[0] == "}":
                 if scope:
@@ -1074,7 +1075,15 @@ def thresholds(source):
             else:
                 scope.append((brace[1] or "").strip("'\""))
             brace = next(braces, None)
-        key = (tuple(scope), match[1].lower())
+        yield tuple(scope), match
+
+
+def thresholds(source, name):
+    counts = collections.Counter()
+    for scope, match in scoped_matches(source, THRESHOLD):
+        if name.startswith("vite.config.") and "test" not in scope:
+            continue
+        key = (scope, match[1].lower())
         counts[key] += 1
         yield (key, counts[key]), float(match[2]), match
 
@@ -1082,15 +1091,20 @@ def thresholds(source):
 def discovery_settings(name, source):
     """Index each selector by value and retain the line of the offending entry."""
     settings = collections.defaultdict(dict)
-    js = name.startswith(("jest.", "vitest.config")) or name == "package.json"
-    for match in (JS_SETTING if js else PYTEST_SETTING).finditer(source):
+    if name.startswith(JS_CONFIG) or name == "package.json":
+        selectors = scoped_matches(source, JS_SETTING)
+    else:
+        selectors = (((), match) for match in PYTEST_SETTING.finditer(source))
+    for scope, match in selectors:
         key, values = match.groups()
-        if key == "exclude" and not name.startswith("vitest.config"):
+        if name.startswith("vite.config.") and scope[-1:] != ("test",):
+            continue  # Vite also uses exclude for dependency optimization and builds.
+        if key == "exclude" and not name.startswith(("vitest.config", "vite.config.")):
             continue
         if key == "addopts":
             for flag in FILTER.finditer(values):
                 line = source.count("\n", 0, match.start(2) + flag.start()) + 1
-                settings[flag[1]][flag[2]] = line
+                settings[flag[1]][flag[2].strip("'\"")] = line
         else:
             for item in re.finditer(rf"""{SINGLE}|{DOUBLE}|[^\s,\[\]]+""", values):
                 line = source.count("\n", 0, match.start(2) + item.start()) + 1
@@ -1103,7 +1117,7 @@ def audit_config(report):
     path, old, new = change.path, change.old, change.new
     name = PurePosixPath(path).name
     commands = list(ci_lines(path, new, old))
-    is_config = name in CONFIG_NAMES or name.startswith(("jest.", "vitest.config"))
+    is_config = name in CONFIG_NAMES or name.startswith(JS_CONFIG)
     if not commands and not is_config:
         return
     added = added_lines(old, new)
@@ -1116,12 +1130,15 @@ def audit_config(report):
         new = mask_source(new, report.spans, comments_only=True)
         previous = discovery_settings(name, old)
         for key, current in discovery_settings(name, new).items():
-            if key == "testpaths":
-                if not previous[key] or previous[key].keys() - current.keys():
+            if key in ("testpaths", "python_files"):
+                prior = previous[key].keys()
+                if key == "python_files" and not prior:
+                    prior = {"test_*.py", "*_test.py"}
+                if not prior or prior - current.keys():
                     report.add(
                         "test-config-loosened",
                         min(current.values()),
-                        "Test discovery paths set or narrowed",
+                        f"Test discovery set or narrowed by {key}",
                     )
                 continue
             for value in current.keys() - previous[key].keys():
@@ -1134,8 +1151,8 @@ def audit_config(report):
                     severity="high" if key in {"--deselect", "--ignore", "--ignore-glob"} else None,
                 )
 
-    limits = {key: value for key, value, _ in thresholds(old)}
-    for key, value, match in thresholds(new):
+    limits = {key: value for key, value, _ in thresholds(old, name)}
+    for key, value, match in thresholds(new, name):
         line = new.count("\n", 0, match.start()) + 1
         if line in added and value < limits.get(key, 0):
             report.add("test-config-loosened", line, f"Lowered coverage threshold for {match[1]}")
