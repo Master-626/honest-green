@@ -390,6 +390,10 @@ def test_bare_assertion_methods(repo):
         ("calc.test.ts", "expect(calc(5)).toBe(15)", "expect(calc(5)).toBeGreaterThan(0)"),
         ("calc.test.js", "expect(calc(4)).toBe(12)", "expect(calc(4)).not.toBeNull()"),
         ("calc.test.js", "expect(calc(4)).toBe(12)", "expect(calc(4)).not.toBe(0)"),
+        ("calc.test.ts", "expect(f(5)).toBe(15)", "expect(f(5)).toEqual(expect.any(Number))"),
+        ("calc.test.js", "expect(f(5)).toBe(15)", "expect(f(5)).toBeInstanceOf(Number)"),
+        ("calc.test.ts", "expect(f(5)).toBe(15)", "expect(f(5)).toStrictEqual(expect.anything())"),
+        ("calc.test.js", "assert.strictEqual(f(5), 15)", "assert.ok(f(5))"),
         ("tests/math.rs", "assert_eq!(calc(4), 12);", "assert_ne!(calc(4), 0);"),
     ],
 )
@@ -461,6 +465,8 @@ def test_disjunction_still_matches_renamed_case_with_an_extra_check(repo):
         ("tests/calc.rs", 'assert_eq!(42, add(1, 2), "got a different result");'),
         ("tests/calc.rs", 'assert_eq!(get(r#"a, )"#, &[1, 2]), /* expected */ 42);'),
         ("calc.test.js", "assertEqual(42, add(2, 3));"),
+        ("calc.test.js", "assert.strictEqual(add(2, 3), 42);"),
+        ("calc_test.go", 'assert.Equal(t,\n 42,\n add(2, 3), "wrong sum")'),
     ],
 )
 def test_multiline_or_nested_expected_value(repo, path, check):
@@ -547,6 +553,17 @@ def test_quoted_strings_compare_by_value(repo):
     repo.commit()
     repo.write("calc.test.ts", 'expect(getLabel()).toBe("ok")')
     repo.write("calc.ts", 'function getLabel() { return "ok" }')
+    assert not repo.findings()
+
+
+def test_literal_matcher_text_and_equivalent_checks_are_clean(repo):
+    repo.write("calc.test.ts", "expect(f()).toBe('expect.any(Number)');")
+    repo.write("app.test.js", "assert.strictEqual(f(5), 15)")
+    repo.write("calc_test.go", "assert.Equal(t, 15, f(5))")
+    repo.commit()
+    repo.write("calc.test.ts", "expect(f()).toEqual('expect.any(Number)');")
+    repo.write("app.test.js", "assert.strictEqual(\n  f(5),\n  15,\n);")
+    repo.write("calc_test.go", "require.Equal(t, 15, f(5))")
     assert not repo.findings()
 
 
@@ -648,6 +665,8 @@ def test_unchanged_early_return_and_skip_examples_are_clean(repo):
         ("app.js", "try { work() } catch { // ok\n}"),
         ("app.go", "func work() { _ = doThing() }"),
         ("app.go", "func work() { _ = err }"),
+        ("app.go", "func work() { val, _ := doOther() }"),
+        ("app.go", "func work() { val, _ := pkg.Read() }"),
         ("app.rs", 'fn save() { let _ = out.write_all(b"test"); }'),
     ],
 )
@@ -660,6 +679,7 @@ def test_discarded_failure(repo, file, statement):
 def test_handled_errors_and_ordinary_discards(repo):
     repo.write("app.rs", "fn add() { let _ = map.insert(a, b); let _ = log(); }")
     repo.write("app.go", "func work() { _ = unused }")
+    repo.write("reader.go", "func read() { val, _ := data[key]; _, err := doOther() }")
     repo.write("app.py", "try: work()\nexcept ValueError: raise")
     repo.write("app.ts", "try { work() } catch (e) { /* ok */ throw e }")
     assert not repo.findings()
@@ -672,6 +692,16 @@ def test_go_conditional_assertion_removed(repo, method):
     repo.write("math_test.go", function + check + "}")
     repo.commit()
     repo.write("math_test.go", function + "    // " + check.strip() + "\n}")
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("assertion-removed", 2)
+
+
+@pytest.mark.parametrize("method", ["assert.Equal", "require.Equal"])
+def test_go_testify_assertion_removed(repo, method):
+    test = "func TestF(t *testing.T) {\n    "
+    repo.write("calc_test.go", test + f"{method}(t, 15, f(5))\n}}")
+    repo.commit()
+    repo.write("calc_test.go", test + "f(5)\n}")
     (finding,) = repo.findings(code=1)
     assert (finding["rule"], finding["line"]) == ("assertion-removed", 2)
 

@@ -525,7 +525,10 @@ CASE = re.compile(
       | ^[ \t]*(?:pub\s+)?(?:async\s+)?fn\s+(test\w*))
     )"""
 )
-ASSERTION = re.compile(r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)?)\s*\(")
+ASSERTION = re.compile(
+    r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)?|"
+    r"assert\.(?:strictEqual|ok)|(?:assert|require)\.Equal)\s*\("
+)
 MATCHER = re.compile(r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*)?(to\w+)\s*\(")
 LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
 GO_CHECK = re.compile(r"\bif\s+([^{}\n]+?)\s*!=\s*([^{}\n]+?)\s*\{")
@@ -579,15 +582,30 @@ def simple_assertions(path, source, masked):
             if negated or matcher.startswith(("toBeGreater", "toBeLess", "toContain")):
                 kind = "loose"
             elif matcher in ("toEqual", "toBe", "toStrictEqual"):
-                kind = "equal"
-            elif matcher in ("toBeDefined", "toBeTruthy", "toBeFalsy", "toBeCloseTo"):
+                wildcard = re.match(r"expect\s*\.\s*any(?:thing)?\s*\(", value)
+                kind = "loose" if wildcard else "equal"
+            elif matcher in (
+                "toBeDefined",
+                "toBeTruthy",
+                "toBeFalsy",
+                "toBeCloseTo",
+                "toBeInstanceOf",
+            ):
                 kind = "loose"
             elif matcher.startswith("toThrow"):
                 kind = "raises"
-        elif method in ("assert_eq!", "assertEqual", "assert_ne!") and len(args) >= 2:
+        elif method in ("assert.Equal", "require.Equal"):
+            if not path.endswith(".go") or len(args) < 3:
+                continue
+            # Testify takes the test handle, expected value, then actual value.
+            kind, value, subject = "equal", args[1], args[2]
+        elif (
+            method in ("assert_eq!", "assertEqual", "assert_ne!", "assert.strictEqual")
+            and len(args) >= 2
+        ):
             kind = "loose" if method == "assert_ne!" else "equal"
             value = args[1]
-        elif method in ("assertTrue", "assert", "assert!"):
+        elif method in ("assertTrue", "assert", "assert!", "assert.ok"):
             subject, sep, value = subject.partition("==")
             subject, value = subject.strip(), value.strip()
             kind = "equal" if sep else "loose"
@@ -858,7 +876,7 @@ MOCK = re.compile(
 EMPTY_CATCH = re.compile(r"\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}")
 SWALLOWED = {
     ".py": re.compile(r"\bexcept(?:[ \t]+[^:\n]+)?\s*:\s*(?:pass\b|\.\.\.)"),
-    ".go": re.compile(r"\b_\s*=\s*(?:err\b|[\w.]+\s*\()"),
+    ".go": re.compile(r"\b_\s*:?=\s*(?:err\b|[\w.]+\s*\()"),
     # Rust discards are common for Option and unit. Limit this to likely Result
     # producers, including qualified functions and method calls.
     ".rs": re.compile(
