@@ -147,9 +147,98 @@ def test_helper_extracted_into_another_module(repo):
     assert repo.findings(code=1)[0]["rule"] == "assertion-removed"
 
 
-def test_only_new_helper_copies_can_account_for_removed_checks(repo):
+@pytest.mark.parametrize(
+    "path,destination,helper",
+    [
+        (
+            "app.test.ts",
+            "helpers.ts",
+            "function checkHelper({ a }: { a: number }) { expect(a).toBe(1); }",
+        ),
+        (
+            "app.test.ts",
+            "helpers.ts",
+            (
+                "function checkHelper(v: number): { ok: boolean } "
+                "{ expect(v).toBe(1); return { ok: true }; }"
+            ),
+        ),
+        (
+            "app.test.ts",
+            "helpers.ts",
+            "const checkHelper = (v: number) => { expect(v).toBe(1); };",
+        ),
+        (
+            "app.test.ts",
+            "helpers.ts",
+            (
+                "const checkHelper = async ({ a }: { a: number }): Promise<{ ok: boolean }> => "
+                "{ expect(a).toBe(1); return { ok: true }; };"
+            ),
+        ),
+        (
+            "math_test.go",
+            "helpers_test.go",
+            "func (h *helper) check(v int) { assert.Equal(h.t, 1, v) }",
+        ),
+        (
+            "tests/unit.rs",
+            "tests/helpers.rs",
+            "fn check<T: PartialEq<i32> + std::fmt::Debug>(v: T) { assert_eq!(v, 1); }",
+        ),
+    ],
+)
+def test_moved_helper_with_complex_signature_must_keep_its_assertions(
+    repo, path, destination, helper
+):
+    repo.write(path, helper)
+    repo.commit()
+    repo.write(path, "")
+    exported = ("export " if destination.endswith(".ts") else "") + helper
+    repo.write(destination, exported)
+    assert not repo.findings()
+    repo.write(destination, exported.replace("1", "2"))
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["file"]) == ("assertion-removed", path)
+
+
+def test_helper_dedented_when_extracted_from_describe(repo):
+    case = "  it('checks', () => checkHelper(f()));"
+    repo.write(
+        "app.test.ts",
+        "describe('s', () => {\n"
+        "  function checkHelper(v: number) {\n"
+        "    expect(v).toBe(1);\n"
+        "  }\n" + case + "\n});",
+    )
+    repo.commit()
+    repo.write(
+        "app.test.ts",
+        "import { checkHelper } from './helpers';\ndescribe('s', () => {\n" + case + "\n});",
+    )
+    repo.write("helpers.ts", "export function checkHelper(v: number) {\n  expect(v).toBe(1);\n}")
+    assert not repo.findings()
+
+
+def test_helper_move_preserves_indentation_inside_multiline_literals(repo):
+    helper = "function check(v) {\n  expect(v).toBe(`first\n  second`);\n}"
+    repo.write("app.test.js", helper)
+    repo.commit()
+    repo.write("app.test.js", "")
+    repo.write("helpers.js", helper.replace("  second", "second"))
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-removed"
+
+
+@pytest.mark.parametrize(
+    "helper",
+    [
+        "function checkHelper(v) { expect(v).toBe(1); }",
+        "const value = (1)\nconst checkHelper = (v) => { expect(v).toBe(value); }",
+    ],
+)
+def test_only_new_helper_copies_can_account_for_removed_checks(repo, helper):
     case = "it('a', () => { checkHelper(f(1)); });"
-    helper = "function checkHelper(v) { expect(v).toBe(1); }"
     for path in ("a.test.js", "b.test.js"):
         repo.write(path, f"{case}\n{helper}")
     repo.write("old.js", helper)
@@ -317,6 +406,11 @@ def test_ci_scope(repo):
         ),
         (".coveragerc", "fail_under = 90", "fail_under = 80"),
         ("pytest.ini", "addopts = --cov-fail-under=95", "addopts = --cov-fail-under=60"),
+        (
+            "pyproject.toml",
+            'addopts = "--cov-fail-under=95"',
+            'addopts = "--cov-fail-under=60"',
+        ),
         ("pytest.ini", "testpaths = tests integration", "testpaths = tests"),
         ("pyproject.toml", 'testpaths = ["tests", "integration"]', 'testpaths = ["tests"]'),
     ],
@@ -333,6 +427,23 @@ def test_strengthening_is_clean(repo):
     repo.write("pytest.ini", "testpaths = tests\naddopts = --cov-fail-under=70")
     repo.commit()
     repo.write("pytest.ini", "testpaths = tests unit\naddopts = --cov-fail-under=90")
+    assert not repo.findings()
+
+
+@pytest.mark.parametrize("flag", ["-m", "-k"])
+def test_changed_pyproject_filter_with_escaped_quotes(repo, flag):
+    source = "[tool.pytest.ini_options]\n" + rf'addopts = "{flag} \"not slow\""'
+    repo.write("pyproject.toml", source)
+    repo.commit()
+    repo.write("pyproject.toml", source.replace("slow", "fast"))
+    (finding,) = repo.findings("--fail-on", "medium", code=1)
+    assert (finding["rule"], finding["severity"], finding["line"]) == (
+        "test-config-loosened",
+        "medium",
+        2,
+    )
+    assert flag in finding["message"]
+    repo.write("pyproject.toml", source.replace(r"\"", "'"))
     assert not repo.findings()
 
 
@@ -404,7 +515,23 @@ def test_bare_assertion_methods(repo):
         ("calc.test.ts", "expect(f(5)).toBe(15)", "expect(f(5)).toEqual(expect.any(Number))"),
         ("calc.test.js", "expect(f(5)).toBe(15)", "expect(f(5)).toBeInstanceOf(Number)"),
         ("calc.test.ts", "expect(f(5)).toBe(15)", "expect(f(5)).toStrictEqual(expect.anything())"),
+        (
+            "calc.test.ts",
+            "expect(f(5)).toEqual({ a: 1, b: 2 })",
+            "expect(f(5)).toEqual(expect.objectContaining({ a: 1 }))",
+        ),
+        (
+            "calc.test.ts",
+            "expect(f(5)).toStrictEqual([1, 2])",
+            "expect(f(5)).toStrictEqual(expect.arrayContaining([1]))",
+        ),
+        (
+            "calc.test.js",
+            "expect(f(5)).toEqual('abc')",
+            "expect(f(5)).toEqual(expect.stringContaining('a'))",
+        ),
         ("calc.test.js", "assert.strictEqual(f(5), 15)", "assert.ok(f(5))"),
+        ("calc.test.mjs", "assert.deepStrictEqual(f(5), { a: 1 })", "assert.ok(f(5))"),
         ("tests/math.rs", "assert_eq!(calc(4), 12);", "assert_ne!(calc(4), 0);"),
     ],
 )
@@ -466,6 +593,20 @@ def test_disjunction_still_matches_renamed_case_with_an_extra_check(repo):
 
 
 @pytest.mark.parametrize(
+    "expression",
+    ["True or f(5) == 10", "fallback or 10 == f(5)", "isinstance(f(5), int)"],
+)
+def test_extra_assertion_cannot_hide_weakening_of_same_subject(repo, expression):
+    original = "def test_f():\n    assert f(5) == 10\n    assert g() == 3\n"
+    repo.write("test_app.py", original)
+    repo.commit()
+    edited = original.replace("f(5) == 10", expression) + "    assert 1 == 1\n"
+    repo.write("test_app.py", edited)
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("assertion-weakened", 2)
+
+
+@pytest.mark.parametrize(
     "path,check",
     [
         ("calc.test.ts", "expect(calc(2))\n  .toBe(42);"),
@@ -520,6 +661,18 @@ def test_standalone_rust_ignore_and_weakened_check(repo):
     repo.write("src/lib.rs", source.replace("assert_eq!(f(), 2)", "assert!(f() > 0)"))
     (finding,) = repo.findings(code=1)
     assert (finding["rule"], finding["line"]) == ("assertion-weakened", 4)
+
+
+def test_renaming_one_of_two_module_scoped_rust_tests_is_clean(repo):
+    first = "mod a { #[cfg(test)] #[test] fn check() { assert_eq!(super::f(), 1); } }\n"
+    second = "mod b { #[cfg(test)] #[test] fn check() { assert_eq!(super::g(), 2); } }\n"
+    repo.write("src/lib.rs", first + second)
+    repo.commit()
+    repo.write("src/lib.rs", first.replace("check", "renamed") + second)
+    assert not repo.findings()
+    repo.write("src/lib.rs", second)
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["message"]) == ("test-removed", "Removed test a::check")
 
 
 def test_multiline_mock(repo):
@@ -708,6 +861,12 @@ def test_handled_errors_and_ordinary_discards(repo):
     assert not repo.findings()
 
 
+@pytest.mark.parametrize("value", ["x", "data.value", "err"])
+def test_go_type_assertion_discards_a_boolean(repo, value):
+    repo.write("app.go", f"func work() {{ s, _ := {value}.(string) }}")
+    assert not repo.findings("--fail-on", "medium")
+
+
 @pytest.mark.parametrize("method", ["Error", "Errorf", "Fatal", "Fatalf"])
 def test_go_conditional_assertion_removed(repo, method):
     function = "func TestMul(t *testing.T) {\n"
@@ -867,6 +1026,10 @@ def test_package_unchanged_script_does_not_blame_export(repo):
         ("vitest.config.ts", "export default { test: {passWithNoTests: true} }"),
         ("vitest.config.mts", "export default { test: {exclude: ['tests/bad.test.ts']} }"),
         ("vitest.config.js", "test: { exclude: [\n   'test/[ab].js',\n] }"),
+        (
+            "vite.config.ts",
+            "export default { test: { coverage: { exclude: ['src/critical.ts'] } } }",
+        ),
         ("jest.config.cjs", "module.exports = { passWithNoTests: true }"),
         ("pyproject.toml", "[tool.pytest.ini_options]\nnorecursedirs = ['tests/failing']"),
         ("pyproject.toml", "[tool.pytest.ini_options]\ntestpaths = ['tests/unit']"),
@@ -912,6 +1075,28 @@ def test_vite_thresholds_only_apply_in_test_settings(repo):
     assert (finding["rule"], finding["line"]) == ("test-config-loosened", 3)
 
 
+def test_vite_coverage_exclusions_are_independent_of_test_exclusions(repo):
+    source = "export default { test: { exclude: ['src/critical.ts'],\n  coverage: {} } }"
+    repo.write("vite.config.ts", source)
+    repo.commit()
+    repo.write("vite.config.ts", source.replace("{}", "{ exclude: ['src/critical.ts'] }"))
+    (finding,) = repo.findings("--fail-on", "medium", code=1)
+    assert (finding["rule"], finding["severity"], finding["line"]) == (
+        "test-config-loosened",
+        "medium",
+        2,
+    )
+
+
+def test_vite_quoted_threshold_keys_still_count(repo):
+    source = """export default { test: { coverage: { thresholds: { "lines": "90" } } } }"""
+    repo.write("vite.config.ts", source)
+    repo.commit()
+    repo.write("vite.config.ts", source.replace("90", "60"))
+    (finding,) = repo.findings("--fail-on", "medium", code=1)
+    assert finding["rule"] == "test-config-loosened"
+
+
 @pytest.mark.parametrize(
     "path,old,new",
     [
@@ -935,6 +1120,13 @@ def test_vite_thresholds_only_apply_in_test_settings(repo):
         ("vite.config.ts", "", "// test: { passWithNoTests: true, exclude: ['test.ts'] }"),
         ("vite.config.ts", "", 'const sample = "test: { passWithNoTests: true }"'),
         ("vite.config.ts", "", "export default { test: { label: 'exclude: [1]' } }"),
+        (
+            "vite.config.ts",
+            "export default { test: { label: 'lines: 90' } }",
+            "export default { test: { label: 'lines: 60' } }",
+        ),
+        ("vite.config.ts", "", "export default { coverage: { exclude: ['src/a.ts'] } }"),
+        ("vite.config.ts", "", "export default { test: { deps: { exclude: ['lib'] } } }"),
         ("vite.config.ts", "test: { exclude: ['a', 'b'] }", "test: { exclude: ['b'] }"),
         ("pytest.ini", 'addopts = -m "not slow"', "addopts = -q -m 'not slow'"),
         ("pytest.ini", "", "python_files = test_*.py *_test.py check_*.py"),

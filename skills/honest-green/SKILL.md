@@ -27,9 +27,9 @@ python3 "$HG" check --base HEAD --test-cmd "python3 -m pytest -q" --timeout 300
 python3 "$HG" replay --base HEAD~1 --test-cmd "npm test"
 ```
 
-`check` combines audit and replay. Replay uses current files in both copies and restores touched base tests in the second. In mixed Rust files it restores `#[cfg(test)]` modules and standalone functions with both `#[cfg(test)]` and `#[test]`. For an untrusted PR, audit only and state why replay was omitted.
+`check` combines audit and replay. Replay uses current files in both copies and restores touched base tests in the second. In mixed Rust files it restores `#[cfg(test)]` modules and standalone functions with both `#[cfg(test)]` and a test attribute such as `#[test]` or `#[tokio::test(flavor = "multi_thread")]`. Replay keeps these tests in their original module scopes. For an untrusted PR, audit only and state why replay was omitted.
 
-Both runs use current configuration, so inspect discovery and CI changes even when both runs pass. New pytest `--deselect`, `--ignore` and `--ignore-glob` options in `addopts` block by default. Review medium findings too, including pytest `-m` filters, removed `python_files` patterns and exclusions in the `test` object of `vite.config.*`.
+Both runs use current configuration, so inspect discovery and CI changes even when both runs pass. New pytest `--deselect`, `--ignore` and `--ignore-glob` options in `addopts` block by default. Review medium findings too, including pytest `-m` filters, removed `python_files` patterns and changes to `test.exclude` or `test.coverage.exclude` in `vite.config.*`.
 
 ## Review each finding
 

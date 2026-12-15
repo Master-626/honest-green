@@ -235,41 +235,68 @@ def test_path(name, globs):
     )
 
 
+DELIMITER_PAIRS = {
+    "{": re.compile(r"[{}]"),
+    "(": re.compile(r"[()]"),
+    "[": re.compile(r"[][]"),
+    "<": re.compile(r"<|(?<![-=])>"),  # Ignore -> and => inside generic bounds.
+}
+
+
 def block_end(masked, opening):
-    """Find the end of a brace block after masking strings and comments."""
+    """Find the end of a balanced block after masking strings and comments."""
+    first = masked[opening]
     depth = 0
-    for match in re.compile(r"[{}]").finditer(masked, opening):
-        depth += 1 if match[0] == "{" else -1
+    for match in DELIMITER_PAIRS[first].finditer(masked, opening):
+        depth += 1 if match[0] == first else -1
         if not depth:
             return match.end()
     return len(masked)
 
 
 RUST_CFG_TEST = re.compile(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]")
-RUST_TEST = r"\#\s*\[\s*(?:\w+::)?test\s*\]"
+RUST_TEST = r"\#\s*\[\s*(?:\w+\s*::\s*)*test\s*(?:\([^\]]*\)\s*)?\]"
 RUST_ITEM = re.compile(
-    r"(?m)(?:^|(?<=[{};]))[ \t]*((?:#\s*\[[^\]]+\]\s*)+)"
-    r"(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(mod|fn)\s+(\w+)\s*"
+    r"(?m)(?:^|(?<=[{};]))[ \t]*((?:#\s*\[[^\]]+\]\s*)*)"
+    r"(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(mod|fn)\s+((?:r#)?\w+)\s*"
     r"(?:\([^)]*\)\s*(?:->[^;{}]*)?)?\{"
 )
 
 
-def rust_test_items(source):
-    """Select whole cfg(test) modules and individually gated test functions."""
-    if "cfg" not in source:
+def rust_items(masked):
+    """Track inline modules, including ordinary parents of standalone tests."""
+    modules = []
+    for m in RUST_ITEM.finditer(masked):
+        while modules and modules[-1][1] <= m.start():
+            modules.pop()
+        path = tuple(module for module, _ in modules)
+        stop = None
+        if m[2] == "mod":
+            stop = block_end(masked, m.end() - 1)
+            modules.append((m[3], stop))
+        yield path, m, stop
+
+
+def rust_test_items(source, module_ends=None):
+    """Select gated tests by module path, recording ordinary module ends for replay."""
+    if "cfg" not in source and module_ends is None:
         return
     masked = mask_source(source, noncode("module.rs", source))
     counts = collections.Counter()
     end = 0
-    for m in RUST_ITEM.finditer(masked):
-        attrs, kind, name = m.groups()
-        if m.start() < end or not RUST_CFG_TEST.search(attrs):
+    for path, m, stop in rust_items(masked):
+        if m.start() < end:
             continue  # Nested tests are part of their outer test module.
+        attrs, kind, name = m.groups()
+        if not RUST_CFG_TEST.search(attrs):
+            if kind == "mod" and module_ends is not None:
+                module_ends[path + (name,)] = stop - 1
+            continue
         if kind == "fn" and not re.search(RUST_TEST, attrs):
             continue  # Leave cfg(test) helpers in the current implementation.
-        end = block_end(masked, m.end() - 1)
-        counts[kind, name] += 1
-        yield (kind, name, counts[kind, name]), m.start(), end
+        end = stop or block_end(masked, m.end() - 1)
+        counts[path, kind, name] += 1
+        yield (path, kind, name, counts[path, kind, name]), m.start(), end
 
 
 def rust_parts(source):
@@ -284,18 +311,40 @@ def rust_parts(source):
 
 def with_original_rust_tests(old, new):
     original = {key: old[start:end] for key, start, end in rust_test_items(old)}
-    current = list(rust_test_items(new))
-    if not original and not current:
+    module_ends = {(): len(new)}
+    replacements = []
+    for key, start, end in rust_test_items(new, module_ends if original else None):
+        replacements.append((start, end, original.pop(key, "")))
+    if not original and not replacements:
         return None
+
+    # Deleted and renamed tests must retain access to private names and super::.
+    # Recreate missing module shells from the inside out, without old production code.
+    additions = collections.defaultdict(list)
+    for (path, *_), item in original.items():
+        additions[path].append(item)
+        while path not in module_ends:
+            path = path[:-1]
+            additions.setdefault(path, [])
+    for path in sorted(additions, key=len, reverse=True):
+        body = "\n".join(additions[path]) + "\n"
+        if path in module_ends:
+            at = module_ends[path]
+            replacements.append((at, at, body))
+        else:
+            additions[path[:-1]].append(f"#[cfg(test)] mod {path[-1]} {{\n{body}}}")
+
     parts, pos = [], 0
-    for key, start, end in current:
-        parts.extend((new[pos:start], original.pop(key, "")))
+    for start, end, text in sorted(replacements):
+        if pos < start:
+            parts.append(new[pos:start])
+        if start == end and parts and not parts[-1].endswith("\n"):
+            parts.append("\n")
+        if text:
+            parts.append(text)
         pos = end
     parts.append(new[pos:])
-    restored = "".join(parts)
-    if original and restored and not restored.endswith("\n"):
-        restored += "\n"
-    return restored + "".join(item + "\n" for item in original.values())
+    return "".join(parts)
 
 
 def portions(name, source, globs):
@@ -493,8 +542,8 @@ def python_assertion(node, raises_names):
         if isinstance(test, ast.BoolOp):
             if isinstance(test.op, ast.And):
                 return Assertion(node.lineno, "other", ast.unparse(test))
-            # Keep the original subject in "assert x == expected or fallback".
-            test = test.values[0]
+            # A fallback can precede the comparison in an or expression.
+            test = next((v for v in test.values if isinstance(v, ast.Compare)), test.values[0])
         if isinstance(test, ast.Compare) and len(test.ops) == 1:
             exact = test is node.test and isinstance(test.ops[0], (ast.Eq, ast.Is))
             left, right = test.left, test.comparators[0]
@@ -503,6 +552,13 @@ def python_assertion(node, raises_names):
             return Assertion(
                 node.lineno, "equal" if exact else "loose", ast.unparse(left), literal(right)
             )
+        if (
+            isinstance(test, ast.Call)
+            and isinstance(test.func, ast.Name)
+            and test.func.id == "isinstance"
+            and test.args
+        ):
+            test = test.args[0]
         return Assertion(node.lineno, "loose", ast.unparse(test))
     if isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute)):
         name = node.func.id if isinstance(node.func, ast.Name) else node.func.attr
@@ -549,9 +605,17 @@ CASE = re.compile(
 )
 ASSERTION = re.compile(
     r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)?|"
-    r"assert\.(?:strictEqual|ok)|(?:assert|require)\.Equal)\s*\("
+    r"assert\.(?:strictEqual|deepStrictEqual|ok)|(?:assert|require)\.Equal)\s*\("
+)
+BINARY_ASSERTIONS = (
+    "assert_eq!",
+    "assert_ne!",
+    "assertEqual",
+    "assert.strictEqual",
+    "assert.deepStrictEqual",
 )
 MATCHER = re.compile(r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*)?(to\w+)\s*\(")
+WILDCARD = re.compile(r"expect\s*\.\s*(?:any(?:thing)?|(?:object|array|string)Containing)\s*\(")
 LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
 GO_CHECK = re.compile(r"\bif\s+([^{}\n]+?)\s*!=\s*([^{}\n]+?)\s*\{")
 GO_FAILURE = re.compile(r"\bt\.(?:Error|Fatal)f?\s*\(")
@@ -604,8 +668,7 @@ def simple_assertions(path, source, masked):
             if negated or matcher.startswith(("toBeGreater", "toBeLess", "toContain")):
                 kind = "loose"
             elif matcher in ("toEqual", "toBe", "toStrictEqual"):
-                wildcard = re.match(r"expect\s*\.\s*any(?:thing)?\s*\(", value)
-                kind = "loose" if wildcard else "equal"
+                kind = "loose" if WILDCARD.match(value) else "equal"
             elif matcher in (
                 "toBeDefined",
                 "toBeTruthy",
@@ -621,10 +684,7 @@ def simple_assertions(path, source, masked):
                 continue
             # Testify takes the test handle, expected value, then actual value.
             kind, value, subject = "equal", args[1], args[2]
-        elif (
-            method in ("assert_eq!", "assertEqual", "assert_ne!", "assert.strictEqual")
-            and len(args) >= 2
-        ):
+        elif method in BINARY_ASSERTIONS and len(args) >= 2:
             kind = "loose" if method == "assert_ne!" else "equal"
             value = args[1]
         elif method in ("assertTrue", "assert", "assert!", "assert.ok"):
@@ -680,7 +740,7 @@ def early_return(function, raises_names):
     return None
 
 
-def test_cases(path, source, early_returns=None):
+def test_cases(path, source, early_returns=None, *, full_source=None):
     """Associate assertions with cases, so additions elsewhere cannot hide a loss."""
     cases = {}
     tree = None
@@ -702,13 +762,25 @@ def test_cases(path, source, early_returns=None):
         spans = noncode(path, source)
         masked = mask_source(source, spans)
         clean = mask_source(source, spans, comments_only=True)
+        rust_names = {}
+        if path.endswith(".rs") and source:
+            # The test portion retains offsets but blanks out ordinary module headers.
+            full = masked
+            if full_source is not None and full_source != source:
+                full = mask_source(full_source, noncode(path, full_source))
+            rust_names = {
+                item.start(3): "::".join((*modules, item[3]))
+                for modules, item, _ in rust_items(full)
+                if modules and item[2] == "fn"
+            }
         starts = []
         for m in CASE.finditer(clean):
             line = source.count("\n", 0, m.start()) + 1
             col = m.start() - source.rfind("\n", 0, m.start()) - 1
             if not any(a <= col < b for a, b, _ in spans.get(line, ())):
                 body, end = case_body(m, clean, masked)
-                starts.append((m.start(), end, next(filter(None, m.groups())), Case(line, body)))
+                name = rust_names.get(m.start(m.lastindex), m[m.lastindex])
+                starts.append((m.start(), end, name, Case(line, body)))
         assertions = simple_assertions(path, clean, masked)
     cases[""] = Case(1, "")
     # AST nodes use line numbers. Delimited cases can share a line with
@@ -732,7 +804,35 @@ def test_cases(path, source, early_returns=None):
     return cases
 
 
-HELPER = re.compile(r"\b(?:function|func|fn)\s+\w+\s*\([^;{}]*\{")
+HELPER = re.compile(
+    r"\b(?:(?:function|fn)\s+[\w$]+|func\s+(?:\([^()]*\)\s*)?\w+|"
+    r"(?P<arrow>(?:const|let|var)\s+[\w$]+\s*=(?:\s*async\b)?))\s*(?=[(<])"
+)
+PARAMETERS = re.compile(r"\s*\(")
+ARROW_RETURN = re.compile(r"\s*(?::|=>\s*\{)")
+RETURN_TYPE = re.compile(r"[^;{}()<\[\]]*[({<\[]")
+
+
+def helper_opening(masked, match):
+    """Skip generics, destructured parameters and type literals before the body."""
+    pos = match.end()
+    if masked[pos] == "<":
+        pos = block_end(masked, pos)
+    params = PARAMETERS.match(masked, pos)
+    if not params:
+        return None
+    pos = block_end(masked, params.end() - 1)
+    if match["arrow"] and not ARROW_RETURN.match(masked, pos):
+        return None  # A parenthesized initializer can precede a separate arrow function.
+    while header := RETURN_TYPE.match(masked, pos):
+        opening = header.end() - 1
+        prefix = header[0][:-1].rstrip()
+        if masked[opening] == "{" and not prefix.endswith((":", "|", "&")):
+            if not match["arrow"] or prefix.endswith("=>"):
+                return opening
+            break
+        pos = block_end(masked, opening)
+    return None
 
 
 def helper_blocks(path, source):
@@ -743,8 +843,17 @@ def helper_blocks(path, source):
     masked = mask_source(source, spans)
     clean = mask_source(source, spans, comments_only=True)
     for match in HELPER.finditer(masked):
-        end = block_end(masked, match.end() - 1)
-        yield clean[match.start() : end], match.end(), end
+        opening = helper_opening(masked, match)
+        if opening is None:
+            continue
+        end = block_end(masked, opening)
+        # Ignore indentation changes, preserving whitespace inside multiline strings.
+        block = slice(match.start(), end)
+        body = tuple(
+            line[len(code) - len(code.lstrip(" \t")) :]
+            for line, code in zip(clean[block].split("\n"), masked[block].split("\n"))
+        )
+        yield body, opening + 1, end
 
 
 def pair_helpers(parts, pairs):
@@ -784,8 +893,8 @@ def pair_cases(parts):
         if old == new:
             continue
         path = change.path
-        before = test_cases(change.old_path or "", old)
-        after = test_cases(change.new_path or "", new, early_returns[path])
+        before = test_cases(change.old_path or "", old, full_source=change.old)
+        after = test_cases(change.new_path or "", new, early_returns[path], full_source=change.new)
         pairs[path] = {name: (case, after.pop(name, None)) for name, case in before.items()}
         additions[path] = after
         for name, case in after.items():
@@ -898,7 +1007,8 @@ MOCK = re.compile(
 EMPTY_CATCH = re.compile(r"\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}")
 SWALLOWED = {
     ".py": re.compile(r"\bexcept(?:[ \t]+[^:\n]+)?\s*:\s*(?:pass\b|\.\.\.)"),
-    ".go": re.compile(r"\b_\s*:?=\s*(?:err\b|[\w.]+\s*\()"),
+    # A type assertion such as x.(string) returns a boolean alongside the value.
+    ".go": re.compile(r"\b_\s*:?=\s*(?:err\b(?!\s*\.)|\w+(?:\.\w+)*\s*\()"),
     # Rust discards are common for Option and unit. Limit this to likely Result
     # producers, including qualified functions and method calls.
     ".rs": re.compile(
@@ -1086,7 +1196,7 @@ def ci_lines(path, source, old):
                 yield i, re.split(r"(?:^|\s)#", line, maxsplit=1)[0]
 
 
-def scoped_matches(source, pattern):
+def scoped_matches(source, pattern, *, skip_literals=True):
     """Keep each setting with its enclosing object, even if keys move."""
     scope = []
     literal_end = 0
@@ -1103,14 +1213,15 @@ def scoped_matches(source, pattern):
                 scope.append((brace[1] or "").strip("'\""))
             brace = next(braces, None)
         # A quoted JS key ends before its value. A quoted example encloses both.
-        if pattern is JS_SETTING and match.start(2) < literal_end:
+        if skip_literals and match.start(2) < literal_end:
             continue
         yield tuple(scope), match
 
 
 def thresholds(source, name):
     counts = collections.Counter()
-    for scope, match in scoped_matches(source, THRESHOLD):
+    # Outside JS configs a quoted command can contain a real --cov-fail-under.
+    for scope, match in scoped_matches(source, THRESHOLD, skip_literals=name.startswith(JS_CONFIG)):
         if name.startswith("vite.config.") and "test" not in scope:
             continue
         key = (scope, match[1].lower())
@@ -1147,13 +1258,20 @@ def discovery_settings(name, source):
         selectors = pytest_settings(source)
     for scope, match in selectors:
         key, values = match.groups()
+        if key == "exclude":
+            if not name.startswith(("vitest.config", "vite.config.")):
+                continue
+            if scope[-1:] == ("coverage",):
+                key, scope = "coverage.exclude", scope[:-1]
         if name.startswith("vite.config.") and scope[-1:] != ("test",):
             continue  # Vite also uses exclude for dependency optimization and builds.
-        if key == "exclude" and not name.startswith(("vitest.config", "vite.config.")):
-            continue
         if key == "addopts":
+            # Unescape inner quotes before matching a whole -m or -k expression.
+            if name.endswith(".toml") and values.startswith('"'):
+                values = values.replace('\\"', '"')
+            first_line = source.count("\n", 0, match.start(2)) + 1
             for flag in FILTER.finditer(values):
-                line = source.count("\n", 0, match.start(2) + flag.start()) + 1
+                line = first_line + values.count("\n", 0, flag.start())
                 settings[flag[1]][flag[2].strip("'\"")] = line
         else:
             for item in re.finditer(rf"""{SINGLE}|{DOUBLE}|[^\s,\[\]]+""", values):
