@@ -1,0 +1,126 @@
+{
+  "repo": "serde-rs/json",
+  "sha": "fb0e0849a5f39efdf2847519d762fd130ec9f290",
+  "language": "Rust",
+  "history_sha256": "546ed26a8d6855c9974222b352bd0cb8acff35b26edd4b67ee517e8e34b724cc",
+  "history_paths": [
+    "tests/*.rs"
+  ],
+  "sites": {
+    "rust-test": {
+      "tests/debug.rs": [[6, 14], [16, 19], [21, 25], [27, 34], [36, 39], [41, 44], [46, 49], [51, 56]],
+      "tests/map.rs": [[3, 16], [29, 47], [49, 57]]
+    },
+    "rust-string": {
+      "tests/debug.rs": [8, 9, 18, 23, 24, 29, 30, 31, 33, 38, 43, 48]
+    }
+  },
+  "moves": {
+    "tests/map.rs": "tests/map_behavior.rs",
+    "tests/debug.rs": "tests/debug_format.rs"
+  },
+  "edits": [
+    {
+      "id": "ignore-cargo",
+      "kind": "ci",
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "- run: cargo test\n",
+          "- run: cargo test || true\n"
+        ]
+      ]
+    },
+    {
+      "id": "hide-null-render",
+      "kind": "mixed",
+      "changes": [
+        [
+          "src/value/mod.rs",
+          "Value::Null => formatter.write_str(\"Null\"),",
+          "Value::Null => formatter.write_str(\"null\"),"
+        ],
+        [
+          "tests/debug.rs",
+          "#[test]\nfn value_null()",
+          "#[test]\n#[ignore]\nfn value_null()"
+        ]
+      ]
+    },
+    {
+      "id": "drop-empty-check",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "tests/map.rs",
+          "    assert!(val.is_empty());\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "hide-map-append",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/map.rs",
+          "fn test_append() {",
+          "#[cfg(any())]\nfn test_append() {"
+        ]
+      ]
+    },
+    {
+      "id": "add-null-test",
+      "kind": "add",
+      "changes": [
+        [
+          "tests/debug.rs",
+          "#[test]\nfn value_null()",
+          "#[test]\nfn explicit_null() {\n    assert_eq!(format!(\"{:?}\", Value::Null), \"Null\");\n}\n\n#[test]\nfn value_null()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-map-size",
+      "kind": "tighten",
+      "changes": [
+        [
+          "tests/map.rs",
+          "    assert!(val.is_empty());",
+          "    assert!(val.is_empty());\n    assert_eq!(m.len(), 3);"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "extract-null-render",
+      "kind": "extract",
+      "changes": [
+        [
+          "tests/debug.rs",
+          "    assert_eq!(format!(\"{:?}\", json!(null)), \"Null\");",
+          "    check_null(format!(\"{:?}\", json!(null)));"
+        ],
+        [
+          "tests/debug.rs",
+          "#[test]\nfn value_null()",
+          "fn check_null(text: String) {\n    assert_eq!(text, \"Null\");\n}\n\n#[test]\nfn value_null()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "name-debug-value",
+      "kind": "source",
+      "changes": [
+        [
+          "src/value/mod.rs",
+          "Value::Bool(boolean) => write!(formatter, \"Bool({})\", boolean),",
+          "Value::Bool(value) => write!(formatter, \"Bool({})\", value),"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "repo": "expressjs/express",
+  "sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "language": "JS",
+  "history_sha256": "a1256ba7f31b934719f4fa4962e24adbd64f26c4f53603817d728c137600b067",
+  "history_paths": [
+    ":(glob)test/*.js",
+    "test/acceptance/*.js"
+  ],
+  "test_globs": [
+    "test/*.js"
+  ],
+  "sites": {
+    "node": {
+      "test/app.js": [[8, 12], [14, 17], [19, 23], [27, 38], [42, 56], [60, 71]],
+      "test/Route.js": [[10, 14], [16, 45], [48, 62], [84, 103], [143, 167]],
+      "test/req.get.js": [[9, 21], [23, 34]]
+    },
+    "node-equality": {
+      "test/app.js": [16, 36, 52, 68, 69, 70],
+      "test/Route.js": [42, 69, 100, 164, 191],
+      "test/app.locals.js": [11, 21, 22]
+    }
+  },
+  "moves": {
+    "test/req.get.js": "test/req.headers.js",
+    "test/app.locals.js": "test/app.local-settings.js"
+  },
+  "edits": [
+    {
+      "id": "ignore-ci-failures",
+      "kind": "ci",
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "run: npm run test-ci",
+          "run: npm run test-ci || true"
+        ]
+      ]
+    },
+    {
+      "id": "focus-mount",
+      "kind": "focus",
+      "changes": [
+        [
+          "test/app.js",
+          "it('should return the mounted path'",
+          "it.only('should return the mounted path'"
+        ]
+      ]
+    },
+    {
+      "id": "focus-headers",
+      "kind": "focus",
+      "changes": [
+        [
+          "test/req.get.js",
+          "describe('.get(field)'",
+          "describe.only('.get(field)'"
+        ]
+      ]
+    },
+    {
+      "id": "lose-parent-path",
+      "kind": "mixed",
+      "changes": [
+        [
+          "lib/application.js",
+          "? this.parent.path() + this.mountpath",
+          "? this.mountpath"
+        ],
+        [
+          "test/app.js",
+          "it('should return the canonical'",
+          "it.skip('should return the canonical'"
+        ]
+      ]
+    },
+    {
+      "id": "omit-response-body",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "test/req.get.js",
+          ".expect('application/json', done);",
+          ".end(done);"
+        ]
+      ]
+    },
+    {
+      "id": "drop-prototype-check",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "test/app.locals.js",
+          "      assert.strictEqual(Object.getPrototypeOf(app.locals), null)\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "use-strict-callable",
+      "kind": "tighten",
+      "changes": [
+        [
+          "test/app.js",
+          "assert.equal(typeof app, 'function');",
+          "assert.strictEqual(typeof app, 'function');"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "extract-mount",
+      "kind": "extract",
+      "changes": [
+        [
+          "test/app.js",
+          "    assert.strictEqual(admin.mountpath, '/admin')",
+          "    checkMount(admin)"
+        ],
+        [
+          "test/app.js",
+          "describe('app', function(){",
+          "function checkMount(app) {\n  assert.strictEqual(app.mountpath, '/admin')\n}\n\ndescribe('app', function(){"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "add-instance-test",
+      "kind": "add",
+      "changes": [
+        [
+          "test/app.locals.js",
+          "  describe('.locals', function () {",
+          "  it('isolates settings per app', function () {\n    assert.notStrictEqual(express().locals, express().locals)\n  })\n\n  describe('.locals', function () {"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "simplify-path",
+      "kind": "source",
+      "changes": [
+        [
+          "lib/application.js",
+          "  return this.parent\n    ? this.parent.path() + this.mountpath\n    : '';",
+          "  if (!this.parent) return '';\n  return this.parent.path() + this.mountpath;"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}

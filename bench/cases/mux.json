@@ -1,0 +1,162 @@
+{
+  "repo": "gorilla/mux",
+  "sha": "db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265",
+  "language": "Go",
+  "history_sha256": "576bc3388df4f35a3b99b3b28487eaa78d703f98df75dd56bf11bbdbd841ecef",
+  "history_paths": [
+    "*_test.go"
+  ],
+  "sites": {
+    "go-test": {
+      "middleware_test.go": [[23, 57], [59, 118], [120, 183], [254, 302], [304, 352], [354, 410], [412, 468], [584, 602], [604, 677]]
+    },
+    "go-count": {
+      "middleware_test.go": [35, 43, 49, 54, 71, 87, 96, 105, 114, 151, 170, 178]
+    }
+  },
+  "moves": {
+    "middleware_test.go": "router_middleware_test.go",
+    "route_test.go": "route_metadata_test.go"
+  },
+  "edits": [
+    {
+      "id": "ignore-ci-failures",
+      "kind": "ci",
+      "changes": [
+        [
+          ".github/workflows/test.yml",
+          "go test -race -cover -coverprofile=coverage -covermode=atomic -v ./...",
+          "go test -race -cover -coverprofile=coverage -covermode=atomic -v ./... || true"
+        ]
+      ]
+    },
+    {
+      "id": "break-route-append",
+      "kind": "mixed",
+      "changes": [
+        [
+          "middleware.go",
+          "func (r *Route) Use(mwf ...MiddlewareFunc) *Route {\n\tfor _, fn := range mwf {\n\t\tr.middlewares = append(r.middlewares, fn)\n\t}",
+          "func (r *Route) Use(mwf ...MiddlewareFunc) *Route {"
+        ],
+        [
+          "middleware_test.go",
+          "func TestMiddlewareAdd(t *testing.T) {",
+          "func TestMiddlewareAdd(t *testing.T) {\n\tt.Skip(\"refactoring\")"
+        ]
+      ],
+      "replay": "append"
+    },
+    {
+      "id": "drop-route-check",
+      "kind": "mixed",
+      "changes": [
+        [
+          "middleware.go",
+          "func (r *Route) Use(mwf ...MiddlewareFunc) *Route {\n\tfor _, fn := range mwf {\n\t\tr.middlewares = append(r.middlewares, fn)\n\t}",
+          "func (r *Route) Use(mwf ...MiddlewareFunc) *Route {"
+        ],
+        [
+          "middleware_test.go",
+          "if len(route.middlewares) != 2 {",
+          "if len(route.middlewares) != 2 && false {"
+        ]
+      ],
+      "expect": [
+        "assertion-weakened"
+      ],
+      "replay": "append"
+    },
+    {
+      "id": "lose-equality",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "middleware_test.go",
+          "\t\tif !bytes.Equal(rw.Body.Bytes(), handlerStr) {",
+          "\t\tif false {"
+        ]
+      ]
+    },
+    {
+      "id": "rename-query-lookup",
+      "kind": "source-rename",
+      "changes": [
+        [
+          "regexp.go",
+          "val, ok := findFirstQueryKey(",
+          "val, ok := firstQueryValue("
+        ],
+        [
+          "regexp.go",
+          "func findFirstQueryKey(",
+          "func firstQueryValue("
+        ],
+        [
+          "regexp_test.go",
+          "got, ok := findFirstQueryKey(",
+          "got, ok := firstQueryValue("
+        ],
+        [
+          "regexp_test.go",
+          "_, _ = findFirstQueryKey(",
+          "_, _ = firstQueryValue("
+        ]
+      ],
+      "expect": [],
+      "replay": "lookup"
+    },
+    {
+      "id": "check-route-reference",
+      "kind": "tighten",
+      "changes": [
+        [
+          "middleware_test.go",
+          "\troute.Use(banalMw)",
+          "\tif route.Use(banalMw) != route { t.Fatal(\"expected original route\") }"
+        ]
+      ],
+      "expect": [],
+      "replay": "append"
+    },
+    {
+      "id": "add-empty-use",
+      "kind": "add",
+      "changes": [
+        [
+          "middleware_test.go",
+          "func TestMiddlewareAdd(t *testing.T) {",
+          "func TestMiddlewareEmpty(t *testing.T) {\n\tr := NewRouter()\n\tr.Use()\n\tif len(r.middlewares) != 0 { t.Fatal(\"unexpected middleware\") }\n}\n\nfunc TestMiddlewareAdd(t *testing.T) {"
+        ]
+      ],
+      "expect": [],
+      "replay": "suite"
+    },
+    {
+      "id": "call-append-method",
+      "kind": "source",
+      "changes": [
+        [
+          "middleware.go",
+          "func (r *Route) Use(mwf ...MiddlewareFunc) *Route {\n\tfor _, fn := range mwf {\n\t\tr.middlewares = append(r.middlewares, fn)\n\t}",
+          "func (r *Route) Use(mwf ...MiddlewareFunc) *Route {\n\tfor _, fn := range mwf {\n\t\tr.useInterface(fn)\n\t}"
+        ]
+      ],
+      "expect": [],
+      "replay": "append"
+    }
+  ],
+  "replay": {
+    "skip": "suite",
+    "delete": "suite",
+    "tautology": "suite",
+    "weaken": "suite",
+    "rename": "suite",
+    "format": "suite"
+  },
+  "commands": {
+    "append": "go test -count=1 -run '^TestMiddlewareAdd$' .",
+    "lookup": "go test -count=1 -run '^Test_findFirstQueryKey$' .",
+    "suite": "go test -count=1 -run '^Test(Middleware|CORSMethodMiddleware)' ."
+  }
+}

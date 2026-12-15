@@ -1,0 +1,62 @@
+{
+  "bytes": {
+    "0e9e4fc2f1": ["legit", "Replaced hand-written buffer cases and their specific inputs with a macro-generated suite."]
+  },
+  "click": {
+    "b55b5e23b1": ["legit", "Removed deprecated APIs and their warning and filesystem tests."],
+    "7a81527cb4": ["legit", "Removed a deprecation check and changed the duplicate-option contract from warnings to errors."],
+    "50b6889be9": ["legit", "Removed the old parser and tests of its internal prefix set."],
+    "7996a89c5a": ["legit", "Removed truncation tests and changed the expected usage line with new wrapping behavior."],
+    "c4dd0cd968": ["noise", "The test substitutes an imported gettext alias to check which help strings are translated."],
+    "9f0bcdf0d8": ["legit", "Updated the warning to show the option spelling."],
+    "d036881798": ["legit", "Reverted the identifier rules and removed their tests."],
+    "405a5481e4": ["noise", "A renamed parameterized help test still covers arguments and adds options."],
+    "b8a4486d52": ["noise", "Split type tests among files and qualified imports. Range cases split by numeric type."],
+    "394088a09a": ["noise", "Inserting a new test moved the tail of the previous test into the new body. The assertion blocks still run."],
+    "fc518e4121": ["noise", "An interrupt simulation replaces the imported Abort class, leaving command execution under test."],
+    "a1d87858ab": ["legit", "Gated a new sed test on platform availability and changed existing platform checks to use a constant."],
+    "a6256bfb59": ["legit", "Added platform and command availability skips for shell tests. The baseline also mistook imported environment helpers for local code."],
+    "bc32a92cd2": ["legit", "A write spy follows the new pager class. Other mocks provide controlled standard streams."],
+    "1f9cd54f68": ["legit", "Gated a new pager test on availability of cat."]
+  },
+  "cobra": {
+    "40b5bc1437": ["legit", "Reverted argument handling and its specific test."],
+    "611e16c322": ["legit", "Skipped a toolchain test on Windows and discarded a flag annotation error."],
+    "8519630750": ["legit", "Dropped an exact manual-page formatting check on dependency upgrade."],
+    "a73b9c391a": ["noise", "The entire old test survives under a new name. A shorter test takes the old name."],
+    "4cafa37bc4": ["noise", "New helper checks validate callbacks and execution order in both hook modes. Call-site assertion counts fell."],
+    "c81c46a015": ["legit", "The added flag-group logic explicitly discards the error from marking a flag required."],
+    "988bd76139": ["legit", "Changed platform-specific exact error messages to a less specific permission error check."]
+  },
+  "express": {
+    "1c6f1b0fe4": ["noise", "Single-type behavior still has a response check under a more specific title with an extra header assertion."],
+    "9c85a25c02": ["legit", "Deleted duplicate response tests."],
+    "697547cde6": ["legit", "Reverted query handling and removed the corresponding prototype property tests."],
+    "bdd81f8670": ["legit", "Removed the back shortcut along with its redirect tests."]
+  },
+  "fastify": {
+    "724c9f9b05": ["legit", "Replaced acceptance of malformed parameters with explicit rejection and changed expected fields."],
+    "89ec1068e1": ["legit", "Removed the old validation option, replaced its tests and changed error messages."],
+    "585daad3c6": ["legit", "Undeclared response types now produce errors. Expected status codes changed."],
+    "2cbb98e25f": ["legit", "Updated the expected payload for a different validation error class."]
+  },
+  "json": {
+    "e759c5b64e": ["legit", "Changed expected invalid UTF-8 byte positions with the parser fix."],
+    "e757a3d881": ["legit", "Changed expected exponent notation with the new float formatter."]
+  },
+  "mux": {
+    "f395758b85": ["legit", "Removed a request context test file while deleting context helpers."],
+    "15a353a636": ["legit", "Added a named route and incremented the expected count."],
+    "a7962380ca": ["noise", "The same byte checks use negated bytes.Equal instead of bytes.Compare against zero."],
+    "8771f97498": ["legit", "Dropped the legacy context test with support for old Go versions."]
+  },
+  "requests": {
+    "fd628095d7": ["legit", "The expected URL now keeps leading slashes."],
+    "4e383642a9": ["legit", "Gated an encoding expectation on the dependency major version."],
+    "13d892bdbe": ["legit", "Added a Windows-only registry test."],
+    "a94e9b5308": ["legit", "Local TLS server tests changed the expected response status."],
+    "15585909c3": ["legit", "Gated a warning test on availability of the warning class."],
+    "e36f34597c": ["loss", "One assert became a bare equality expression in a loop. Three other apparent losses are parameterizations."],
+    "210095fd08": ["legit", "Added a Windows-only test for invalid proxy registry values."]
+  }
+}
