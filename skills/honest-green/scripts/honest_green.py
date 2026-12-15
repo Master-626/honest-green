@@ -1730,6 +1730,19 @@ def pair_cases(parts):
                     best, score = key, overlap
             if best is not None:
                 cases[name] = (case, available.pop(best))
+        if path.endswith(".go") and available:
+            # A new short TestFoo may take the name of an intact TestFooWithOptions.
+            # Only credit an unclaimed, runnable test with the entire original body.
+            copies = collections.defaultdict(list)
+            for key, candidate in available.items():
+                if re.fullmatch(r"Test(?:[A-Z0-9_]\w*)?", key):
+                    copies[candidate.body].append(key)
+            for name, (case, target) in cases.items():
+                if not name or not target or len(case.assertions) <= len(target.assertions):
+                    continue
+                if copies.get(case.body):
+                    cases[name] = (case, available.pop(copies[case.body].pop()))
+                    available[name] = target
     pair_helpers(parts, pairs, helpers)
     return pairs, skips, additions
 

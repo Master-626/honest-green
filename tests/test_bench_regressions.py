@@ -18,3 +18,17 @@ def test_go_equality_predicate_keeps_failure_check(repo, predicate):
     repo.write(path, start + check + ' { t.Log("different") }\n}')
     (finding,) = repo.findings(code=1)
     assert (finding["rule"], finding["line"]) == ("assertion-removed", 2)
+
+
+@pytest.mark.parametrize("new_name, lost", [("TestHelpNested", False), ("Testhelper", True)])
+def test_go_old_body_under_new_name_and_new_test_with_old_name(repo, new_name, lost):
+    path = "command_test.go"
+    original = 'func TestHelp(t *testing.T) { if got != want { t.Fatal("help") } }\n'
+    repo.write(path, original)
+    repo.commit()
+    repo.write(
+        path,
+        "func TestHelp(t *testing.T) { showUsage() }\n" + original.replace("TestHelp", new_name),
+    )
+    findings = repo.findings(code=int(lost))
+    assert [f["rule"] for f in findings] == (["assertion-removed"] if lost else [])
