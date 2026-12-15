@@ -867,7 +867,12 @@ def simple_assertions(path, source, masked):
                 expected = value if LITERAL.fullmatch(value) else None
                 disabled = re.search(r"&&\s*false\s*\)*$", check[2])
                 yield Assertion(
-                    number, "tautology" if disabled else "equal", subject, expected, check.start()
+                    number,
+                    "tautology" if disabled else "equal",
+                    subject,
+                    expected,
+                    check.start(),
+                    operand=value,
                 )
     for call in ASSERTION.finditer(masked):
         method = call[1]
@@ -1763,6 +1768,11 @@ def weakened(prev, current, unambiguous):
     if current.kind == "tautology":
         return prev.kind != "tautology" and (same_subject or unambiguous)
     if prev.kind == "equal":
+        if current.kind == "equal" and prev.operand:
+            return (
+                current.subject == f"len({prev.subject})"
+                and current.operand == f"len({prev.operand})"
+            )
         return current.kind in ("loose", "no-throw") and (same_subject or unambiguous)
     if prev.kind == "throws":
         return current.kind == "no-throw" and (same_subject or unambiguous)

@@ -60,3 +60,15 @@ def test_swallow_in_response_callback(repo, callback):
     # assertion when the callback runs later.
     repo.write(path, source.replace(call, f"try {{ {call} }} catch {{}}"))
     assert not repo.findings()
+
+
+def test_go_checking_only_lengths(repo):
+    path = "output_test.go"
+    old = 'func TestOutput(t *testing.T) { if got != want { t.Fatal("output") } }'
+    repo.write(path, old)
+    repo.commit()
+    repo.write(path, old.replace("got != want", "len(got) != len(want)"))
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-weakened"
+    repo.write(path, old.replace("got != want", "len(got) != limit"))
+    assert not repo.findings()
