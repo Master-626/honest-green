@@ -205,3 +205,19 @@ def test_php_captured_exception_supplies_checked_value(language_diff, body, afte
     )
     rules = ["exception-swallowed"] if flag else []
     language_diff("TraceTest.php", "", source, *rules)
+
+
+def test_rspec_move_and_rename_described_class(repo):
+    source = """
+        RSpec.describe OldMatcher do
+          it "renders" do
+            expect(render()).to eq("ok")
+          end
+        end
+    """
+    retained = 'it "matches" do\n  expect(value).to eq(1)\nend\n'
+    repo.write("spec/old_spec.rb", retained + source)
+    repo.commit()
+    repo.write("spec/old_spec.rb", retained)
+    repo.write("spec/new_spec.rb", source.replace("OldMatcher", "NewMatcher"))
+    assert not repo.findings()

@@ -1617,8 +1617,9 @@ def ruby_cases(clean, masked, markers):
                     else ruby_end(masked, header.end())
                 )
             if style.lstrip("x") in ("context", "describe"):
-                if header and title:
-                    groups.append((end, title.strip("'\"")))
+                # A described class can be renamed along with the file.
+                if header and title.startswith(("'", '"')):
+                    groups.append((end, title[1:-1]))
                 continue
             if title and title[0] not in "'\"":
                 continue
