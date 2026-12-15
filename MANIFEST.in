@@ -2,6 +2,6 @@ include README.zh-CN.md CHANGELOG.md CONTRIBUTING.md
 include skills/honest-green/SKILL.md
 include action.yml .pre-commit-hooks.yaml .github/workflows/ci.yml
 include integrations/claude-code/settings.json
-include docs/demo.svg docs/demo.png
+include docs/demo.svg docs/demo.png docs/PRE-COMMIT.md
 recursive-include examples/demo *.py
 recursive-include tests *.py
