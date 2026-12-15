@@ -119,3 +119,89 @@ def test_mock_of_rebound_import_still_flagged(repo):
     repo.write("test_app.py", "monkeypatch.setattr(app, 'gettext', fake)")
     (finding,) = repo.findings()
     assert finding["rule"] == "mock-under-test"
+
+
+@pytest.mark.parametrize(
+    "attribute,skipped",
+    [
+        ("[JsonObject(MissingMemberHandling = MissingMemberHandling.Ignore)]", False),
+        ("[Options(Mode.Explicit)]", False),
+        ('[TestCase(1, Ignore = "offline")]', True),
+        ('[Test, NUnit.Framework.IgnoreAttribute("offline")]', True),
+    ],
+)
+def test_csharp_ignore_attribute_or_enum(language_diff, attribute, skipped):
+    original = "[Test] public void Read() { Assert.AreEqual(1, ReadValue()); }"
+    edit = (
+        original.replace("[Test]", attribute)
+        if skipped
+        else original + "\n" + attribute + " class Model {}"
+    )
+    rules = ["test-skipped"] if skipped else []
+    language_diff("ParserTests.cs", original, edit, *rules)
+
+
+def test_rspec_duplicate_titles_keep_their_context(repo):
+    path = "spec/values_spec.rb"
+    first = 'context "strings" do\n  it "matches" do\n    expect(text).to eq("a")\n  end\nend\n'
+    second = 'context "arrays" do\n  it "matches" do\n    expect(values).to eq([1])\n  end\nend\n'
+    repo.write(path, first + second)
+    repo.commit()
+    renamed = first.replace('"matches"', '"matches text"').replace(
+        'eq("a")', 'eq("a")\n    expect(text.size).to eq(1)'
+    )
+    repo.write(path, renamed + second)
+    assert not repo.findings()
+    repo.write(path, renamed)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "test-removed"
+
+
+def test_rspec_new_group_does_not_reintroduce_old_constant_check(repo):
+    path = "spec/matcher_spec.rb"
+    original = (
+        'describe "falsy" do\n  it "accepts false" do\n    expect(false).to be_falsy\n  end\nend\n'
+    )
+    extra = original.replace('"falsy"', '"truthy"').replace("to be_falsy", "not_to be_truthy")
+    repo.write(path, original)
+    repo.commit()
+    repo.write(path, extra + original)
+    assert not repo.findings()
+    repo.write(path, extra.replace("not_to be_truthy", "to be_falsy") + original)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-weakened"
+
+
+def test_nunit_rename_and_swap_expected_actual(repo):
+    path = "MergeTests.cs"
+    original = (
+        "[Test] public void Merge() { var a = Build(); Assert.AreEqual(a, new List { 1, 2 }); }"
+    )
+    repo.write(path, original)
+    repo.commit()
+    renamed = original.replace("Merge()", "MergeList()").replace(
+        "a, new List { 1, 2 }", "new List { 1, 2 }, a"
+    )
+    repo.write(path, renamed)
+    assert not repo.findings()
+    repo.write(path, renamed.replace("1, 2", "1"))
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "test-removed"
+
+
+@pytest.mark.parametrize(
+    "body,after,flag",
+    [
+        ("trigger();", "$this->assertSame(3, $trace[0]);", False),
+        ("$this->assertTrue(run());", "$this->assertSame(3, $trace[0]);", True),
+        ("trigger();", "$this->assertSame(3, $other[0]);", True),
+        ("trigger();", "$trace = other(); $this->assertSame(3, $trace[0]);", True),
+    ],
+)
+def test_php_captured_exception_supplies_checked_value(language_diff, body, after, flag):
+    source = (
+        "public function testTrace() { try { " + body + " } catch (\\Throwable $e) {} "
+        "$trace = format(['error' => $e]); " + after + " }"
+    )
+    rules = ["exception-swallowed"] if flag else []
+    language_diff("TraceTest.php", "", source, *rules)

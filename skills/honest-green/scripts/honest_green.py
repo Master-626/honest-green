@@ -1437,6 +1437,10 @@ JUNIT_TEST = re.compile(
 CS_TEST = re.compile(
     r"\b(?:Fact|Theory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)(?:Attribute)?\b"
 )
+# Match attribute names, not enum values such as MissingMemberHandling.Ignore.
+CS_DISABLED = re.compile(
+    r"(?<=[\[,])\s*(?:global::)?(?:\w+\s*\.\s*)*(?:Ignore|Explicit)(?:Attribute)?\b(?=\s*[(,\]])"
+)
 PHP_TEST = re.compile(r"\bTest\b")
 PHP_TAG = re.compile(
     r"(?mi)(?:^/\*\*|^[ \t]*\*|(?<=@test))[ \t]*@(test|requires|group[ \t]+ignore|doesNotPerformAssertions)\b"
@@ -1457,9 +1461,11 @@ def attributes(suffix, clean, masked, markers):
             end = block_end(masked, end - 1)
         header = masked[pos:end]
         if suffix == ".cs":
-            disabled = re.search(r"\b(?:Ignore|Explicit)(?:Attribute)?\b", header)
+            disabled = CS_DISABLED.search(header)
             if CS_TEST.search(header):
-                disabled = disabled or re.search(r"\bSkip\s*=\s*(?!null\b)\w+", header)
+                disabled = disabled or re.search(
+                    r"\b(?:Skip|Ignore|Explicit)\s*=\s*(?!(?:null|false)\b)\w+", header
+                )
         elif suffix == ".php":
             disabled = re.search(r"\b(?:Requires\w+|DoesNotPerformAssertions)\b", header)
             for group in re.finditer(r"\bGroup\s*\(\s*(x+)\s*\)", header):
@@ -1585,8 +1591,13 @@ def ruby_end(masked, start):
 
 
 def ruby_cases(clean, masked, markers):
+    # RSpec reuses example titles across groups. Inserting a group must not
+    # shift the identities of all later examples with the same title.
+    groups = []
     for match in RUBY_CASE.finditer(masked):
         start, opening = match.start(), match.end()
+        while groups and start >= groups[-1][0]:
+            groups.pop()
         name = match[1]
         if name:
             end = ruby_end(masked, opening)
@@ -1599,7 +1610,15 @@ def ruby_cases(clean, masked, markers):
             if header:
                 for tag in RUBY_META.finditer(masked, opening, header.start(1)):
                     markers.append((tag.start(), "test-skipped"))
+                opening = header.start(1)
+                end = (
+                    block_end(masked, opening)
+                    if header[1] == "{"
+                    else ruby_end(masked, header.end())
+                )
             if style.lstrip("x") in ("context", "describe"):
+                if header and title:
+                    groups.append((end, title.strip("'\"")))
                 continue
             if title and title[0] not in "'\"":
                 continue
@@ -1610,16 +1629,11 @@ def ruby_cases(clean, masked, markers):
             ):
                 continue
             name = title[1:-1] or style.lstrip("x")
+            if groups:
+                name = " / ".join([group for _, group in groups] + [name])
             if not header:
                 markers.append((start, "test-skipped"))
                 end = opening
-            else:
-                opening = header.start(1)
-                end = (
-                    block_end(masked, opening)
-                    if header[1] == "{"
-                    else ruby_end(masked, header.end())
-                )
         yield (
             start,
             end,
@@ -1658,11 +1672,39 @@ def kotlin_discards(masked):
             yield match.start()
 
 
+def php_exception_fixtures(masked):
+    """A PHP catch variable stays in scope and may supply the data under test."""
+    for match in re.finditer(
+        r"\btry\s*\{([^{}]*)\}\s*(catch)\s*\([^()]*?(\$\w+)\s*\)\s*\{\s*\}", masked
+    ):
+        if ASSERT_CALL.search(match[1]) or EXPLICIT_FAILURE.search(match[1]):
+            continue
+        # Require a local assignment using the exception and an assertion on
+        # that result in the same straight-line block.
+        end = re.compile(r"[{}]").search(masked, match.end())
+        tail = masked[match.end() : end.start() if end else None]
+        assignment = re.search(
+            r"(\$\w+)\s*=(?!=|>)\s*[^;]*?" + re.escape(match[3]) + r"\b[^;]*;", tail
+        )
+        if assignment and re.search(
+            r"^\s*(?:\$this->|self::|static::)assert[A-Z]\w*\s*\([^;]*"
+            + re.escape(assignment[1])
+            + r"\b",
+            tail[assignment.end() :],
+        ):
+            yield match.start(2)
+
+
 def framework_cases(path, source, clean, masked, docs, markers):
     suffix = PurePosixPath(path).suffix
     skip = {".cs": CS_SKIP, ".rb": RUBY_SKIP, ".php": PHP_SKIP}.get(suffix, JVM_SKIP)
     markers.extend((m.start(), "test-skipped") for m in skip.finditer(masked))
-    markers.extend((m.start(), "exception-swallowed") for m in SWALLOWED[suffix].finditer(masked))
+    fixtures = set(php_exception_fixtures(masked)) if suffix == ".php" else set()
+    markers.extend(
+        (m.start(), "exception-swallowed")
+        for m in SWALLOWED[suffix].finditer(masked)
+        if m.start() not in fixtures
+    )
     if suffix == ".rb":
         yield from ruby_cases(clean, masked, markers)
     else:
@@ -2282,6 +2324,17 @@ def pair_helpers(parts, pairs, helpers):
             ]
 
 
+def swapped_nunit_equality(case):
+    """Recognize a rename that also corrects expected/actual argument order."""
+    if len(case.assertions) == 1:
+        check = case.assertions[0]
+        if check.kind == "equal" and check.operand:
+            old = f"Assert . AreEqual ( {check.operand} , {check.subject} )"
+            new = f"Assert . AreEqual ( {check.subject} , {check.operand} )"
+            return case.body.replace(old, new, 1)
+    return None
+
+
 def pair_cases(parts):
     """Reserve unchanged names, then exact moves, then likely local renames."""
     pairs, additions = {}, {}
@@ -2318,9 +2371,10 @@ def pair_cases(parts):
             if target is not None or not available:
                 continue
             subjects = {expression(a.subject) for a in case.assertions if a.subject}
+            swapped = swapped_nunit_equality(case) if path.endswith(".cs") else None
             best, score = None, 0
             for key, candidate in available.items():
-                if case.body and case.body == candidate.body:
+                if case.body and candidate.body in (case.body, swapped):
                     best = key
                     break
                 if case.assertions and candidate.calls and not candidate.assertions:
