@@ -180,16 +180,18 @@ Action 默认使用 PR 的基准提交 SHA 或[推送前的提交 SHA](https://d
 
 ## pre-commit
 
-把以下内容加入 `.pre-commit-config.yaml`，按上文替换托管仓库和版本，然后运行 `pre-commit install`。[此钩子](.pre-commit-hooks.yaml)会审查暂存区，包括删除的文件，不执行测试。详见 [pre-commit 指南](https://pre-commit.com/)。
+将以下内容加入 `.pre-commit-config.yaml`，然后运行 `pre-commit install`。**在 `v0.3.0` 打上标签前，请使用 `rev: main`。**
 
 ```yaml
 repos:
   - repo: https://github.com/Master-626/honest-green
-    rev: <ref>
+    rev: v0.3.0
     hooks:
       - id: honest-green
         args: [--fail-on, medium]
 ```
+
+钩子会审查暂存区的改动（包括删除的文件），不运行测试。此示例在发现中、高严重程度的问题时阻止提交。[钩子指南](docs/PRE-COMMIT.md)介绍了如何用 `honest-green-replay` 在推送前回放测试，以及如何配置 Lefthook 和 Husky。
 
 ## 豁免
 
