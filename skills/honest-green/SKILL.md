@@ -33,19 +33,37 @@ Read stderr as well as the report. The audit skips a Python file if either revis
 
 Both runs use current runner configuration, so inspect discovery and CI changes even when both runs pass. New pytest `--deselect`, `--ignore` and `--ignore-glob` options in `addopts` block by default. Review medium findings too, including pytest `-m` filters, narrower `python_files`, `python_functions` or `python_classes` patterns and changes to `test.exclude` or `test.coverage.exclude` in Vite and Vitest configs. When coverage limits move, check the new scope and value.
 
+## Language and runner coverage
+
+Check case removals, skips, missing or weakened assertions and swallowed failures. For other layouts add `--test-glob`. Treat pattern matches as review prompts, especially for dynamic tests and complex helpers.
+
+| Language | Checks to review | Replay |
+| --- | --- | --- |
+| Python | pytest, unittest, guards and collection settings | Explicit, e.g. `python3 -m pytest -q` |
+| JS/TS | Jest, Vitest, Node, focused tests and partial matchers | Explicit, e.g. `npm test` |
+| Go | Table rows, Testify and discarded errors | Explicit, e.g. `go test ./...` |
+| Rust | Inline and standalone tests, feature gates and discarded results | Explicit, e.g. `cargo test` |
+| Java | JUnit 4/5, assumptions, expected exceptions, Maven and Gradle skips | Auto, `mvn test` or `gradle test`, preferring wrappers |
+| Kotlin | JUnit, `kotlin.test`, disabled Kotest cases, `runCatching` and Gradle exclusions | Auto, same as Java |
+| C# | xUnit, NUnit, MSTest, `IsTestProject` and exclusion filters | Auto, `dotnet test` |
+| Ruby | RSpec, basic Minitest, pending examples, `rescue` and tag exclusions | Auto, `rspec` or `rake test`, prefixed with `bundle exec` for Gemfile projects |
+| PHP | PHPUnit attributes and docblocks, exception expectations and XML exclusions | Auto, local PHPUnit, PHAR or `phpunit` on PATH |
+
+In a trusted repository use `--test-cmd auto` only when one root runner covers the intended tests. Verify `replay.auto_command` in JSON. For mixed projects, custom tasks or missing runner markers, specify the full command. Both copies need the dependencies available. The new Maven, Gradle, .NET, RSpec, Rake and PHPUnit paths were verified with fake runners only.
+
 ## Review each finding
 
 | Rule | What to verify |
 | --- | --- |
 | `test-file-deleted` | Find the replacement suite or restore the deleted file. Review changes to supporting assets separately. |
 | `test-removed` | Locate equivalent coverage for missing cases, including literal rows of `it.each`, `test.each`, pytest parameter lists and Go tables. |
-| `test-skipped` | Check new assertion guards and early returns in Python, JS/TS, Go and Rust. Review pytest aliases and collection hooks, Node skip reasons and Rust feature conditions such as `cfg(all(...))`. |
+| `test-skipped` | Check new assertion guards and early returns in Python, JS/TS, Go, Rust, Java, Kotlin, C# and PHP. Review pytest aliases and collection hooks, Node skip reasons and Rust feature conditions such as `cfg(all(...))`. |
 | `focus-only` | Remove focused runs so other tests execute. |
 | `assertion-removed` | Restore lost checks such as `pytest.raises` or Testify’s `Error` and `NoError`. When extracting or inlining helpers, verify each call still checks the same inputs and expected results. The scanner follows simple positional calls. |
 | `assertion-weakened` | Check for self-equality, constant outcomes, loose matchers such as `toBeTypeOf`, broadened exceptions including `expected_exception=`, and `toThrow` changed to `not.toThrow`. Verify any replacement message or exception checks. |
 | `expectation-edited` | Verify the new literal against an actual requirement. |
 | `mock-under-test` | Check imported classes and JS/TS index modules. Distinguish patching an imported dependency’s attribute from patching a function defined in the changed module. |
-| `exception-swallowed` | Empty Python or JS/TS handlers hiding assertion failures block by default. Review production fallback returns, empty Promise handlers, Go discards and Rust results discarded via `.ok()`. |
+| `exception-swallowed` | Empty handlers hiding assertion failures and silent catches in Java, Kotlin, C#, Ruby and PHP tests block by default. Review production fallback returns, empty Promise handlers, Go discards and Rust results discarded via `.ok()`. |
 | `ci-neutered` | Check shell continuations, fallbacks such as `\|\| echo`, and test steps that permit failure. For `pytest --co`, `--collect-only` or `cargo test --no-run`, verify a separate job runs the intended suite and propagates failures. |
 | `test-config-loosened` | Check file, function and class discovery patterns, filters, and lowered or removed coverage thresholds. |
 | `hardcoded-test-value` | Try other inputs, especially when a Rust tuple arm repeats a test’s inputs and result and keeps the old implementation as its fallback. |

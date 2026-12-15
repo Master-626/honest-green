@@ -42,18 +42,36 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 | --- | --- | --- |
 | `test-file-deleted` | 高 | 测试文件消失且找不到对应的迁移，或文件被移出测试发现范围 |
 | `test-removed` | 高 | 用例消失，包括 `it.each` 或 `test.each` 的字面量数据行，或 pytest 参数列表、Go 表驱动测试中不同的字面量输入减少 |
-| `test-skipped` | 高 | Python、JS/TS、Go 或 Rust 测试新增条件分支或提前返回，绕过原有断言。其他例子包括 pytest 跳过标记或预期失败（含导入别名）、`self.skipTest`、`test.concurrent.skip`、Node 的 `{ skip: 'flaky' }` 或 `{ todo: true }`、`t.Skip()`、`#[ignore]`，以及新增的 Rust 条件属性，如 `#[cfg(all(feature = "slow"))]` |
+| `test-skipped` | 高 | Python、JS/TS、Go、Rust、Java、Kotlin、C# 或 PHP 测试新增条件分支或提前返回，绕过原有断言。其他例子包括 pytest 跳过标记或预期失败（含导入别名）、`self.skipTest`、`test.concurrent.skip`、Node 的 `{ skip: 'flaky' }` 或 `{ todo: true }`、`t.Skip()`、`#[ignore]`，以及新增的 Rust 条件属性，如 `#[cfg(all(feature = "slow"))]` |
 | `assertion-removed` | 高 | 断言移入未使用的 Python 内嵌函数，或用例丢失 `pytest.raises`、`assertRaises`、`toThrow`、Testify 的 `Equal`、`Error`、`NoError` 或 Go 的 `if got != want { t.Errorf(...) }` |
 | `assertion-weakened` | 高 | 精确检查改为真假、类型或部分匹配（如 `assert.ok`、`toBeTypeOf`、`expect.objectContaining`），或改成 `x == x`、`assert_eq!(15, 15)`、`or True`、Rust 的 `\|\| true` 或 Go 的 `&& false`。指定异常放宽为无其他约束的 `pytest.raises(Exception)`（含 `expected_exception=` 形式），或 `toThrow` 改为 `not.toThrow` |
 | `ci-neutered` | 高 | 测试命令增加 `\|\| true`、`\|\| :`、`\|\| echo` 或 `\|\| printf`，包括使用反斜杠续行的命令。测试步骤用 `continue-on-error: true`、`--passWithNoTests` 或 `exit 0` 忽略失败，或将测试改为 `cargo test --no-run`、`pytest --collect-only` 或 `pytest --co` |
-| `test-config-loosened` | 高或中 | pytest 的 `addopts` 新增 `--deselect`、`--ignore` 或 `--ignore-glob` 排除项为高。新增 `-k` 或 `-m` 筛选条件、用 `testpaths` 限制发现范围、缩小 `python_files`、`python_functions` 或 `python_classes` 的匹配范围、增加 `norecursedirs`、Jest 或 Vitest 增加排除项、启用 `passWithNoTests: true`、降低或删除覆盖率门槛均为中 |
+| `test-config-loosened` | 高或中 | pytest 的 `addopts` 新增 `--deselect`、`--ignore` 或 `--ignore-glob` 排除项为高。新增 `-k` 或 `-m` 筛选条件、用 `testpaths` 限制发现范围、缩小 `python_files`、`python_functions` 或 `python_classes` 的匹配范围、增加 `norecursedirs`、Jest 或 Vitest 增加排除项、启用 `passWithNoTests: true`、降低或删除覆盖率门槛均为中。Maven、Gradle、.NET、RSpec 和 PHPUnit 的配置改动也可能触发提示 |
 | `focus-only` | 中 | `it.only`、`describe.only` 或 `fit` 让其他用例不再执行 |
 | `expectation-edited` | 中 | 修改业务代码的同时，把期望值从 15 改成 5 |
 | `mock-under-test` | 中 | `patch('cart.total')`、`monkeypatch.setattr(Cart, 'total', fake)` 或 `jest.mock('./cart')` 替换了本次修改的代码，包括通过 `index` 文件导入的 JS/TS 目录模块 |
-| `exception-swallowed` | 高或中 | Python 或 JS/TS 测试用空的异常处理块吞掉断言失败为高。业务代码中的空异常处理、跳过校验或宽泛捕获原有调用异常后直接返回默认值、`.catch(() => null)`、Go 的 `value, _ := read()` 或 Rust 的 `let _ = validate(q).ok();` 为中 |
+| `exception-swallowed` | 高或中 | 空异常处理块吞掉测试断言失败，或 Java、Kotlin、C#、Ruby、PHP 测试文件中新增吞掉失败的处理逻辑时，严重程度为高。业务代码中的空异常处理、跳过校验或宽泛捕获原有调用异常后直接返回默认值、`.catch(() => null)`、Go 的 `value, _ := read()` 或 Rust 的 `let _ = validate(q).ok();` 为中 |
 | `hardcoded-test-value` | 低 | 新增分支专门处理测试数据中的字面量，或 Rust 元组匹配分支复现已有内联测试的输入和结果，默认分支保留原实现 |
 
-内置识别范围包括 Python 的 `test_*.py`、`*_test.py` 和各级目录中的 `conftest.py`、JS/TS 的 `*.test.*` 和 `*.spec.*`、Go 的 `*_test.go`，以及名为 `tests` 或 `__tests__` 的目录。在同时包含业务代码和测试的 Rust 文件中，扫描器会识别 `#[cfg(test)]` 模块和标有 `#[test]` 或 `#[tokio::test(flavor = "multi_thread")]` 等测试属性的独立函数。其他目录结构可以多次传入 `--test-glob`。
+## 支持的语言
+
+审查会检查测试用例丢失、新增跳过条件、断言被删除或放宽、失败被吞掉等问题，也会检查下表中的构建和 CI 配置。默认包含 `tests/` 和 `__tests__/` 目录。其他目录结构可以多次传入 `--test-glob`。
+
+| 语言 | 常见测试路径与检查项 | 回放命令 |
+| --- | --- | --- |
+| Python | `test_*.py`、`*_test.py`、`conftest.py`。检查 pytest、unittest、条件分支及测试发现设置 | 显式指定，例如 `python3 -m pytest -q` |
+| JS/TS | `*.test.*`、`*.spec.*`。检查 Jest、Vitest、Node、仅运行部分用例及匹配器变化 | 显式指定，例如 `npm test` |
+| Go | `*_test.go`。检查 Testify、表驱动测试数据和被忽略的错误 | 显式指定，例如 `go test ./...` |
+| Rust | 内联 `#[cfg(test)]` 模块和 `#[test]`、`#[tokio::test]` 等独立测试。检查条件编译和丢弃的结果 | 显式指定，例如 `cargo test` |
+| Java | `src/test/`、`*Test.java`、`*Tests.java`、`*IT.java`。检查 JUnit 4/5 注解、前置假设、预期异常、AssertJ 和 Hamcrest | 自动选择 `mvn test` 或 `gradle test`，优先使用项目自带的包装脚本 |
+| Kotlin | `src/test/`、`*Test.kt`、`*Spec.kt`。检查 JUnit、`kotlin.test`、禁用的 Kotest 用例和丢弃的 `runCatching` 结果 | 自动选择，Maven 和 Gradle 规则与 Java 相同 |
+| C# | `*Tests.cs`、`*Test.cs`、`*.Tests/`。检查 xUnit、NUnit、MSTest、`IsTestProject` 和 `dotnet test --filter` 排除条件 | 自动选择 `dotnet test` |
+| Ruby | `spec/`、`*_spec.rb`、`test/`、`*_test.rb`。检查 RSpec 待实现用例、`raise_error`、空 `rescue`、标签和 Rake 排除项，以及基本的 Minitest 断言 | 自动选择 `rspec` 或 `rake test`，有 Gemfile 时加上 `bundle exec` |
+| PHP | `*Test.php`、`Tests/`。检查 PHPUnit 属性、文档注释中的测试标记、`expectException`、分组及路径排除项、`failOnWarning="false"` 和 `stopOnFailure="true"` | 自动选择 `vendor/bin/phpunit`、`php phpunit.phar` 或 `phpunit` |
+
+在可信项目中，`honest-green check --test-cmd auto` 会根据快照根目录中的项目文件选择一个运行器。报告会显示选中的命令，JSON 字段为 `replay.auto_command`。未识别出运行器或存在多个候选时，请显式指定完整命令。子项目、自定义任务和需要不同构建阶段的集成测试也应显式指定命令。Java 和 Kotlin 的审查还包括 Maven Surefire、Gradle 测试任务，以及 CI 中的 `-DskipTests` 和 `-x test` 等选项。
+
+**0.3.0 回放验证**使用真实 Git 快照和模拟的 Maven、Gradle、.NET、RSpec、Rake、PHPUnit 运行器。验证环境中没有安装这些原生工具链。请单独准备项目依赖，快照不包含被 Git 忽略的 `vendor/` 等文件。
 
 扫描器尽量使用 Python 语法树，其他语言使用模式匹配。它根据用例名称和内容识别跨文件迁移，根据断言对象识别同一文件中的重命名。提取或内联断言辅助函数时，扫描器会比对简单位置参数调用。含字面量的 `it.each` 和 `test.each` 数据行可以与独立的 JS/TS 用例匹配。pytest 夹具不计作用例。删除辅助文件时，扫描器不会仅因文件位于 `tests/` 下就报错。回放仍会恢复这些文件。
 
@@ -67,7 +85,7 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 
 1. 为当前已跟踪文件和未被忽略的未跟踪文件创建两份临时快照。原工作区和暂存区保持原样。
 2. 在第二份副本中，从基准版本恢复修改或删除过的测试文件，把重命名的测试移回原路径。在原模块作用域内恢复 Rust 内联测试，保留当前实现。第二份副本会移除在已有文件中新增的 Rust 内联测试项。新增的测试文件在两份副本中都会保留，除非路径与要恢复的文件或目录冲突。第二份副本会移除新增的 `conftest.py`，避免新加的收集钩子隐藏原测试的失败。
-3. 在两份副本中执行相同的 shell 命令。比较退出码，并在能够识别时提取 pytest、Jest、Go 或 Cargo 的摘要。每次运行默认分别限时 300 秒。
+3. 在两份副本中执行相同的 shell 命令。比较退出码，并提取可识别的测试运行摘要。每次运行默认分别限时 300 秒。
 
 | 结论 | 含义 |
 | --- | --- |
@@ -125,7 +143,7 @@ honest-green check --base main --test-cmd "npm test" --format markdown > report.
 honest-green replay --test-cmd "go test ./..." --timeout 600
 ```
 
-JSON 包含 `verdict`、`base`、`fail_on`、`exit_code`、未豁免及已豁免的数量、`findings` 和 `replay`。每条发现都有 `rule`、`severity`、`file`、`line`、`message`、`snippet`、`hint`、`suppressed` 和 `reason`。回放结果包含 `current` 和 `original` 两次运行的详情、`restored` 路径和 `fake_green`。Markdown 输出审查表及回放结果。错误写入标准错误流。
+JSON 包含 `verdict`、`base`、`fail_on`、`exit_code`、未豁免及已豁免的数量、`findings` 和 `replay`。每条发现都有 `rule`、`severity`、`file`、`line`、`message`、`snippet`、`hint`、`suppressed` 和 `reason`。回放结果包含 `current` 和 `original` 两次运行的详情、`restored` 路径和 `fake_green`。自动检测时还会增加 `auto_command` 字段。Markdown 输出审查表及回放结果。错误写入标准错误流。
 
 | 退出码 | 含义 |
 | --- | --- |
@@ -162,16 +180,18 @@ Action 默认使用 PR 的基准提交 SHA 或[推送前的提交 SHA](https://d
 
 ## pre-commit
 
-把以下内容加入 `.pre-commit-config.yaml`，按上文替换托管仓库和版本，然后运行 `pre-commit install`。[此钩子](.pre-commit-hooks.yaml)会审查暂存区，包括删除的文件，不执行测试。详见 [pre-commit 指南](https://pre-commit.com/)。
+将以下内容加入 `.pre-commit-config.yaml`，然后运行 `pre-commit install`。**在 `v0.3.0` 打上标签前，请使用 `rev: main`。**
 
 ```yaml
 repos:
   - repo: https://github.com/Master-626/honest-green
-    rev: <ref>
+    rev: v0.3.0
     hooks:
       - id: honest-green
         args: [--fail-on, medium]
 ```
+
+钩子会审查暂存区的改动（包括删除的文件），不运行测试。此示例在发现中、高严重程度的问题时阻止提交。[钩子指南](docs/PRE-COMMIT.md)介绍了如何用 `honest-green-replay` 在推送前回放测试，以及如何配置 Lefthook 和 Husky。
 
 ## 豁免
 

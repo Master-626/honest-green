@@ -42,18 +42,36 @@ The default base is `HEAD`. For an already committed change, supply the revision
 | --- | --- | --- |
 | `test-file-deleted` | High | A test file disappears without a matching move or leaves test discovery |
 | `test-removed` | High | A case disappears, including a literal row of `it.each` or `test.each`, or a pytest parameter list or Go test table loses distinct literal inputs |
-| `test-skipped` | High | A new guard or early return bypasses an existing assertion in Python, JS/TS, Go or Rust. Other examples include pytest skips and expected failures (including aliases), `self.skipTest`, `test.concurrent.skip`, Node’s `{ skip: 'flaky' }` or `{ todo: true }`, `t.Skip()`, `#[ignore]` and new Rust feature gates such as `#[cfg(all(feature = "slow"))]` |
+| `test-skipped` | High | A new guard or early return bypasses an existing assertion in Python, JS/TS, Go, Rust, Java, Kotlin, C# or PHP. Other examples include pytest skips and expected failures (including aliases), `self.skipTest`, `test.concurrent.skip`, Node’s `{ skip: 'flaky' }` or `{ todo: true }`, `t.Skip()`, `#[ignore]` and new Rust feature gates such as `#[cfg(all(feature = "slow"))]` |
 | `assertion-removed` | High | A check moves into an unused nested Python function or a test loses `pytest.raises`, `assertRaises`, `toThrow`, Testify’s `Equal`, `Error` or `NoError`, or Go’s `if got != want { t.Errorf(...) }` |
 | `assertion-weakened` | High | An exact check becomes a truthiness, type or partial check such as `assert.ok`, `toBeTypeOf` or `expect.objectContaining`. A check becomes `x == x`, `assert_eq!(15, 15)`, `or True`, Rust’s `\|\| true` or Go’s `&& false`. A specific exception becomes an unconstrained `pytest.raises(Exception)`, including the `expected_exception=` form, or `toThrow` becomes `not.toThrow` |
 | `ci-neutered` | High | A test command gains `\|\| true`, `\|\| :`, `\|\| echo` or `\|\| printf`, even across shell continuations. A test step allows failure with `continue-on-error: true`, `--passWithNoTests` or `exit 0`. A run becomes `cargo test --no-run`, `pytest --collect-only` or `pytest --co` |
-| `test-config-loosened` | High or medium | High for new pytest `addopts` exclusions via `--deselect`, `--ignore` or `--ignore-glob`. Medium for `-k` or `-m` filters, restrictive `testpaths`, narrower `python_files`, `python_functions` or `python_classes`, added `norecursedirs`, Jest or Vitest exclusions, `passWithNoTests: true` or lowered or removed coverage thresholds |
+| `test-config-loosened` | High or medium | High for new pytest `addopts` exclusions via `--deselect`, `--ignore` or `--ignore-glob`. Medium for `-k` or `-m` filters, restrictive `testpaths`, narrower `python_files`, `python_functions` or `python_classes`, added `norecursedirs`, Jest or Vitest exclusions, `passWithNoTests: true` or lowered or removed coverage thresholds. Maven, Gradle, .NET, RSpec and PHPUnit settings can also trigger review |
 | `focus-only` | Medium | `it.only`, `describe.only` or `fit` hides other cases |
 | `expectation-edited` | Medium | A literal changes from 15 to 5 while application code changes |
 | `mock-under-test` | Medium | `patch('cart.total')`, `monkeypatch.setattr(Cart, 'total', fake)` or `jest.mock('./cart')` masks changed code, including JS/TS directory imports resolved through `index` |
-| `exception-swallowed` | High or medium | High when an empty Python or JS/TS handler hides a test assertion. Medium for production code such as empty handlers, fallback returns that mask validation or broadly catch an existing call, `.catch(() => null)`, Go’s `value, _ := read()` or Rust’s `let _ = validate(q).ok();` |
+| `exception-swallowed` | High or medium | High for an empty handler hiding a test assertion or a newly swallowed failure in a Java, Kotlin, C#, Ruby or PHP test file. Medium for production code such as empty handlers, fallback returns that mask validation or broadly catch an existing call, `.catch(() => null)`, Go’s `value, _ := read()` or Rust’s `let _ = validate(q).ok();` |
 | `hardcoded-test-value` | Low | A branch singles out a fixture literal, or a Rust tuple match reproduces an existing inline test’s inputs and result while keeping the old implementation as its default |
 
-Detection covers Python `test_*.py`, `*_test.py` and `conftest.py` at any depth, JS/TS `*.test.*` and `*.spec.*`, Go `*_test.go`, and directories named `tests` or `__tests__`. In mixed Rust files it covers `#[cfg(test)]` modules and standalone test functions such as `#[test]` and `#[tokio::test(flavor = "multi_thread")]`. Repeat `--test-glob` for other layouts.
+## Supported languages
+
+Audit checks for lost cases, new skips, weakened or missing assertions, and hidden failures. It also checks the build and CI settings listed below. Paths under `tests/` and `__tests__/` are included. Repeat `--test-glob` for other layouts.
+
+| Language | Typical test paths and checks | Replay command |
+| --- | --- | --- |
+| Python | `test_*.py`, `*_test.py`, `conftest.py`. pytest, unittest, guards and discovery settings | Explicit, e.g. `python3 -m pytest -q` |
+| JS/TS | `*.test.*`, `*.spec.*`. Jest, Vitest, Node, focus and matcher changes | Explicit, e.g. `npm test` |
+| Go | `*_test.go`. Testify, table rows and ignored errors | Explicit, e.g. `go test ./...` |
+| Rust | Inline `#[cfg(test)]` modules and standalone tests such as `#[test]` and `#[tokio::test]`. Feature gates and discarded results | Explicit, e.g. `cargo test` |
+| Java | `src/test/`, `*Test.java`, `*Tests.java`, `*IT.java`. JUnit 4/5 annotations, assumptions, expected exceptions, AssertJ and Hamcrest | Auto, `mvn test` or `gradle test`, preferring project wrappers |
+| Kotlin | `src/test/`, `*Test.kt`, `*Spec.kt`. JUnit, `kotlin.test`, disabled Kotest examples and discarded `runCatching` results | Auto, same Maven and Gradle rules as Java |
+| C# | `*Tests.cs`, `*Test.cs`, `*.Tests/`. xUnit, NUnit, MSTest, `IsTestProject` and negative `dotnet test --filter` expressions | Auto, `dotnet test` |
+| Ruby | `spec/`, `*_spec.rb`, `test/`, `*_test.rb`. RSpec pending examples, `raise_error`, empty `rescue`, tag and Rake exclusions, basic Minitest checks | Auto, `rspec` or `rake test`, with `bundle exec` when a Gemfile exists |
+| PHP | `*Test.php`, `Tests/`. PHPUnit attributes, docblock metadata, `expectException`, group and path exclusions, `failOnWarning="false"` and `stopOnFailure="true"` | Auto, `vendor/bin/phpunit`, `php phpunit.phar` or `phpunit` |
+
+In a trusted project, `honest-green check --test-cmd auto` selects one runner from the snapshot’s root project files. The report shows the selected command (`replay.auto_command` in JSON). If detection finds no runner or several, supply the full command explicitly. Use an explicit command for subprojects, custom tasks and integration tests requiring a different build phase. Java and Kotlin audits check Maven Surefire, Gradle test tasks and CI flags such as `-DskipTests` and `-x test`.
+
+**Replay validation for 0.3.0** used fake Maven, Gradle, .NET, RSpec, Rake and PHPUnit runners in real Git snapshots. The native toolchains were unavailable. Install project dependencies separately. Ignored files such as `vendor/` are absent from the snapshots.
 
 The scanner uses Python syntax trees where possible and patterns for other languages. It pairs moves by name and body and checks assertion subjects for local renames. It follows simple positional calls when assertions move into or out of helpers. Literal `it.each` and `test.each` rows can match individual JS/TS tests. Pytest fixtures are excluded from named cases. A support file’s location under `tests/` alone does not trigger a deletion finding. Replay still restores these files.
 
@@ -67,7 +85,7 @@ Workflow, shell, Makefile and package script checks look for common test command
 
 1. Make two temporary snapshots of the current tracked files and non-ignored untracked files. Your checkout and index stay in place.
 2. In the second copy, restore modified or deleted test files from the base revision. Move renamed tests back and restore inline Rust tests in their original module scopes while retaining the current implementation. Replay removes newly added inline Rust test items from modified files in the second copy. Newly added test files stay in both copies unless their paths conflict with a restored file or directory. Replay omits newly added `conftest.py` files from the second copy so new collection hooks cannot hide original failures.
-3. Run the same shell command in each copy. Compare exit codes and extract pytest, Jest, Go or Cargo summaries when recognizable. Each run has its own 300-second timeout by default.
+3. Run the same shell command in each copy. Compare exit codes and extract recognizable test runner summaries. Each run has its own 300-second timeout by default.
 
 | Verdict | Meaning |
 | --- | --- |
@@ -125,7 +143,7 @@ honest-green check --base main --test-cmd "npm test" --format markdown > report.
 honest-green replay --test-cmd "go test ./..." --timeout 600
 ```
 
-JSON includes `verdict`, `base`, `fail_on`, `exit_code`, active and suppressed counts, `findings` and `replay`. Each finding has a `rule`, `severity`, `file`, `line`, `message`, `snippet`, `hint`, `suppressed` and `reason`. Replay includes `current` and `original` run results, `restored` paths and `fake_green`. Markdown produces a review table and any replay results. Errors go to stderr.
+JSON includes `verdict`, `base`, `fail_on`, `exit_code`, active and suppressed counts, `findings` and `replay`. Each finding has a `rule`, `severity`, `file`, `line`, `message`, `snippet`, `hint`, `suppressed` and `reason`. Replay includes `current` and `original` run results, `restored` paths and `fake_green`. Automatic detection adds `auto_command`. Markdown produces a review table and any replay results. Errors go to stderr.
 
 | Exit | Meaning |
 | --- | --- |
@@ -162,16 +180,18 @@ The default is audit only. On trusted changes with test dependencies installed, 
 
 ## pre-commit
 
-Add the following to `.pre-commit-config.yaml`, substitute a hosted revision as above, then run `pre-commit install`. The [hook](.pre-commit-hooks.yaml) audits the index including deletions and leaves tests unexecuted. See the [pre-commit guide](https://pre-commit.com/).
+Add this to `.pre-commit-config.yaml` and run `pre-commit install`. **Use `rev: main` until `v0.3.0` is tagged.**
 
 ```yaml
 repos:
   - repo: https://github.com/Master-626/honest-green
-    rev: <ref>
+    rev: v0.3.0
     hooks:
       - id: honest-green
         args: [--fail-on, medium]
 ```
+
+The hook audits staged changes, including deletions, without running tests. This example blocks medium and high findings. The [hook guide](docs/PRE-COMMIT.md) covers the optional `honest-green-replay` pre-push hook, Lefthook and Husky.
 
 ## Suppressions
 
