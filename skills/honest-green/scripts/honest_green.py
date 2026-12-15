@@ -23,7 +23,7 @@ import tokenize
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 LEVELS = ("high", "medium", "low")
 RULES = {
@@ -248,12 +248,24 @@ def changes_since(root, base, staged, filters, globs=()):
 
 
 # Test discovery and source ranges. Keep production code in mixed Rust files.
+JVM = (".java", ".kt", ".kts")
+FRAMEWORKS = JVM + (".cs", ".rb", ".php")
+
+
 def test_path(name, globs):
     if not name:
         return False
     path = PurePosixPath(name)
+    folders = set(path.parts[:-1])
     return (
-        bool({"tests", "__tests__"} & set(path.parts[:-1]))
+        bool({"tests", "__tests__"} & folders)
+        or (
+            path.suffix in JVM
+            and bool({"test", "androidTest", "integrationTest", "commonTest", "jvmTest"} & folders)
+        )
+        or (path.suffix == ".cs" and any(p.endswith("Tests") for p in folders))
+        or (path.suffix == ".rb" and bool({"spec", "test"} & folders))
+        or (path.suffix == ".php" and bool({"Tests", "test"} & folders))
         or path.name == "conftest.py"
         or test_filename(path, globs)
     )
@@ -261,7 +273,17 @@ def test_path(name, globs):
 
 def test_filename(path, globs):
     return (
-        path.match("test_*.py")
+        (
+            path.suffix in JVM
+            and bool(re.search(r"(?:^Test[A-Z_]|Tests?$|TestCase$|Spec$|IT$)", path.stem))
+        )
+        or (path.suffix in {".cs", ".php"} and path.stem.endswith(("Test", "Tests", "TestCase")))
+        or (path.suffix == ".cs" and path.stem.endswith(("Spec", "Specs")))
+        or path.match("*_test.php")
+        or path.match("*_spec.rb")
+        or path.match("*_test.rb")
+        or path.match("test_*.rb")
+        or path.match("test_*.py")
         or path.match("*_test.py")
         or path.match("*_test.go")
         or bool(re.search(r"\.(?:test|spec)\..+$", path.name))
@@ -472,10 +494,28 @@ RUST_TOKENS = re.compile(
 JS_TEMPLATE = r"`(?:\\.|[^`\\])*`"
 JS_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|{JS_TEMPLATE}|{C_COMMENTS}", re.DOTALL)
 GO_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|`[^`]*`|{C_COMMENTS}", re.DOTALL)
+TEXT_BLOCK = r'"""(?:\\.|[^"\\]|"(?!""))*"""'
+JVM_TOKENS = re.compile(f"{TEXT_BLOCK}|{DOUBLE}|{SINGLE}|{C_COMMENTS}", re.DOTALL)
+KOTLIN_TOKENS = re.compile(rf'""".*?"""|{DOUBLE}|{SINGLE}|{JS_TEMPLATE}|{C_COMMENTS}', re.DOTALL)
+CS_TOKENS = re.compile(
+    rf'{TEXT_BLOCK}|(?:\$?@|@\$)"(?:""|[^"])*"|{DOUBLE}|{SINGLE}|{C_COMMENTS}', re.DOTALL
+)
+# Consume the terminator but leave any trailing code (e.g. a PHP semicolon).
+HEREDOC = r"""[ \t]*['"]?(\w+)['"]?[ \t]*\n.*?^[ \t]*\1(?=;?[ \t]*(?:\n|$))"""
+PHP_TOKENS = re.compile(
+    rf"<<<{HEREDOC}|{DOUBLE}|{SINGLE}|{JS_TEMPLATE}|{C_COMMENTS}|#(?!\[)[^\n]*",
+    re.DOTALL | re.MULTILINE,
+)
+RUBY_TOKENS = re.compile(
+    rf"<<[-~]?{HEREDOC}|^=begin\b.*?^=end\b[^\n]*|{DOUBLE}|{SINGLE}|{JS_TEMPLATE}|#[^\n]*"
+    r"|%[qQ]?(?:\{(?:\\.|[^}\\])*\}|\((?:\\.|[^)\\])*\)|\[(?:\\.|[^\]\\])*\])",
+    re.DOTALL | re.MULTILINE,
+)
+XML_TOKENS = re.compile(r"<!--.*?-->|<!\[CDATA\[.*?\]\]>", re.DOTALL)
 OTHER_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|{C_COMMENTS}|#[^\\n]*", re.DOTALL)
 
 
-def noncode(name, source, *, rust_docs=None):
+def noncode(name, source, *, rust_docs=None, php_docs=None):
     """Map strings and comments to line and column ranges, including multiline tokens."""
     spans = collections.defaultdict(list)
 
@@ -501,6 +541,18 @@ def noncode(name, source, *, rust_docs=None):
         tokens = RUST_TOKENS
     elif suffix == ".go":
         tokens = GO_TOKENS
+    elif suffix in (".kt", ".kts"):
+        tokens = KOTLIN_TOKENS
+    elif suffix in (".java", ".gradle"):
+        tokens = JVM_TOKENS
+    elif suffix == ".cs":
+        tokens = CS_TOKENS
+    elif suffix == ".php":
+        tokens = PHP_TOKENS
+    elif suffix == ".rb" or PurePosixPath(name).name == "Rakefile":
+        tokens = RUBY_TOKENS
+    elif name.endswith((".xml", ".xml.dist", ".csproj")):
+        tokens = XML_TOKENS
     else:
         tokens = JS_TOKENS if suffix in SOURCE else OTHER_TOKENS
     pos, line, line_start = 0, 1, 0
@@ -511,13 +563,16 @@ def noncode(name, source, *, rust_docs=None):
             for delimiter in re.compile(r"/\*|\*/").finditer(source, end):
                 if delimiter[0] == "*/":
                     depth -= 1
-                elif tokens is RUST_TOKENS:
+                elif tokens in (RUST_TOKENS, KOTLIN_TOKENS):
                     depth += 1
                 if not depth:
                     end = delimiter.end()
                     break
             else:
                 end = len(source)
+            if php_docs is not None and source.startswith("/**", start):
+                following = re.compile(r"\s*").match(source, end).end()
+                php_docs[following] = (start, end)
         # Attach outer documentation to its item, including adjacent doc lines.
         if (
             rust_docs is not None
@@ -537,7 +592,8 @@ def noncode(name, source, *, rust_docs=None):
         last = line + source.count("\n", start, end)
         if last > line:
             line_start = source.rfind("\n", start, end) + 1
-        mark(line, col, last, end - line_start, match[0].startswith(("//", "/*", "#")))
+        comment = match[0].startswith(("//", "/*", "#", "=begin", "<!"))
+        mark(line, col, last, end - line_start, comment)
         pos, line = end, last
     return spans
 
@@ -925,6 +981,8 @@ class Case:
     tables: dict = field(default_factory=dict)
     calls: list = field(default_factory=list)
     examples: list = field(default_factory=list)
+    markers: list = field(default_factory=list)
+    body_offset: int = 0
 
 
 def pytest_tables(function, names):
@@ -1154,13 +1212,16 @@ JS_NESTED = re.compile(
     r"\([^;{}()]*\)\s*(?::\s*[\w.<>\[\]| ]+)?\s*\{"
 )
 RUST_NESTED = re.compile(r"(?:\bfn\s+\w+[^;{}]*|\|[^|;\n{}]*\|)\s*\{")
+METHOD_NESTED = re.compile(r"(?:=>|->|\bfunction\s*\([^()]*\))\s*\{")
 EARLY_RETURN = re.compile(r"(?<!\.)\breturn\b[^;\n}]*")
 EXPLICIT_FAILURE = re.compile(r"\b(?:throw\b|(?:fail|panic!|unreachable!)\s*\()")
 
 
 def test_body(path, masked, start, end):
     """Blank nested functions so their control flow stays local to the callback."""
-    if path.endswith((".go", ".rs")):
+    if path.endswith(FRAMEWORKS):
+        opening, nested = start - 1, METHOD_NESTED
+    elif path.endswith((".go", ".rs")):
         opening = masked.find("{", start, end)
         nested = RUST_NESTED if path.endswith(".rs") else CALLBACK
     else:
@@ -1190,6 +1251,10 @@ def simple_case(path, clean, masked, start, end, case):
             case.calls.append((item[1], tuple(args) if args != [""] else ()))
         elif not item[1]:
             depth += 1 if item[0] == "{" else -1
+    assertion_guards(path, masked, body, offset, case)
+
+
+def assertion_guards(path, masked, body, offset, case):
     if not case.assertions:
         return
     positions = [(a.offset - offset, a) for a in case.assertions]
@@ -1207,6 +1272,8 @@ def simple_case(path, clean, masked, start, end, case):
     protected = []
     for branch in re.finditer(r"\b(?:if\b\s*|try\s*\{)", body):
         if branch[0].startswith("try"):
+            if path.endswith(FRAMEWORKS):
+                continue  # These runners also check handlers around non-assertion calls.
             stop = block_end(body, branch.end() - 1)
             catch = re.compile(r"\s*catch\s*(?:\([^)]*\)\s*)?\{\s*\}").match(body, stop)
             if catch:
@@ -1228,7 +1295,7 @@ def simple_case(path, clean, masked, start, end, case):
             continue
         if body.startswith("{", opening):
             stop = block_end(body, opening)
-        else:  # Single-statement JavaScript if.
+        else:  # Single-statement if.
             stop = re.compile(r"[^;\n}]*;?").match(body, opening).end()
         alternate = re.compile(r"\s*else\s*\{").match(body, stop)
         last = block_end(body, alternate.end() - 1) if alternate else stop
@@ -1320,9 +1387,476 @@ def each_examples(path, match, masked, rows):
     return examples
 
 
+# JUnit, kotlin.test, xUnit/NUnit/MSTest and PHPUnit use attributes on methods.
+# Index consecutive attributes by the start of the following declaration. Balanced
+# arguments keep nested calls, arrays and strings out of the method search.
+ATTRIBUTES = {
+    ".cs": re.compile(r"\["),
+    ".php": re.compile(r"#\["),
+    ".java": re.compile(r"@(?:\w+\.)*\w+\s*(?:\()?"),
+}
+METHODS = {
+    ".java": re.compile(
+        r"\b(?:(?:public|protected|private|static|final|synchronized)\s+)*void\s+(\w+)\s*\("
+    ),
+    ".kt": re.compile(
+        r"\b(?:(?:public|internal|private|override|suspend|open)\s+)*fun\s+(\w+)\s*\("
+    ),
+    ".cs": re.compile(
+        r"\b(?:(?:public|private|internal|protected|static|async|virtual|override|sealed)\s+)*"
+        r"(?:void|(?:[\w.]+\.)?(?:Value)?Task(?:<[^;{}]+>)?)\s+(\w+)\s*\("
+    ),
+    ".php": re.compile(r"\b(?:(?:public|final|static)\s+)*function\s+(\w+)\s*\(", re.IGNORECASE),
+}
+JUNIT_TEST = re.compile(
+    r"@(?:\w+\.)*(?:Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b"
+)
+CS_TEST = re.compile(
+    r"\b(?:Fact|Theory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)(?:Attribute)?\b"
+)
+PHP_TEST = re.compile(r"\bTest\b")
+PHP_TAG = re.compile(
+    r"(?mi)(?:^/\*\*|^[ \t]*\*|(?<=@test))[ \t]*@(test|requires|group[ \t]+ignore|doesNotPerformAssertions)\b"
+)
+SPACE = re.compile(r"\s*")
+METHOD_BODY = re.compile(r"\s*(?:(?:throws\b|:)[^{};=]*)?(\{|=>|=)")
+
+
+def attributes(suffix, clean, masked, markers):
+    headers = {}
+    end = 0
+    for token in ATTRIBUTES.get(suffix, ATTRIBUTES[".java"]).finditer(masked):
+        pos = token.start()
+        if pos < end:
+            continue
+        end = token.end()
+        if masked[end - 1] in "([":
+            end = block_end(masked, end - 1)
+        header = masked[pos:end]
+        if suffix == ".cs":
+            disabled = re.search(r"\b(?:Ignore|Explicit)(?:Attribute)?\b", header)
+            if CS_TEST.search(header):
+                disabled = disabled or re.search(r"\bSkip\s*=\s*(?!null\b)\w+", header)
+        elif suffix == ".php":
+            disabled = re.search(r"\b(?:Requires\w+|DoesNotPerformAssertions)\b", header)
+            for group in re.finditer(r"\bGroup\s*\(\s*(x+)\s*\)", header):
+                if clean[pos + group.start(1) : pos + group.end(1)][1:-1] == "ignore":
+                    disabled = group
+        else:
+            disabled = re.search(r"@(?:\w+\.)*(?:Ignore|Disabled)\b", header)
+        if disabled:
+            markers.append((pos + disabled.start(), "test-skipped"))
+        headers[SPACE.match(masked, end).end()] = headers.get(pos, pos)
+    return headers
+
+
+def method_cases(suffix, source, clean, masked, docs, markers):
+    headers = attributes(suffix, clean, masked, markers)
+    # Only PHPUnit metadata in a declaration's own docblock is significant.
+    doc_tests, doc_skips = set(), collections.defaultdict(list)
+    for pos, (start, stop) in docs.items():
+        for tag in PHP_TAG.finditer(source[start:stop]):
+            if tag[1].lower() == "test":
+                doc_tests.add(pos)
+            else:
+                doc_skips[pos].append((start + tag.start(), "test-skipped"))
+        if re.compile(r"(?:(?:final|abstract)\s+)*class\b").match(masked, pos):
+            markers.extend(doc_skips[pos])
+
+    for method in METHODS[suffix].finditer(masked):
+        start = headers.get(method.start(), method.start())
+        header = masked[start : method.start()]
+        name = clean[slice(*method.span(1))].strip()
+        if suffix == ".php":
+            if not (name.startswith("test") or PHP_TEST.search(header) or start in doc_tests):
+                continue
+            markers.extend(doc_skips[start])
+            if start in docs:
+                start = docs[start][0]
+        elif not (CS_TEST if suffix == ".cs" else JUNIT_TEST).search(header):
+            continue
+        pos = block_end(masked, method.end() - 1)
+        body = METHOD_BODY.match(masked, pos)
+        if not body:
+            continue
+        opening = body.start(1)
+        if body[1] == "{":
+            end = block_end(masked, opening)
+        elif suffix == ".cs":
+            end = re.compile(r"[^;]*;?").match(masked, body.end()).end()
+        else:
+            # Kotlin expression bodies include multiline calls and coroutine blocks.
+            end = SPACE.match(masked, body.end()).end()
+            while end < len(masked):
+                part = re.compile(r"[^({;\n}]*").match(masked, end)
+                end = part.end()
+                if end >= len(masked) or masked[end] not in "({":
+                    break
+                end = block_end(masked, end)
+        case = Case(
+            source.count("\n", 0, start) + 1, expression(clean[opening:end]), body_offset=body.end()
+        )
+        if suffix == ".java":
+            expected = re.search(r"@(?:\w+\.)*Test\s*\([^)]*\bexpected\s*=\s*([\w.]+)", header)
+            if expected:
+                case.assertions.append(Assertion(case.line, "throws", expected[1], offset=start))
+        yield start, end, name, case
+
+
+KOTEST = re.compile(
+    r"(?:(?<!\w)(x?(?:it|test|should|describe|context|scenario|feature|given|when|then))\s*\(\s*"
+    r"(x+)\s*\)|(?:^|(?<=[{;\n]))[ \t]*(x+)(?=\s*[.{]))\s*(?:\.\s*config\s*\()?",
+    re.MULTILINE,
+)
+
+
+def kotest_cases(clean, masked, markers):
+    for match in KOTEST.finditer(masked):
+        title = clean[slice(*match.span(2 if match[2] else 3))]
+        if not title.startswith('"'):
+            continue
+        pos = match.end()
+        if masked[pos - 1] == "(":
+            pos = block_end(masked, pos - 1)
+        opening = SPACE.match(masked, pos).end()
+        if not masked.startswith("{", opening):
+            continue
+        style = match[1] or ""
+        name = title[1:-1]
+        if style.startswith("x") or name.startswith("!"):
+            markers.append((match.start(), "test-skipped"))
+        if disabled := re.search(r"\benabled\s*=\s*false\b", masked[match.end() : pos]):
+            markers.append((match.end() + disabled.start(), "test-skipped"))
+        if style.lstrip("x") in {"describe", "context", "feature", "given", "when"}:
+            continue  # Containers own no assertions independently of their children.
+        end = block_end(masked, opening)
+        case = Case(
+            clean.count("\n", 0, match.start()) + 1,
+            expression(clean[opening:end]),
+            body_offset=opening + 1,
+        )
+        yield match.start(), end, name.removeprefix("!"), case
+
+
+RUBY_CASE = re.compile(
+    r"(?<![\w.:])(?:def\s+(test_\w+[!?]?)\b|(?:RSpec\.)?(x?(?:it|specify|example|test|context|describe))\b"
+    r"[ \t]*(?:\(\s*)?(x+|[A-Z][\w:]*)?(?=[ \t,);{\n]|$))"
+)
+RUBY_META = re.compile(
+    r":(?:skip|pending)\b(?!\s*=>\s*(?:false|nil)\b)"
+    r"|\b(?:skip|pending)\s*:\s*(?!false\b|nil\b)\w+"
+)
+RUBY_BLOCK = re.compile(
+    r"(?<![.:\w])(?:do|begin|def|case|class|module|end)\b|(?:^|;)[ \t]*(?:if|unless|while|until|for)\b",
+    re.MULTILINE,
+)
+
+
+def ruby_end(masked, start):
+    depth = 1
+    for token in RUBY_BLOCK.finditer(masked, start):
+        depth += -1 if token[0] == "end" else 1
+        if depth == 0:
+            return token.end()
+    return len(masked)
+
+
+def ruby_cases(clean, masked, markers):
+    for match in RUBY_CASE.finditer(masked):
+        start, opening = match.start(), match.end()
+        name = match[1]
+        if name:
+            end = ruby_end(masked, opening)
+        else:
+            style = match[2]
+            title = clean[slice(*match.span(3))] if match[3] else ""
+            header = re.compile(r"(?:[ \t]*,[ \t\n]*[^;{\n]*?)?[ \t]*\)?\s*(do\b|\{)").match(
+                masked, opening
+            )
+            if header:
+                for tag in RUBY_META.finditer(masked, opening, header.start(1)):
+                    markers.append((tag.start(), "test-skipped"))
+            if style.lstrip("x") in ("context", "describe"):
+                continue
+            if title and title[0] not in "'\"":
+                continue
+            if (
+                not title
+                and not header
+                and not re.match(r"[ \t]*\)?[ \t]*(?:\n|$)", masked[opening:])
+            ):
+                continue
+            name = title[1:-1] or style.lstrip("x")
+            if not header:
+                markers.append((start, "test-skipped"))
+                end = opening
+            else:
+                opening = header.start(1)
+                end = (
+                    block_end(masked, opening)
+                    if header[1] == "{"
+                    else ruby_end(masked, header.end())
+                )
+        yield (
+            start,
+            end,
+            name,
+            Case(clean.count("\n", 0, start) + 1, expression(clean[opening:end])),
+        )
+
+
+JVM_SKIP = re.compile(
+    r"\b(?:assumeTrue|assumeFalse|assumeThat|assumeNoException|assumeNotNull|Assumptions\s*\.\s*abort)\s*\("
+)
+CS_SKIP = re.compile(r"\b(?:Assert\s*\.\s*(?:Ignore|Inconclusive)|Assume\s*\.\s*That)\s*\(")
+PHP_SKIP = re.compile(r"\bmarkTest(?:Skipped|Incomplete)\s*\(", re.IGNORECASE)
+RUBY_SKIP = re.compile(
+    r"(?<![\w.:])(?:RSpec\.)?(?:xit|xdescribe|xcontext|xspecify|xexample)\b"
+    r"|(?:^|(?<=[;{])|(?<=\bdo))[ \t]*(?:skip|pending)\b(?![?!]|[ \t]*(?::|=))",
+    re.MULTILINE,
+)
+SILENT_CATCH = re.compile(
+    r"\bcatch\s*(?:\([^)]*\)\s*)?\{\s*(?:(?:return(?:@\w+)?|Unit|null|;)\s*;?\s*)?\}"
+)
+RUBY_RESCUE = re.compile(
+    r"\brescue\b[ \t]*(?:[A-Z][\w:]*(?:,\s*[A-Z][\w:]*)*)?[ \t]*(?:=>\s*\w+)?"
+    r"[ \t]*(?:[\n;]\s*)?(?:(?:nil|false|return)\b\s*;?\s*)?(?=end\b|ensure\b|\}|$)"
+)
+
+
+def kotlin_discards(masked):
+    for match in re.finditer(r"\brunCatching\s*\{", masked):
+        end = block_end(masked, match.end() - 1)
+        tail = SPACE.match(masked, end).end()
+        prefix = masked[masked.rfind("\n", 0, match.start()) + 1 : match.start()].rstrip()
+        if re.compile(r"\.\s*(getOrNull|getOrDefault)\s*\(").match(masked, tail) or (
+            (not prefix or prefix.endswith(("{", ";"))) and not masked.startswith(".", tail)
+        ):
+            yield match.start()
+
+
+def framework_cases(path, source, clean, masked, docs, markers):
+    suffix = PurePosixPath(path).suffix
+    skip = {".cs": CS_SKIP, ".rb": RUBY_SKIP, ".php": PHP_SKIP}.get(suffix, JVM_SKIP)
+    markers.extend((m.start(), "test-skipped") for m in skip.finditer(masked))
+    markers.extend((m.start(), "exception-swallowed") for m in SWALLOWED[suffix].finditer(masked))
+    if suffix == ".rb":
+        yield from ruby_cases(clean, masked, markers)
+    else:
+        if suffix in (".kt", ".kts"):
+            markers.extend((pos, "exception-swallowed") for pos in kotlin_discards(masked))
+            yield from kotest_cases(clean, masked, markers)
+            suffix = ".kt"
+        yield from method_cases(suffix, source, clean, masked, docs, markers)
+
+
+# Keep each runner's argument order at the edges. The shared comparator receives
+# the expression under test as subject and the expected literal (when known).
+ASSERT_CALL = re.compile(
+    r"\b(assert[A-Z]\w*|expectException\w*|shouldThrow\w*|fail)\s*(?:<[^;{}()]+>\s*)?([({])"
+)
+CS_ASSERT_CALL = re.compile(
+    r"\bAssert\s*\.\s*(?!Ignore\b|Inconclusive\b)(\w+)\s*(?:<[^;{}()]+>\s*)?(\()"
+)
+RUBY_ASSERT_CALL = re.compile(
+    r"(?<![\w.:])((?:assert|refute)(?:_\w+)?|flunk|expect)\b[ \t]*(\(|\{)?"
+)
+RSPEC_MATCHER = re.compile(r"\s*\.\s*(to_not|not_to|to)\s+(\w+[!?]?|==)\s*")
+EQUAL_METHODS = {
+    "equal",
+    "equals",
+    "areequal",
+    "same",
+    "aresame",
+    "strictequal",
+    "arrayequals",
+    "contentequals",
+}
+
+
+def framework_check(source, pos, kind, subject, value=""):
+    subject = expression(subject)
+    value = expression(value) if value else ""
+    if kind == "equal" and subject and subject == value:
+        kind = "tautology"
+    if kind == "equal" and LITERAL.fullmatch(subject) and not LITERAL.fullmatch(value):
+        subject, value = value, subject
+    expected = value if LITERAL.fullmatch(value) else None
+    return Assertion(
+        source.count("\n", 0, pos) + 1, kind, subject, expected, pos, operand=value or None
+    )
+
+
+def boolean_check(subject, positive):
+    condition = expression(subject)
+    if condition.strip("() ") == ("true" if positive else "false"):
+        return "tautology", subject, ""
+    if positive:
+        if re.search(r"\| \| true(?: \))*$", condition):
+            return "tautology", subject, ""
+        equal = re.fullmatch(r"(.+?)\s*={2,3}\s*(.+)", subject, re.DOTALL)
+        if equal:
+            return "equal", equal[1], equal[2]
+    return "loose", subject, ""
+
+
+def that_check(clean, masked, end, args):
+    # Hamcrest/NUnit use a matcher argument. AssertJ chains it after assertThat.
+    if len(args) >= 2:
+        subject, matcher = args[:2]
+        if len(args) >= 3 and subject.startswith('"') and not matcher.startswith("Is."):
+            subject, matcher = args[1:3]  # Hamcrest reason, actual, matcher
+    else:
+        subject = args[0]
+        while chain := re.compile(r"\s*\.\s*(\w+)\s*\(").match(masked, end):
+            end = block_end(masked, chain.end() - 1)
+            if chain[1] not in {"as", "describedAs", "withFailMessage"}:
+                matcher = clean[chain.start(1) : end]
+                break
+        else:
+            return boolean_check(subject, True)
+    if re.fullmatch(r"(?:Is\.)?(?:[Tt]rue|isTrue\(\))", matcher):
+        return boolean_check(subject, True)
+    if re.fullmatch(r"(?:Is\.)?(?:[Ff]alse|isFalse\(\))", matcher):
+        return boolean_check(subject, False)
+    for _ in range(2):
+        match = re.fullmatch(
+            r"(?i)(?:\w+\s*\.\s*)*(is|isEqualTo|isSameAs|equalTo|sameAs)\s*\((.*)\)",
+            matcher,
+            re.DOTALL,
+        )
+        if not match:
+            break
+        matcher = match[2].strip()
+        if match[1].lower() != "is" or "(" not in matcher:
+            return "equal", subject, matcher
+    return "loose", subject, ""
+
+
+def argument_line(clean, masked, start):
+    """Split Ruby and Groovy arguments when a call omits parentheses."""
+    pos = start
+    args = []
+    while True:
+        token = re.compile(r"[^,;()\[\]{}\n]*").match(masked, pos)
+        pos = token.end()
+        if pos < len(masked) and masked[pos] in "([{":
+            pos = block_end(masked, pos)
+            continue
+        args.append(clean[start:pos].strip())
+        if pos >= len(masked) or masked[pos] != ",":
+            break
+        pos += 1
+        start = pos
+    return pos, args
+
+
+def rspec_check(clean, masked, end, subject):
+    matcher = RSPEC_MATCHER.match(masked, end)
+    if not matcher:
+        return None
+    negated, method = matcher[1] != "to", matcher[2]
+    if method in ("raise_error", "raise_exception"):
+        return ("no-throw" if negated else "throws"), subject, ""
+    if not negated and method in ("eq", "eql", "equal", "be", "=="):
+        pos = matcher.end()
+        if masked.startswith("(", pos):
+            _, values = call_args(clean, masked, pos)
+        else:
+            _, values = argument_line(clean, masked, pos)
+        if values and values[0]:
+            return "equal", subject, values[0]
+    if not negated and method in ("be_truthy", "be_falsey", "be_falsy"):
+        return boolean_check(subject, method == "be_truthy")
+    return "loose", subject, ""
+
+
+def framework_assertions(path, clean, masked):
+    suffix = PurePosixPath(path).suffix
+    calls = {".cs": CS_ASSERT_CALL, ".rb": RUBY_ASSERT_CALL}.get(suffix, ASSERT_CALL)
+    for call in calls.finditer(masked):
+        if call[2]:
+            end, args = call_args(clean, masked, call.end() - 1)
+        else:
+            end, args = argument_line(clean, masked, call.end())
+        if not args:
+            continue
+        method = call[1].removeprefix("assert").replace("_", "").lower()
+        kind, subject, value = "other", args[0], ""
+        if method == "expect":
+            check = rspec_check(clean, masked, end, subject)
+            if not check:
+                continue
+            kind, subject, value = check
+        elif method.startswith(("throws", "fails", "expectexception", "shouldthrow", "raises")):
+            kind = "throws"
+        elif method.startswith(("doesnotthrow", "nothrow", "shouldnotthrow")):
+            kind = "no-throw"
+        elif method == "that":
+            kind, subject, value = that_check(clean, masked, end, args)
+        elif method in EQUAL_METHODS and len(args) >= 2:
+            kind, value, subject = "equal", args[0], args[1]
+            if (
+                suffix == ".java"
+                and len(args) >= 3
+                and value.startswith('"')
+                and not args[2].startswith('"')
+            ):
+                value, subject = args[1:3]  # JUnit 4 message first
+        elif method in ("true", "istrue", "false", "isfalse", ""):
+            if suffix == ".java" and len(args) > 1 and subject.startswith('"'):
+                subject = args[1]
+            positive = method not in ("false", "isfalse")
+            kind, subject, value = boolean_check(subject, positive)
+            if kind == "loose" and suffix != ".rb":
+                value = "true" if positive else "false"
+        elif method.startswith(
+            (
+                "not",
+                "isnot",
+                "refute",
+                "instance",
+                "contains",
+                "greater",
+                "less",
+                "isinstance",
+                "isempty",
+                "empty",
+                "matches",
+            )
+        ):
+            kind = "loose"
+            if suffix == ".java" and len(args) > 1 and subject.startswith('"'):
+                subject = args[1]
+        yield framework_check(clean, call.start(), kind, subject, value)
+
+    if suffix in (".kt", ".kts"):
+        for check in re.finditer(
+            r"(?m)(?:^|(?<=[;{}]))([^;{}\n]*?\S)[ \t]+(shouldBe|shouldNotBe|shouldBeExactly)\s+([^;{}\n]+)",
+            masked,
+        ):
+            subject, value = (clean[slice(*check.span(i))].strip() for i in (1, 3))
+            kind = "loose" if check[2] == "shouldNotBe" else "equal"
+            yield framework_check(clean, check.start(), kind, subject, value)
+
+
+def delegated_check(path, case):
+    """Only follow a single unguarded call occupying the entire normalized case body."""
+    call = re.match(
+        r"(?:(?:\{|do|= >|=) )?(?:(?:this \.|\$this - >|self : :) )?(\w+) \(", case.body
+    )
+    if not call:
+        return
+    masked = mask_source(case.body, noncode(path, case.body))
+    end, args = call_args(case.body, masked, call.end() - 1)
+    if args and re.fullmatch(r"(?: ;)?(?: \}| end)?", masked[end:]):
+        case.calls.append((call[1], tuple(args) if args != [""] else ()))
+
+
 def test_cases(path, source, skips=None, *, full_source=None):
     """Associate assertions with cases, so additions elsewhere cannot hide a loss."""
     cases = {}
+    markers = []
     tree = python_tree(source) if path.endswith(".py") else None
     if tree:
         starts = []
@@ -1344,6 +1878,13 @@ def test_cases(path, source, skips=None, *, full_source=None):
             case.tables = dict(pytest_tables(n, params))
             starts.append((n.lineno, n.end_lineno + 1, name, case))
         assertions = checks.values()
+    elif path.endswith(FRAMEWORKS):
+        docs = {}
+        spans = noncode(path, source, php_docs=docs if path.endswith(".php") else None)
+        masked = mask_source(source, spans)
+        clean = mask_source(source, spans, comments_only=True)
+        starts = list(framework_cases(path, source, clean, masked, docs, markers))
+        assertions = framework_assertions(path, clean, masked)
     else:
         spans = noncode(path, source)
         masked = mask_source(source, spans)
@@ -1401,12 +1942,22 @@ def test_cases(path, source, skips=None, *, full_source=None):
     grouped = collections.defaultdict(list)
     for item in assertions:
         grouped[item.position].append(item)
-    for pos in sorted(boundaries.keys() | grouped.keys()):
+    signals = dict(markers)
+    for pos in sorted(boundaries.keys() | grouped.keys() | signals.keys()):
         key, end = boundaries.get(pos, (key, end))
         if end is not None and pos >= end:
             key, end = "", None
         cases[key].assertions.extend(grouped[pos])
-    if not path.endswith(".py"):
+        if pos in signals:
+            cases[key].markers.append((signals[pos], source.count("\n", 0, pos) + 1))
+    if path.endswith(FRAMEWORKS):
+        for _, end, _, case in starts:
+            if not case.assertions:
+                delegated_check(path, case)
+            elif case.body_offset:
+                body, offset = test_body(path, masked, case.body_offset, end)
+                assertion_guards(path, masked, body, offset, case)
+    elif not path.endswith(".py"):
         for start, end, _, case in starts:
             simple_case(path, clean, masked, start, end, case)
         for key, case in list(cases.items()):
@@ -1504,6 +2055,47 @@ def python_bound_keys(checks, bindings):
         return []  # Decline credit for expressions we cannot bind safely.
 
 
+def framework_helpers(path, clean, masked):
+    """Recognize simple synchronous helpers with positional arguments."""
+    suffix = PurePosixPath(path).suffix
+    if suffix == ".kts":
+        suffix = ".kt"
+    if suffix == ".rb":
+        methods = re.compile(r"\bdef\s+(\w+)\s*\(")
+        headers = {}
+    else:
+        methods = METHODS[suffix]
+        headers = attributes(suffix, clean, masked, [])
+    for method in methods.finditer(masked):
+        name = method[1]
+        if method.start() in headers or name.startswith("test") or "async " in method[0]:
+            continue
+        pos, args = call_args(clean, masked, method.end() - 1)
+        if not args:
+            continue
+        # Kotlin puts the type after a colon. Java, C# and PHP put it first.
+        params = tuple(arg.partition(":")[0].strip().rsplit(" ", 1)[-1] for arg in args if arg)
+        if any(not re.fullmatch(r"\$?\w+", param) for param in params):
+            continue
+        if suffix == ".rb":
+            start, end = pos, ruby_end(masked, pos)
+        else:
+            opening = METHOD_BODY.match(masked, pos)
+            if not opening or opening[1] != "{":
+                continue
+            start = opening.end()
+            end = block_end(masked, start - 1)
+        body = masked[start:end]
+        checks = list(framework_assertions(path, clean[start:end], body))
+        if re.search(
+            r"\b(?:if|try|return|rescue|unless|switch|when|for|while|runCatching|do|def)\b|\{",
+            body,
+        ):
+            checks = []
+        identity = (name, params, expression(clean[start:end]))
+        yield Helper(identity, name, params, checks, start, end)
+
+
 def helper_blocks(path, source):
     """Keep the body for moves and direct checks for extraction and inlining."""
     if PurePosixPath(path).suffix not in SOURCE:
@@ -1541,6 +2133,9 @@ def helper_blocks(path, source):
     spans = noncode(path, source)
     masked = mask_source(source, spans)
     clean = mask_source(source, spans, comments_only=True)
+    if path.endswith(FRAMEWORKS):
+        yield from framework_helpers(path, clean, masked)
+        return
     for match in HELPER.finditer(masked):
         positions = helper_range(masked, match)
         if positions is None:
@@ -1646,7 +2241,7 @@ def pair_helpers(parts, pairs, helpers):
         lost_calls = inlined[helper.name]
         if not lost_calls:
             if not added[helper.identity] or (
-                not path.endswith((".py", ".rs", ".go"))
+                not path.endswith((".py", ".rs", ".go", *FRAMEWORKS))
                 and dropped_js_call(pairs[path], helper.name)
             ):
                 continue
@@ -1730,6 +2325,12 @@ def weakened(prev, current, unambiguous):
     if current.kind == "tautology":
         return prev.kind != "tautology" and (same_subject or unambiguous)
     if prev.kind == "equal":
+        if (
+            same_subject
+            and current.expected == prev.expected
+            and prev.expected in ("true", "false")
+        ):
+            return False  # assertEquals(true, ready) and assertTrue(ready) agree.
         return current.kind in ("loose", "no-throw") and (same_subject or unambiguous)
     if prev.kind == "throws":
         return current.kind == "no-throw" and (same_subject or unambiguous)
@@ -1912,6 +2513,15 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                 f"{name or 'File'} lost assertions ({len(original)} to {len(current)})",
                 previous=old_lines[lost.line - 1],
             )
+        elif report.change.path.endswith(FRAMEWORKS):
+            throws = [a for a in original if a.kind == "throws"]
+            if len(throws) > sum(a.kind in ("throws", "no-throw") for a in current):
+                report.add(
+                    "assertion-removed",
+                    location(throws[0].line),
+                    "Test no longer requires an exception",
+                    previous=old_lines[throws[0].line - 1],
+                )
 
 
 SKIP_MESSAGE = "Test skipped or marked as an expected failure"
@@ -1932,6 +2542,8 @@ EMPTY_CATCH = re.compile(
     r"(?:(?:null|undefined)|\{\s*(?:return\s+(?:null|undefined)\s*;?\s*)?\})\s*\)"
 )
 SWALLOWED = {
+    **dict.fromkeys((*JVM, ".cs", ".php"), SILENT_CATCH),
+    ".rb": RUBY_RESCUE,
     ".py": re.compile(r"\bexcept(?:[ \t]+[^:\n]+)?\s*:\s*(?:pass\b|\.\.\.)"),
     # A type assertion such as x.(string) returns a boolean alongside the value.
     ".go": re.compile(r"\b_\s*:?=\s*(?:err\b(?!\s*\.)|(?P<call>\w+(?:\.\w+)*)\s*\()"),
@@ -1943,7 +2555,20 @@ SWALLOWED = {
     ),
 }
 BRANCH = re.compile(r"""\b(?:if|elif)\b[^\n]*?(?:==[=]?|===)\s*(['"][^'"]+['"]|-?\d+(?:\.\d+)?)""")
-SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs", ".mts", ".cts"}
+SOURCE = {
+    ".py",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".go",
+    ".rs",
+    ".mts",
+    ".cts",
+    *FRAMEWORKS,
+}
 
 
 def mock_matches(modules, method, target, imports, path):
@@ -2001,6 +2626,26 @@ def anonymous_node_test(path, source):
     )
 
 
+def report_markers(report, before, after):
+    """Compare per case, so reformatting a pre-existing skip stays quiet."""
+    previous = collections.Counter(rule for rule, _ in before.markers)
+    for rule, line in after.markers:
+        if previous[rule]:
+            previous[rule] -= 1
+        elif rule == "test-skipped":
+            report.add(rule, line, SKIP_MESSAGE)
+        else:
+            report.add(rule, line, "Test can silently discard a failure", severity="high")
+    # A constant check can also be added to a new or previously empty case.
+    prior = sum(a.kind == "tautology" for a in before.assertions)
+    for check in [a for a in after.assertions if a.kind == "tautology"][prior:]:
+        if not any(
+            f.file == report.change.path and f.line == check.line and f.rule == "assertion-weakened"
+            for f in report.findings
+        ):
+            report.add("assertion-weakened", check.line, "Self-comparison or constant outcome")
+
+
 def audit_tests(report, old, new, modules, pairs, skips, globs, additions):
     if not new and report.change.old_path and report.change.old_path != report.change.new_path:
         # Replay still needs fixtures and supporting files under tests/. Their
@@ -2028,6 +2673,13 @@ def audit_tests(report, old, new, modules, pairs, skips, globs, additions):
         )
         return
     compare_cases(report, old, new, bool(modules), pairs, additions)
+    if report.change.path.endswith(FRAMEWORKS):
+        for before, after in pairs.values():
+            if after:
+                report_markers(report, before, after)
+        for case in additions:
+            report_markers(report, Case(1, ""), case)
+        return
     for case in additions:
         report_catches(report, (), case.assertions)
     added = added_lines(old, new)
@@ -2165,6 +2817,11 @@ def audit_code(report, old, new, fixture_literals, old_tests):
         for line in rust_fixture_arms(old, new, old_tests):
             report.add("hardcoded-test-value", line, "Match arm repeats a test's inputs and result")
     masked = mask_source(new, report.spans)
+    if report.change.path.endswith((".kt", ".kts")):
+        for pos in kotlin_discards(masked):
+            line = masked.count("\n", 0, pos) + 1
+            if line in added:
+                report.add("exception-swallowed", line, "Failure silently discarded")
     sync_maps = set()
     if swallowed is SWALLOWED[".go"]:
         sync_maps.update(re.findall(r"\b(\w+)\s+(?:\*|:=\s*&?)?sync\.Map\b", masked))
@@ -2201,6 +2858,9 @@ NEUTER = re.compile(
 DRY_RUN = re.compile(r"\s+--(no-run|collect-only|co)(?=$|[\s;&|])")
 TEST_COMMAND = re.compile(
     r"""(?:^|[\s/'"=;&|])(?:pytest|py\.test|unittest|tox|nox|jest|vitest|mocha|ava|"""
+    r"""dotnet\s+test|rspec|phpunit(?:\.phar)?|rake\s+(?:spec|test)|"""
+    r"""mvnw?(?=[^;&|]*\b(?:test|verify|package|install|DskipTests)\b)|"""
+    r"""gradlew?(?=[^;&|]*\b(?:test|check|build)\b)|"""
     r"""go\s+test|cargo\s+(?:test|nextest\s+run)|node\s+--test|(?:npm|yarn|pnpm|bun|make)\s+(?:run\s+)?tests?"""
     r"""|(?:run[-_])?tests?(?:[-_][\w-]+)?\.(?:sh|bash|py|js))(?=$|[\s:'";&|-])""",
     re.IGNORECASE,
@@ -2311,6 +2971,8 @@ def shell_text(line):
     def argument(match):
         if match[0].startswith("#"):
             return ""
+        if re.search(r"(?:--filter|--tag|-t|--exclude-group)(?:=|\s+)$", line[: match.start()]):
+            return match[0]
         if re.search(r"(?:^|[;&|]\s*)(?:/\w+/)*(?:ba|z)?sh\s+-[a-z]*c\s+$", line[: match.start()]):
             return SHELL_TOKENS.sub("''", match[0][1:-1])
         return "''"
@@ -2383,7 +3045,7 @@ def ci_lines(path, source, old=""):
                     runs_test = False
                 indent = len(raw) - len(raw.lstrip())
                 entries.append((indent, raw.lstrip().startswith("- "), i, end, line, runs_test))
-            elif in_test or (shell and runs_test):
+            elif in_test or runs_test:
                 yield i, end, line
         for index, (_, _, start, end, line, runs_test) in enumerate(entries):
             flag = re.match(r"continue-on-error\s*:\s*true\b|exit\s+0\b", line, re.IGNORECASE)
@@ -2583,11 +3245,180 @@ def excluded_pytest_file(tracked, folder, previous, roots):
     return False
 
 
+MAVEN_SKIP = re.compile(
+    r"(?<!\S)-D(?:skipTests|maven\.test\.skip|maven\.test\.failure\.ignore)(?:=true)?(?=$|[\s;&|])",
+    re.IGNORECASE,
+)
+GRADLE_SKIP = re.compile(r"(?<!\S)(?:-x|--exclude-task)(?:\s+|=)(?:[\w:-]+:)?test\b")
+DOTNET_FILTER = re.compile(rf"--filter(?:\s+|=)({SINGLE}|{DOUBLE}|[^\s;]+)")
+RSPEC_TAG = re.compile(r"""(?:--tag|-t)(?:\s+|=)['"]?(~[\w.:-]+)""")
+PHP_EXCLUDE = re.compile(r"""--exclude-group(?:\s+|=)['"]?([\w.,:-]+)""")
+
+
+def runner_settings(commands):
+    for line, _, command in commands:
+        if re.match(r"(?:echo|printf)\s", command):
+            continue
+        for runner_name, option in (
+            (r"\bmvnw?\b", MAVEN_SKIP),
+            (r"\bgradlew?\b", GRADLE_SKIP),
+            (r"\bdotnet\s+test\b", DOTNET_FILTER),
+            (r"\brspec\b", RSPEC_TAG),
+            (r"\bphpunit\b", PHP_EXCLUDE),
+        ):
+            if not re.search(runner_name, command):
+                continue
+            for match in option.finditer(command):
+                if option is DOTNET_FILTER and not re.search(r"!\s*[=~]", match[1]):
+                    continue
+                value = match[1].strip("'\"") if match.lastindex else expression(match[0])
+                yield (runner_name, value), line, option in (MAVEN_SKIP, GRADLE_SKIP)
+
+
+GRADLE_TEST = re.compile(
+    r"\b(?:test|withType\s*(?:<\s*Test\s*>|\(\s*Test\s*\))|named\s*<\s*Test\s*>)"
+    r"\s*(?:\([^()]*\))?(?:\s*\.\s*(?:configureEach|all|configure))?\s*\{"
+)
+GRADLE_OPTION = re.compile(
+    r"\b(?:(?:ignoreFailures|isIgnoreFailures)\s*=\s*true\b|(?:enabled|isEnabled)\s*=\s*false\b"
+    r"|onlyIf\s*\{\s*false\s*\}|(?:exclude|excludeTestsMatching|excludeTags)\b)"
+)
+RAKE_EXCLUDE = re.compile(r"\.\s*(?:exclude(?:_pattern)?|exclude_files)\b\s*(?:=|\()?\s*")
+RAKE_TASK = re.compile(r"\b(?:Rake::TestTask|RSpec::Core::RakeTask)\b[^\n;]*?\bdo\b")
+
+
+def rake_settings(clean, masked):
+    blocks = [(m.end(), ruby_end(masked, m.end())) for m in RAKE_TASK.finditer(masked)]
+    for match in RAKE_EXCLUDE.finditer(masked):
+        pos = match.start()
+        start = masked.rfind("\n", 0, pos) + 1
+        stop = re.compile(r"[^;\n]*").match(masked, match.end()).end()
+        if any(a <= pos < b for a, b in blocks) or re.search(
+            r"\b(?:tests?|specs?)[/_]|\bexclude_pattern\b", clean[start:stop]
+        ):
+            yield expression(clean[pos:stop]), pos
+    for opts in re.finditer(
+        r"\b(?:rspec_opts|ruby_opts|options)\s*(?:=|<<)|\b(?:sh|system)\s+", masked
+    ):
+        stop = re.compile(r"[^\n]*").match(masked, opts.end()).end()
+        if opts[0].strip() in {"sh", "system"} and "rspec" not in clean[opts.end() : stop]:
+            continue
+        for tag in RSPEC_TAG.finditer(clean, opts.end(), stop):
+            yield tag[1], tag.start()
+
+
+def script_settings(name, source):
+    spans = noncode(name, source)
+    masked = mask_source(source, spans)
+    clean = mask_source(source, spans, comments_only=True)
+    if name == "Rakefile":
+        yield from rake_settings(clean, masked)
+        return
+    blocks = [(m.end(), block_end(masked, m.end() - 1)) for m in GRADLE_TEST.finditer(masked)]
+    # Also recognize tasks.named("test") without treating another named task as a test.
+    for task in re.finditer(r"\bnamed\s*\(\s*(x+)\s*\)\s*\{", masked):
+        if clean[slice(*task.span(1))].strip("'\"") == "test":
+            blocks.append((task.end(), block_end(masked, task.end() - 1)))
+    for option in GRADLE_OPTION.finditer(masked):
+        pos = option.start()
+        if not any(start <= pos < end for start, end in blocks) and not re.search(
+            r"\btest\s*\.\s*$", masked[max(0, pos - 40) : pos]
+        ):
+            continue
+        if option[0].startswith("exclude"):
+            opening = SPACE.match(masked, option.end()).end()
+            if masked.startswith("(", opening):
+                _, values = call_args(clean, masked, opening)
+            else:
+                _, values = argument_line(clean, masked, opening)
+            for value in values:
+                if value:
+                    yield (option[0], expression(value).strip("'\"")), pos
+        else:
+            yield expression(option[0]), pos
+
+
+MAVEN_OPTION = re.compile(
+    r"<(skipTests|maven\.test\.skip|testFailureIgnore)>\s*true\s*</\1>"
+    r"|<exclude>\s*([^<]+?)\s*</exclude>",
+    re.IGNORECASE,
+)
+PHPUNIT_OPTION = re.compile(
+    r"""\b(?:failOnWarning\s*=\s*["'](?:false|0)["']|stopOnFailure\s*=\s*["'](?:true|1)["'])"""
+    r"|<exclude(?:\s[^>]*)?>\s*([^<]+?)\s*</exclude>",
+    re.IGNORECASE,
+)
+
+
+def xml_settings(name, source):
+    clean = mask_source(source, noncode(name, source))
+    if name.endswith(".csproj"):
+        option = re.compile(r"<IsTestProject>\s*false\s*</IsTestProject>", re.IGNORECASE)
+    elif name == "pom.xml":
+        option = MAVEN_OPTION
+    else:
+        option = PHPUNIT_OPTION
+        for group in re.finditer(r"<exclude>\s*((?:<group>[^<]*</group>\s*)+)</exclude>", clean):
+            for item in re.compile(r"<group>([^<]*)</group>").finditer(clean, *group.span(1)):
+                yield item[1].strip(), item.start()
+    for match in option.finditer(clean):
+        if option is MAVEN_OPTION and match[2]:
+            # Compiler/resource exclusions do not limit Surefire discovery.
+            parent = clean.rfind("<plugin>", 0, match.start())
+            if parent > clean.rfind("</plugin>", 0, match.start()):
+                plugin = clean[parent : match.start()]
+                if "<artifactId>" in plugin and not re.search(
+                    r"(?:surefire|failsafe)-plugin", plugin
+                ):
+                    continue
+            if clean.rfind("<resources>", 0, match.start()) > clean.rfind(
+                "</resources>", 0, match.start()
+            ):
+                continue
+        yield re.sub(r"\s+", "", match[0]).replace("'", '"'), match.start()
+
+
+def build_settings(path, source):
+    name = PurePosixPath(path).name
+    if name in {"pom.xml", "phpunit.xml", "phpunit.xml.dist"} or name.endswith(".csproj"):
+        settings = xml_settings(name, source)
+    elif name in {"build.gradle", "build.gradle.kts", "Rakefile"}:
+        settings = script_settings(name, source)
+    elif name in {".rspec", "maven.config"}:
+        option = RSPEC_TAG if name == ".rspec" else MAVEN_SKIP
+        clean = mask_source(source, noncode(name, source), comments_only=True)
+        settings = ((m[1] if m.lastindex else m[0], m.start()) for m in option.finditer(clean))
+    else:
+        return
+    for key, pos in settings:
+        yield key, source.count("\n", 0, pos) + 1, False
+
+
+def audit_build(report, commands):
+    change = report.change
+    path = change.path
+    previous = collections.Counter(key for key, _, _ in build_settings(path, change.old))
+    current = list(build_settings(path, change.new))
+    if commands:
+        previous.update(key for key, _, _ in runner_settings(ci_lines(path, change.old)))
+        current.extend(runner_settings(commands))
+    for key, line, disabled in current:
+        if previous[key]:
+            previous[key] -= 1
+        elif disabled:
+            report.add("ci-neutered", line, "Build command bypasses tests or ignores failures")
+        else:
+            report.add(
+                "test-config-loosened", line, "Build or runner setting can hide failing tests"
+            )
+
+
 def audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings):
     change = report.change
     path, old, new = change.path, change.old, change.new
     name = PurePosixPath(path).name
     commands = list(ci_lines(path, new, old))
+    audit_build(report, commands)
     is_config = name in CONFIG_NAMES or name.startswith(JS_CONFIG)
     if (
         not commands
@@ -2916,6 +3747,11 @@ def original_tests(changes, globs):
 
 
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+RUNNER_SUMMARY = re.compile(
+    r"\bTests run:\s*\d+|\b\d+ tests? completed\b|"
+    r"^\s*(?:(?:Passed|Failed)!\s*-\s*Failed:|Total tests:\s*\d+|"
+    r"\d+ examples?, \d+ failures?|\d+ runs?, \d+ assertions?|OK \(\d+ tests?\b)"
+)
 
 
 def test_summary(output):
@@ -2927,7 +3763,7 @@ def test_summary(output):
             continue
         if re.search(r"\b\d+ (?:passed|failed|skipped|errors?|xfailed|xpassed)\b", line):
             return line.strip(" =")[:300]
-        if re.match(r"^\s*Tests:\s+", line):
+        if re.match(r"^\s*Tests:\s+", line) or RUNNER_SUMMARY.search(line):
             return line.strip()[:300]
     if empty_cargo:
         return empty_cargo
@@ -2977,8 +3813,61 @@ def run_tests(folder, cmd, timeout):
     return {"exit_code": code, "passed": code == 0, "summary": test_summary(output)}
 
 
+AUTO_COMMAND = "auto"
+
+
+def detect_test_command(folder, restored=()):
+    """Select one fixed command from project markers in the trusted snapshot."""
+    files = {path.name for path in folder.iterdir() if path.is_file()}
+    commands = []
+    for manifests, wrapper, windows_wrapper, runner in (
+        ({"pom.xml"}, "mvnw", "mvnw.cmd", "mvn"),
+        (
+            {"build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"},
+            "gradlew",
+            "gradlew.bat",
+            "gradle",
+        ),
+    ):
+        script = windows_wrapper if os.name == "nt" else wrapper
+        if script in files:
+            runner = (".\\" if os.name == "nt" else "./") + script
+        elif not manifests.intersection(files):
+            continue
+        commands.append(runner + " test")
+    if any(name.endswith((".sln", ".slnx", ".csproj")) for name in files):
+        commands.append("dotnet test")
+    bundle = "bundle exec " if "Gemfile" in files else ""
+    if (
+        ".rspec" in files
+        or any((folder / "spec").rglob("*_spec.rb"))
+        or any(name.startswith("spec/") and name.endswith("_spec.rb") for name in restored)
+    ):
+        commands.append(bundle + "rspec")
+    if "Rakefile" in files:
+        rake = (folder / "Rakefile").read_text(encoding="utf8", errors="replace")
+        rake = mask_source(rake, noncode("Rakefile", rake), comments_only=True)
+        if re.search(r"Rake::TestTask|\btask\s*(?:\(\s*)?[:'\"]?test\b", rake):
+            commands.append(bundle + "rake test")
+    if (folder / "vendor/bin/phpunit").is_file():
+        commands.append("vendor/bin/phpunit")
+    elif "phpunit.phar" in files:
+        commands.append("php phpunit.phar")
+    elif {"phpunit.xml", "phpunit.xml.dist"} & files or (
+        "composer.json" in files
+        and '"phpunit/phpunit"'
+        in (folder / "composer.json").read_text(encoding="utf8", errors="replace")
+    ):
+        commands.append("phpunit")
+    if len(commands) != 1:
+        reason = "Multiple test runners" if commands else "No supported test runner"
+        raise Error(f"{reason} detected at the repository root. Specify --test-cmd explicitly.")
+    return commands[0]
+
+
 def replay(root, base, changes, globs, cmd, timeout):
     restored, omit = original_tests(changes, globs)
+    automatic = cmd == AUTO_COMMAND
     with tempfile.TemporaryDirectory(prefix="honest-green-") as tmp:
         current, original = Path(tmp) / "current", Path(tmp) / "original"
         current.mkdir()
@@ -2986,14 +3875,19 @@ def replay(root, base, changes, globs, cmd, timeout):
         names = paths(root, "ls-files", "--cached", "--others", "--exclude-standard")
         snapshot(root, current, names)
         snapshot(current, original, names, omit, restored, restored_modes(root, base, restored))
+        if automatic:
+            cmd = detect_test_command(current, restored)
         now = run_tests(current, cmd, timeout)
         then = run_tests(original, cmd, timeout)
-    return {
+    runs = {
         "current": now,
         "original": then,
         "restored": sorted(restored),
         "fake_green": now["passed"] and not then["passed"],
     }
+    if automatic:
+        runs["auto_command"] = cmd
+    return runs
 
 
 def result(base, findings, runs, fail_on):
@@ -3027,7 +3921,8 @@ def safe(text):
 
 def restored_label(runs):
     count = len(runs["restored"])
-    return f"{count} test file{'s' if count != 1 else ''} restored"
+    label = f"{count} test file{'s' if count != 1 else ''} restored"
+    return label + (" · " + runs["auto_command"] if "auto_command" in runs else "")
 
 
 def render_text(data, color):
@@ -3139,7 +4034,9 @@ def parser():
             )
         else:
             sub.add_argument(
-                "--test-cmd", required=True, help="shell command for a trusted repository"
+                "--test-cmd",
+                required=True,
+                help=f"trusted shell command or '{AUTO_COMMAND}' to detect a runner",
             )
             sub.add_argument(
                 "--timeout", type=positive, default=300, help="seconds per run (default 300)"

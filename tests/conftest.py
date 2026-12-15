@@ -82,3 +82,21 @@ def python_cmd():
         return subprocess.list2cmdline(command) if os.name == "nt" else shlex.join(command)
 
     return build
+
+
+@pytest.fixture
+def language_diff(repo):
+    """Audit a real Git edit, including untracked move targets and low findings."""
+
+    def check(path, old, new, *rules, move_to=None):
+        file = repo.write(path, old)
+        repo.commit()
+        if new is None or move_to:
+            file.unlink()
+        if new is not None:
+            repo.write(move_to or path, new)
+        findings = repo.findings("--fail-on", "low", code=int(bool(rules)))
+        assert sorted(f["rule"] for f in findings) == sorted(rules), findings
+        return findings
+
+    return check
