@@ -227,6 +227,7 @@ def test_path(name, globs):
     path = PurePosixPath(name)
     return (
         bool({"tests", "__tests__"} & set(path.parts[:-1]))
+        or path.name == "conftest.py"
         or path.match("test_*.py")
         or path.match("*_test.py")
         or path.match("*_test.go")
@@ -255,6 +256,7 @@ def block_end(masked, opening):
 
 
 RUST_CFG_TEST = re.compile(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]")
+RUST_GATE = re.compile(r"#\s*\[\s*cfg\s*\(\s*(?:feature\s*=|any\s*\(\s*\))")
 RUST_TEST = r"\#\s*\[\s*(?:\w+\s*::\s*)*test\s*(?:\([^\]]*\)\s*)?\]"
 RUST_ITEM = re.compile(
     r"(?m)(?:^|(?<=[{};]))[ \t]*((?:#\s*\[[^\]]+\]\s*)*)"
@@ -278,8 +280,8 @@ def rust_items(masked):
 
 
 def rust_test_items(source, module_ends=None):
-    """Select gated tests by module path, recording ordinary module ends for replay."""
-    if "cfg" not in source and module_ends is None:
+    """Select test modules and functions, recording ordinary module ends for replay."""
+    if "test" not in source and module_ends is None:
         return
     masked = mask_source(source, noncode("module.rs", source))
     counts = collections.Counter()
@@ -288,8 +290,8 @@ def rust_test_items(source, module_ends=None):
         if m.start() < end:
             continue  # Nested tests are part of their outer test module.
         attrs, kind, name = m.groups()
-        if not RUST_CFG_TEST.search(attrs):
-            if kind == "mod" and module_ends is not None:
+        if kind == "mod" and not RUST_CFG_TEST.search(attrs):
+            if module_ends is not None:
                 module_ends[path + (name,)] = stop - 1
             continue
         if kind == "fn" and not re.search(RUST_TEST, attrs):
@@ -512,6 +514,44 @@ class Assertion:
     subject: str
     expected: str | None = None
     offset: int | None = None
+    guard: int | None = None
+
+    @property
+    def position(self):
+        return self.line if self.offset is None else self.offset
+
+
+def python_tree(source):
+    try:
+        return ast.parse(source)
+    except (SyntaxError, ValueError):
+        return None
+
+
+def python_imports(tree, package=()):
+    """Map unambiguous module-level bindings to their imported dotted names."""
+    imports, local = {}, set()
+    if tree is None:
+        return imports
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                name = alias.asname or alias.name.split(".")[0]
+                imports[name] = alias.name if alias.asname else name
+        elif isinstance(node, ast.ImportFrom):
+            parent = package[: len(package) - node.level + 1] if node.level else ()
+            for alias in node.names:
+                parts = (*parent, node.module, alias.name)
+                imports[alias.asname or alias.name] = ".".join(p for p in parts if p)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            local.add(node.name)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            local.update(
+                n.id
+                for n in ast.walk(node)
+                if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+            )
+    return {name: target for name, target in imports.items() if name not in local}
 
 
 def literal(node):
@@ -522,18 +562,44 @@ def literal(node):
     return ast.unparse(node)
 
 
-def pytest_raises_names(tree):
-    names = {"pytest.raises"}
+def pytest_names(tree, *members):
+    names = {"pytest." + member for member in members}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
                 if alias.name == "pytest" and alias.asname:
-                    names.add(alias.asname + ".raises")
+                    names.update(alias.asname + "." + member for member in members)
         elif isinstance(node, ast.ImportFrom) and node.module == "pytest" and not node.level:
             for alias in node.names:
-                if alias.name == "raises":
-                    names.add(alias.asname or alias.name)
+                for member in members:
+                    if alias.name == member or member.startswith(alias.name + "."):
+                        names.add((alias.asname or alias.name) + member[len(alias.name) :])
     return names
+
+
+def pytest_skips(tree, skips):
+    names = pytest_names(
+        tree, "skip", "xfail", "importorskip", "mark.skip", "mark.skipif", "mark.xfail"
+    )
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Attribute)
+            and node.attr in {"skip", "skipif", "xfail", "importorskip"}
+            and ast.unparse(node) in names
+        ) or (
+            isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in names
+        ):
+            skips[node.lineno] = SKIP_MESSAGE
+
+
+def python_comparison(line, left, right, exact=True):
+    if literal(left) is not None and literal(right) is None:
+        left, right = right, left
+    subject = ast.unparse(left)
+    kind = "equal" if exact else "loose"
+    if exact and subject == ast.unparse(right):
+        kind = "tautology"
+    return Assertion(line, kind, subject, literal(right))
 
 
 def python_assertion(node, raises_names):
@@ -546,12 +612,7 @@ def python_assertion(node, raises_names):
             test = next((v for v in test.values if isinstance(v, ast.Compare)), test.values[0])
         if isinstance(test, ast.Compare) and len(test.ops) == 1:
             exact = test is node.test and isinstance(test.ops[0], (ast.Eq, ast.Is))
-            left, right = test.left, test.comparators[0]
-            if literal(left) is not None and literal(right) is None:
-                left, right = right, left
-            return Assertion(
-                node.lineno, "equal" if exact else "loose", ast.unparse(left), literal(right)
-            )
+            return python_comparison(node.lineno, test.left, test.comparators[0], exact)
         if (
             isinstance(test, ast.Call)
             and isinstance(test.func, ast.Name)
@@ -565,13 +626,11 @@ def python_assertion(node, raises_names):
         if name.startswith("assertRaises") or (
             (name == "raises" or name in raises_names) and ast.unparse(node.func) in raises_names
         ):
-            return Assertion(node.lineno, "raises", ast.unparse(node))
+            exception = ast.unparse(node.args[0]) if node.args else ast.unparse(node)
+            return Assertion(node.lineno, "raises", exception)
         if name.startswith("assert"):
             if name in ("assertEqual", "assertEquals", "assertIs") and len(node.args) >= 2:
-                left, right = node.args[:2]
-                if literal(left) is not None and literal(right) is None:
-                    left, right = right, left
-                return Assertion(node.lineno, "equal", ast.unparse(left), literal(right))
+                return python_comparison(node.lineno, *node.args[:2])
             loose = name in {
                 "assertTrue",
                 "assertFalse",
@@ -605,7 +664,8 @@ CASE = re.compile(
 )
 ASSERTION = re.compile(
     r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)?|"
-    r"assert\.(?:strictEqual|deepStrictEqual|ok)|(?:assert|require)\.Equal)\s*\("
+    r"assert\.(?:strictEqual|deepStrictEqual|ok)|"
+    r"(?P<testify>(?:assert|require)\.(?:Equal|(?:No|Equal)?Error)f?))\s*\("
 )
 BINARY_ASSERTIONS = (
     "assert_eq!",
@@ -650,7 +710,10 @@ def simple_assertions(path, source, masked):
                 subject = source[slice(*check.span(1))]
                 value = source[slice(*check.span(2))]
                 expected = value if LITERAL.fullmatch(value) else None
-                yield Assertion(number, "equal", subject, expected, check.start())
+                disabled = re.search(r"&&\s*false\s*\)*$", check[2])
+                yield Assertion(
+                    number, "tautology" if disabled else "equal", subject, expected, check.start()
+                )
     for call in ASSERTION.finditer(masked):
         method = call[1]
         end, args = call_args(source, masked, call.end() - 1)
@@ -665,7 +728,9 @@ def simple_assertions(path, source, masked):
             _, values = call_args(source, masked, match.end() - 1)
             value = values[0] if values else ""
             negated, matcher = match.groups()
-            if negated or matcher.startswith(("toBeGreater", "toBeLess", "toContain")):
+            if matcher.startswith("toThrow"):
+                kind = "no-throw" if negated else "throws"
+            elif negated or matcher.startswith(("toBeGreater", "toBeLess", "toContain")):
                 kind = "loose"
             elif matcher in ("toEqual", "toBe", "toStrictEqual"):
                 kind = "loose" if WILDCARD.match(value) else "equal"
@@ -677,13 +742,14 @@ def simple_assertions(path, source, masked):
                 "toBeInstanceOf",
             ):
                 kind = "loose"
-            elif matcher.startswith("toThrow"):
-                kind = "raises"
-        elif method in ("assert.Equal", "require.Equal"):
-            if not path.endswith(".go") or len(args) < 3:
+        elif call["testify"]:
+            if not path.endswith(".go") or len(args) < 2:
                 continue
-            # Testify takes the test handle, expected value, then actual value.
-            kind, value, subject = "equal", args[1], args[2]
+            if method.endswith((".Equal", ".Equalf")) and len(args) >= 3:
+                # Testify takes the test handle, expected value, then actual value.
+                kind, value, subject = "equal", args[1], args[2]
+            else:
+                subject = args[1]
         elif method in BINARY_ASSERTIONS and len(args) >= 2:
             kind = "loose" if method == "assert_ne!" else "equal"
             value = args[1]
@@ -691,6 +757,11 @@ def simple_assertions(path, source, masked):
             subject, sep, value = subject.partition("==")
             subject, value = subject.strip(), value.strip()
             kind = "equal" if sep else "loose"
+            _, expressions = call_args(masked, masked, call.end() - 1)
+            if re.search(r"\|\|\s*true\s*\)*$", expressions[0]):
+                kind = "tautology"
+        if kind == "equal" and subject and subject == value:
+            kind = "tautology"
         if kind == "equal" and LITERAL.fullmatch(subject) and not LITERAL.fullmatch(value):
             subject, value = value, subject
         expected = value if LITERAL.fullmatch(value) else None
@@ -704,6 +775,44 @@ class Case:
     line: int
     body: str
     assertions: list[Assertion] = field(default_factory=list)
+    gate: int | None = None
+    tables: dict = field(default_factory=dict)
+
+
+def pytest_tables(function, names):
+    for decorator in function.decorator_list:
+        if not isinstance(decorator, ast.Call) or len(decorator.args) < 2:
+            continue
+        params, rows = decorator.args[:2]
+        if ast.unparse(decorator.func) in names and isinstance(rows, (ast.List, ast.Tuple)):
+            values = {literal(row): row.lineno for row in rows.elts}
+            if None not in values:
+                yield ast.unparse(params), values
+
+
+GO_TABLE = re.compile(r"\b(\w+)\s*:=\s*\[\s*\]\s*struct\s*\{([^{}]*)\}\s*\{")
+
+
+def go_tables(source, masked, start, stop):
+    """Only count flat literal rows of a struct slice iterated by this test."""
+    for table in GO_TABLE.finditer(masked, start, stop):
+        end = block_end(masked, table.end() - 1)
+        if end > stop or not re.search(rf"\brange\s+{table[1]}\s*\{{", masked[end:stop]):
+            continue
+        rows = {}
+        pos = table.end()
+        for row in re.compile(r"\{[^{}]*\}").finditer(masked, pos, end - 1):
+            fields = source[row.start() + 1 : row.end() - 1].strip().rstrip(",").split(",")
+            values = tuple(value.strip() for value in fields)
+            if masked[pos : row.start()].strip(" \t\n,") or not all(
+                LITERAL.fullmatch(v) for v in values
+            ):
+                break
+            rows[values] = source.count("\n", 0, row.start()) + 1
+            pos = row.end()
+        else:
+            if not masked[pos : end - 1].strip(" \t\n,"):
+                yield (table[1], tuple(table[2].split())), rows
 
 
 def case_body(match, source, masked):
@@ -711,7 +820,10 @@ def case_body(match, source, masked):
     if match[2]:  # JS/TS case with a quoted title
         opening = source.rfind("(", match.start(), match.start(2))
         end, _ = call_args(source, masked, opening)
-        return source[match.end(2) + 1 : end].strip(), end
+        body = source[match.end(2) + 1 : end]
+        # Formatting between tokens can change in transit. Keep literal contents intact.
+        tokens = re.findall(rf"{DOUBLE}|{SINGLE}|{JS_TEMPLATE}|[\w$]+|\S", body, re.DOTALL)
+        return " ".join(tokens), end
     opening = masked.find("{", match.end())
     if opening < 0:
         return "", match.end()
@@ -729,58 +841,175 @@ def python_tests(tree):
                 yield prefix + node.name, node
 
 
-def early_return(function, raises_names):
-    """Only a direct return in the test body unconditionally skips later statements."""
-    for index, statement in enumerate(function.body[:-1]):
-        if isinstance(statement, ast.Return):
-            for later in function.body[index + 1 :]:
-                if any(python_assertion(node, raises_names) for node in ast.walk(later)):
-                    return statement.lineno
-            break
+def python_scope(body):
+    """Walk one scope without mistaking a nested function's return for the caller's."""
+    pending = list(body)
+    while pending:
+        node = pending.pop()
+        yield node
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            pending.extend(ast.iter_child_nodes(node))
+
+
+def python_case(function, assertions, skips):
+    nodes = list(python_scope(function.body))
+    # Count nested checks only in helpers referenced by the test or another live helper.
+    helpers = {n.name: n for n in nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    pending = nodes.copy()
+    while helpers and pending:
+        node = pending.pop()
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in helpers:
+            pending.extend(python_scope(helpers.pop(node.id).body))
+    for helper in helpers.values():
+        for node in ast.walk(helper):
+            assertions.pop(node, None)
+
+    checks = {node: assertions[node] for node in nodes if node in assertions}
+    # Resolve only simple, single-assignment locals defined before their use.
+    stores = collections.Counter(
+        n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+    )
+    for statement in function.body:
+        if isinstance(statement, ast.Assign) and len(statement.targets) == 1:
+            target = statement.targets[0]
+        elif isinstance(statement, ast.AnnAssign) and statement.value:
+            target = statement.target
+        else:
+            continue
+        if isinstance(target, ast.Name) and stores[target.id] == 1:
+            for check in checks.values():
+                if check.subject == target.id and check.line >= statement.end_lineno:
+                    check.subject = ast.unparse(statement.value)
+
+    python_guards(function, nodes, checks, skips)
+    function.name = ""  # Compare ASTs without names, formatting or source locations.
+    return Case(function.lineno, ast.dump(function))
+
+
+def python_guards(function, nodes, checks, skips):
+    # Only flag a conditional path if it can pass without doing its own check.
+    for branch in nodes:
+        if not isinstance(branch, ast.If):
+            continue
+        for truth, body, other in (
+            (True, branch.body, branch.orelse),
+            (False, branch.orelse, branch.body),
+        ):
+            if isinstance(branch.test, ast.Constant) and bool(branch.test.value) != truth:
+                continue
+            path = list(python_scope(body))
+            if any(n in checks or isinstance(n, ast.Raise) for n in path):
+                continue
+            for n in python_scope(other):
+                if n in checks:
+                    checks[n].guard = branch.lineno
+            for n in path:
+                if isinstance(n, ast.Return) and (n.value is None or literal(n.value) == "None"):
+                    for check in checks.values():
+                        if check.line > branch.end_lineno:
+                            check.guard = n.lineno
+
+    # A direct return skips later checks even in a newly added test.
+    if skips is not None:
+        for n in function.body:
+            if isinstance(n, ast.Return) and any(
+                (check.lineno, check.col_offset) > (n.end_lineno, n.end_col_offset)
+                for check in checks
+            ):
+                skips[n.lineno] = "Early return bypasses a test assertion"
+
+
+NODE_OPTION = re.compile(r"""(?:^|,)\s*["']?(?:skip|todo)["']?\s*:\s*(true)\s*(?=,|$)""")
+
+
+def node_options(match, source, masked, skips):
+    """Only inspect the options object immediately after the test title."""
+    options = re.compile(r"\s*,\s*\{").match(masked, match.end(2) + 1)
+    if not options:
+        return
+    end = block_end(masked, options.end() - 1)
+    for flag in NODE_OPTION.finditer(source[options.end() : end - 1]):
+        pos = options.end() + flag.start(1)
+        if masked.startswith("true", pos):
+            skips[source.count("\n", 0, pos) + 1] = SKIP_MESSAGE
+
+
+CALLBACK = re.compile(r"(?:=>|\b(?:function|func)\b[^;{}]*)\s*\{")
+BARE_RETURN = re.compile(r"(?<!\.)\breturn\b(?=[ \t]*(?:;|\n|}))")
+
+
+def early_return(masked, start, stop, go):
+    """Look for an empty return before a check, outside nested callbacks."""
+    if go:
+        start = masked.find("{", start, stop) + 1
+    else:
+        callback = CALLBACK.search(masked, start, stop)
+        if not callback:
+            return None
+        start = callback.end()
+    for match in BARE_RETURN.finditer(masked, start, stop):
+        if match.start() < start:
+            continue
+        while nested := CALLBACK.search(masked, start, match.start()):
+            start = block_end(masked, nested.end() - 1)
+        if match.start() < start:
+            continue
+        # A branch can check a different outcome or explicitly fail and stop.
+        branch = masked.rfind("{", start, match.start())
+        if branch >= start and (
+            (go and GO_FAILURE.search(masked, branch, match.start()))
+            or ASSERTION.search(masked, branch, match.start())
+        ):
+            continue
+        return masked.count("\n", 0, match.start()) + 1
     return None
 
 
-def test_cases(path, source, early_returns=None, *, full_source=None):
+def test_cases(path, source, skips=None, *, full_source=None):
     """Associate assertions with cases, so additions elsewhere cannot hide a loss."""
     cases = {}
-    tree = None
-    if path.endswith(".py"):
-        try:
-            tree = ast.parse(source)
-        except (SyntaxError, ValueError):
-            pass
+    tree = python_tree(source) if path.endswith(".py") else None
     if tree:
         starts = []
-        raises_names = pytest_raises_names(tree)
+        if skips is not None:
+            pytest_skips(tree, skips)
+        raises_names = pytest_names(tree, "raises")
+        params = pytest_names(tree, "mark.parametrize")
+        checks = {node: a for node in ast.walk(tree) if (a := python_assertion(node, raises_names))}
         for name, n in python_tests(tree):
-            if early_returns is not None and (line := early_return(n, raises_names)):
-                early_returns.add(line)
-            n.name = ""  # Compare ASTs without names, formatting or source locations.
-            starts.append((n.lineno, n.end_lineno + 1, name, Case(n.lineno, ast.dump(n))))
-        assertions = [a for node in ast.walk(tree) if (a := python_assertion(node, raises_names))]
+            case = python_case(n, checks, skips)
+            case.tables = dict(pytest_tables(n, params))
+            starts.append((n.lineno, n.end_lineno + 1, name, case))
+        assertions = checks.values()
     else:
         spans = noncode(path, source)
         masked = mask_source(source, spans)
         clean = mask_source(source, spans, comments_only=True)
-        rust_names = {}
+        rust_names, gates = {}, {}
         if path.endswith(".rs") and source:
             # The test portion retains offsets but blanks out ordinary module headers.
             full = masked
             if full_source is not None and full_source != source:
                 full = mask_source(full_source, noncode(path, full_source))
-            rust_names = {
-                item.start(3): "::".join((*modules, item[3]))
-                for modules, item, _ in rust_items(full)
-                if modules and item[2] == "fn"
-            }
+            for modules, item, _ in rust_items(full):
+                if item[2] != "fn":
+                    continue
+                rust_names[item.start(3)] = "::".join((*modules, item[3]))
+                if re.search(RUST_TEST, item[1]) and (gate := RUST_GATE.search(item[1])):
+                    gates[item.start(3)] = full.count("\n", 0, item.start(1) + gate.start()) + 1
         starts = []
         for m in CASE.finditer(clean):
             line = source.count("\n", 0, m.start()) + 1
             col = m.start() - source.rfind("\n", 0, m.start()) - 1
             if not any(a <= col < b for a, b, _ in spans.get(line, ())):
                 body, end = case_body(m, clean, masked)
+                if m[2] and skips is not None:
+                    node_options(m, clean, masked, skips)
                 name = rust_names.get(m.start(m.lastindex), m[m.lastindex])
-                starts.append((m.start(), end, name, Case(line, body)))
+                case = Case(line, body, gate=gates.get(m.start(m.lastindex)))
+                if m[3] and path.endswith(".go"):
+                    case.tables = dict(go_tables(clean, masked, m.start(), end))
+                starts.append((m.start(), end, name, case))
         assertions = simple_assertions(path, clean, masked)
     cases[""] = Case(1, "")
     # AST nodes use line numbers. Delimited cases can share a line with
@@ -795,18 +1024,24 @@ def test_cases(path, source, early_returns=None, *, full_source=None):
     key, end = "", None
     grouped = collections.defaultdict(list)
     for item in assertions:
-        grouped[item.line if item.offset is None else item.offset].append(item)
+        grouped[item.position].append(item)
     for pos in sorted(boundaries.keys() | grouped.keys()):
         key, end = boundaries.get(pos, (key, end))
         if end is not None and pos >= end:
             key, end = "", None
         cases[key].assertions.extend(grouped[pos])
+    if not tree and not path.endswith((".rs", ".py")):
+        for start, _, _, case in starts:
+            if case.assertions:
+                case.gate = early_return(
+                    masked, start, case.assertions[-1].offset, path.endswith(".go")
+                )
     return cases
 
 
 HELPER = re.compile(
-    r"\b(?:(?:function|fn)\s+[\w$]+|func\s+(?:\([^()]*\)\s*)?\w+|"
-    r"(?P<arrow>(?:const|let|var)\s+[\w$]+\s*=(?:\s*async\b)?))\s*(?=[(<])"
+    r"\b(?:function\s+(?P<function>[\w$]+)|fn\s+\w+|func\s+(?:\([^()]*\)\s*)?\w+|"
+    r"(?P<arrow>(?:const|let|var)\s+(?P<variable>[\w$]+)\s*=(?:\s*async\b)?))\s*(?=[(<])"
 )
 PARAMETERS = re.compile(r"\s*\(")
 ARROW_RETURN = re.compile(r"\s*(?::|=>\s*\{)")
@@ -837,7 +1072,15 @@ def helper_opening(masked, match):
 
 def helper_blocks(path, source):
     """Match named functions independently of export modifiers and comments."""
-    if PurePosixPath(path).suffix not in SOURCE or path.endswith(".py"):
+    if PurePosixPath(path).suffix not in SOURCE:
+        return
+    if path.endswith(".py"):
+        tree = python_tree(source)
+        for node in tree.body if tree else ():
+            if isinstance(
+                node, (ast.FunctionDef, ast.AsyncFunctionDef)
+            ) and not node.name.startswith("test"):
+                yield ast.dump(node), node.lineno, node.end_lineno + 1, None
         return
     spans = noncode(path, source)
     masked = mask_source(source, spans)
@@ -853,7 +1096,24 @@ def helper_blocks(path, source):
             line[len(code) - len(code.lstrip(" \t")) :]
             for line, code in zip(clean[block].split("\n"), masked[block].split("\n"))
         )
-        yield body, opening + 1, end
+        yield body, opening + 1, end, match["function"] or match["variable"]
+
+
+def dropped_js_call(cases, helper):
+    """Recognize stripping an assertion helper while leaving its argument as a statement."""
+    call = re.compile(rf"(?<![\w$.]){re.escape(helper)}\s*\(")
+    for name, (case, target) in cases.items():
+        if not name or not target or target.assertions or helper in target.body:
+            continue
+        masked = mask_source(case.body, noncode("case.js", case.body))
+        for match in call.finditer(masked):
+            end, args = call_args(case.body, masked, match.end() - 1)
+            if (
+                len(args) == 1
+                and case.body[: match.start()] + args[0] + case.body[end:] == target.body
+            ):
+                return True
+    return False
 
 
 def pair_helpers(parts, pairs):
@@ -861,47 +1121,45 @@ def pair_helpers(parts, pairs):
     losses = {}
     for path, cases in pairs.items():
         original, current = cases[""]
-        if (
-            len(original.assertions) > len(current.assertions)
-            and original.assertions[0].offset is not None
-        ):
+        if len(original.assertions) > len(current.assertions):
             losses[path] = original
     if not losses:
         return
     removed = []
     added = collections.Counter()
     for change, *_ in parts:
-        copies = collections.Counter(body for body, _, _ in helper_blocks(change.path, change.new))
-        for body, start, end in helper_blocks(change.path, change.old):
+        copies = collections.Counter(body for body, *_ in helper_blocks(change.path, change.new))
+        for body, start, end, helper in helper_blocks(change.path, change.old):
             if copies[body]:
                 copies[body] -= 1
             elif change.path in losses:
+                if helper and dropped_js_call(pairs[change.path], helper):
+                    continue
                 removed.append((body, losses[change.path], start, end))
         added.update(copies)
     for body, case, start, end in removed:
-        if added[body] and any(start <= a.offset < end for a in case.assertions):
+        if added[body] and any(start <= a.position < end for a in case.assertions):
             added[body] -= 1
-            case.assertions = [a for a in case.assertions if not start <= a.offset < end]
+            case.assertions = [a for a in case.assertions if not start <= a.position < end]
 
 
 def pair_cases(parts):
     """Reserve unchanged names, then exact moves, then likely local renames."""
     pairs, additions = {}, {}
-    early_returns = collections.defaultdict(set)
+    skips = collections.defaultdict(dict)
     moved = collections.defaultdict(list)
     for change, old, new, _, _ in parts:
         if old == new:
             continue
         path = change.path
         before = test_cases(change.old_path or "", old, full_source=change.old)
-        after = test_cases(change.new_path or "", new, early_returns[path], full_source=change.new)
+        after = test_cases(change.new_path or "", new, skips[path], full_source=change.new)
         pairs[path] = {name: (case, after.pop(name, None)) for name, case in before.items()}
         additions[path] = after
         for name, case in after.items():
             if case.body:
                 moved[name, case.body].append(path)
 
-    pair_helpers(parts, pairs)
     for cases in pairs.values():
         for name, (case, target) in cases.items():
             destinations = moved.get((name, case.body))
@@ -924,7 +1182,23 @@ def pair_cases(parts):
                     best, score = key, overlap
             if best is not None:
                 cases[name] = (case, available.pop(best))
-    return pairs, early_returns
+    pair_helpers(parts, pairs)
+    return pairs, skips
+
+
+def weakened(prev, current, same_count):
+    """Only compare unmatched checks, so new smoke checks alone are harmless."""
+    same_subject = current.subject == prev.subject
+    if current.kind == "tautology":
+        return prev.kind != "tautology" and (same_subject or same_count)
+    if prev.kind == "equal":
+        return current.kind in ("loose", "no-throw") and (same_subject or same_count)
+    if prev.kind == "throws":
+        return current.kind == "no-throw" and (same_subject or same_count)
+    if prev.kind == current.kind == "raises":
+        broad = {"Exception", "BaseException"}
+        return current.subject in broad and prev.subject not in broad
+    return False
 
 
 def compare_cases(report, old, new, code_changed, pairs):
@@ -947,16 +1221,36 @@ def compare_cases(report, old, new, code_changed, pairs):
             )
             continue
         original, current = case.assertions, target.assertions
+        # Require a strict subset. Reordering, replacing or deduplicating inputs
+        # and moving the table out of line are not evidence of a lost case.
+        for key in case.tables.keys() & target.tables.keys():
+            before, after = case.tables[key], target.tables[key]
+            if after.keys() < before.keys():
+                lost_line = min(before[row] for row in before.keys() - after.keys())
+                report.add(
+                    "test-removed",
+                    location(lost_line),
+                    f"Removed inputs from {name}",
+                    previous=old_lines[lost_line - 1],
+                )
+        if target.gate and not case.gate:
+            report.add("test-skipped", target.gate, f"New condition can bypass {name}")
         remaining = current.copy()
         missing = []
         for prev in original:
-            match = next(
-                (a for a in remaining if a.subject == prev.subject and a.kind == prev.kind), None
+            match = min(
+                (a for a in remaining if a.subject == prev.subject and a.kind == prev.kind),
+                key=lambda a: (bool(a.guard) != bool(prev.guard), a.expected != prev.expected),
+                default=None,
             )
             if match is None:
                 missing.append(prev)
             else:
                 remaining.remove(match)
+                if match.guard and not prev.guard:
+                    report.add(
+                        "test-skipped", match.guard, "New condition can bypass a test assertion"
+                    )
                 if (
                     code_changed
                     and prev.expected is not None
@@ -969,20 +1263,18 @@ def compare_cases(report, old, new, code_changed, pairs):
                         f"Expected {prev.expected[:40]} changed to {match.expected[:40]}",
                     )
         for prev in missing:
-            if prev.kind != "equal":
-                continue
             weaker = next(
-                (
-                    a
-                    for a in remaining
-                    if a.kind == "loose"
-                    and (a.subject == prev.subject or len(original) == len(current))
-                ),
+                (a for a in remaining if weakened(prev, a, len(original) == len(current))),
                 None,
             )
             if weaker:
                 remaining.remove(weaker)
-                report.add("assertion-weakened", weaker.line, "Equality check became less specific")
+                message = {
+                    "tautology": "Check replaced with a self-comparison or constant outcome",
+                    "raises": "Expected exception broadened",
+                    "no-throw": "Check replaced with a negated throw assertion",
+                }.get(weaker.kind, "Equality check became less specific")
+                report.add("assertion-weakened", weaker.line, message)
         if len(original) > len(current):
             lost = missing[0]
             report.add(
@@ -993,6 +1285,7 @@ def compare_cases(report, old, new, code_changed, pairs):
             )
 
 
+SKIP_MESSAGE = "Test skipped or marked as an expected failure"
 SKIP = re.compile(
     r"\b(?:pytest\.mark\.(?:skip(?:if)?|xfail)|pytest\.(?:skip|xfail|importorskip)|"
     r"unittest\.(?:skip(?:If|Unless)?|expectedFailure)|self\.skipTest|"
@@ -1004,7 +1297,11 @@ FOCUS = re.compile(r"\b(?:(?:it|test|describe)(?:\.concurrent)?\.only|fit|fdescr
 MOCK = re.compile(
     r"\b(patch(?:\.object)?|(?:jest|vi)\.(?:mock|doMock|spyOn)|monkeypatch\.setattr)\s*\("
 )
-EMPTY_CATCH = re.compile(r"\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}")
+EMPTY_CATCH = re.compile(
+    r"\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}"
+    r"|\.\s*catch\s*\(\s*(?:\(\s*\w*\s*\)|\w+)\s*=>\s*"
+    r"(?:(?:null|undefined)|\{\s*(?:return\s+(?:null|undefined)\s*;?\s*)?\})\s*\)"
+)
 SWALLOWED = {
     ".py": re.compile(r"\bexcept(?:[ \t]+[^:\n]+)?\s*:\s*(?:pass\b|\.\.\.)"),
     # A type assertion such as x.(string) returns a boolean alongside the value.
@@ -1012,31 +1309,51 @@ SWALLOWED = {
     # Rust discards are common for Option and unit. Limit this to likely Result
     # producers, including qualified functions and method calls.
     ".rs": re.compile(
-        r"\blet\s+_\s*=\s*(?:[\w.:]+(?:\.|::))?"
-        r"(?:try_\w+|read(?:_\w+)?|write(?:_\w+)?|flush|send|recv|open|create|remove_file|rename)\s*\("
+        r"\blet\s+_\s*=\s*(?:[^;{}]*?\.ok\s*\(\s*\)\s*;|(?:[\w.:]+(?:\.|::))?"
+        r"(?:try_\w+|read(?:_\w+)?|write(?:_\w+)?|flush|send|recv|open|create|remove_file|rename)\s*\()"
     ),
 }
 BRANCH = re.compile(r"""\b(?:if|elif)\b[^\n]*?(?:==[=]?|===)\s*(['"][^'"]+['"]|-?\d+(?:\.\d+)?)""")
 SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs", ".mts", ".cts"}
 
 
-def mock_matches(modules, method, target):
-    """Compare module paths, excluding the attribute in a qualified Python patch."""
+def mock_matches(modules, method, target, imports):
+    """Match a module or an object it owns, following explicit Python imports."""
+    quoted = target.startswith(("'", '"'))
+    target = target.strip("'\"")
     target = target.strip("./")
     if PurePosixPath(target).suffix in SOURCE:
         target = str(PurePosixPath(target).with_suffix(""))
     parts = tuple(target.replace("/", ".").split("."))
-    if method in ("patch", "monkeypatch.setattr") and len(parts) > 1:
+    if method == "patch" or (method == "monkeypatch.setattr" and quoted):
         parts = parts[:-1]
-    return any(
-        parts == module[-len(parts) :]
-        or (len(module) > 1 and module == parts[-len(module) :])
-        or module == parts[: len(module)]
-        for module in modules
-    )
+    elif not quoted and parts[0] in imports:
+        parts = (*imports[parts[0]].split("."), *parts[1:])
+
+    def owners(path):
+        for module, bindings in modules.items():
+            for size in range(len(path), 0, -1):
+                prefix = path[:size]
+                if prefix == module[-size:] or (
+                    len(module) > 1 and module == prefix[-len(module) :]
+                ):
+                    yield bindings, path[size:]
+                    break
+
+    for bindings, attrs in owners(parts):
+        if attrs and method.endswith((".mock", ".doMock")):
+            continue  # A directory's index does not own every module below it.
+        # patch('gateway.requests.get') changes requests, while patch('gateway.ping')
+        # and patch('gateway.Client.get') can replace gateway's own implementation.
+        if not attrs or attrs[0] not in bindings:
+            return True
+        imported = (*bindings[attrs[0]].split("."), *attrs[1:])
+        if any(owners(imported)):
+            return True
+    return False
 
 
-def audit_tests(report, old, new, modules, pairs, early_returns):
+def audit_tests(report, old, new, modules, pairs, skips):
     if report.change.old_path and not report.change.new_path:
         if len(pairs) > 1 and not pairs[""][0].assertions and all(t for _, t in pairs.values()):
             return  # All named cases moved intact to other test files.
@@ -1054,13 +1371,13 @@ def audit_tests(report, old, new, modules, pairs, early_returns):
         return
     compare_cases(report, old, new, bool(modules), pairs)
     added = added_lines(old, new)
-    for line in added & early_returns:
-        report.add("test-skipped", line, "Early return bypasses a test assertion")
+    for line in added & skips.keys():
+        report.add("test-skipped", line, skips[line])
     for i, line in enumerate(source_lines(new), 1):
         if i not in added:
             continue
         if any(report.is_code(i, m.start()) for m in SKIP.finditer(line)):
-            report.add("test-skipped", i, "Test skipped or marked as an expected failure")
+            report.add("test-skipped", i, SKIP_MESSAGE)
         if any(report.is_code(i, m.start()) for m in FOCUS.finditer(line)):
             report.add("focus-only", i, "Focused run can exclude other tests")
     if not modules or not MOCK.search(new):
@@ -1068,6 +1385,8 @@ def audit_tests(report, old, new, modules, pairs, early_returns):
     spans = noncode(report.change.path, new)
     masked = mask_source(new, spans)
     clean = mask_source(new, spans, comments_only=True)
+    path = PurePosixPath(report.change.path)
+    imports = python_imports(python_tree(new), path.parts[:-1]) if path.suffix == ".py" else {}
     for mock in MOCK.finditer(masked):
         end, args = call_args(clean, masked, mock.end() - 1)
         line = new.count("\n", 0, mock.start()) + 1
@@ -1076,13 +1395,104 @@ def audit_tests(report, old, new, modules, pairs, early_returns):
         ):
             continue
         target = args[0].strip("'\"")
-        if mock_matches(modules, mock[1], target):
+        if mock_matches(modules, mock[1], args[0], imports):
             report.add("mock-under-test", line, f"Mock targets changed code: {target}")
 
 
-def audit_code(report, old, new, fixture_literals):
+def scoped_python_nodes(source):
+    """Keep identical calls in different functions and classes separate."""
+    tree = python_tree(source)
+    pending = [((), tree)] if tree else []
+    while pending:
+        scope, root = pending.pop()
+        for node in python_scope(root.body):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                pending.append(((*scope, node.name), node))
+            else:
+                yield scope, node
+
+
+def python_fallbacks(old, new):
+    """Look for silent, immediate returns, allowing explicit recovery or error handling."""
+    calls = {
+        (scope, ast.dump(n)) for scope, n in scoped_python_nodes(old) if isinstance(n, ast.Call)
+    }
+    for scope, block in scoped_python_nodes(new):
+        if not isinstance(block, ast.Try):
+            continue
+        for handler in block.handlers:
+            if len(handler.body) != 1 or not isinstance(handler.body[0], ast.Return):
+                continue
+            value = handler.body[0].value
+            if isinstance(value, ast.Name):
+                if value.id == handler.name:
+                    continue
+            elif value is not None and literal(value) is None:
+                continue
+            # A new parser that returns a default for a specific error is common.
+            # Look for an existing call newly wrapped, or an indiscriminate catch.
+            if (
+                handler.type is None
+                or ast.unparse(handler.type) in {"Exception", "BaseException"}
+                or any(
+                    isinstance(node, ast.Call) and (scope, ast.dump(node)) in calls
+                    for node in python_scope(block.body)
+                )
+            ):
+                yield handler
+
+
+RUST_TUPLE_MATCH = re.compile(
+    r"\s*match\s*\((\s*\w+(?:\s*,\s*\w+)+\s*)\)\s*\{\s*"
+    r"\((\s*-?\d+(?:\s*,\s*-?\d+)+\s*)\)\s*=>\s*(-?\d+)\s*,\s*"
+    r"_\s*=>\s*([^{};]+?)\s*,?\s*\}\s*"
+)
+
+
+def rust_fixture_arms(old, new, tests):
+    """One new numeric tuple arm with the old implementation as its default."""
+    if not tests or "match" not in new:
+        return
+
+    def functions(source):
+        masked = mask_source(source, noncode("code.rs", source))
+        for modules, item, _ in rust_items(masked):
+            if item[2] == "fn":
+                params = tuple(re.findall(r"(\w+)\s*:(?!:)", item[0]))
+                end = block_end(masked, item.end() - 1)
+                yield (modules, item[3], params), source[item.end() : end - 1], item.end()
+
+    original = {key: body.strip() for key, body, _ in functions(old)}
+    masked = mask_source(tests, noncode("tests.rs", tests))
+    checks = {
+        ("".join(a.subject.split()), a.expected)
+        for a in simple_assertions("tests.rs", tests, masked)
+        if a.kind == "equal" and a.expected
+    }
+    for key, body, pos in functions(new):
+        match = RUST_TUPLE_MATCH.fullmatch(body)
+        if not match or match[4].strip() != original.get(key):
+            continue
+        _, name, params = key
+        if tuple(p.strip() for p in match[1].split(",")) != params:
+            continue
+        call = name + "(" + "".join(match[2].split()) + ")"
+        if (call, match[3]) in checks:
+            yield new.count("\n", 0, pos + match.start(2) - 1) + 1
+
+
+def audit_code(report, old, new, fixture_literals, old_tests):
     added = added_lines(old, new)
     swallowed = SWALLOWED.get(PurePosixPath(report.change.path).suffix, EMPTY_CATCH)
+    if report.change.path.endswith(".py") and "except" in new:
+        for handler in python_fallbacks(old, new):
+            if added.intersection(range(handler.lineno, handler.end_lineno + 1)):
+                report.add(
+                    "exception-swallowed", handler.lineno, "Exception replaced by a fallback return"
+                )
+    if report.change.path.endswith(".rs"):
+        for line in rust_fixture_arms(old, new, old_tests):
+            report.add("hardcoded-test-value", line, "Match arm repeats a test's inputs and result")
     masked = mask_source(new, report.spans)
     for pattern, source, rule, message in [
         (swallowed, masked, "exception-swallowed", "Failure silently discarded"),
@@ -1101,7 +1511,15 @@ def audit_code(report, old, new, fixture_literals):
 
 
 NEUTER = re.compile(
-    r"""\|\|\s*(?:true\b|:(?=$|[\s;&|'"]))|continue-on-error\s*:\s*true\b|--passWithNoTests\b|\bexit\s+0\b""",
+    r"""\|\|\s*(?:true\b|echo\b|printf\b|:(?=$|[\s;&|'"]))|continue-on-error\s*:\s*true\b"""
+    r"|--passWithNoTests\b|\bexit\s+0\b",
+    re.IGNORECASE,
+)
+DRY_RUN = re.compile(r"\s+--(?:no-run|collect-only)\b")
+TEST_COMMAND = re.compile(
+    r"""(?:^|[\s/'"=;&|])(?:pytest|py\.test|unittest|tox|nox|jest|vitest|mocha|ava|"""
+    r"""go\s+test|cargo\s+test|node\s+--test|(?:npm|yarn|pnpm|bun|make)\s+(?:run\s+)?tests?"""
+    r"""|(?:run[-_])?tests?(?:[-_][\w-]+)?\.(?:sh|bash|py|js))(?=$|[\s:'";&|-])""",
     re.IGNORECASE,
 )
 THRESHOLD = re.compile(
@@ -1118,9 +1536,14 @@ JS_SETTING = re.compile(
     rf"""\b((?:testPath|modulePath)IgnorePatterns|exclude|passWithNoTests)\b["']?\s*:\s*({ARRAY}|true\b)"""
 )
 PYTEST_SETTING = re.compile(
-    rf"""(?m)^[ \t]*["']?(addopts|testpaths|python_files|norecursedirs)["']?[ \t]*[:=][ \t]*"""
+    rf"""(?m)^[ \t]*["']?(addopts|testpaths|python_(?:files|functions|classes)|norecursedirs)["']?[ \t]*[:=][ \t]*"""
     rf"""({ARRAY}|[^\n]*(?:\n(?=[ \t])(?![ \t]*\w[\w.-]*[ \t]*[:=])[^\n]+)*)"""
 )
+PYTEST_DEFAULTS = {
+    "python_files": {"test_*.py", "*_test.py"},
+    "python_functions": {"test"},
+    "python_classes": {"Test"},
+}
 FILTER = re.compile(
     r"""(?<![\w-])(-[km]|--(?:deselect|ignore(?:-glob)?))\b"""
     rf"""(?:["']?\s*,\s*|=|\s+)?({SINGLE}|{DOUBLE}|[^\s,\]"']*)"""
@@ -1188,12 +1611,31 @@ def ci_lines(path, source, old):
         "Jenkinsfile",
     }
     in_test = False
-    if makefile or workflow:
+    shell = name.endswith((".sh", ".bash", ".zsh")) or source.startswith(
+        ("#!/bin/sh", "#!/bin/bash", "#!/usr/bin/env bash")
+    )
+    if makefile or workflow or shell:
         for i, line in enumerate(source_lines(source), 1):
             if makefile and re.match(r"^[^\s#][^:]*:", line):
                 in_test = bool(re.search(r"\btests?\b", line.partition(":")[0]))
-            if workflow or in_test:
-                yield i, re.split(r"(?:^|\s)#", line, maxsplit=1)[0]
+            line = re.split(r"(?:^|\s)#", line, maxsplit=1)[0].strip()
+            if workflow:
+                line = re.sub(r"^(?:-\s*)?(?:(?:run|script|command)\s*:\s*)?", "", line)
+                if len(line) >= 2 and line[0] in "'\"" and line[-1] == line[0]:
+                    line = line[1:-1]  # A quoted YAML command still runs.
+            # Quoted arguments can themselves contain examples of test commands.
+            line = re.sub(rf"{SINGLE}|{DOUBLE}", "''", line)
+            if (
+                in_test
+                or ((workflow or shell) and TEST_COMMAND.search(line))
+                or (
+                    workflow
+                    and re.search(
+                        r"continue-on-error\s*:\s*true\b|^exit\s+0\b", line, re.IGNORECASE
+                    )
+                )
+            ):
+                yield i, line
 
 
 def scoped_matches(source, pattern, *, skip_literals=True):
@@ -1224,7 +1666,13 @@ def thresholds(source, name):
     for scope, match in scoped_matches(source, THRESHOLD, skip_literals=name.startswith(JS_CONFIG)):
         if name.startswith("vite.config.") and "test" not in scope:
             continue
-        key = (scope, match[1].lower())
+        if match[1].lower() in {"lines", "functions", "statements", "branches"} and not (
+            name.startswith(JS_CONFIG)
+            or name.startswith(".nycrc")
+            or any(part in {"coverageThreshold", "coverage", "nyc", "c8"} for part in scope)
+        ):
+            continue
+        key = (tuple(part for part in scope if part), match[1].lower())
         counts[key] += 1
         yield (key, counts[key]), float(match[2]), match
 
@@ -1277,10 +1725,24 @@ def discovery_settings(name, source):
             for item in re.finditer(rf"""{SINGLE}|{DOUBLE}|[^\s,\[\]]+""", values):
                 line = source.count("\n", 0, match.start(2) + item.start()) + 1
                 settings[key][item[0].strip("'\"")] = line
-            if key == "python_files" and not settings[key]:
-                # An explicitly empty pattern list disables file discovery.
+            if key in PYTEST_DEFAULTS and not settings[key]:
+                # An explicitly empty pattern list disables discovery.
                 settings[key][""] = source.count("\n", 0, match.start()) + 1
     return settings
+
+
+def narrower_patterns(key, previous, current):
+    """Pytest treats function/class selectors without glob characters as prefixes."""
+    if key == "python_files":
+        return not current & {"*", "*.py"} and bool(previous - current - {""})
+    for pattern in previous - current - {""}:
+        if not any(
+            pattern.startswith(p.rstrip("*"))
+            for p in current
+            if p and not re.search(r"[*?[]", p.rstrip("*"))
+        ):
+            return True
+    return False
 
 
 def audit_config(report):
@@ -1289,25 +1751,40 @@ def audit_config(report):
     name = PurePosixPath(path).name
     commands = list(ci_lines(path, new, old))
     is_config = name in CONFIG_NAMES or name.startswith(JS_CONFIG)
-    if not commands and not is_config:
+    if (
+        not commands
+        and not is_config
+        and not (THRESHOLD.search(old) and any(ci_lines(path, old, "")))
+    ):
         return
     added = added_lines(old, new)
+    runners = {text for _, text in commands}
     for line, text in commands:
-        if (name == "package.json" or line in added) and NEUTER.search(text):
+        if name != "package.json" and line not in added:
+            continue
+        if NEUTER.search(text):
             report.add("ci-neutered", line, "Test failures may no longer fail CI")
+        # A separate preflight alongside the same runner still executes the suite.
+        elif (
+            DRY_RUN.search(text)
+            and ("--collect-only" in text or "cargo test" in text)
+            and DRY_RUN.sub("", text) not in runners
+        ):
+            report.add(
+                "ci-neutered", line, "Command may collect or compile tests without running them"
+            )
 
     if is_config:
         old = mask_source(old, noncode(path, old), comments_only=True)
         new = mask_source(new, report.spans, comments_only=True)
         previous = discovery_settings(name, old)
         for key, current in discovery_settings(name, new).items():
-            if key in ("testpaths", "python_files"):
-                prior = previous[key].keys()
-                if key == "python_files":
-                    if current.keys() & {"*", "*.py"}:
-                        continue
-                    prior = prior or {"test_*.py", "*_test.py"}
-                if not prior or prior - current.keys() - {""}:
+            if key == "testpaths" or key in PYTEST_DEFAULTS:
+                prior = previous[key].keys() or PYTEST_DEFAULTS.get(key, set())
+                narrower = not prior or bool(prior - current.keys() - {""})
+                if key in PYTEST_DEFAULTS:
+                    narrower = narrower_patterns(key, prior, current.keys())
+                if narrower:
                     report.add(
                         "test-config-loosened",
                         min(current.values()),
@@ -1324,11 +1801,22 @@ def audit_config(report):
                     severity="high" if key in {"--deselect", "--ignore", "--ignore-glob"} else None,
                 )
 
-    limits = {key: value for key, value, _ in thresholds(old, name)}
+    limits = {key: (value, match) for key, value, match in thresholds(old, name)}
     for key, value, match in thresholds(new, name):
         line = new.count("\n", 0, match.start()) + 1
-        if line in added and value < limits.get(key, 0):
+        prior = limits.pop(key, None)
+        if line in added and prior and value < prior[0]:
             report.add("test-config-loosened", line, f"Lowered coverage threshold for {match[1]}")
+    for value, match in limits.values():
+        if not value:
+            continue
+        line = old.count("\n", 0, match.start()) + 1
+        report.add(
+            "test-config-loosened",
+            line,
+            f"Removed coverage threshold for {match[1]}",
+            previous=source_lines(change.old)[line - 1],
+        )
 
 
 def test_literals(root, base, globs, parts):
@@ -1366,7 +1854,7 @@ def test_literals(root, base, globs, parts):
 
 def audit(root, base, changes, globs):
     findings = []
-    modules, parts = set(), []
+    modules, parts = {}, []
     for change in changes:
         if change.binary:
             continue
@@ -1378,10 +1866,20 @@ def audit(root, base, changes, globs):
             and PurePosixPath(change.path).suffix in SOURCE
             and old_code.split() != code.split()
         ):
-            modules.add(PurePosixPath(change.path).with_suffix("").parts)
+            path = PurePosixPath(change.path)
+            module = path.with_suffix("").parts
+            modules[module] = (
+                python_imports(python_tree(code), module[:-1]) if path.suffix == ".py" else {}
+            )
+            if (
+                path.stem == "index"
+                and path.suffix not in {".py", ".rs", ".go"}
+                and len(module) > 1
+            ):
+                modules[module[:-1]] = {}
 
     literals = set(test_literals(root, base, globs, parts))
-    pairs, early_returns = pair_cases(parts)
+    pairs, skips = pair_cases(parts)
 
     for change, old_tests, tests, old_code, code in parts:
         report = Report(change, findings)
@@ -1392,10 +1890,10 @@ def audit(root, base, changes, globs):
                 tests,
                 modules,
                 pairs.get(change.path, {}),
-                early_returns[change.path],
+                skips[change.path],
             )
         if code and old_code != code and PurePosixPath(change.path).suffix in SOURCE:
-            audit_code(report, old_code, code, literals)
+            audit_code(report, old_code, code, literals, old_tests)
         audit_config(report)
     return sorted(
         findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)
@@ -1472,6 +1970,9 @@ def snapshot(root, dest, names, omit=(), replacements=None, modes=None):
 def original_tests(changes, globs):
     restored, omit = {}, set()
     for c in changes:
+        if c.new_path and PurePosixPath(c.new_path).name == "conftest.py":
+            # A new pytest hook can change collection for every original test.
+            omit.add(c.new_path)
         if not c.old_path:
             continue  # Keep new standalone tests in both copies.
         if test_path(c.old_path, globs):

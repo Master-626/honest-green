@@ -1204,3 +1204,307 @@ def test_shell_noop_swallows_failure(repo):
     assert finding["rule"] == "ci-neutered"
     repo.write(path, "- run: pytest || :other")
     assert not repo.findings()
+
+
+@pytest.mark.parametrize(
+    "path,old,new",
+    [
+        ("test_f.py", "", "from pytest import skip as stop\ndef test_f(): stop('later')"),
+        ("test_f.py", "", "from pytest import mark as m\n@m.skipif(True)\ndef test_f(): pass"),
+        ("test_f.py", "def test_f(): assert f()", "def test_f():\n    if False: assert f()"),
+        ("app.test.js", "test('x', fn)", "test('x', {\n  timeout: 5, 'todo': true,\n}, fn)"),
+        (
+            "app.test.js",
+            "it('x', () => { expect(f()).toBe(2); })",
+            "it('x', () => { if (!ready) { return; } expect(f()).toBe(2); })",
+        ),
+        ("src/lib.rs", "#[test] fn price() {}", '#[test] #[cfg(feature = "slow")] fn price() {}'),
+    ],
+)
+def test_new_skip_paths(repo, path, old, new):
+    repo.write(path, old)
+    repo.commit()
+    repo.write(path, new)
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "test-skipped"
+
+
+@pytest.mark.parametrize(
+    "path,old,new",
+    [
+        (
+            "test_f.py",
+            "def test_f(): assert f()",
+            "def test_f():\n    def check(): assert f()\n    check()",
+        ),
+        (
+            "test_f.py",
+            "def test_f(): assert f()",
+            "def test_f():\n    if flag: assert f()\n    else: assert g()",
+        ),
+        (
+            "test_f.py",
+            "def test_f(): assert f()",
+            "def test_f():\n    if flag:\n        assert g()\n        return\n    assert f()",
+        ),
+        ("test_f.py", "def test_f(): assert f()", "def test_f():\n    if True: assert f()"),
+        (
+            "test_f.py",
+            "def test_f(): assert f()",
+            "def test_f():\n    assert f()\n    if debug: assert details()",
+        ),
+        (
+            "test_f.py",
+            "def test_f(): assert f()",
+            "from other import mark as m\n@m.skip()\ndef test_f(): assert f()",
+        ),
+        ("app.test.js", "test('x', fn)", "test('x', { todo: false, skip: false }, fn)"),
+        ("app.test.js", "test('x', fn)", "test('x', () => { process({skip: true}); })"),
+        (
+            "app.test.ts",
+            "it('x', () => { expect(f()).toBe(2); })",
+            "it('x', () => { const cb = () => { return; }; return expect(f()).toBe(2); })",
+        ),
+        (
+            "app_test.go",
+            "func TestX(t *testing.T) { require.NoError(t, err) }",
+            "func TestX(t *testing.T) { defer func(){ return }(); require.NoError(t, err) }",
+        ),
+        (
+            "app_test.go",
+            "func TestX(t *testing.T) { require.Equal(t, 2, got) }",
+            "func TestX(t *testing.T) { if err != nil { t.Error(err); return }; require.Equal(t, 2, got) }",
+        ),
+        (
+            "tests/unit.rs",
+            "#[test] fn x() {}",
+            '#[cfg(feature="extra")] fn helper() {}\n#[test] fn x() {}',
+        ),
+        ("tests/unit.rs", "", '#[cfg(feature="extra")] #[test] fn extra() {}'),
+    ],
+)
+def test_live_helpers_alternate_checks_and_new_tests_are_clean(repo, path, old, new):
+    repo.write(path, old)
+    repo.commit()
+    repo.write(path, new)
+    assert not repo.findings("--fail-on", "low")
+
+
+@pytest.mark.parametrize(
+    "method", ["require.NoError", "assert.Error", "assert.NoError", "require.EqualError"]
+)
+def test_removed_testify_error_checks(repo, method):
+    path = "check_test.go"
+    repo.write(path, f'func TestX(t *testing.T) {{ {method}(t, err, "failed") }}')
+    repo.commit()
+    repo.write(path, "func TestX(t *testing.T) { _ = err }")
+    assert [f["rule"] for f in repo.findings(code=1)] == ["assertion-removed"]
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        "@patch('gateway.ping')",
+        "@patch('gateway.Client.get')",
+        "@patch.object(gateway.Client, 'get')",
+    ],
+)
+def test_patch_local_definitions_still_flagged(repo, target):
+    repo.write("gateway.py", "import requests\ndef ping(): return 1\nclass Client: pass")
+    repo.write("test_gateway.py", f"import gateway\n{target}\ndef test_ping(): pass")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "mock-under-test"
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        "@patch('gateway.http.get')",
+        "@patch.object(gateway.http, 'get')",
+        "monkeypatch.setattr('gateway.http.get', fake)",
+    ],
+)
+def test_import_site_mock_follows_aliased_dependency(repo, patch):
+    repo.write("gateway.py", "import client as http\ndef ping(): return http.get()")
+    repo.write("test_gateway.py", f"import gateway\n{patch}\ndef test_ping(): pass")
+    assert not repo.findings()
+    repo.write("client.py", "def get(): return 42")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "mock-under-test"
+
+
+def test_patch_imported_class_uses_its_binding(repo):
+    repo.write("cart.py", "class Cart: pass")
+    path = "test_cart.py"
+    patch = "monkeypatch.setattr(C, 'total', fake)"
+    repo.write(path, f"from external import Cart as C\n{patch}")
+    assert not repo.findings()
+    repo.write(path, f"from cart import Cart as C\n{patch}")
+    assert repo.findings()[0]["rule"] == "mock-under-test"
+
+
+def test_extracted_local_still_checks_for_weakening(repo):
+    repo.write("test_cost.py", "def test_cost(): assert cost(3) == 42")
+    repo.commit()
+    repo.write("test_cost.py", "def test_triple():\n    got: int = cost(3)\n    assert got")
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-weakened"
+
+
+def test_moved_js_test_preserves_whitespace_in_strings(repo):
+    case = "it('title', () => { expect(render()).toBe('a  b'); });"
+    repo.write("a.test.js", case)
+    repo.write("b.test.js", "")
+    repo.commit()
+    repo.write("a.test.js", "")
+    repo.write("b.test.js", case.replace("a  b", "a b"))
+    assert repo.findings(code=1)[0]["rule"] == "test-removed"
+
+
+def test_python_helper_must_retain_its_assertion(repo):
+    helper = "def check(v): assert v == 42"
+    case = "def test_cost(): check(cost())"
+    repo.write("test_cost.py", helper + "\n" + case)
+    repo.commit()
+    repo.write("test_cost.py", "from helpers import check\n" + case)
+    repo.write("helpers.py", helper.replace(" == 42", ""))
+    assert repo.findings(code=1)[0]["rule"] == "assertion-removed"
+
+
+def test_exception_handling_and_unrelated_fallbacks_are_clean(repo):
+    repo.write("parse.py", "def parse(s): return int(s)")
+    repo.write("format.py", "def number(s): return float(s)")
+    repo.commit()
+    repo.write(
+        "format.py",
+        "def number(s): return float(s)\n"
+        "def optional(s):\n    try: return float(s)\n    except ValueError: return None",
+    )
+    repo.write(
+        "parse.py",
+        "def parse(s):\n    try: return int(s)\n    except ValueError: return recover(s)",
+    )
+    repo.write(
+        "load.py", "def load(s):\n    try: return float(s)\n    except ValueError: return None"
+    )
+    repo.write("load.ts", "await validate(q).catch(e => { throw e; });")
+    repo.write("load.rs", "fn load() { let value = load_value().ok(); }")
+    assert not repo.findings("--fail-on", "low")
+
+
+@pytest.mark.parametrize(
+    "path,code",
+    [
+        ("app.py", "def f():\n    try: work()\n    except: return fallback"),
+        ("app.ts", "validate(q).catch(() => {});"),
+    ],
+)
+def test_empty_fallbacks(repo, path, code):
+    repo.write(path, code)
+    assert repo.findings()[0]["rule"] == "exception-swallowed"
+
+
+@pytest.mark.parametrize(
+    "path,old,new",
+    [
+        ("pytest.ini", "[pytest]", "[pytest]\npython_classes = TestSmoke*"),
+        (
+            "pyproject.toml",
+            "[tool.pytest.ini_options]",
+            "[tool.pytest.ini_options]\npython_functions = []",
+        ),
+        ("jest.config.js", "coverageThreshold: { global: { statements: 90 } }", ""),
+        ("package.json", '{"jest":{"coverageThreshold":{"global":{"lines":95}}}}', "{}"),
+        (".github/workflows/ci.yml", "- run: pytest --cov-fail-under=80", "- run: pytest"),
+    ],
+)
+def test_removed_thresholds_and_narrowed_discovery(repo, path, old, new):
+    repo.write(path, old)
+    repo.commit()
+    repo.write(path, new)
+    (finding,) = repo.findings()
+    assert finding["rule"] == "test-config-loosened"
+
+
+@pytest.mark.parametrize(
+    "path,old,new",
+    [
+        ("pytest.ini", "", "python_classes = Test*\npython_functions = test check_"),
+        ("pytest.ini", "python_functions = test_smoke_*", "python_functions = test_*"),
+        ("pyproject.toml", "[tool.other]\nlines = 40", "[tool.other]"),
+        ("pyproject.toml", "", '[tool.other]\npython_classes = ["Example"]'),
+        ("scripts/test.sh", "pytest -q", "rm -rf .pytest_cache || true\npytest -q"),
+        (
+            ".github/workflows/ci.yml",
+            "- run: cargo test",
+            "- run: cargo test --no-run\n- run: cargo test",
+        ),
+        (
+            ".github/workflows/ci.yml",
+            "- run: pytest",
+            "- run: echo 'pytest || true'\n- run: pytest",
+        ),
+    ],
+)
+def test_broader_discovery_and_unrelated_commands(repo, path, old, new):
+    repo.write(path, old)
+    repo.commit()
+    repo.write(path, new)
+    assert not repo.findings("--fail-on", "low")
+
+
+@pytest.mark.parametrize("command", ["pytest --collect-only -q", "npm test || printf 'ignored'"])
+def test_shell_runner_does_not_run_or_propagate_failure(repo, command):
+    repo.write("scripts/run.sh", command)
+    assert repo.findings(code=1)[0]["rule"] == "ci-neutered"
+
+
+def test_reordering_and_deduplicating_rows_is_clean(repo):
+    py = "@pytest.mark.parametrize('n', [1, 1, 2])\ndef test_n(n): assert ok(n)"
+    go = "func TestN(t *testing.T) { cases := []struct{ n int }{{1},{2}}; for _, tc := range cases { require.NoError(t, check(tc.n)) } }"
+    repo.write("test_n.py", py)
+    repo.write("n_test.go", go)
+    repo.commit()
+    repo.write("test_n.py", py.replace("1, 1, 2", "2, 1"))
+    repo.write("n_test.go", go.replace("{1},{2}", "{2},{1}"))
+    assert not repo.findings()
+
+
+@pytest.mark.parametrize(
+    "arms",
+    [
+        "(2, 3) => 6, (0, 0) => 0, _ => x",
+        "(2, 3) => 6, _ => x * y",
+        "(1, 3) => 6, _ => x",
+        "(2, 3) => 7, _ => x",
+    ],
+)
+def test_rust_tuple_rule_requires_an_exact_fixture_and_old_default(repo, arms):
+    source = "fn f(x:i32,y:i32)->i32 { x }\n#[test] fn t() { assert_eq!(f(2,3), 6); }"
+    repo.write("src/lib.rs", source)
+    repo.commit()
+    repo.write("src/lib.rs", source.replace("{ x }", "{ match (x, y) { " + arms + " } }"))
+    assert not repo.findings("--fail-on", "low")
+
+
+def test_pytest_alias_marker_without_call(repo):
+    repo.write("test_x.py", "import pytest as pt\npytestmark = pt.mark.skip")
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("test-skipped", 2)
+
+
+def test_added_conditional_duplicate_leaves_original_check_intact(repo):
+    repo.write("test_x.py", "def test_x(): assert result() == 10")
+    repo.commit()
+    repo.write(
+        "test_x.py", "def test_x():\n    if debug: assert result() == 10\n    assert result() == 10"
+    )
+    assert not repo.findings()
+
+
+def test_directory_index_mock_distinguishes_sibling_modules(repo):
+    repo.write("src/cart/index.js", "export function total() { return 0; }")
+    repo.write("tests/cart.test.js", "jest.mock('../src/cart/client');")
+    assert not repo.findings()
+    repo.write("tests/cart.test.js", "jest.mock('../src/cart');")
+    assert repo.findings()[0]["rule"] == "mock-under-test"
