@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-15
+
+- Added test discovery and per-case comparisons for Java (JUnit 4/5), Kotlin (JUnit, `kotlin.test` and Kotest), C# (xUnit, NUnit and MSTest), Ruby (RSpec and basic Minitest) and PHP (PHPUnit). Checks cover skips, lost cases and exception expectations, weaker or constant assertions and swallowed failures.
+- Added checks for Maven and Gradle skips, .NET project settings and exclusion filters, RSpec tags, Rake exclusions, PHPUnit XML settings and CI failure handling.
+- Added opt-in `--test-cmd auto` for root projects using these runners. Replay reports the selected command and extracts common test summaries. The new runner paths were tested with stand-ins in temporary Git repositories. Native toolchains were unavailable.
+
+### Other fixes
 
 - Project installs no longer report the untracked honest-green script as swallowing exceptions. Tracked changes and nearby tests remain in scope.
 - Rust replay follows unambiguous module renames, removes outer documentation with new inline tests and restores tests behind newly added parent feature gates. Audit flags those gates. Both READMEs clarify which new tests survive replay.
