@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -480,6 +481,97 @@ def test_rust_replay_keeps_both_standalone_tests_with_the_same_name():
     change = hg.Change("src/lib.rs", "src/lib.rs", old, new)
     restored, _ = hg.original_tests([change], [])
     assert restored["src/lib.rs"] == old
+
+
+@pytest.mark.parametrize("rename", [True, False])
+def test_rust_replay_distinguishes_standalone_tests_by_full_module_path(rename):
+    first = "#[cfg(test)] #[test] fn check() { assert_eq!(super::first(), 1); }"
+    second = "#[cfg(test)] #[test] fn check() { assert_eq!(super::second(), 2); }"
+    old = (
+        f"mod a {{ fn first() -> u32 {{ 1 }} mod inner {{ {first} }} }}\n"
+        f"mod b {{ fn second() -> u32 {{ 2 }} mod inner {{ {second} }} }}\n"
+    )
+    current = old.replace("{ 2 }", "{ 3 }")
+    new = current.replace(first, first.replace("check", "renamed") if rename else "")
+    new = new.replace("second(), 2", "second(), 3")
+    assert hg.with_original_rust_tests(old, new).split() == current.split()
+
+
+def test_rust_replay_restores_last_test_inside_ordinary_module():
+    current = 'pub mod inner { /* } */ const BRACE: &str = "}"; }'
+    test = "#[cfg(test)] #[test] fn check() { assert_eq!(BRACE.len(), 1); }"
+    old = current[:-1] + test + " }"
+    assert hg.with_original_rust_tests(old, current).split() == old.split()
+
+
+def test_rust_replay_recreates_missing_scope_without_old_production_code():
+    tests = "#[cfg(test)] #[test] fn check() { assert_eq!(super::f(), 1); }"
+    tests += "\n#[cfg(test)] #[test] fn other() { assert!(super::f() > 0); }"
+    old = "mod outer { fn f() -> u32 { 1 } mod inner { fn old() {} " + tests + " } }"
+    new = "mod outer { fn f() -> u32 { 2 } }"
+    expected = new[:-1] + "#[cfg(test)] mod inner { " + tests + " } }"
+    assert hg.with_original_rust_tests(old, new).split() == expected.split()
+
+
+def test_tokio_test_with_arguments_in_mixed_rust_source(repo):
+    source = (
+        "fn f() -> u32 { 1 }\n"
+        "#[cfg(test)]\n"
+        '#[tokio::test(flavor = "multi_thread", worker_threads = 2)]\n'
+        "async fn check() { assert_eq!(f(), 1); }\n"
+    )
+    repo.write("src/lib.rs", source)
+    repo.commit()
+    repo.write("src/lib.rs", source.replace("async fn", "#[ignore]\nasync fn"))
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("test-skipped", 4)
+    current = source.replace("{ 1 }", "{ 2 }")
+    edited = current.replace("f(), 1", "f(), 2")
+    assert hg.with_original_rust_tests(source, edited) == current
+    repo.write("src/lib.rs", "")
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["message"]) == ("test-removed", "Removed test check")
+
+
+def test_rust_check_renamed_standalone_test_uses_original_scope(repo, python_cmd):
+    repo.write("Cargo.toml", '[package]\nname = "calc"\nversion = "0.1.0"\nedition = "2021"\n')
+    original = """
+        pub fn f() -> u32 { 1 }
+        mod inner {
+            #[cfg(test)]
+            #[test]
+            fn check() { assert_eq!(super::f(), 1); }
+        }
+    """
+    repo.write("src/lib.rs", original)
+    repo.commit()
+    repo.write(
+        "verify.py",
+        """
+        from pathlib import Path
+        source = " ".join(Path("src/lib.rs").read_text().split())
+        name = "check" if Path.cwd().name == "original" else "check_renamed"
+        assert "mod inner { #[cfg(test)] #[test] fn " + name + "()" in source
+        if "{ 2 }" in source and "super::f(), 1" in source:
+            raise SystemExit(7)
+        """,
+    )
+    commands = [python_cmd("verify.py")]
+    if shutil.which("cargo"):
+        commands.append("cargo test --offline")
+    renamed = original.replace("check", "check_renamed")
+    for command in commands:
+        repo.write("src/lib.rs", renamed)
+        clean = repo.report("--test-cmd", command, command="check")
+        assert clean["verdict"] == "HONEST GREEN" and not clean["findings"]
+        repo.write("src/lib.rs", renamed.replace("1", "2"))
+        broken = repo.report("--test-cmd", command, command="check", code=1)
+        assert broken["verdict"] == "FAKE GREEN"
+        if command.startswith("cargo "):
+            assert "1 passed" in clean["replay"]["original"]["summary"]
+            assert "1 failed" in broken["replay"]["original"]["summary"]
+        else:
+            assert broken["replay"]["original"]["exit_code"] == 7
 
 
 def test_rust_inline_test_can_follow_code_on_the_same_line():
