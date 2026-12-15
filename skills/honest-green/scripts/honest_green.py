@@ -821,6 +821,7 @@ MATCHER = re.compile(r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*
 WILDCARD = re.compile(r"expect\s*\.\s*(?:any(?:thing)?|(?:object|array|string)Containing)\s*\(")
 LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
 GO_CHECK = re.compile(r"\bif\s+([^{}\n]+?)\s*!=\s*([^{}\n]+?)\s*\{")
+GO_EQUAL = re.compile(r"\bif\s+!\s*(?:(?:bytes|slices|maps)\.Equal|reflect\.DeepEqual)\s*\(")
 GO_FAILURE = re.compile(r"\bt\.(?:(?:Error|Fatal)f?|Fail(?:Now)?)\s*\(")
 DELIMITERS = re.compile(r"[][(){},]")
 
@@ -846,6 +847,15 @@ def call_args(source, masked, opening):
 
 def simple_assertions(path, source, masked):
     if path.endswith(".go"):
+        # An idiomatic replacement for bytes.Compare(a, b) != 0 is !bytes.Equal(a, b).
+        for check in GO_EQUAL.finditer(masked):
+            stop, args = call_args(source, masked, check.end() - 1)
+            block = re.compile(r"\s*\{").match(masked, stop)
+            if len(args) != 2 or not block:
+                continue
+            if GO_FAILURE.search(masked, block.end(), block_end(masked, block.end() - 1)):
+                number = source.count("\n", 0, check.start()) + 1
+                yield Assertion(number, "equal", args[0], offset=check.start(), operand=args[1])
         for check in GO_CHECK.finditer(masked):
             end = block_end(masked, check.end() - 1)
             if GO_FAILURE.search(masked, check.end(), end):
