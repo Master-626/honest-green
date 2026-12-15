@@ -6,3 +6,12 @@
   pass_filenames: false
   always_run: true
   stages: [pre-commit]
+
+- id: honest-green-replay
+  name: Replay original tests before push
+  description: Run a trusted --test-cmd against current tests and tests from the branch upstream.
+  entry: honest-green replay --base @{upstream}
+  language: python
+  pass_filenames: false
+  always_run: true
+  stages: [pre-push]
