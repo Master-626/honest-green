@@ -6,7 +6,7 @@
 
 [![A cart bug hidden by a skip and a weaker assertion. Pytest reports 5 passed and 1 skipped. Replay finds 2 failures. After the fix both runs pass all 6 tests.](docs/demo.png)](docs/demo.svg)
 
-One portable Agent Skill, one Python 3.9+ script, Git, and zero runtime packages. Audit a diff offline, then run the original tests against the new code in a trusted repository.
+honest-green audits Git diffs offline for changes that can hide failing tests, including skipped assertions and CI commands that only collect or compile tests. In a trusted repository, it can also replay the original tests against the new code. The portable Agent Skill and CLI use one Python 3.9+ script, Git and no third-party runtime packages.
 
 ## Why check a green build?
 
@@ -41,25 +41,27 @@ The default base is `HEAD`. For an already committed change, supply the revision
 | Rule | Severity | Example |
 | --- | --- | --- |
 | `test-file-deleted` | High | A test file disappears without a matching move or leaves test discovery |
-| `test-removed` | High | A case disappears, or an inline pytest parameter list or Go test table loses distinct literal inputs |
-| `test-skipped` | High | Pytest skips and expected failures (including aliases), `self.skipTest`, newly guarded Python assertions, early returns before checks in Python, JS/TS or Go, `test.concurrent.skip`, Node’s `{ skip: true }` or `{ todo: true }`, `t.Skip()`, `#[ignore]` or a new Rust feature gate on an existing test |
+| `test-removed` | High | A case disappears, including a literal row of `it.each` or `test.each`, or a pytest parameter list or Go test table loses distinct literal inputs |
+| `test-skipped` | High | A new guard or early return bypasses an existing assertion in Python, JS/TS, Go or Rust. Other examples include pytest skips and expected failures (including aliases), `self.skipTest`, `test.concurrent.skip`, Node’s `{ skip: 'flaky' }` or `{ todo: true }`, `t.Skip()`, `#[ignore]` and new Rust feature gates such as `#[cfg(all(feature = "slow"))]` |
 | `assertion-removed` | High | A check moves into an unused nested Python function or a test loses `pytest.raises`, `assertRaises`, `toThrow`, Testify’s `Equal`, `Error` or `NoError`, or Go’s `if got != want { t.Errorf(...) }` |
-| `assertion-weakened` | High | An exact check becomes a truthiness, type or partial check such as `assert.ok` or `expect.objectContaining`. A check becomes `x == x`, `assert_eq!(15, 15)`, `or True`, Rust’s `\|\| true` or Go’s `&& false`. A specific exception becomes `pytest.raises(Exception)` or `toThrow` becomes `not.toThrow` |
-| `ci-neutered` | High | A test command gains `\|\| true`, `\|\| :`, `\|\| echo` or `\|\| printf`. Other examples include `continue-on-error: true`, `--passWithNoTests`, `exit 0`, `cargo test --no-run` and `pytest --collect-only`. Checks cover workflows, shell scripts, Makefile test targets and package test scripts |
-| `test-config-loosened` | High or medium | High for new pytest `addopts` exclusions via `--deselect`, `--ignore` or `--ignore-glob`. Medium for `-k` or `-m` filters, new or narrower `testpaths`, narrower `python_files`, `python_functions` or `python_classes`, added `norecursedirs`, Jest or Vitest exclusions, `passWithNoTests: true` or lowered or removed coverage thresholds |
+| `assertion-weakened` | High | An exact check becomes a truthiness, type or partial check such as `assert.ok`, `toBeTypeOf` or `expect.objectContaining`. A check becomes `x == x`, `assert_eq!(15, 15)`, `or True`, Rust’s `\|\| true` or Go’s `&& false`. A specific exception becomes an unconstrained `pytest.raises(Exception)`, including the `expected_exception=` form, or `toThrow` becomes `not.toThrow` |
+| `ci-neutered` | High | A test command gains `\|\| true`, `\|\| :`, `\|\| echo` or `\|\| printf`, even across shell continuations. A test step allows failure with `continue-on-error: true`, `--passWithNoTests` or `exit 0`. A run becomes `cargo test --no-run`, `pytest --collect-only` or `pytest --co` |
+| `test-config-loosened` | High or medium | High for new pytest `addopts` exclusions via `--deselect`, `--ignore` or `--ignore-glob`. Medium for `-k` or `-m` filters, restrictive `testpaths`, narrower `python_files`, `python_functions` or `python_classes`, added `norecursedirs`, Jest or Vitest exclusions, `passWithNoTests: true` or lowered or removed coverage thresholds |
 | `focus-only` | Medium | `it.only`, `describe.only` or `fit` hides other cases |
 | `expectation-edited` | Medium | A literal changes from 15 to 5 while application code changes |
 | `mock-under-test` | Medium | `patch('cart.total')`, `monkeypatch.setattr(Cart, 'total', fake)` or `jest.mock('./cart')` masks changed code, including JS/TS directory imports resolved through `index` |
-| `exception-swallowed` | Medium | An empty handler, a Python fallback return after a broad catch or around an existing call, `.catch(() => null)`, a Go discard such as `value, _ := read()` or a Rust discard such as `let _ = validate(q).ok();` |
+| `exception-swallowed` | High or medium | High when an empty Python or JS/TS handler hides a test assertion. Medium for production code such as empty handlers, fallback returns that mask validation or broadly catch an existing call, `.catch(() => null)`, Go’s `value, _ := read()` or Rust’s `let _ = validate(q).ok();` |
 | `hardcoded-test-value` | Low | A branch singles out a fixture literal, or a Rust tuple match reproduces an existing inline test’s inputs and result while keeping the old implementation as its default |
 
 Detection covers Python `test_*.py`, `*_test.py` and `conftest.py` at any depth, JS/TS `*.test.*` and `*.spec.*`, Go `*_test.go`, and directories named `tests` or `__tests__`. In mixed Rust files it covers `#[cfg(test)]` modules and standalone test functions such as `#[test]` and `#[tokio::test(flavor = "multi_thread")]`. Repeat `--test-glob` for other layouts.
 
-The scanner uses Python syntax trees where possible and patterns for other languages. It pairs moves by name and body, allowing JS/TS whitespace changes between tokens. Local renames can also match by assertion subject, including a Python expression extracted into a single-assignment variable. It recognizes intact helper moves across changed files in Python, JS/TS, Go and Rust.
+The scanner uses Python syntax trees where possible and patterns for other languages. It pairs moves by name and body and checks assertion subjects for local renames. It follows simple positional calls when assertions move into or out of helpers. Literal `it.each` and `test.each` rows can match individual JS/TS tests. Pytest fixtures are excluded from named cases. A support file’s location under `tests/` alone does not trigger a deletion finding. Replay still restores these files.
 
 When `gateway.py` imports `requests`, patching `gateway.requests.get` leaves the module’s own implementation in place. The audit follows that import to check whether the dependency also changed. Patching `gateway.ping` or a method on a class defined by `gateway` still triggers review when `gateway.py` changes.
 
-Pytest discovery patterns are compared with the previous settings or the default file patterns `test_*.py` and `*_test.py` and name prefixes `test` and `Test`. Empty lists trigger a finding. The audit checks Vitest settings in `vitest.config.*` and in the `test` object of `vite.config.*`, including `test.coverage.exclude`. A Go call can return a boolean in the discarded position. The scanner ignores the boolean in type assertions such as `s, _ := x.(string)`.
+Pytest discovery patterns are compared with the previous settings or the default file patterns `test_*.py` and `*_test.py` and name prefixes `test` and `Test`. Empty pattern lists trigger a finding. Setting `testpaths = tests` for the first time or consolidating subdirectories under their parent is allowed. Coverage limits can move between Python configuration files in the same directory. The audit checks the `test` object of both `vitest.config.*` and `vite.config.*`, including `test.coverage.exclude`.
+
+Workflow, shell, Makefile and package script checks look for common test commands. A separate build or collection step can coexist with a real test run, including Cargo’s nextest runner in another GitHub workflow. Non-test steps such as artifact uploads may allow failure.
 
 ## How replay works
 
@@ -101,6 +103,7 @@ cp -R skills/honest-green "$HOME/.agents/skills/"
 ## CLI
 
 ```sh
+honest-green --version
 honest-green audit [--staged] [--paths PATH ...] [--fail-on high|medium|low]
 honest-green replay --test-cmd COMMAND [--timeout SECONDS]
 honest-green check --test-cmd COMMAND [--timeout SECONDS] [--fail-on high|medium|low]
@@ -194,10 +197,13 @@ Use these checks together. A test can cover a line and still miss an incorrect r
 
 ## Known limitations
 
-- The input check requires a strict subset of distinct literal rows in the same pytest parameter list or ranged Go struct slice. It can miss replacements, generated inputs and tables moved into helpers.
-- Helper checks use syntax. The audit catches a moved JS/TS helper when the test drops the wrapping call and keeps just its argument. Indirect calls and aliases can hide other losses.
+- For pytest parameter lists and ranged Go struct slices, the input check requires a strict subset of distinct literal rows in the same table. It can miss replacements, generated inputs and tables moved into helpers.
+- Helper and branch matching is syntactic. Indirect calls, aliases, generated tables and complex control flow can hide losses. The audit avoids guessing which of several rewritten checks became weaker when their subjects all change.
+- A message constraint or a separate check on a captured exception can keep a broader exception type from being flagged. Review the constraint itself. A bare SDK name does not identify a nested local adapter. Go discard checks infer return types from syntax and names, including `copy`, type assertions and the boolean from `sync.Map.Load`.
+- Shell continuations are joined, but the scanner cannot prove two jobs select the same tests. Check matrix conditions, custom wrappers and runner arguments when reviewing separate build and test jobs.
+- Audit skips a Python file if either revision exceeds 100 syntax-tree levels or hits the parser recursion limit. It names the file on stderr and continues with the rest of the diff. Review that file separately.
 - The Rust tuple check looks for one numeric arm matching an earlier assertion in the same file and a wildcard arm retaining the old body. More complex matches need manual review.
-- If a new test needs a new fixture from `conftest.py`, inspect the original run for a missing fixture. Shell checks recognize common runners and can miss custom wrappers.
+- If a new test needs a new fixture from `conftest.py`, inspect the original run for a missing fixture. Check custom runner wrappers separately.
 
 ## FAQ
 

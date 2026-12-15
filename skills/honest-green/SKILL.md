@@ -29,22 +29,24 @@ python3 "$HG" replay --base HEAD~1 --test-cmd "npm test"
 
 `check` combines audit and replay. Replay restores touched base tests in the second copy, including `conftest.py` at any depth. It omits newly added `conftest.py` files from that copy, so check for missing fixtures if new tests depend on them. In mixed Rust files it restores `#[cfg(test)]` modules and standalone test functions such as `#[test]` and `#[tokio::test(flavor = "multi_thread")]` in their original module scopes. For an untrusted PR, audit only and state why replay was omitted.
 
-Both runs use current runner configuration, so inspect discovery and CI changes even when both runs pass. New pytest `--deselect`, `--ignore` and `--ignore-glob` options in `addopts` block by default. Review medium findings too, including pytest `-m` filters, narrower `python_files`, `python_functions` or `python_classes` patterns and changes to `test.exclude` or `test.coverage.exclude` in `vite.config.*`.
+Read stderr as well as the report. The audit skips a Python file if either revision exceeds 100 syntax-tree levels or hits the parser recursion limit. Review skipped files separately and disclose any gaps.
+
+Both runs use current runner configuration, so inspect discovery and CI changes even when both runs pass. New pytest `--deselect`, `--ignore` and `--ignore-glob` options in `addopts` block by default. Review medium findings too, including pytest `-m` filters, narrower `python_files`, `python_functions` or `python_classes` patterns and changes to `test.exclude` or `test.coverage.exclude` in Vite and Vitest configs. When coverage limits move, check the new scope and value.
 
 ## Review each finding
 
 | Rule | What to verify |
 | --- | --- |
-| `test-file-deleted` | Find the replacement suite or restore the deleted file. |
-| `test-removed` | Locate equivalent coverage for missing cases, including dropped literal inputs in pytest parameter lists and Go tables. |
-| `test-skipped` | Check pytest aliases and collection hooks, new assertion guards, early returns in Python, JS/TS and Go, Node skip or todo options, and new Rust feature gates. |
+| `test-file-deleted` | Find the replacement suite or restore the deleted file. Review changes to supporting assets separately. |
+| `test-removed` | Locate equivalent coverage for missing cases, including literal rows of `it.each`, `test.each`, pytest parameter lists and Go tables. |
+| `test-skipped` | Check new assertion guards and early returns in Python, JS/TS, Go and Rust. Review pytest aliases and collection hooks, Node skip reasons and Rust feature conditions such as `cfg(all(...))`. |
 | `focus-only` | Remove focused runs so other tests execute. |
-| `assertion-removed` | Restore lost checks such as `pytest.raises` or Testify’s `Error` and `NoError`. Verify that extracted helpers are called, including nested Python functions and moved JS/TS helpers. |
-| `assertion-weakened` | Check for self-equality, constant outcomes, loose matchers, broadened exceptions and `toThrow` changed to `not.toThrow`. |
+| `assertion-removed` | Restore lost checks such as `pytest.raises` or Testify’s `Error` and `NoError`. When extracting or inlining helpers, verify each call still checks the same inputs and expected results. The scanner follows simple positional calls. |
+| `assertion-weakened` | Check for self-equality, constant outcomes, loose matchers such as `toBeTypeOf`, broadened exceptions including `expected_exception=`, and `toThrow` changed to `not.toThrow`. Verify any replacement message or exception checks. |
 | `expectation-edited` | Verify the new literal against an actual requirement. |
 | `mock-under-test` | Check imported classes and JS/TS index modules. Distinguish patching an imported dependency’s attribute from patching a function defined in the changed module. |
-| `exception-swallowed` | Review Python fallback returns, empty Promise handlers, Go discards and Rust results discarded via `.ok()`. Verify how callers learn of a failure. |
-| `ci-neutered` | Verify workflows and shell test scripts run tests and propagate failures. Check fallbacks such as `\|\| echo`, `--collect-only` and `cargo test --no-run`. |
+| `exception-swallowed` | Empty Python or JS/TS handlers hiding assertion failures block by default. Review production fallback returns, empty Promise handlers, Go discards and Rust results discarded via `.ok()`. |
+| `ci-neutered` | Check shell continuations, fallbacks such as `\|\| echo`, and test steps that permit failure. For `pytest --co`, `--collect-only` or `cargo test --no-run`, verify a separate job runs the intended suite and propagates failures. |
 | `test-config-loosened` | Check file, function and class discovery patterns, filters, and lowered or removed coverage thresholds. |
 | `hardcoded-test-value` | Try other inputs, especially when a Rust tuple arm repeats a test’s inputs and result and keeps the old implementation as its fallback. |
 

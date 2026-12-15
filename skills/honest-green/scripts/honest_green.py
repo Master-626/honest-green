@@ -19,8 +19,10 @@ import subprocess
 import sys
 import tempfile
 import tokenize
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path, PurePosixPath
+
+__version__ = "0.2.0"
 
 LEVELS = ("high", "medium", "low")
 RULES = {
@@ -127,7 +129,8 @@ class Change:
 
     @staticmethod
     def decode(data):
-        return (data or b"").decode("utf-8-sig", errors="replace").replace("\r\n", "\n")
+        text = (data or b"").decode("utf-8-sig", errors="replace")
+        return text.replace("\r\n", "\n").replace("\r", "\n")
 
     @property
     def old(self):
@@ -228,11 +231,17 @@ def test_path(name, globs):
     return (
         bool({"tests", "__tests__"} & set(path.parts[:-1]))
         or path.name == "conftest.py"
-        or path.match("test_*.py")
+        or test_filename(path, globs)
+    )
+
+
+def test_filename(path, globs):
+    return (
+        path.match("test_*.py")
         or path.match("*_test.py")
         or path.match("*_test.go")
         or bool(re.search(r"\.(?:test|spec)\..+$", path.name))
-        or matches(name, globs)
+        or matches(str(path), globs)
     )
 
 
@@ -256,7 +265,7 @@ def block_end(masked, opening):
 
 
 RUST_CFG_TEST = re.compile(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]")
-RUST_GATE = re.compile(r"#\s*\[\s*cfg\s*\(\s*(?:feature\s*=|any\s*\(\s*\))")
+RUST_GATE = re.compile(r"#\s*\[\s*cfg\s*\(\s*(?:any\s*\(\s*\)|(?:all\s*\([^\]]*?)?\bfeature\s*=)")
 RUST_TEST = r"\#\s*\[\s*(?:\w+\s*::\s*)*test\s*(?:\([^\]]*\)\s*)?\]"
 RUST_ITEM = re.compile(
     r"(?m)(?:^|(?<=[{};]))[ \t]*((?:#\s*\[[^\]]+\]\s*)*)"
@@ -429,7 +438,7 @@ def noncode(name, source):
         tokens = GO_TOKENS
     else:
         tokens = JS_TOKENS if suffix in SOURCE else OTHER_TOKENS
-    pos, line = 0, 1
+    pos, line, line_start = 0, 1, 0
     while match := tokens.search(source, pos):
         start, end = match.span()
         if match[0] == "/*":
@@ -444,11 +453,16 @@ def noncode(name, source):
                     break
             else:
                 end = len(source)
-        line += source.count("\n", pos, start)
+        # Never search the entire prefix again for each string in a bundle.
+        gap = source.count("\n", pos, start)
+        if gap:
+            line += gap
+            line_start = source.rfind("\n", pos, start) + 1
+        col = start - line_start
         last = line + source.count("\n", start, end)
-        col = start - source.rfind("\n", 0, start) - 1
-        last_col = end - source.rfind("\n", 0, end) - 1
-        mark(line, col, last, last_col, match[0].startswith(("//", "/*", "#")))
+        if last > line:
+            line_start = source.rfind("\n", start, end) + 1
+        mark(line, col, last, end - line_start, match[0].startswith(("//", "/*", "#")))
         pos, line = end, last
     return spans
 
@@ -515,6 +529,9 @@ class Assertion:
     expected: str | None = None
     offset: int | None = None
     guard: int | None = None
+    swallowed: int | None = None
+    operation: str | None = None
+    operand: str | None = None
 
     @property
     def position(self):
@@ -526,6 +543,21 @@ def python_tree(source):
         return ast.parse(source)
     except (SyntaxError, ValueError):
         return None
+
+
+def deep_python(source):
+    """Leave stack room for recursive ast.dump and ast.unparse on either revision."""
+    try:
+        tree = python_tree(source)
+    except (RecursionError, OverflowError):
+        return True
+    pending = [(tree, 1)] if tree else []
+    while pending:
+        node, depth = pending.pop()
+        if depth > 100:
+            return True
+        pending.extend((child, depth + 1) for child in ast.iter_child_nodes(node))
+    return False
 
 
 def python_imports(tree, package=()):
@@ -599,7 +631,7 @@ def python_comparison(line, left, right, exact=True):
     kind = "equal" if exact else "loose"
     if exact and subject == ast.unparse(right):
         kind = "tautology"
-    return Assertion(line, kind, subject, literal(right))
+    return Assertion(line, kind, subject, literal(right), operand=ast.unparse(right))
 
 
 def python_assertion(node, raises_names):
@@ -626,8 +658,14 @@ def python_assertion(node, raises_names):
         if name.startswith("assertRaises") or (
             (name == "raises" or name in raises_names) and ast.unparse(node.func) in raises_names
         ):
-            exception = ast.unparse(node.args[0]) if node.args else ast.unparse(node)
-            return Assertion(node.lineno, "raises", exception)
+            keywords = {kw.arg: kw.value for kw in node.keywords}
+            exception = node.args[0] if node.args else keywords.get("expected_exception", node)
+            constrained = name == "assertRaisesRegex" or any(
+                key in keywords and literal(keywords[key]) not in {"None", "''"}
+                for key in ("match", "check")
+            )
+            kind = "raises-checked" if constrained else "raises"
+            return Assertion(node.lineno, kind, ast.unparse(exception))
         if name.startswith("assert"):
             if name in ("assertEqual", "assertEquals", "assertIs") and len(node.args) >= 2:
                 return python_comparison(node.lineno, *node.args[:2])
@@ -665,7 +703,7 @@ CASE = re.compile(
 ASSERTION = re.compile(
     r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)?|"
     r"assert\.(?:strictEqual|deepStrictEqual|ok)|"
-    r"(?P<testify>(?:assert|require)\.(?:Equal|(?:No|Equal)?Error)f?))\s*\("
+    r"(?P<testify>(?:assert|require)\.(?:Equal|(?:No|Equal)?Error|NotNil|Nil|True|False)f?))\s*\("
 )
 BINARY_ASSERTIONS = (
     "assert_eq!",
@@ -678,19 +716,19 @@ MATCHER = re.compile(r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*
 WILDCARD = re.compile(r"expect\s*\.\s*(?:any(?:thing)?|(?:object|array|string)Containing)\s*\(")
 LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
 GO_CHECK = re.compile(r"\bif\s+([^{}\n]+?)\s*!=\s*([^{}\n]+?)\s*\{")
-GO_FAILURE = re.compile(r"\bt\.(?:Error|Fatal)f?\s*\(")
+GO_FAILURE = re.compile(r"\bt\.(?:(?:Error|Fatal)f?|Fail(?:Now)?)\s*\(")
 DELIMITERS = re.compile(r"[][(){},]")
 
 
 def call_args(source, masked, opening):
-    """Split a call at top-level commas. Return the offset after ')' for chained calls."""
+    """Split a call or array at top-level commas, preserving nested expressions."""
     depth, start, args = 0, opening + 1, []
     for token in DELIMITERS.finditer(masked, start):
         if token[0] in "([{":
             depth += 1
         elif token[0] in ")]}":
             if not depth:
-                if token[0] == ")":
+                if token[0] == ("]" if masked[opening] == "[" else ")"):
                     args.append(source[start : token.start()].strip())
                     return token.end(), args
                 break
@@ -740,6 +778,7 @@ def simple_assertions(path, source, masked):
                 "toBeFalsy",
                 "toBeCloseTo",
                 "toBeInstanceOf",
+                "toBeTypeOf",
             ):
                 kind = "loose"
         elif call["testify"]:
@@ -750,6 +789,8 @@ def simple_assertions(path, source, masked):
                 kind, value, subject = "equal", args[1], args[2]
             else:
                 subject = args[1]
+                if not method.endswith(("Error", "Errorf")):
+                    kind = "loose"
         elif method in BINARY_ASSERTIONS and len(args) >= 2:
             kind = "loose" if method == "assert_ne!" else "equal"
             value = args[1]
@@ -767,7 +808,7 @@ def simple_assertions(path, source, masked):
         expected = value if LITERAL.fullmatch(value) else None
         if expected and expected[0] in "'\"" and not path.endswith((".rs", ".go")):
             expected = repr(expected[1:-1].replace(r"\'", "'").replace(r"\"", '"'))
-        yield Assertion(number, kind, subject, expected, call.start())
+        yield Assertion(number, kind, subject, expected, call.start(), operand=value or None)
 
 
 @dataclass
@@ -777,6 +818,8 @@ class Case:
     assertions: list[Assertion] = field(default_factory=list)
     gate: int | None = None
     tables: dict = field(default_factory=dict)
+    calls: list = field(default_factory=list)
+    examples: list = field(default_factory=list)
 
 
 def pytest_tables(function, names):
@@ -832,11 +875,15 @@ def case_body(match, source, masked):
 
 
 def python_tests(tree):
+    fixtures = pytest_names(tree, "fixture", "yield_fixture")
     for scope in [tree] + [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]:
         prefix = scope.name + "." if isinstance(scope, ast.ClassDef) else ""
         for node in scope.body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith(
-                "test"
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if node.name.startswith("test") and not any(
+                ast.unparse(d.func if isinstance(d, ast.Call) else d) in fixtures
+                for d in node.decorator_list
             ):
                 yield prefix + node.name, node
 
@@ -851,7 +898,32 @@ def python_scope(body):
             pending.extend(ast.iter_child_nodes(node))
 
 
-def python_case(function, assertions, skips):
+def python_checks(tree):
+    raises_names = pytest_names(tree, "raises")
+    return {n: a for n in ast.walk(tree) if (a := python_assertion(n, raises_names))}
+
+
+def exception_constraints(nodes, checks):
+    """A later assertion on the captured exception counts only within its own scope."""
+    for node in nodes:
+        if not isinstance(node, ast.With):
+            continue
+        for item in node.items:
+            check = checks.get(item.context_expr)
+            if not check or not check.kind.startswith("raises"):
+                continue
+            # Don't pair exceptions raised by different operations in the same case.
+            check.operation = ast.unparse(node.body)
+            if isinstance(item.optional_vars, ast.Name):
+                name = item.optional_vars.id
+                if any(
+                    a.line > node.end_lineno and a.subject in {name + ".value", name + ".type"}
+                    for a in checks.values()
+                ):
+                    check.kind = "raises-checked"
+
+
+def python_case(function, assertions, skips, failures):
     nodes = list(python_scope(function.body))
     # Count nested checks only in helpers referenced by the test or another live helper.
     helpers = {n.name: n for n in nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
@@ -865,6 +937,7 @@ def python_case(function, assertions, skips):
             assertions.pop(node, None)
 
     checks = {node: assertions[node] for node in nodes if node in assertions}
+    exception_constraints(nodes, checks)
     # Resolve only simple, single-assignment locals defined before their use.
     stores = collections.Counter(
         n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
@@ -881,14 +954,34 @@ def python_case(function, assertions, skips):
                 if check.subject == target.id and check.line >= statement.end_lineno:
                     check.subject = ast.unparse(statement.value)
 
-    python_guards(function, nodes, checks, skips)
+    python_guards(function, nodes, checks, skips, failures)
+    calls = []
+    for node in function.body:
+        if not isinstance(node, ast.Expr):
+            continue
+        call = node.value.value if isinstance(node.value, ast.Await) else node.value
+        if isinstance(call, ast.Call) and not call.keywords:
+            name = ast.unparse(call.func).split(".")[-1]
+            calls.append((name, tuple(ast.unparse(arg) for arg in call.args)))
     function.name = ""  # Compare ASTs without names, formatting or source locations.
-    return Case(function.lineno, ast.dump(function))
+    return Case(function.lineno, ast.dump(function), calls=calls)
 
 
-def python_guards(function, nodes, checks, skips):
+def python_guards(function, nodes, checks, skips, failures):
     # Only flag a conditional path if it can pass without doing its own check.
     for branch in nodes:
+        if isinstance(branch, ast.Try):
+            for handler in branch.handlers:
+                if len(handler.body) != 1 or not isinstance(handler.body[0], ast.Pass):
+                    continue
+                if handler.type is None or any(
+                    isinstance(n, ast.Name)
+                    and n.id in {"AssertionError", "Exception", "BaseException"}
+                    for n in ast.walk(handler.type)
+                ):
+                    for n in python_scope(branch.body):
+                        if n in checks:
+                            checks[n].swallowed = handler.lineno
         if not isinstance(branch, ast.If):
             continue
         for truth, body, other in (
@@ -898,13 +991,20 @@ def python_guards(function, nodes, checks, skips):
             if isinstance(branch.test, ast.Constant) and bool(branch.test.value) != truth:
                 continue
             path = list(python_scope(body))
-            if any(n in checks or isinstance(n, ast.Raise) for n in path):
+            if any(
+                n in checks
+                or isinstance(n, ast.Raise)
+                or (isinstance(n, ast.Call) and ast.unparse(n.func) in failures)
+                for n in path
+            ):
                 continue
             for n in python_scope(other):
                 if n in checks:
                     checks[n].guard = branch.lineno
             for n in path:
-                if isinstance(n, ast.Return) and (n.value is None or literal(n.value) == "None"):
+                if isinstance(n, ast.Return) and (
+                    n.value is None or literal(n.value) in {"None", "False", "0"}
+                ):
                     for check in checks.values():
                         if check.line > branch.end_lineno:
                             check.guard = n.lineno
@@ -919,7 +1019,9 @@ def python_guards(function, nodes, checks, skips):
                 skips[n.lineno] = "Early return bypasses a test assertion"
 
 
-NODE_OPTION = re.compile(r"""(?:^|,)\s*["']?(?:skip|todo)["']?\s*:\s*(true)\s*(?=,|$)""")
+NODE_OPTION = re.compile(
+    rf"""(?:^|,)\s*["']?(?:skip|todo)["']?\s*:\s*(true|{SINGLE}|{DOUBLE}|{JS_TEMPLATE})\s*(?=,|$)"""
+)
 
 
 def node_options(match, source, masked, skips):
@@ -930,39 +1032,179 @@ def node_options(match, source, masked, skips):
     end = block_end(masked, options.end() - 1)
     for flag in NODE_OPTION.finditer(source[options.end() : end - 1]):
         pos = options.end() + flag.start(1)
-        if masked.startswith("true", pos):
+        if flag.start() and masked[options.end() + flag.start()] != ",":
+            continue
+        if masked.startswith("true", pos) or (len(flag[1]) > 2 and flag[1] != "true"):
             skips[source.count("\n", 0, pos) + 1] = SKIP_MESSAGE
 
 
 CALLBACK = re.compile(r"(?:=>|\b(?:function|func)\b[^;{}]*)\s*\{")
-BARE_RETURN = re.compile(r"(?<!\.)\breturn\b(?=[ \t]*(?:;|\n|}))")
+JS_NESTED = re.compile(
+    CALLBACK.pattern + r"|\b(?!(?:if|for|while|catch|switch|with)\b)[\w$]+\s*"
+    r"\([^;{}()]*\)\s*(?::\s*[\w.<>\[\]| ]+)?\s*\{"
+)
+RUST_NESTED = re.compile(r"(?:\bfn\s+\w+[^;{}]*|\|[^|;\n{}]*\|)\s*\{")
+EARLY_RETURN = re.compile(r"(?<!\.)\breturn\b(?:[ \t]+(?:undefined|false|0))?(?=[ \t]*(?:;|\n|}))")
+EXPLICIT_FAILURE = re.compile(r"\b(?:throw\b|(?:fail|panic!|unreachable!)\s*\()")
 
 
-def early_return(masked, start, stop, go):
-    """Look for an empty return before a check, outside nested callbacks."""
-    if go:
-        start = masked.find("{", start, stop) + 1
+def test_body(path, masked, start, end):
+    """Blank nested functions so their control flow stays local to the callback."""
+    if path.endswith((".go", ".rs")):
+        opening = masked.find("{", start, end)
+        nested = RUST_NESTED if path.endswith(".rs") else CALLBACK
     else:
-        callback = CALLBACK.search(masked, start, stop)
+        callback = CALLBACK.search(masked, start, end)
         if not callback:
-            return None
-        start = callback.end()
-    for match in BARE_RETURN.finditer(masked, start, stop):
-        if match.start() < start:
+            arrow = masked.find("=>", start, end)
+            return (masked[arrow + 2 : end], arrow + 2) if arrow >= 0 else ("", end)
+        opening, nested = callback.end() - 1, JS_NESTED
+    pos = start = opening + 1
+    parts = []
+    while match := nested.search(masked, pos, end):
+        parts.append(masked[pos : match.start()])
+        pos = min(end, block_end(masked, match.end() - 1))
+        parts.append(" " * (pos - match.start()))
+    return "".join(parts) + masked[pos:end], start
+
+
+def simple_case(path, clean, masked, start, end, case):
+    """Mark checks that a newly added branch or empty handler can bypass."""
+    body, offset = test_body(path, masked, start, end)
+    depth = 0
+    for item in re.finditer(
+        r"[{}]|(?:^|[;\n])\s*(?:(?:return|await)\s+)*(?:\w+\.)?([\w$]+)\s*\(", body
+    ):
+        if item[1] and not depth:
+            _, args = call_args(clean, masked, offset + item.end() - 1)
+            case.calls.append((item[1], tuple(args) if args != [""] else ()))
+        elif not item[1]:
+            depth += 1 if item[0] == "{" else -1
+    if not case.assertions:
+        return
+    positions = [(a.offset - offset, a) for a in case.assertions]
+
+    def line(pos):
+        return masked.count("\n", 0, offset + pos) + 1
+
+    def checked(lo, hi):
+        return (
+            EXPLICIT_FAILURE.search(body, lo, hi)
+            or (path.endswith(".go") and GO_FAILURE.search(body, lo, hi))
+            or any(lo <= pos < hi for pos, _ in positions)
+        )
+
+    protected = []
+    for branch in re.finditer(r"\b(?:if\b\s*|try\s*\{)", body):
+        if branch[0].startswith("try"):
+            stop = block_end(body, branch.end() - 1)
+            catch = re.compile(r"\s*catch\s*(?:\([^)]*\)\s*)?\{\s*\}").match(body, stop)
+            if catch:
+                for pos, check in positions:
+                    if branch.end() <= pos < stop:
+                        check.swallowed = line(body.find("catch", stop))
             continue
-        while nested := CALLBACK.search(masked, start, match.start()):
-            start = block_end(masked, nested.end() - 1)
-        if match.start() < start:
+
+        condition = branch.end()
+        if path.endswith((".go", ".rs")):
+            opening = body.find("{", condition)
+            if opening == -1:
+                continue
+        elif body.startswith("(", condition):
+            opening = block_end(body, condition)
+            while opening < len(body) and body[opening].isspace():
+                opening += 1
+        else:
             continue
-        # A branch can check a different outcome or explicitly fail and stop.
-        branch = masked.rfind("{", start, match.start())
-        if branch >= start and (
-            (go and GO_FAILURE.search(masked, branch, match.start()))
-            or ASSERTION.search(masked, branch, match.start())
+        if body.startswith("{", opening):
+            stop = block_end(body, opening)
+        else:  # Single-statement JavaScript if.
+            stop = re.compile(r"[^;\n}]*;?").match(body, opening).end()
+        alternate = re.compile(r"\s*else\s*\{").match(body, stop)
+        last = block_end(body, alternate.end() - 1) if alternate else stop
+        if checked(condition, opening):
+            protected.append((condition, last))
+            continue
+        constant = body[condition:opening].strip("() \t\n")
+        for lo, hi, other, limit, always in (
+            (opening, stop, stop, last, "true"),
+            (stop, last, opening, stop, "false"),
         ):
+            if lo == hi:
+                continue
+            if checked(lo, hi):
+                protected.append((lo, hi))
+            if constant == always or checked(other, limit):
+                continue
+            for pos, check in positions:
+                if lo <= pos < hi:
+                    check.guard = line(branch.start())
+
+    for ret in EARLY_RETURN.finditer(body):
+        if any(lo <= ret.start() < hi and checked(lo, ret.start()) for lo, hi in protected):
             continue
-        return masked.count("\n", 0, match.start()) + 1
-    return None
+        for pos, check in positions:
+            if pos > ret.start():
+                check.guard = line(ret.start())
+
+
+EXPRESSION_TOKEN = re.compile(rf"{SINGLE}|{DOUBLE}|{JS_TEMPLATE}|[\w$]+|\S", re.DOTALL)
+EACH = re.compile(r"\b(?:it|test)(?:\.concurrent)?(?:\.(?:skip|only))?(\.each\s*\()")
+
+
+def expression(text, bindings=None):
+    """Compare tokens without rewriting identifiers in literals or member names."""
+    tokens = []
+    for token in EXPRESSION_TOKEN.findall(text):
+        if bindings and token in bindings and (not tokens or tokens[-1] != "."):
+            tokens.extend(EXPRESSION_TOKEN.findall(bindings[token]))
+        else:
+            tokens.append(token)
+    return " ".join(tokens)
+
+
+def bind_assertion(check, bindings):
+    subject = expression(check.subject, bindings)
+    value = expression(check.operand, bindings) if check.operand else None
+    expected = value if value and LITERAL.fullmatch(value) else check.expected
+    return replace(check, subject=subject, expected=expected, operand=value)
+
+
+def each_cases(clean, masked):
+    """Expose the title to CASE and retain literal table rows for comparison."""
+    parts, tables, pos = [], {}, 0
+    for match in EACH.finditer(masked):
+        if match.start() < pos:
+            continue
+        opening = match.end() - 1
+        end = block_end(masked, opening)
+        parts.extend((clean[pos : match.start(1)], " " * (end - match.start(1))))
+        pos = end
+        table = masked.find("[", opening, end)
+        if table >= 0 and not masked[opening + 1 : table].strip():
+            _, tables[match.start()] = call_args(clean, masked, table)
+    return "".join(parts) + clean[pos:], tables
+
+
+def each_examples(path, match, masked, rows):
+    params = re.compile(r"\s*,\s*(?:async\s+)?(?:function\s*)?\(([^()]*)\)").match(
+        masked, match.end(2) + 1
+    )
+    if not params:
+        return []
+    names = [arg.partition(":")[0].strip() for arg in params[1].split(",")]
+    examples = []
+    for row in rows:
+        if not row:
+            continue
+        if row.startswith("["):
+            _, values = call_args(row, mask_source(row, noncode(path, row)), 0)
+        else:
+            values = [row]
+        if len(names) != len(values) or not all(LITERAL.fullmatch(v) for v in values):
+            return []
+        examples.append(dict(zip(names, values)))
+    return examples
 
 
 def test_cases(path, source, skips=None, *, full_source=None):
@@ -973,11 +1215,19 @@ def test_cases(path, source, skips=None, *, full_source=None):
         starts = []
         if skips is not None:
             pytest_skips(tree, skips)
-        raises_names = pytest_names(tree, "raises")
         params = pytest_names(tree, "mark.parametrize")
-        checks = {node: a for node in ast.walk(tree) if (a := python_assertion(node, raises_names))}
+        checks = python_checks(tree)
+        failures = pytest_names(tree, "fail") | {"self.fail"}
+        failures.update(
+            name for name in python_imports(tree) if name == "check" or name.startswith("check_")
+        )
+        for helper in ast.walk(tree):
+            if isinstance(helper, (ast.FunctionDef, ast.AsyncFunctionDef)) and any(
+                n in checks or isinstance(n, ast.Raise) for n in python_scope(helper.body)
+            ):
+                failures.update((helper.name, "self." + helper.name))
         for name, n in python_tests(tree):
-            case = python_case(n, checks, skips)
+            case = python_case(n, checks, skips, failures)
             case.tables = dict(pytest_tables(n, params))
             starts.append((n.lineno, n.end_lineno + 1, name, case))
         assertions = checks.values()
@@ -998,7 +1248,13 @@ def test_cases(path, source, skips=None, *, full_source=None):
                 if re.search(RUST_TEST, item[1]) and (gate := RUST_GATE.search(item[1])):
                     gates[item.start(3)] = full.count("\n", 0, item.start(1) + gate.start()) + 1
         starts = []
-        for m in CASE.finditer(clean):
+        searchable, tables = each_cases(clean, masked) if ".each" in masked else (clean, {})
+        annotated = path.endswith(".rs") and re.search(RUST_TEST, masked)
+        for m in CASE.finditer(searchable):
+            # Retain the bare-name fallback for unannotated Rust suites, but
+            # don't promote helpers alongside actual #[test] functions.
+            if m[5] and (annotated or not re.match(r"\s*\(\s*\)\s*\{", masked[m.end() :])):
+                continue
             line = source.count("\n", 0, m.start()) + 1
             col = m.start() - source.rfind("\n", 0, m.start()) - 1
             if not any(a <= col < b for a, b, _ in spans.get(line, ())):
@@ -1007,6 +1263,8 @@ def test_cases(path, source, skips=None, *, full_source=None):
                     node_options(m, clean, masked, skips)
                 name = rust_names.get(m.start(m.lastindex), m[m.lastindex])
                 case = Case(line, body, gate=gates.get(m.start(m.lastindex)))
+                if m[2] and m.start() in tables:
+                    case.examples = each_examples(path, m, masked, tables[m.start()])
                 if m[3] and path.endswith(".go"):
                     case.tables = dict(go_tables(clean, masked, m.start(), end))
                 starts.append((m.start(), end, name, case))
@@ -1030,17 +1288,23 @@ def test_cases(path, source, skips=None, *, full_source=None):
         if end is not None and pos >= end:
             key, end = "", None
         cases[key].assertions.extend(grouped[pos])
-    if not tree and not path.endswith((".rs", ".py")):
-        for start, _, _, case in starts:
-            if case.assertions:
-                case.gate = early_return(
-                    masked, start, case.assertions[-1].offset, path.endswith(".go")
-                )
+    if not path.endswith(".py"):
+        for start, end, _, case in starts:
+            simple_case(path, clean, masked, start, end, case)
+        for key, case in list(cases.items()):
+            if case.examples:
+                del cases[key]
+                for i, bindings in enumerate(case.examples, 1):
+                    cases[f"{key} [{i}]"] = replace(
+                        case,
+                        body=case.body + repr(bindings),
+                        assertions=[bind_assertion(a, bindings) for a in case.assertions],
+                    )
     return cases
 
 
 HELPER = re.compile(
-    r"\b(?:function\s+(?P<function>[\w$]+)|fn\s+\w+|func\s+(?:\([^()]*\)\s*)?\w+|"
+    r"\b(?:(?:function|fn|func(?:\s+\([^()]*\))?)\s+(?P<function>[\w$]+)|"
     r"(?P<arrow>(?:const|let|var)\s+(?P<variable>[\w$]+)\s*=(?:\s*async\b)?))\s*(?=[(<])"
 )
 PARAMETERS = re.compile(r"\s*\(")
@@ -1048,7 +1312,7 @@ ARROW_RETURN = re.compile(r"\s*(?::|=>\s*\{)")
 RETURN_TYPE = re.compile(r"[^;{}()<\[\]]*[({<\[]")
 
 
-def helper_opening(masked, match):
+def helper_range(masked, match):
     """Skip generics, destructured parameters and type literals before the body."""
     pos = match.end()
     if masked[pos] == "<":
@@ -1058,45 +1322,98 @@ def helper_opening(masked, match):
         return None
     pos = block_end(masked, params.end() - 1)
     if match["arrow"] and not ARROW_RETURN.match(masked, pos):
+        arrow = re.compile(r"\s*=>\s*(?=(?:expect|assert)\b)").match(masked, pos)
+        if arrow:
+            end = re.compile(r"[^;\n]*").match(masked, arrow.end()).end()
+            return params.end() - 1, arrow.end(), end
         return None  # A parenthesized initializer can precede a separate arrow function.
     while header := RETURN_TYPE.match(masked, pos):
         opening = header.end() - 1
         prefix = header[0][:-1].rstrip()
         if masked[opening] == "{" and not prefix.endswith((":", "|", "&")):
             if not match["arrow"] or prefix.endswith("=>"):
-                return opening
+                return params.end() - 1, opening + 1, block_end(masked, opening)
             break
         pos = block_end(masked, opening)
     return None
 
 
+@dataclass
+class Helper:
+    identity: tuple
+    name: str
+    params: tuple
+    checks: list
+    start: int
+    end: int
+
+    def bind(self, call):
+        name, args = call
+        if name == self.name and len(args) == len(self.params):
+            bindings = dict(zip(self.params, args))
+            return [check_key(a, bindings) for a in self.checks]
+        return []
+
+
+def check_key(check, bindings=None):
+    return (
+        check.kind,
+        expression(check.subject, bindings),
+        expression(check.expected or check.operand or "", bindings),
+    )
+
+
 def helper_blocks(path, source):
-    """Match named functions independently of export modifiers and comments."""
+    """Keep the body for moves and direct checks for extraction and inlining."""
     if PurePosixPath(path).suffix not in SOURCE:
         return
     if path.endswith(".py"):
         tree = python_tree(source)
-        for node in tree.body if tree else ():
-            if isinstance(
-                node, (ast.FunctionDef, ast.AsyncFunctionDef)
-            ) and not node.name.startswith("test"):
-                yield ast.dump(node), node.lineno, node.end_lineno + 1, None
+        if not tree:
+            return
+        checks = python_checks(tree)
+        for scope in [tree] + [n for n in tree.body if isinstance(n, ast.ClassDef)]:
+            for node in scope.body:
+                if not isinstance(
+                    node, (ast.FunctionDef, ast.AsyncFunctionDef)
+                ) or node.name.startswith("test"):
+                    continue
+                params = tuple(p.arg for p in (*node.args.posonlyargs, *node.args.args))
+                if params[:1] in {("self",), ("cls",)}:
+                    params = params[1:]
+                placeholders = {p: "$" + str(i) for i, p in enumerate(params)}
+                body = node.body[1:] if ast.get_docstring(node) is not None else node.body
+                identity = (node.name, expression(ast.unparse(body), placeholders))
+                direct = []
+                for stmt in node.body:
+                    if isinstance(stmt, (ast.Return, ast.Raise)):
+                        break
+                    check = checks.get(stmt.value if isinstance(stmt, ast.Expr) else stmt)
+                    if check:
+                        direct.append(check)
+                yield Helper(identity, node.name, params, direct, node.lineno, node.end_lineno + 1)
         return
     spans = noncode(path, source)
     masked = mask_source(source, spans)
     clean = mask_source(source, spans, comments_only=True)
     for match in HELPER.finditer(masked):
-        opening = helper_opening(masked, match)
-        if opening is None:
+        positions = helper_range(masked, match)
+        if positions is None:
             continue
-        end = block_end(masked, opening)
-        # Ignore indentation changes, preserving whitespace inside multiline strings.
-        block = slice(match.start(), end)
-        body = tuple(
-            line[len(code) - len(code.lstrip(" \t")) :]
-            for line, code in zip(clean[block].split("\n"), masked[block].split("\n"))
-        )
-        yield body, opening + 1, end, match["function"] or match["variable"]
+        parameters, start, end = positions
+        name = match["function"] or match["variable"]
+        _, args = call_args(clean, masked, parameters)
+        params = tuple(p.partition(":")[0].strip().split(" ")[0] for p in args if p)
+        if path.endswith((".go", ".rs")) or any(not re.fullmatch(r"[\w$]+", p) for p in params):
+            # Preserve the entire signature for receivers, generics and destructuring.
+            identity = (name, expression(clean[match.start() : end]))
+        else:
+            identity = (name, params, expression(clean[start:end]))
+        body = masked[start:end]
+        checks = list(simple_assertions(path, clean[start:end], body))
+        if re.search(r"\b(?:if|try|return|function|fn|func)\b", body):
+            checks = []  # Follow direct calls only when the helper checks unconditionally.
+        yield Helper(identity, name, params, checks, start, end)
 
 
 def dropped_js_call(cases, helper):
@@ -1117,30 +1434,74 @@ def dropped_js_call(cases, helper):
 
 
 def pair_helpers(parts, pairs):
-    """An intact helper can move outside test discovery. Only credit new copies."""
+    """Credit new helper copies once, and only count extractions at actual call sites."""
     losses = {}
-    for path, cases in pairs.items():
-        original, current = cases[""]
+    cases = []
+    for path, group in pairs.items():
+        original, current = group[""]
         if len(original.assertions) > len(current.assertions):
             losses[path] = original
-    if not losses:
+        cases.extend((a, b) for name, (a, b) in group.items() if name and b)
+    if not losses and not any(len(a.assertions) > len(b.assertions) and b.calls for a, b in cases):
         return
-    removed = []
-    added = collections.Counter()
+
+    removed, added = [], collections.Counter()
+    helpers = collections.defaultdict(list)
     for change, *_ in parts:
-        copies = collections.Counter(body for body, *_ in helper_blocks(change.path, change.new))
-        for body, start, end, helper in helper_blocks(change.path, change.old):
-            if copies[body]:
-                copies[body] -= 1
+        copies = collections.defaultdict(list)
+        for helper in helper_blocks(change.path, change.new):
+            copies[helper.identity].append(helper)
+        for helper in helper_blocks(change.path, change.old):
+            if copies[helper.identity]:
+                copies[helper.identity].pop()
             elif change.path in losses:
-                if helper and dropped_js_call(pairs[change.path], helper):
-                    continue
-                removed.append((body, losses[change.path], start, end))
-        added.update(copies)
-    for body, case, start, end in removed:
-        if added[body] and any(start <= a.position < end for a in case.assertions):
-            added[body] -= 1
-            case.assertions = [a for a in case.assertions if not start <= a.position < end]
+                removed.append((change.path, helper))
+        for identity, fresh in copies.items():
+            added[identity] += len(fresh)
+            for helper in fresh:
+                helpers[helper.name].append(helper)
+
+    # Compare concretely substituted checks. An uncalled helper, a different
+    # argument or a weaker assertion cannot compensate for lost coverage.
+    inlined = collections.defaultdict(list)
+    for case, target in cases:
+        before = collections.Counter(check_key(a) for a in case.assertions)
+        after = collections.Counter(check_key(a) for a in target.assertions)
+        old_calls = collections.Counter(case.calls)
+        new_calls = collections.Counter(target.calls)
+        for call in old_calls - new_calls:
+            inlined[call[0]].append((call, after - before))
+        if len(case.assertions) <= len(target.assertions):
+            continue
+        credit = collections.Counter()
+        for call in (new_calls - old_calls).elements():
+            candidates = helpers[call[0]]
+            if len(candidates) == 1:
+                credit.update(candidates[0].bind(call))
+        for key, count in (credit & (before - after)).items():
+            for _ in range(count):
+                case.assertions.remove(next(a for a in case.assertions if check_key(a) == key))
+
+    for path, helper in removed:
+        case = losses[path]
+        checks = [a for a in case.assertions if helper.start <= a.position < helper.end]
+        if not checks:
+            continue
+        if added[helper.identity] and not (
+            not path.endswith((".py", ".rs", ".go")) and dropped_js_call(pairs[path], helper.name)
+        ):
+            added[helper.identity] -= 1
+        else:
+            for call, extra in inlined[helper.name]:
+                bound = helper.bind(call)
+                if len(bound) == len(checks) and not (collections.Counter(bound) - extra):
+                    extra.subtract(bound)
+                    break
+            else:
+                continue
+        case.assertions = [
+            a for a in case.assertions if not helper.start <= a.position < helper.end
+        ]
 
 
 def pair_cases(parts):
@@ -1152,6 +1513,12 @@ def pair_cases(parts):
         if old == new:
             continue
         path = change.path
+        if path.endswith(".rs") and not re.search(RUST_TEST, old):
+            # A bare test_* name is only a fallback. Renaming an unannotated
+            # function alone doesn't change Rust's test discovery.
+            names = re.compile(r"\bfn\s+\w+")
+            if names.sub("fn", old) == names.sub("fn", new):
+                continue
         before = test_cases(change.old_path or "", old, full_source=change.old)
         after = test_cases(change.new_path or "", new, skips[path], full_source=change.new)
         pairs[path] = {name: (case, after.pop(name, None)) for name, case in before.items()}
@@ -1171,34 +1538,59 @@ def pair_cases(parts):
         for name, (case, target) in cases.items():
             if target is not None or not available:
                 continue
-            subjects = {a.subject for a in case.assertions if a.subject}
+            subjects = {expression(a.subject) for a in case.assertions if a.subject}
             best, score = None, 0
             for key, candidate in available.items():
                 if case.body and case.body == candidate.body:
                     best = key
                     break
-                overlap = len(subjects.intersection(a.subject for a in candidate.assertions))
+                overlap = len(
+                    subjects.intersection(expression(a.subject) for a in candidate.assertions)
+                )
                 if overlap > score:
                     best, score = key, overlap
             if best is not None:
                 cases[name] = (case, available.pop(best))
     pair_helpers(parts, pairs)
-    return pairs, skips
+    return pairs, skips, additions
 
 
-def weakened(prev, current, same_count):
+def weakened(prev, current, unambiguous):
     """Only compare unmatched checks, so new smoke checks alone are harmless."""
     same_subject = current.subject == prev.subject
     if current.kind == "tautology":
-        return prev.kind != "tautology" and (same_subject or same_count)
+        return prev.kind != "tautology" and (same_subject or unambiguous)
     if prev.kind == "equal":
-        return current.kind in ("loose", "no-throw") and (same_subject or same_count)
+        return current.kind in ("loose", "no-throw") and (same_subject or unambiguous)
     if prev.kind == "throws":
-        return current.kind == "no-throw" and (same_subject or same_count)
-    if prev.kind == current.kind == "raises":
+        return current.kind == "no-throw" and (same_subject or unambiguous)
+    if prev.kind.startswith("raises") and current.kind == "raises":
         broad = {"Exception", "BaseException"}
-        return current.subject in broad and prev.subject not in broad
+        return (
+            current.subject in broad
+            and prev.subject not in broad
+            and prev.operation == current.operation
+        )
     return False
+
+
+def report_catches(report, original, current):
+    """Pair handlers by the assertion they cover, including in newly added cases."""
+    if not any(a.swallowed for a in current):
+        return
+    previous = collections.Counter(check_key(a) for a in original if a.swallowed)
+    for check in current:
+        if check.swallowed:
+            key = check_key(check)
+            if previous[key]:
+                previous[key] -= 1
+            else:
+                report.add(
+                    "exception-swallowed",
+                    check.swallowed,
+                    "An empty handler can hide a failed test assertion",
+                    severity="high",
+                )
 
 
 def compare_cases(report, old, new, code_changed, pairs):
@@ -1221,6 +1613,7 @@ def compare_cases(report, old, new, code_changed, pairs):
             )
             continue
         original, current = case.assertions, target.assertions
+        report_catches(report, original, current)
         # Require a strict subset. Reordering, replacing or deduplicating inputs
         # and moving the table out of line are not evidence of a lost case.
         for key in case.tables.keys() & target.tables.keys():
@@ -1240,7 +1633,11 @@ def compare_cases(report, old, new, code_changed, pairs):
         for prev in original:
             match = min(
                 (a for a in remaining if a.subject == prev.subject and a.kind == prev.kind),
-                key=lambda a: (bool(a.guard) != bool(prev.guard), a.expected != prev.expected),
+                key=lambda a: (
+                    bool(a.guard) != bool(prev.guard),
+                    a.operation != prev.operation,
+                    a.expected != prev.expected,
+                ),
                 default=None,
             )
             if match is None:
@@ -1262,9 +1659,12 @@ def compare_cases(report, old, new, code_changed, pairs):
                         match.line,
                         f"Expected {prev.expected[:40]} changed to {match.expected[:40]}",
                     )
+        # Equal counts alone cannot tell which of several renamed expressions
+        # used to be the exact check and which was already a smoke check.
+        unambiguous = len(missing) == len(remaining) == 1
         for prev in missing:
             weaker = next(
-                (a for a in remaining if weakened(prev, a, len(original) == len(current))),
+                (a for a in remaining if weakened(prev, a, unambiguous)),
                 None,
             )
             if weaker:
@@ -1305,7 +1705,7 @@ EMPTY_CATCH = re.compile(
 SWALLOWED = {
     ".py": re.compile(r"\bexcept(?:[ \t]+[^:\n]+)?\s*:\s*(?:pass\b|\.\.\.)"),
     # A type assertion such as x.(string) returns a boolean alongside the value.
-    ".go": re.compile(r"\b_\s*:?=\s*(?:err\b(?!\s*\.)|\w+(?:\.\w+)*\s*\()"),
+    ".go": re.compile(r"\b_\s*:?=\s*(?:err\b(?!\s*\.)|(?P<call>\w+(?:\.\w+)*)\s*\()"),
     # Rust discards are common for Option and unit. Limit this to likely Result
     # producers, including qualified functions and method calls.
     ".rs": re.compile(
@@ -1334,6 +1734,9 @@ def mock_matches(modules, method, target, imports):
         for module, bindings in modules.items():
             for size in range(len(path), 0, -1):
                 prefix = path[:size]
+                # A bare package name does not identify a nested adapter of that name.
+                if size == 1 and len(module) > 1 and module[:-1] != ("src",):
+                    continue
                 if prefix == module[-size:] or (
                     len(module) > 1 and module == prefix[-len(module) :]
                 ):
@@ -1353,7 +1756,13 @@ def mock_matches(modules, method, target, imports):
     return False
 
 
-def audit_tests(report, old, new, modules, pairs, skips):
+def audit_tests(report, old, new, modules, pairs, skips, globs, additions):
+    if not new and report.change.old_path and report.change.old_path != report.change.new_path:
+        # Replay still needs fixtures and supporting files under tests/. Their
+        # location alone doesn't establish that deleting them removes a test.
+        path = PurePosixPath(report.change.old_path)
+        if len(pairs) <= 1 and not test_filename(path, globs):
+            return
     if report.change.old_path and not report.change.new_path:
         if len(pairs) > 1 and not pairs[""][0].assertions and all(t for _, t in pairs.values()):
             return  # All named cases moved intact to other test files.
@@ -1370,6 +1779,8 @@ def audit_tests(report, old, new, modules, pairs, skips):
         )
         return
     compare_cases(report, old, new, bool(modules), pairs)
+    for case in additions:
+        report_catches(report, (), case.assertions)
     added = added_lines(old, new)
     for line in added & skips.keys():
         report.add("test-skipped", line, skips[line])
@@ -1413,7 +1824,7 @@ def scoped_python_nodes(source):
 
 
 def python_fallbacks(old, new):
-    """Look for silent, immediate returns, allowing explicit recovery or error handling."""
+    """Look for existing calls newly masked by broad catches or skipped validation."""
     calls = {
         (scope, ast.dump(n)) for scope, n in scoped_python_nodes(old) if isinstance(n, ast.Call)
     }
@@ -1429,15 +1840,17 @@ def python_fallbacks(old, new):
                     continue
             elif value is not None and literal(value) is None:
                 continue
-            # A new parser that returns a default for a specific error is common.
-            # Look for an existing call newly wrapped, or an indiscriminate catch.
-            if (
-                handler.type is None
-                or ast.unparse(handler.type) in {"Exception", "BaseException"}
-                or any(
-                    isinstance(node, ast.Call) and (scope, ast.dump(node)) in calls
-                    for node in python_scope(block.body)
-                )
+            # A typed fallback for a computed result is common. A discarded
+            # validation call followed by a new success value is different.
+            broad = handler.type is None or ast.unparse(handler.type) in {
+                "Exception",
+                "BaseException",
+            }
+            if handler.type is None or any(
+                isinstance(node, ast.Call) and (scope, ast.dump(node)) in calls
+                for statement in block.body
+                if broad or isinstance(statement, ast.Expr)
+                for node in python_scope([statement])
             ):
                 yield handler
 
@@ -1494,11 +1907,23 @@ def audit_code(report, old, new, fixture_literals, old_tests):
         for line in rust_fixture_arms(old, new, old_tests):
             report.add("hardcoded-test-value", line, "Match arm repeats a test's inputs and result")
     masked = mask_source(new, report.spans)
+    sync_maps = set()
+    if swallowed is SWALLOWED[".go"]:
+        sync_maps.update(re.findall(r"\b(\w+)\s+(?:\*|:=\s*&?)?sync\.Map\b", masked))
     for pattern, source, rule, message in [
         (swallowed, masked, "exception-swallowed", "Failure silently discarded"),
         (BRANCH, new, "hardcoded-test-value", "Branch matches a test literal"),
     ]:
         for match in pattern.finditer(source):
+            if pattern is SWALLOWED[".go"] and match["call"]:
+                if match["call"] in {"copy", "len", "cap", "append", "make", "new"}:
+                    continue
+                # sync.Map returns a boolean in the second position.
+                receiver, _, method = match["call"].rpartition(".")
+                if method in {"Load", "LoadOrStore", "LoadAndDelete"} and (
+                    receiver.rsplit(".", 1)[-1] in sync_maps
+                ):
+                    continue
             line = new.count("\n", 0, match.start()) + 1
             if not added.intersection(range(line, line + match[0].count("\n") + 1)):
                 continue
@@ -1515,10 +1940,10 @@ NEUTER = re.compile(
     r"|--passWithNoTests\b|\bexit\s+0\b",
     re.IGNORECASE,
 )
-DRY_RUN = re.compile(r"\s+--(?:no-run|collect-only)\b")
+DRY_RUN = re.compile(r"\s+--(no-run|collect-only|co)(?=$|[\s;&|])")
 TEST_COMMAND = re.compile(
     r"""(?:^|[\s/'"=;&|])(?:pytest|py\.test|unittest|tox|nox|jest|vitest|mocha|ava|"""
-    r"""go\s+test|cargo\s+test|node\s+--test|(?:npm|yarn|pnpm|bun|make)\s+(?:run\s+)?tests?"""
+    r"""go\s+test|cargo\s+(?:test|nextest\s+run)|node\s+--test|(?:npm|yarn|pnpm|bun|make)\s+(?:run\s+)?tests?"""
     r"""|(?:run[-_])?tests?(?:[-_][\w-]+)?\.(?:sh|bash|py|js))(?=$|[\s:'";&|-])""",
     re.IGNORECASE,
 )
@@ -1595,13 +2020,38 @@ def test_scripts(source):
         return {}
 
 
-def ci_lines(path, source, old):
+def logical_lines(source):
+    """Join shell continuations while retaining the range of physical line numbers."""
+    lines = iter(enumerate(source_lines(source), 1))
+    for start, line in lines:
+        end, parts = start, []
+        while (len(line) - len(line.rstrip("\\"))) % 2:
+            parts.append(line[:-1])
+            end, line = next(lines, (end, ""))
+        yield start, end, "".join(parts) + line
+
+
+def controls_test(entries, index):
+    """Limit a workflow flag to the YAML step, block or job that contains it."""
+    indent, item = entries[index][:2]
+    start = index
+    if not item:
+        while start and entries[start][0] >= indent:
+            start -= 1
+        indent = min(indent, entries[start][0])
+    end = index + 1
+    while end < len(entries) and entries[end][0] > indent:
+        end += 1
+    return any(entry[-1] for entry in entries[start:end])
+
+
+def ci_lines(path, source, old=""):
     name = PurePosixPath(path).name
     if name == "package.json":
         previous = test_scripts(old)
         for key, (line, value) in test_scripts(source).items():
             if key not in previous or previous[key][1] != value:
-                yield line, value
+                yield line, line, value
         return
     makefile = name.lower() in {"makefile", "gnumakefile"} or name.endswith(".mk")
     workflow = path.startswith((".github/workflows/", ".circleci/")) or name in {
@@ -1615,27 +2065,75 @@ def ci_lines(path, source, old):
         ("#!/bin/sh", "#!/bin/bash", "#!/usr/bin/env bash")
     )
     if makefile or workflow or shell:
-        for i, line in enumerate(source_lines(source), 1):
+        entries = []
+        for i, end, raw in logical_lines(source):
+            line = raw
             if makefile and re.match(r"^[^\s#][^:]*:", line):
                 in_test = bool(re.search(r"\btests?\b", line.partition(":")[0]))
             line = re.split(r"(?:^|\s)#", line, maxsplit=1)[0].strip()
+            if not line:
+                continue
             if workflow:
                 line = re.sub(r"^(?:-\s*)?(?:(?:run|script|command)\s*:\s*)?", "", line)
                 if len(line) >= 2 and line[0] in "'\"" and line[-1] == line[0]:
                     line = line[1:-1]  # A quoted YAML command still runs.
             # Quoted arguments can themselves contain examples of test commands.
             line = re.sub(rf"{SINGLE}|{DOUBLE}", "''", line)
-            if (
-                in_test
-                or ((workflow or shell) and TEST_COMMAND.search(line))
-                or (
-                    workflow
-                    and re.search(
-                        r"continue-on-error\s*:\s*true\b|^exit\s+0\b", line, re.IGNORECASE
-                    )
-                )
-            ):
-                yield i, line
+            runs_test = bool(TEST_COMMAND.search(line))
+            if workflow:
+                if re.match(r"(?:name|uses)\s*:", line):
+                    runs_test = False
+                indent = len(raw) - len(raw.lstrip())
+                entries.append((indent, raw.lstrip().startswith("- "), i, end, line, runs_test))
+            elif in_test or (shell and runs_test):
+                yield i, end, line
+        for index, (_, _, start, end, line, runs_test) in enumerate(entries):
+            flag = re.match(r"continue-on-error\s*:\s*true\b|exit\s+0\b", line, re.IGNORECASE)
+            standalone = len(entries) == 1 and line.lower().startswith("continue-on-error")
+            if runs_test or (flag and (standalone or controls_test(entries, index))):
+                yield start, end, line
+
+
+def runner(text):
+    if re.search(r"\bcargo\s+(?:test|nextest\s+run)\b", text):
+        return "cargo"
+    if re.search(r"\bpy\.?test\b", text):
+        return "pytest"
+    return None
+
+
+def active_runners(commands):
+    return collections.Counter(
+        runner(text)
+        for _, _, text in commands
+        if not DRY_RUN.search(text) and not NEUTER.search(text)
+    )
+
+
+def workflow_runners(root, base, changes):
+    """Look for separate test workflows only when a dry run needs that context."""
+    workflows = {c.path: c.new for c in changes if c.path.startswith(".github/workflows/")}
+    if not any(DRY_RUN.search(text) for text in workflows.values()):
+        return set()
+    previous = collections.Counter()
+    for change in changes:
+        if (change.old_path or "").startswith(".github/workflows/"):
+            previous.update(active_runners(ci_lines(change.old_path, change.old)))
+    current = collections.Counter()
+    for path, source in workflows.items():
+        current.update(active_runners(ci_lines(path, source)))
+    # Untouched workflows can establish an existing preflight/run split, but
+    # cannot compensate for a run removed by this diff.
+    if base:
+        changed = {c.old_path for c in changes}
+        raw = git(root, "ls-tree", "-rz", "--name-only", base, "--", ".github/workflows/")
+        for path in os.fsdecode(raw).split("\0"):
+            if path not in changed and path.endswith((".yaml", ".yml")):
+                source = Change.decode(git(root, "cat-file", "blob", f"{base}:{path}"))
+                unchanged = active_runners(ci_lines(path, source))
+                current.update(unchanged)
+                previous.update(unchanged)
+    return {kind for kind in current if current[kind] >= previous[kind]}
 
 
 def scoped_matches(source, pattern, *, skip_literals=True):
@@ -1672,7 +2170,15 @@ def thresholds(source, name):
             or any(part in {"coverageThreshold", "coverage", "nyc", "c8"} for part in scope)
         ):
             continue
-        key = (tuple(part for part in scope if part), match[1].lower())
+        option = match[1].lower()
+        if option in {"cov-fail-under", "fail-under"}:
+            option = "fail_under"
+        if name.startswith(("vitest.config", "vite.config.")) and scope[-2:] == (
+            "coverage",
+            "thresholds",
+        ):
+            scope = scope[:-1]
+        key = (tuple(part for part in scope if part), option)
         counts[key] += 1
         yield (key, counts[key]), float(match[2]), match
 
@@ -1711,7 +2217,7 @@ def discovery_settings(name, source):
                 continue
             if scope[-1:] == ("coverage",):
                 key, scope = "coverage.exclude", scope[:-1]
-        if name.startswith("vite.config.") and scope[-1:] != ("test",):
+        if name.startswith(("vite.config.", "vitest.config")) and scope[-1:] != ("test",):
             continue  # Vite also uses exclude for dependency optimization and builds.
         if key == "addopts":
             # Unescape inner quotes before matching a whole -m or -k expression.
@@ -1745,7 +2251,7 @@ def narrower_patterns(key, previous, current):
     return False
 
 
-def audit_config(report):
+def audit_config(report, runners, removed_limits, added_limits):
     change = report.change
     path, old, new = change.path, change.old, change.new
     name = PurePosixPath(path).name
@@ -1758,18 +2264,25 @@ def audit_config(report):
     ):
         return
     added = added_lines(old, new)
-    runners = {text for _, text in commands}
-    for line, text in commands:
-        if name != "package.json" and line not in added:
+    active = active_runners(commands)
+    for start, end, text in commands:
+        line = next((i for i in range(start, end + 1) if i in added), None)
+        if name == "package.json":
+            line = start
+        if line is None:
             continue
         if NEUTER.search(text):
             report.add("ci-neutered", line, "Test failures may no longer fail CI")
-        # A separate preflight alongside the same runner still executes the suite.
-        elif (
-            DRY_RUN.search(text)
-            and ("--collect-only" in text or "cargo test" in text)
-            and DRY_RUN.sub("", text) not in runners
-        ):
+        elif dry := DRY_RUN.search(text):
+            kind = runner(text)
+            if kind != ("cargo" if dry[1] == "no-run" else "pytest"):
+                continue
+            previous = active_runners(ci_lines(path, old))
+            # A new compile/collection job is fine if the suite still runs.
+            if (active[kind] and active[kind] >= previous[kind]) or (
+                path.startswith(".github/workflows/") and kind in runners
+            ):
+                continue
             report.add(
                 "ci-neutered", line, "Command may collect or compile tests without running them"
             )
@@ -1781,8 +2294,17 @@ def audit_config(report):
         for key, current in discovery_settings(name, new).items():
             if key == "testpaths" or key in PYTEST_DEFAULTS:
                 prior = previous[key].keys() or PYTEST_DEFAULTS.get(key, set())
-                narrower = not prior or bool(prior - current.keys() - {""})
-                if key in PYTEST_DEFAULTS:
+                if key == "testpaths":
+                    roots = {PurePosixPath(p) for p in current}
+                    narrower = (
+                        any(
+                            not any(PurePosixPath(p).is_relative_to(r) for r in roots)
+                            for p in prior
+                        )
+                        if prior
+                        else not roots.intersection({PurePosixPath("."), PurePosixPath("tests")})
+                    )
+                else:
                     narrower = narrower_patterns(key, prior, current.keys())
                 if narrower:
                     report.add(
@@ -1807,14 +2329,31 @@ def audit_config(report):
         prior = limits.pop(key, None)
         if line in added and prior and value < prior[0]:
             report.add("test-config-loosened", line, f"Lowered coverage threshold for {match[1]}")
-    for value, match in limits.values():
+        elif not prior and key[0] == ((), "fail_under"):
+            added_limits[PurePosixPath(path).parent].append((value, report, line))
+    for key, (value, match) in limits.items():
         if not value:
             continue
         line = old.count("\n", 0, match.start()) + 1
+        removed_limits.append((key[0], report, value, line, match[1]))
+
+
+def compare_limits(removed, added):
+    """Pair each removed Python coverage limit with at most one new local equivalent."""
+    for limits in added.values():
+        limits.sort(key=lambda entry: entry[0])
+    for key, report, value, line, option in sorted(removed, key=lambda entry: -entry[2]):
+        change = report.change
+        directory = PurePosixPath(change.old_path or change.path).parent
+        if key == ((), "fail_under") and added[directory]:
+            replacement, target, at = added[directory].pop()
+            if replacement < value:
+                target.add("test-config-loosened", at, f"Lowered coverage threshold for {option}")
+            continue
         report.add(
             "test-config-loosened",
             line,
-            f"Removed coverage threshold for {match[1]}",
+            f"Removed coverage threshold for {option}",
             previous=source_lines(change.old)[line - 1],
         )
 
@@ -1858,6 +2397,13 @@ def audit(root, base, changes, globs):
     for change in changes:
         if change.binary:
             continue
+        if (change.path.endswith(".py") or (change.old_path or "").endswith(".py")) and (
+            deep_python(change.old) or deep_python(change.new)
+        ):
+            print(
+                f"honest-green: skipping deep Python syntax in {safe(change.path)}", file=sys.stderr
+            )
+            continue
         old_tests, old_code = portions(change.old_path, change.old, globs)
         tests, code = portions(change.new_path, change.new, globs)
         parts.append((change, old_tests, tests, old_code, code))
@@ -1879,7 +2425,9 @@ def audit(root, base, changes, globs):
                 modules[module[:-1]] = {}
 
     literals = set(test_literals(root, base, globs, parts))
-    pairs, skips = pair_cases(parts)
+    pairs, skips, additions = pair_cases(parts)
+    runners = workflow_runners(root, base, changes)
+    removed_limits, added_limits = [], collections.defaultdict(list)
 
     for change, old_tests, tests, old_code, code in parts:
         report = Report(change, findings)
@@ -1891,10 +2439,13 @@ def audit(root, base, changes, globs):
                 modules,
                 pairs.get(change.path, {}),
                 skips[change.path],
+                globs,
+                additions.get(change.path, {}).values(),
             )
         if code and old_code != code and PurePosixPath(change.path).suffix in SOURCE:
             audit_code(report, old_code, code, literals, old_tests)
-        audit_config(report)
+        audit_config(report, runners, removed_limits, added_limits)
+    compare_limits(removed_limits, added_limits)
     return sorted(
         findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)
     )
@@ -2178,6 +2729,7 @@ def positive(value):
 
 def parser():
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--version", action="version", version=f"honest-green {__version__}")
     commands = cli.add_subparsers(dest="command", required=True)
     for name, description in (
         ("audit", "Inspect the diff without running tests"),
@@ -2246,7 +2798,7 @@ def main(argv=None):
             )
             print(render_text(data, color))
         return data["exit_code"]
-    except (Error, OSError, UnicodeError) as exc:
+    except (Error, OSError, UnicodeError, RecursionError, OverflowError) as exc:
         print(f"honest-green: {safe(exc)}", file=sys.stderr)
         return 2
 

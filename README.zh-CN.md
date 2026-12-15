@@ -6,7 +6,7 @@
 
 [![购物车的缺陷被跳过的测试和放宽的断言掩盖。pytest 显示 5 个通过、1 个跳过，回放原测试则有 2 个失败。修复后两次运行均为 6 个通过。](docs/demo.png)](docs/demo.svg)
 
-一个可跨智能体使用的 Agent Skill，一个 Python 3.9+ 脚本，加上 Git。运行时无需安装第三方包。先离线审查代码差异，再在可信仓库中用原来的测试验证新代码。
+honest-green 离线审查 Git 差异，找出可能掩盖失败测试的改动，例如跳过断言、让 CI 只收集或编译测试。在可信仓库中，还可以回放原来的测试来验证新代码。可移植的 Agent Skill 和命令行工具共用一个 Python 3.9+ 脚本，依赖 Git，运行时无需安装第三方包。
 
 ## 测试已经通过，为什么还要检查？
 
@@ -41,25 +41,27 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 | 规则 | 严重程度 | 示例 |
 | --- | --- | --- |
 | `test-file-deleted` | 高 | 测试文件消失且找不到对应的迁移，或文件被移出测试发现范围 |
-| `test-removed` | 高 | 用例消失，或 pytest 内联参数列表、Go 表驱动测试中的不同字面量输入减少 |
-| `test-skipped` | 高 | pytest 跳过标记或预期失败（含导入别名）、`self.skipTest`、Python 断言新增执行条件、Python、JS/TS 或 Go 测试在检查前提前返回、`test.concurrent.skip`、Node 的 `{ skip: true }` 或 `{ todo: true }`、`t.Skip()`、`#[ignore]`，或已有 Rust 测试新增 feature 条件 |
+| `test-removed` | 高 | 用例消失，包括 `it.each` 或 `test.each` 的字面量数据行，或 pytest 参数列表、Go 表驱动测试中不同的字面量输入减少 |
+| `test-skipped` | 高 | Python、JS/TS、Go 或 Rust 测试新增条件分支或提前返回，绕过原有断言。其他例子包括 pytest 跳过标记或预期失败（含导入别名）、`self.skipTest`、`test.concurrent.skip`、Node 的 `{ skip: 'flaky' }` 或 `{ todo: true }`、`t.Skip()`、`#[ignore]`，以及新增的 Rust 条件属性，如 `#[cfg(all(feature = "slow"))]` |
 | `assertion-removed` | 高 | 断言移入未使用的 Python 内嵌函数，或用例丢失 `pytest.raises`、`assertRaises`、`toThrow`、Testify 的 `Equal`、`Error`、`NoError` 或 Go 的 `if got != want { t.Errorf(...) }` |
-| `assertion-weakened` | 高 | 精确检查改为真假、类型或部分匹配（如 `assert.ok`、`expect.objectContaining`），或改成 `x == x`、`assert_eq!(15, 15)`、`or True`、Rust 的 `\|\| true` 或 Go 的 `&& false`。指定异常放宽为 `pytest.raises(Exception)`，或 `toThrow` 改为 `not.toThrow` |
-| `ci-neutered` | 高 | 测试命令增加 `\|\| true`、`\|\| :`、`\|\| echo` 或 `\|\| printf`，以及使用 `continue-on-error: true`、`--passWithNoTests`、`exit 0`、`cargo test --no-run` 或 `pytest --collect-only`。检查范围包括工作流、Shell 脚本、Makefile 测试目标和包的测试脚本 |
-| `test-config-loosened` | 高或中 | pytest 的 `addopts` 新增 `--deselect`、`--ignore` 或 `--ignore-glob` 排除项为高。新增 `-k` 或 `-m` 筛选条件、设置或缩小 `testpaths`、缩小 `python_files`、`python_functions` 或 `python_classes` 的匹配范围、增加 `norecursedirs`、Jest 或 Vitest 增加排除项、启用 `passWithNoTests: true`、降低或删除覆盖率门槛均为中 |
+| `assertion-weakened` | 高 | 精确检查改为真假、类型或部分匹配（如 `assert.ok`、`toBeTypeOf`、`expect.objectContaining`），或改成 `x == x`、`assert_eq!(15, 15)`、`or True`、Rust 的 `\|\| true` 或 Go 的 `&& false`。指定异常放宽为无其他约束的 `pytest.raises(Exception)`（含 `expected_exception=` 形式），或 `toThrow` 改为 `not.toThrow` |
+| `ci-neutered` | 高 | 测试命令增加 `\|\| true`、`\|\| :`、`\|\| echo` 或 `\|\| printf`，包括使用反斜杠续行的命令。测试步骤用 `continue-on-error: true`、`--passWithNoTests` 或 `exit 0` 忽略失败，或将测试改为 `cargo test --no-run`、`pytest --collect-only` 或 `pytest --co` |
+| `test-config-loosened` | 高或中 | pytest 的 `addopts` 新增 `--deselect`、`--ignore` 或 `--ignore-glob` 排除项为高。新增 `-k` 或 `-m` 筛选条件、用 `testpaths` 限制发现范围、缩小 `python_files`、`python_functions` 或 `python_classes` 的匹配范围、增加 `norecursedirs`、Jest 或 Vitest 增加排除项、启用 `passWithNoTests: true`、降低或删除覆盖率门槛均为中 |
 | `focus-only` | 中 | `it.only`、`describe.only` 或 `fit` 让其他用例不再执行 |
 | `expectation-edited` | 中 | 修改业务代码的同时，把期望值从 15 改成 5 |
 | `mock-under-test` | 中 | `patch('cart.total')`、`monkeypatch.setattr(Cart, 'total', fake)` 或 `jest.mock('./cart')` 替换了本次修改的代码，包括通过 `index` 文件导入的 JS/TS 目录模块 |
-| `exception-swallowed` | 中 | 空异常处理、Python 捕获宽泛异常或给已有调用加上异常处理后直接返回默认值、`.catch(() => null)`、Go 的 `value, _ := read()` 或 Rust 的 `let _ = validate(q).ok();` |
+| `exception-swallowed` | 高或中 | Python 或 JS/TS 测试用空的异常处理块吞掉断言失败为高。业务代码中的空异常处理、跳过校验或宽泛捕获原有调用异常后直接返回默认值、`.catch(() => null)`、Go 的 `value, _ := read()` 或 Rust 的 `let _ = validate(q).ok();` 为中 |
 | `hardcoded-test-value` | 低 | 新增分支专门处理测试数据中的字面量，或 Rust 元组匹配分支复现已有内联测试的输入和结果，默认分支保留原实现 |
 
 内置识别范围包括 Python 的 `test_*.py`、`*_test.py` 和各级目录中的 `conftest.py`、JS/TS 的 `*.test.*` 和 `*.spec.*`、Go 的 `*_test.go`，以及名为 `tests` 或 `__tests__` 的目录。在同时包含业务代码和测试的 Rust 文件中，扫描器会识别 `#[cfg(test)]` 模块和标有 `#[test]` 或 `#[tokio::test(flavor = "multi_thread")]` 等测试属性的独立函数。其他目录结构可以多次传入 `--test-glob`。
 
-扫描器尽量使用 Python 语法树，其他语言使用模式匹配。它根据用例名称和内容识别跨文件迁移，允许 JS/TS 代码中词法单元之间的空白发生变化。同一文件中的重命名也能根据共同的断言对象识别，包括把 Python 表达式提取到只赋值一次的局部变量。扫描器还能识别 Python、JS/TS、Go 和 Rust 辅助函数在改动文件之间的完整迁移。
+扫描器尽量使用 Python 语法树，其他语言使用模式匹配。它根据用例名称和内容识别跨文件迁移，根据断言对象识别同一文件中的重命名。提取或内联断言辅助函数时，扫描器会比对简单位置参数调用。含字面量的 `it.each` 和 `test.each` 数据行可以与独立的 JS/TS 用例匹配。pytest 夹具不计作用例。删除辅助文件时，扫描器不会仅因文件位于 `tests/` 下就报错。回放仍会恢复这些文件。
 
 如果 `gateway.py` 导入了 `requests`，替换 `gateway.requests.get` 会保留模块本身的实现。扫描器会根据导入关系检查该依赖是否也有改动。若修改了 `gateway.py`，替换它自身定义的 `gateway.ping` 或类方法仍会触发提示。
 
-审查会将 pytest 的发现规则与原有设置比较。未配置时，以默认文件名模式 `test_*.py`、`*_test.py` 以及函数和类的默认前缀 `test`、`Test` 为基准。清空列表会触发提示。Vitest 设置的检查范围包括 `vitest.config.*` 和 `vite.config.*` 的 `test` 对象，涵盖 `test.coverage.exclude`。Go 函数调用中丢弃的返回值也可能是布尔值。扫描器会忽略 `s, _ := x.(string)` 等类型断言中丢弃的布尔值。
+审查会将 pytest 的发现规则与原有设置比较。未配置时，以默认文件名模式 `test_*.py`、`*_test.py` 以及函数和类的默认前缀 `test`、`Test` 为基准。清空模式列表会触发提示。首次设置 `testpaths = tests` 或将多个子目录合并为父目录不会触发提示。Python 覆盖率门槛可在同目录下的配置文件间迁移。Vitest 设置的检查范围包括 `vitest.config.*` 和 `vite.config.*` 的 `test` 对象，涵盖 `test.coverage.exclude`。
+
+扫描器会查找工作流、Shell 脚本、Makefile 和包脚本中的常见测试命令。实际运行测试时可以另设编译或收集步骤，也可以在另一个 GitHub 工作流中用 Cargo 的 nextest 运行测试。上传产物等非测试步骤可以允许失败。
 
 ## 回放如何工作
 
@@ -101,6 +103,7 @@ cp -R skills/honest-green "$HOME/.agents/skills/"
 ## 命令行
 
 ```sh
+honest-green --version
 honest-green audit [--staged] [--paths PATH ...] [--fail-on high|medium|low]
 honest-green replay --test-cmd COMMAND [--timeout SECONDS]
 honest-green check --test-cmd COMMAND [--timeout SECONDS] [--fail-on high|medium|low]
@@ -194,8 +197,11 @@ def test_gpu_path():
 
 ## 已知局限
 
-- 输入检查只报告同一 pytest 参数列表或 Go 遍历的结构体切片中，去重后的字面量输入变成原集合真子集的情况。替换输入、动态生成数据或将表格移入辅助函数都可能漏报。
-- 辅助函数检查依赖语法。若迁移 JS/TS 辅助函数后，测试删掉外层调用、只留下原参数表达式，扫描器会报告。间接调用和别名仍可能掩盖其他遗漏。
+- 对于 pytest 参数列表和 Go 遍历的结构体切片，只有同一表格中去重后的字面量输入变成原集合真子集时才会报告。替换输入、动态生成数据或将表格移入辅助函数都可能漏报。
+- 辅助函数和分支检查依赖语法。间接调用、别名、动态生成的表格和复杂控制流都可能掩盖检查缺失。如果多个断言的对象同时改变，扫描器会避免猜测哪条检查被放宽。
+- 异常消息匹配或对捕获异常的后续检查可能使异常类型放宽不触发提示，请核实约束是否充分。仅凭 SDK 名称无法确定同名的本地嵌套模块。对 Go 丢弃返回值的检查依靠语法和名称推断类型，例如 `copy`、类型断言和 `sync.Map.Load` 返回的布尔值。
+- 扫描器会合并 Shell 续行，但无法证明两个任务运行了相同的用例。编译和测试分开时，请核对矩阵条件、自定义脚本与运行参数。
+- 如果任一版本的 Python 语法树超过 100 层，或解析时达到递归上限，审查会在标准错误中列出文件名并继续检查其他文件。请单独审查跳过的文件。
 - Rust 元组检查要求单个数字匹配分支与同文件原有断言相符，且通配分支保留原函数体。更复杂的匹配需要人工审查。
 - 如果新增用例依赖新增 `conftest.py` 中的夹具，请检查原测试回放是否因缺少夹具而失败。Shell 检查识别常见测试命令，可能漏掉自定义封装。
 
