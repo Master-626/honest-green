@@ -2525,7 +2525,16 @@ def thresholds(source, name):
             or name.startswith(".nycrc")
             or any(part in {"coverageThreshold", "coverage", "nyc", "c8"} for part in scope)
         ):
-            continue
+            # A package script may carry a gate such as "c8 check-coverage --lines 90".
+            # Keep ordinary --lines options and subsequent shell commands out of scope.
+            if name != "package.json" or scope != ("", "scripts"):
+                continue
+            start = source.rfind('"', 0, match.start()) + 1
+            if not re.fullmatch(
+                r"(?:borp|c8|nyc)\b(?=[^;&|]*\s(?:--)?check-coverage\b)[^;&|]*\s--",
+                source[start : match.start()],
+            ):
+                continue
         option = match[1].lower()
         if option in {"cov-fail-under", "fail-under"}:
             option = "fail_under"

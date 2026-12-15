@@ -72,3 +72,22 @@ def test_go_checking_only_lengths(repo):
     assert finding["rule"] == "assertion-weakened"
     repo.write(path, old.replace("got != want", "len(got) != limit"))
     assert not repo.findings()
+
+
+@pytest.mark.parametrize(
+    "command, flagged",
+    [
+        ("borp --coverage --check-coverage --lines 95", True),
+        ("c8 check-coverage --branches=95", True),
+        ("tail --lines 95", False),
+        ("nyc --check-coverage && tail --lines 95", False),
+        ("echo --check-coverage --lines 95", False),
+    ],
+)
+def test_package_coverage_script_threshold(repo, command, flagged):
+    before = '{"scripts":{"coverage:ci":"' + command + '"}}'
+    repo.write("package.json", before)
+    repo.commit()
+    repo.write("package.json", before.replace("95", "50"))
+    rules = [f["rule"] for f in repo.findings()]
+    assert rules == (["test-config-loosened"] if flagged else [])
