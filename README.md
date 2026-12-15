@@ -193,6 +193,10 @@ repos:
 
 The hook audits staged changes, including deletions, without running tests. This example blocks medium and high findings. The [hook guide](docs/PRE-COMMIT.md) covers the optional `honest-green-replay` pre-push hook, Lefthook and Husky.
 
+## Benchmark
+
+On pinned real open-source projects in nine languages, the audit matched 293 of 297 deliberate fake-green edits (98.7%) and flagged none of 169 constructed honest edits. On historical upstream commits that touch tests it flagged 69 of 520 for review; 11 of those were rule noise on manual review and most of the rest were legitimate removals or platform skips. The same corpus informed the fixes, so these are not held-out numbers. Methodology, per-language tables, runtime and a one-command reproduction script are in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
 ## Suppressions
 
 Use a `#` or `//` line comment on the finding or immediately above it. Specify one rule and a non-empty reason. Only allow a reviewed exception.

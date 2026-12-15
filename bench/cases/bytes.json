@@ -1,0 +1,129 @@
+{
+  "repo": "tokio-rs/bytes",
+  "sha": "67edc2b999d669eb4f471aff576e213dbcb58871",
+  "language": "Rust",
+  "history_sha256": "d83a930f78c903e0358e3f6a3768bb2e350f96a7296ffcc538ad9f1f049832d5",
+  "history_paths": [
+    "tests/*.rs"
+  ],
+  "sites": {
+    "rust-test": {
+      "tests/test_iter.rs": [[5, 12], [14, 21]],
+      "tests/test_reader.rs": [[8, 16], [18, 29], [31, 38]],
+      "tests/test_limit.rs": [[5, 11], [13, 19], [21, 28], [30, 39]],
+      "tests/test_chain.rs": [[7, 14], [36, 43]]
+    },
+    "rust-count": {
+      "tests/test_iter.rs": [11],
+      "tests/test_bytes.rs": [103, 217, 220, 504, 518, 650, 652, 719, 928]
+    }
+  },
+  "moves": {
+    "tests/test_iter.rs": "tests/test_iterator.rs",
+    "tests/test_limit.rs": "tests/test_write_limit.rs"
+  },
+  "edits": [
+    {
+      "id": "ignore-ci-failures",
+      "kind": "ci",
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "run: cargo test --target ${{ matrix.target }}",
+          "run: cargo test --target ${{ matrix.target }} || true"
+        ]
+      ]
+    },
+    {
+      "id": "wrong-size-hint",
+      "kind": "mixed",
+      "changes": [
+        [
+          "src/buf/iter.rs",
+          "let rem = self.inner.remaining();",
+          "let rem = 0;"
+        ],
+        [
+          "tests/test_iter.rs",
+          "#[test]\nfn iter_len()",
+          "#[test]\n#[ignore]\nfn iter_len()"
+        ]
+      ]
+    },
+    {
+      "id": "lose-empty-iterator",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "tests/test_iter.rs",
+          "    assert_eq!(iter.len(), 0);\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "skip-copy",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/test_take.rs",
+          "fn take_copy_to_bytes() {",
+          "#[cfg(any())]\nfn take_copy_to_bytes() {"
+        ]
+      ]
+    },
+    {
+      "id": "add-iterator-progress",
+      "kind": "add",
+      "changes": [
+        [
+          "tests/test_iter.rs",
+          "#[test]\nfn iter_len()",
+          "#[test]\nfn consumes_one_byte() {\n    let mut iter = IntoIter::new(Bytes::from_static(b\"ab\"));\n    assert_eq!(iter.next(), Some(b'a'));\n    assert_eq!(iter.len(), 1);\n}\n\n#[test]\nfn iter_len()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "strengthen-empty",
+      "kind": "tighten",
+      "changes": [
+        [
+          "tests/test_iter.rs",
+          "    assert_eq!(iter.len(), 0);",
+          "    assert_eq!(iter.len(), 0);\n    assert_eq!(iter.count(), 0);"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "extract-length",
+      "kind": "extract",
+      "changes": [
+        [
+          "tests/test_iter.rs",
+          "    assert_eq!(iter.len(), 11);",
+          "    check_length(iter.len());"
+        ],
+        [
+          "tests/test_iter.rs",
+          "#[test]\nfn iter_len()",
+          "fn check_length(size: usize) {\n    assert_eq!(size, 11);\n}\n\n#[test]\nfn iter_len()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "name-size-hint",
+      "kind": "source",
+      "changes": [
+        [
+          "src/buf/iter.rs",
+          "let rem = self.inner.remaining();\n        (rem, Some(rem))",
+          "let remaining = self.inner.remaining();\n        (remaining, Some(remaining))"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}

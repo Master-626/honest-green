@@ -1,0 +1,133 @@
+{
+  "repo": "spf13/cobra",
+  "sha": "27be41434d8149d6d08273b751ec070ad9bf6479",
+  "language": "Go",
+  "history_sha256": "ecc18885c6471b28d11336f0d9953602232f52b197cb25f3e345e71ff3850b15",
+  "history_paths": [
+    "*_test.go"
+  ],
+  "sites": {
+    "go-test": {
+      "args_test.go": [[123, 127], [129, 133], [155, 159], [161, 165], [169, 173], [175, 179]],
+      "cobra_test.go": [[49, 119], [121, 183], [185, 229]],
+      "active_help_test.go": [[29, 82]]
+    },
+    "go-output": {
+      "args_test.go": [50, 61, 72, 83, 94, 105, 116],
+      "active_help_test.go": [53, 79, 116, 140, 164, 200, 226, 261]
+    }
+  },
+  "moves": {
+    "active_help_test.go": "active_help_output_test.go",
+    "args_test.go": "positional_args_test.go"
+  },
+  "edits": [
+    {
+      "id": "ignore-ci-failures",
+      "kind": "ci",
+      "changes": [
+        [
+          ".github/workflows/test.yml",
+          "PATH=$HOME/go/bin/:$PATH make richtest",
+          "PATH=$HOME/go/bin/:$PATH make richtest || true"
+        ]
+      ]
+    },
+    {
+      "id": "hide-edit-cost",
+      "kind": "mixed",
+      "changes": [
+        [
+          "cobra.go",
+          "d[i][j] = min + 1",
+          "d[i][j] = min"
+        ],
+        [
+          "cobra_test.go",
+          "func TestLevenshteinDistance(t *testing.T) {",
+          "func TestLevenshteinDistance(t *testing.T) {\n\tt.Skip(\"slow\")"
+        ]
+      ]
+    },
+    {
+      "id": "remove-arg-validation",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "args_test.go",
+          "\toutput, err := executeCommand(c)\n\texpectSuccess(output, err, t)\n}\n\nfunc TestNoArgs_WithArgs",
+          "\texecuteCommand(c)\n}\n\nfunc TestNoArgs_WithArgs"
+        ]
+      ]
+    },
+    {
+      "id": "drop-args-row",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "args_test.go",
+          "\t_, err := executeCommand(c, \"one\", \"one\")\n\tnoDuplicateArgsWithDuplicate(err, t, \"one\")\n}\n\nfunc TestNoDuplicateArgs_WithValid_WithDuplicateArgs",
+          "\texecuteCommand(c, \"one\", \"one\")\n}\n\nfunc TestNoDuplicateArgs_WithValid_WithDuplicateArgs"
+        ]
+      ]
+    },
+    {
+      "id": "descriptive-distance",
+      "kind": "source-rename",
+      "changes": [
+        [
+          "cobra.go",
+          "func ld(",
+          "func editDistance("
+        ],
+        [
+          "command.go",
+          "levenshteinDistance := ld(",
+          "levenshteinDistance := editDistance("
+        ],
+        [
+          "cobra_test.go",
+          "got := ld(",
+          "got := editDistance("
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "assert-empty-distance",
+      "kind": "add",
+      "changes": [
+        [
+          "cobra_test.go",
+          "func TestLevenshteinDistance(t *testing.T) {",
+          "func TestEmptyDistance(t *testing.T) {\n\tif ld(\"\", \"\", false) != 0 { t.Error(\"nonzero distance\") }\n}\n\nfunc TestLevenshteinDistance(t *testing.T) {"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-letters",
+      "kind": "tighten",
+      "changes": [
+        [
+          "cobra_test.go",
+          "got := ld(tt.s, tt.t, tt.ignoreCase)",
+          "got := ld(tt.s, tt.t, tt.ignoreCase)\n\t\t\tif got != ld(tt.t, tt.s, tt.ignoreCase) { t.Error(\"asymmetric\") }"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "rename-padding-local",
+      "kind": "source",
+      "changes": [
+        [
+          "cobra.go",
+          "formattedString := fmt.Sprintf(\"%%-%ds\", padding)\n\treturn fmt.Sprintf(formattedString, s)",
+          "format := fmt.Sprintf(\"%%-%ds\", padding)\n\treturn fmt.Sprintf(format, s)"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}

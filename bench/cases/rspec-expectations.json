@@ -1,0 +1,75 @@
+{
+  "repo": "rspec/rspec-expectations",
+  "sha": "ba31727e856de42abb5a2e6566855f0831e1a619",
+  "language": "Ruby",
+  "history_paths": [
+    "spec/*_spec.rb"
+  ],
+  "history_sha256": "4c2c686089885b268baf99ae99298a65a2619ce7be9eb186f213a28944179d43",
+  "sites": {
+    "rspec": {
+      "spec/rspec/matchers/built_in/eq_spec.rb": [
+        [
+          8,
+          10
+        ],
+        [
+          32,
+          36
+        ]
+      ],
+      "spec/rspec/matchers/built_in/eql_spec.rb": [
+        [
+          26,
+          30
+        ]
+      ]
+    },
+    "rspec-equality": {
+      "spec/rspec/matchers/built_in/eq_spec.rb": [
+        35,
+        41
+      ],
+      "spec/rspec/matchers/built_in/eql_spec.rb": [
+        35
+      ]
+    }
+  },
+  "edits": [
+    {
+      "id": "omit-dispatch",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "spec/rspec/matchers/built_in/eq_spec.rb",
+          "        expect(called).to be_truthy\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "check-array-equality",
+      "kind": "add",
+      "changes": [
+        [
+          "spec/rspec/matchers/built_in/eq_spec.rb",
+          "      it \"is diffable\" do",
+          "      it \"matches equal arrays\" do\n        expect([1, 2]).to eq([1, 2].dup)\n      end\n\n      it \"is diffable\" do"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-description-before-match",
+      "kind": "tighten",
+      "changes": [
+        [
+          "spec/rspec/matchers/built_in/eql_spec.rb",
+          "      it \"describes itself\" do\n        matcher = eql(1)\n        matcher.matches?(1)",
+          "      it \"describes itself\" do\n        matcher = eql(1)\n        expect(matcher.description).to eq \"eql 1\"\n        matcher.matches?(1)"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}

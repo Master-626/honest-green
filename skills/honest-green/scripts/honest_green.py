@@ -863,13 +863,15 @@ CASE = re.compile(
 )
 ASSERTION = re.compile(
     r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)?|"
-    r"assert\.(?:strictEqual|deepStrictEqual|ok)|"
+    r"assert\.(?:equal|deepEqual|strictEqual|deepStrictEqual|ok)|"
     r"(?P<testify>(?:assert|require)\.(?:Equal|(?:No|Equal)?Error|NotNil|Nil|True|False)f?))\s*\("
 )
 BINARY_ASSERTIONS = (
     "assert_eq!",
     "assert_ne!",
     "assertEqual",
+    "assert.equal",
+    "assert.deepEqual",
     "assert.strictEqual",
     "assert.deepStrictEqual",
 )
@@ -877,6 +879,7 @@ MATCHER = re.compile(r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*
 WILDCARD = re.compile(r"expect\s*\.\s*(?:any(?:thing)?|(?:object|array|string)Containing)\s*\(")
 LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
 GO_CHECK = re.compile(r"\bif\s+([^{}\n]+?)\s*!=\s*([^{}\n]+?)\s*\{")
+GO_EQUAL = re.compile(r"\bif\s+!\s*(?:(?:bytes|slices|maps)\.Equal|reflect\.DeepEqual)\s*\(")
 GO_FAILURE = re.compile(r"\bt\.(?:(?:Error|Fatal)f?|Fail(?:Now)?)\s*\(")
 DELIMITERS = re.compile(r"[][(){},]")
 
@@ -902,6 +905,15 @@ def call_args(source, masked, opening):
 
 def simple_assertions(path, source, masked):
     if path.endswith(".go"):
+        # An idiomatic replacement for bytes.Compare(a, b) != 0 is !bytes.Equal(a, b).
+        for check in GO_EQUAL.finditer(masked):
+            stop, args = call_args(source, masked, check.end() - 1)
+            block = re.compile(r"\s*\{").match(masked, stop)
+            if len(args) != 2 or not block:
+                continue
+            if GO_FAILURE.search(masked, block.end(), block_end(masked, block.end() - 1)):
+                number = source.count("\n", 0, check.start()) + 1
+                yield Assertion(number, "equal", args[0], offset=check.start(), operand=args[1])
         for check in GO_CHECK.finditer(masked):
             end = block_end(masked, check.end() - 1)
             if GO_FAILURE.search(masked, check.end(), end):
@@ -911,7 +923,12 @@ def simple_assertions(path, source, masked):
                 expected = value if LITERAL.fullmatch(value) else None
                 disabled = re.search(r"&&\s*false\s*\)*$", check[2])
                 yield Assertion(
-                    number, "tautology" if disabled else "equal", subject, expected, check.start()
+                    number,
+                    "tautology" if disabled else "equal",
+                    subject,
+                    expected,
+                    check.start(),
+                    operand=value,
                 )
     for call in ASSERTION.finditer(masked):
         method = call[1]
@@ -1253,6 +1270,23 @@ def simple_case(path, clean, masked, start, end, case):
             depth += 1 if item[0] == "{" else -1
     assertion_guards(path, masked, body, offset, case)
 
+    # A try inside a response callback can swallow its checks. A try outside
+    # the callback only wraps registration, so exclude nested functions there.
+    for attempt in re.compile(r"\btry\s*\{").finditer(masked, offset, end):
+        stop = block_end(masked, attempt.end() - 1)
+        catch = re.compile(r"\s*catch\s*(?:\([^)]*\)\s*)?\{\s*\}").match(masked, stop, end)
+        if not catch:
+            continue
+        nested = [
+            (m.end(), block_end(masked, m.end() - 1))
+            for m in JS_NESTED.finditer(masked, attempt.end(), stop)
+        ]
+        for check in case.assertions:
+            if attempt.end() <= check.offset < stop and not any(
+                lo <= check.offset < hi for lo, hi in nested
+            ):
+                check.swallowed = masked.count("\n", 0, masked.find("catch", stop)) + 1
+
 
 def assertion_guards(path, masked, body, offset, case):
     if not case.assertions:
@@ -1270,18 +1304,7 @@ def assertion_guards(path, masked, body, offset, case):
         )
 
     protected = []
-    for branch in re.finditer(r"\b(?:if\b\s*|try\s*\{)", body):
-        if branch[0].startswith("try"):
-            if path.endswith(FRAMEWORKS):
-                continue  # These runners also check handlers around non-assertion calls.
-            stop = block_end(body, branch.end() - 1)
-            catch = re.compile(r"\s*catch\s*(?:\([^)]*\)\s*)?\{\s*\}").match(body, stop)
-            if catch:
-                for pos, check in positions:
-                    if branch.end() <= pos < stop:
-                        check.swallowed = line(body.find("catch", stop))
-            continue
-
+    for branch in re.finditer(r"\bif\b\s*", body):
         condition = branch.end()
         if path.endswith((".go", ".rs")):
             opening = body.find("{", condition)
@@ -1414,6 +1437,10 @@ JUNIT_TEST = re.compile(
 CS_TEST = re.compile(
     r"\b(?:Fact|Theory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)(?:Attribute)?\b"
 )
+# Match attribute names, not enum values such as MissingMemberHandling.Ignore.
+CS_DISABLED = re.compile(
+    r"(?<=[\[,])\s*(?:global::)?(?:\w+\s*\.\s*)*(?:Ignore|Explicit)(?:Attribute)?\b(?=\s*[(,\]])"
+)
 PHP_TEST = re.compile(r"\bTest\b")
 PHP_TAG = re.compile(
     r"(?mi)(?:^/\*\*|^[ \t]*\*|(?<=@test))[ \t]*@(test|requires|group[ \t]+ignore|doesNotPerformAssertions)\b"
@@ -1434,9 +1461,11 @@ def attributes(suffix, clean, masked, markers):
             end = block_end(masked, end - 1)
         header = masked[pos:end]
         if suffix == ".cs":
-            disabled = re.search(r"\b(?:Ignore|Explicit)(?:Attribute)?\b", header)
+            disabled = CS_DISABLED.search(header)
             if CS_TEST.search(header):
-                disabled = disabled or re.search(r"\bSkip\s*=\s*(?!null\b)\w+", header)
+                disabled = disabled or re.search(
+                    r"\b(?:Skip|Ignore|Explicit)\s*=\s*(?!(?:null|false)\b)\w+", header
+                )
         elif suffix == ".php":
             disabled = re.search(r"\b(?:Requires\w+|DoesNotPerformAssertions)\b", header)
             for group in re.finditer(r"\bGroup\s*\(\s*(x+)\s*\)", header):
@@ -1562,8 +1591,13 @@ def ruby_end(masked, start):
 
 
 def ruby_cases(clean, masked, markers):
+    # RSpec reuses example titles across groups. Inserting a group must not
+    # shift the identities of all later examples with the same title.
+    groups = []
     for match in RUBY_CASE.finditer(masked):
         start, opening = match.start(), match.end()
+        while groups and start >= groups[-1][0]:
+            groups.pop()
         name = match[1]
         if name:
             end = ruby_end(masked, opening)
@@ -1576,7 +1610,16 @@ def ruby_cases(clean, masked, markers):
             if header:
                 for tag in RUBY_META.finditer(masked, opening, header.start(1)):
                     markers.append((tag.start(), "test-skipped"))
+                opening = header.start(1)
+                end = (
+                    block_end(masked, opening)
+                    if header[1] == "{"
+                    else ruby_end(masked, header.end())
+                )
             if style.lstrip("x") in ("context", "describe"):
+                # A described class can be renamed along with the file.
+                if header and title.startswith(("'", '"')):
+                    groups.append((end, title[1:-1]))
                 continue
             if title and title[0] not in "'\"":
                 continue
@@ -1587,16 +1630,11 @@ def ruby_cases(clean, masked, markers):
             ):
                 continue
             name = title[1:-1] or style.lstrip("x")
+            if groups:
+                name = " / ".join([group for _, group in groups] + [name])
             if not header:
                 markers.append((start, "test-skipped"))
                 end = opening
-            else:
-                opening = header.start(1)
-                end = (
-                    block_end(masked, opening)
-                    if header[1] == "{"
-                    else ruby_end(masked, header.end())
-                )
         yield (
             start,
             end,
@@ -1635,11 +1673,39 @@ def kotlin_discards(masked):
             yield match.start()
 
 
+def php_exception_fixtures(masked):
+    """A PHP catch variable stays in scope and may supply the data under test."""
+    for match in re.finditer(
+        r"\btry\s*\{([^{}]*)\}\s*(catch)\s*\([^()]*?(\$\w+)\s*\)\s*\{\s*\}", masked
+    ):
+        if ASSERT_CALL.search(match[1]) or EXPLICIT_FAILURE.search(match[1]):
+            continue
+        # Require a local assignment using the exception and an assertion on
+        # that result in the same straight-line block.
+        end = re.compile(r"[{}]").search(masked, match.end())
+        tail = masked[match.end() : end.start() if end else None]
+        assignment = re.search(
+            r"(\$\w+)\s*=(?!=|>)\s*[^;]*?" + re.escape(match[3]) + r"\b[^;]*;", tail
+        )
+        if assignment and re.search(
+            r"^\s*(?:\$this->|self::|static::)assert[A-Z]\w*\s*\([^;]*"
+            + re.escape(assignment[1])
+            + r"\b",
+            tail[assignment.end() :],
+        ):
+            yield match.start(2)
+
+
 def framework_cases(path, source, clean, masked, docs, markers):
     suffix = PurePosixPath(path).suffix
     skip = {".cs": CS_SKIP, ".rb": RUBY_SKIP, ".php": PHP_SKIP}.get(suffix, JVM_SKIP)
     markers.extend((m.start(), "test-skipped") for m in skip.finditer(masked))
-    markers.extend((m.start(), "exception-swallowed") for m in SWALLOWED[suffix].finditer(masked))
+    fixtures = set(php_exception_fixtures(masked)) if suffix == ".php" else set()
+    markers.extend(
+        (m.start(), "exception-swallowed")
+        for m in SWALLOWED[suffix].finditer(masked)
+        if m.start() not in fixtures
+    )
     if suffix == ".rb":
         yield from ruby_cases(clean, masked, markers)
     else:
@@ -2259,6 +2325,17 @@ def pair_helpers(parts, pairs, helpers):
             ]
 
 
+def swapped_nunit_equality(case):
+    """Recognize a rename that also corrects expected/actual argument order."""
+    if len(case.assertions) == 1:
+        check = case.assertions[0]
+        if check.kind == "equal" and check.operand:
+            old = f"Assert . AreEqual ( {check.operand} , {check.subject} )"
+            new = f"Assert . AreEqual ( {check.subject} , {check.operand} )"
+            return case.body.replace(old, new, 1)
+    return None
+
+
 def pair_cases(parts):
     """Reserve unchanged names, then exact moves, then likely local renames."""
     pairs, additions = {}, {}
@@ -2295,9 +2372,10 @@ def pair_cases(parts):
             if target is not None or not available:
                 continue
             subjects = {expression(a.subject) for a in case.assertions if a.subject}
+            swapped = swapped_nunit_equality(case) if path.endswith(".cs") else None
             best, score = None, 0
             for key, candidate in available.items():
-                if case.body and case.body == candidate.body:
+                if case.body and candidate.body in (case.body, swapped):
                     best = key
                     break
                 if case.assertions and candidate.calls and not candidate.assertions:
@@ -2315,6 +2393,19 @@ def pair_cases(parts):
                     best, score = key, overlap
             if best is not None:
                 cases[name] = (case, available.pop(best))
+        if path.endswith(".go") and available:
+            # A new short TestFoo may take the name of an intact TestFooWithOptions.
+            # Only credit an unclaimed, runnable test with the entire original body.
+            copies = collections.defaultdict(list)
+            for key, candidate in available.items():
+                if re.fullmatch(r"Test(?:[A-Z0-9_]\w*)?", key):
+                    copies[candidate.body].append(key)
+            for name, (case, target) in cases.items():
+                if not name or not target or len(case.assertions) <= len(target.assertions):
+                    continue
+                if copies.get(case.body):
+                    cases[name] = (case, available.pop(copies[case.body].pop()))
+                    available[name] = target
     pair_helpers(parts, pairs, helpers)
     return pairs, skips, additions
 
@@ -2325,6 +2416,11 @@ def weakened(prev, current, unambiguous):
     if current.kind == "tautology":
         return prev.kind != "tautology" and (same_subject or unambiguous)
     if prev.kind == "equal":
+        if current.kind == "equal" and prev.operand:
+            return (
+                current.subject == f"len({prev.subject})"
+                and current.operand == f"len({prev.operand})"
+            )
         if (
             same_subject
             and current.expected == prev.expected
@@ -2571,7 +2667,7 @@ SOURCE = {
 }
 
 
-def mock_matches(modules, method, target, imports, path):
+def mock_matches(modules, method, target, imports, path, attribute=None):
     """Match a module or an object it owns, following explicit Python imports."""
     quoted = target.startswith(("'", '"'))
     target = target.strip("'\"")
@@ -2588,7 +2684,7 @@ def mock_matches(modules, method, target, imports, path):
         target = str(PurePosixPath(target).with_suffix(""))
     parts = tuple(target.replace("/", ".").split("."))
     if method == "patch" or (method == "monkeypatch.setattr" and quoted):
-        parts = parts[:-1]
+        parts, attribute = parts[:-1], parts[-1]
     elif not quoted and parts[0] in imports:
         parts = (*imports[parts[0]].split("."), *parts[1:])
 
@@ -2608,6 +2704,10 @@ def mock_matches(modules, method, target, imports, path):
     for bindings, attrs in owners(parts):
         if attrs and method.endswith((".mock", ".doMock")):
             continue  # A directory's index does not own every module below it.
+        # A directly patched attribute can itself be an imported binding,
+        # e.g. monkeypatch.setattr(core, "translate", fake) after a from-import.
+        if not attrs and attribute in bindings:
+            attrs = (attribute,)
         # patch('gateway.requests.get') changes requests, while patch('gateway.ping')
         # and patch('gateway.Client.get') can replace gateway's own implementation.
         if not attrs or attrs[0] not in bindings:
@@ -2716,7 +2816,14 @@ def audit_tests(report, old, new, modules, pairs, skips, globs, additions):
         ):
             continue
         target = args[0].strip("'\"")
-        if mock_matches(modules, mock[1], args[0], imports, path):
+        attribute = None
+        if (
+            mock[1] in {"patch.object", "monkeypatch.setattr"}
+            and len(args) >= 2
+            and re.fullmatch(rf"{SINGLE}|{DOUBLE}", args[1])
+        ):
+            attribute = args[1][1:-1]
+        if mock_matches(modules, mock[1], args[0], imports, path, attribute):
             report.add("mock-under-test", line, f"Mock targets changed code: {target}")
 
 
@@ -3144,7 +3251,16 @@ def thresholds(source, name):
             or name.startswith(".nycrc")
             or any(part in {"coverageThreshold", "coverage", "nyc", "c8"} for part in scope)
         ):
-            continue
+            # A package script may carry a gate such as "c8 check-coverage --lines 90".
+            # Keep ordinary --lines options and subsequent shell commands out of scope.
+            if name != "package.json" or scope != ("", "scripts"):
+                continue
+            start = source.rfind('"', 0, match.start()) + 1
+            if not re.fullmatch(
+                r"(?:borp|c8|nyc)\b(?=[^;&|]*\s(?:--)?check-coverage\b)[^;&|]*\s--",
+                source[start : match.start()],
+            ):
+                continue
         option = match[1].lower()
         if option in {"cov-fail-under", "fail-under"}:
             option = "fail_under"

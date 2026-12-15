@@ -1,0 +1,71 @@
+{
+  "repo": "Seldaek/monolog",
+  "sha": "daf2f4f652e85687434322173714cb8968c35ef0",
+  "language": "PHP",
+  "history_paths": [
+    "tests/*Test.php"
+  ],
+  "history_sha256": "27a17d117a89b178af74b1b3bd3c558d97d35546ad74f519cfb2d535ee15ec36",
+  "sites": {
+    "phpunit": {
+      "tests/Monolog/LoggerTest.php": [
+        [
+          22,
+          29
+        ],
+        [
+          31,
+          42
+        ],
+        [
+          90,
+          101
+        ]
+      ]
+    },
+    "phpunit-equality": {
+      "tests/Monolog/LoggerTest.php": [
+        28,
+        40,
+        120
+      ]
+    }
+  },
+  "edits": [
+    {
+      "id": "omit-original-name",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "tests/Monolog/LoggerTest.php",
+          "        $this->assertSame('first', $first->getName());\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "check-empty-handlers",
+      "kind": "add",
+      "changes": [
+        [
+          "tests/Monolog/LoggerTest.php",
+          "class LoggerTest extends MonologTestCase\n{",
+          "class LoggerTest extends MonologTestCase\n{\n    public function testNoHandlersAtStart()\n    {\n        $this->assertSame([], (new Logger('empty'))->getHandlers());\n    }\n"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-handler-count",
+      "kind": "tighten",
+      "changes": [
+        [
+          "tests/Monolog/LoggerTest.php",
+          "        $this->assertSame($handler, $second->popHandler());",
+          "        $this->assertCount(1, $second->getHandlers());\n        $this->assertSame($handler, $second->popHandler());"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}

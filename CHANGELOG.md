@@ -6,6 +6,9 @@
 - Added checks for Maven and Gradle skips, .NET project settings and exclusion filters, RSpec tags, Rake exclusions, PHPUnit XML settings and CI failure handling.
 - Added opt-in `--test-cmd auto` for root projects using these runners. Replay reports the selected command and extracts common test summaries. The new runner paths were tested with stand-ins in temporary Git repositories. Native toolchains were unavailable.
 
+- Added a `.pre-commit-hooks.yaml` with a staged-audit hook and an opt-in `honest-green-replay` pre-push hook, with a setup guide that also covers Lefthook and Husky.
+- Added a reproducible real-world benchmark (`bench/`, `docs/BENCHMARK.md`) over open-source projects in nine languages: seeded fake-green mutations, honest edits and upstream commits. The noisy rules it exposed are fixed with regression tests.
+
 ### Other fixes
 
 - Project installs no longer report the untracked honest-green script as swallowing exceptions. Tracked changes and nearby tests remain in scope.

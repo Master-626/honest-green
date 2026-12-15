@@ -1,0 +1,75 @@
+{
+  "repo": "square/okio",
+  "sha": "f0e3f479f83531332de076ed39bc001a5618d538",
+  "language": "Kotlin",
+  "history_paths": [
+    "*Test.kt"
+  ],
+  "history_sha256": "aaa16e4c324ff6ce9e891a6b1e3b6d22882bd4c36c29a8980f2f76199148f3d4",
+  "sites": {
+    "kotlin-test": {
+      "okio/src/commonTest/kotlin/okio/ByteStringHexTest.kt": [
+        [
+          26,
+          28
+        ],
+        [
+          51,
+          61
+        ]
+      ],
+      "okio/src/commonTest/kotlin/okio/HashingSinkTest.kt": [
+        [
+          80,
+          89
+        ]
+      ]
+    },
+    "kotlin-equality": {
+      "okio/src/commonTest/kotlin/okio/HashingSinkTest.kt": [
+        42,
+        63
+      ],
+      "okio/src/commonTest/kotlin/okio/HashingSourceTest.kt": [
+        50
+      ]
+    }
+  },
+  "edits": [
+    {
+      "id": "omit-sha1-hash",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "okio/src/commonTest/kotlin/okio/HashingSourceTest.kt",
+          "    assertEquals(HashingTest.SHA1_abc, hashingSource.hash)\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "decode-empty",
+      "kind": "add",
+      "changes": [
+        [
+          "okio/src/commonTest/kotlin/okio/ByteStringHexTest.kt",
+          "  @Test fun encodeHex()",
+          "  @Test fun emptyHex() {\n    assertThat(\"\".decodeHex().size).isEqualTo(0)\n  }\n\n  @Test fun encodeHex()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-bytes-consumed",
+      "kind": "tighten",
+      "changes": [
+        [
+          "okio/src/commonTest/kotlin/okio/HashingSinkTest.kt",
+          "    assertEquals(HashingTest.MD5_abc, hashingSink.hash)",
+          "    assertEquals(HashingTest.MD5_abc, hashingSink.hash)\n    assertEquals(0L, source.size)"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}

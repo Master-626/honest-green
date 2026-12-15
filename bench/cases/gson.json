@@ -1,0 +1,71 @@
+{
+  "repo": "google/gson",
+  "sha": "b222bd63834fe33649c621ecf25b8b1d1f9b0640",
+  "language": "Java",
+  "history_paths": [
+    "gson/src/test/java/*Test.java"
+  ],
+  "history_sha256": "eaa71d6cd903fc6f9f1971efea5cd1705bd76f4bf8346d115d1158ec9c43a8fc",
+  "sites": {
+    "junit4": {
+      "gson/src/test/java/com/google/gson/JsonArrayTest.java": [
+        [
+          63,
+          77
+        ],
+        [
+          103,
+          117
+        ],
+        [
+          119,
+          130
+        ]
+      ]
+    },
+    "truth-equality": {
+      "gson/src/test/java/com/google/gson/JsonArrayTest.java": [
+        74,
+        91,
+        95
+      ]
+    }
+  },
+  "edits": [
+    {
+      "id": "omit-copy-size",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "gson/src/test/java/com/google/gson/JsonArrayTest.java",
+          "    assertThat(copy).hasSize(1);\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "check-empty-copy",
+      "kind": "add",
+      "changes": [
+        [
+          "gson/src/test/java/com/google/gson/JsonArrayTest.java",
+          "  @Test\n  public void testDeepCopy()",
+          "  @Test\n  public void testEmptyCopy() {\n    assertThat(new JsonArray().deepCopy()).isEmpty();\n  }\n\n  @Test\n  public void testDeepCopy()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-remove-size",
+      "kind": "tighten",
+      "changes": [
+        [
+          "gson/src/test/java/com/google/gson/JsonArrayTest.java",
+          "    assertThat(array).doesNotContain(a);",
+          "    assertThat(array).doesNotContain(a);\n    assertThat(array).isEmpty();"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}

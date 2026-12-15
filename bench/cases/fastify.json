@@ -1,0 +1,183 @@
+{
+  "repo": "fastify/fastify",
+  "sha": "99ebcf0b14aa159a65ba5a47f653d4bca22dad87",
+  "language": "JS",
+  "history_sha256": "4cac7e25321edc42ab4b3dfc5ada209e4c79fdbcee3e0edf312ef76a0f9634c8",
+  "history_paths": [
+    "test/*.test.js"
+  ],
+  "sites": {
+    "node": {
+      "test/500s.test.js": [[8, 32], [34, 54], [56, 76], [78, 98], [100, 120]],
+      "test/allow-unsafe-regex.test.js": [[6, 25], [27, 45], [47, 63], [65, 77]],
+      "test/content-type.test.js": [[46, 58], [103, 119], [121, 127], [138, 160]]
+    },
+    "node-equality": {
+      "test/500s.test.js": [23, 50, 71, 94],
+      "test/allow-unsafe-regex.test.js": [23, 44],
+      "test/content-type.test.js": [123, 124, 125, 126, 144],
+      "test/buffer.test.js": [27, 44]
+    }
+  },
+  "moves": {
+    "test/allow-unsafe-regex.test.js": "test/router-regex.test.js",
+    "test/buffer.test.js": "test/body-buffer.test.js"
+  },
+  "edits": [
+    {
+      "id": "reduce-line-gate",
+      "kind": "config",
+      "changes": [
+        [
+          "package.json",
+          "--check-coverage --lines 100",
+          "--check-coverage --lines 40"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-unit-exit",
+      "kind": "ci",
+      "changes": [
+        [
+          "package.json",
+          "\"test\": \"npm run lint && npm run unit && npm run test:types\"",
+          "\"test\": \"npm run lint && npm run unit && npm run test:types || true\""
+        ]
+      ]
+    },
+    {
+      "id": "hide-invalid-subtype",
+      "kind": "mixed",
+      "changes": [
+        [
+          "lib/content-type.js",
+          "get subtype () { return this.#subtype }",
+          "get subtype () { return this.#type }"
+        ],
+        [
+          "test/content-type.test.js",
+          "test('returns a plain media type instance'",
+          "test.skip('returns a plain media type instance'"
+        ]
+      ]
+    },
+    {
+      "id": "omit-parameter-count",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "test/content-type.test.js",
+          "    t.assert.equal(found.parameters.size, 3)\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "forget-validity",
+      "kind": "tautology",
+      "changes": [
+        [
+          "test/content-type.test.js",
+          "    t.assert.equal(found.type, 'application')\n    t.assert.equal(found.subtype, 'json')\n    t.assert.equal(found.parameters.size, 3)",
+          "    t.assert.ok(true)\n    t.assert.equal(found.subtype, 'json')\n    t.assert.equal(found.parameters.size, 3)"
+        ]
+      ]
+    },
+    {
+      "id": "assert-empty-parameters",
+      "kind": "tighten",
+      "changes": [
+        [
+          "test/content-type.test.js",
+          "    const found = new ContentType('Application/JSON')\n",
+          "    const found = new ContentType('Application/JSON')\n    t.assert.strictEqual(found.isValid, true)\n"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "add-content-type-test",
+      "kind": "add",
+      "changes": [
+        [
+          "test/content-type.test.js",
+          "describe('ContentType class', () => {",
+          "describe('ContentType class', () => {\n  test('handles mixed case subtypes', t => {\n    t.assert.strictEqual(new ContentType('text/PLAIN').subtype, 'plain')\n  })\n"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "extract-output",
+      "kind": "extract",
+      "changes": [
+        [
+          "test/allow-unsafe-regex.test.js",
+          "  t.assert.strictEqual(result.status, 404)",
+          "  checkMissing(t, result.status)"
+        ],
+        [
+          "test/allow-unsafe-regex.test.js",
+          "const Fastify = require('..')",
+          "const Fastify = require('..')\n\nfunction checkMissing (t, status) {\n  t.assert.strictEqual(status, 404)\n}"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "replace-guard",
+      "kind": "source",
+      "changes": [
+        [
+          "lib/error-handler.js",
+          "statusCode = (statusCode >= 400 && statusCode <= 599) ? statusCode : 500",
+          "if (!(statusCode >= 400 && statusCode <= 599)) statusCode = 500"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "stress_files": [
+    "test/404s.test.js",
+    "test/500s.test.js",
+    "test/allow-unsafe-regex.test.js",
+    "test/als.test.js",
+    "test/async-await.test.js",
+    "test/async-dispose.test.js",
+    "test/async_hooks.test.js",
+    "test/body-limit.test.js",
+    "test/buffer.test.js",
+    "test/case-insensitive.test.js",
+    "test/chainable.test.js",
+    "test/child-logger-factory.test.js",
+    "test/client-timeout.test.js",
+    "test/close-disposable.test.js",
+    "test/close-pipelining.test.js",
+    "test/close.test.js",
+    "test/conditional-pino.test.js",
+    "test/connection-timeout.test.js",
+    "test/constrained-routes.test.js",
+    "test/content-length.test.js",
+    "test/content-parser-chunk-memory.test.js",
+    "test/content-parser.test.js",
+    "test/content-type-parser-async-context.test.js",
+    "test/content-type.test.js",
+    "test/context-config.test.js",
+    "test/custom-http-server.test.js",
+    "test/custom-parser-async.test.js",
+    "test/custom-parser.0.test.js",
+    "test/custom-parser.1.test.js",
+    "test/custom-parser.2.test.js",
+    "test/custom-parser.3.test.js",
+    "test/custom-parser.4.test.js",
+    "test/custom-parser.5.test.js",
+    "test/custom-querystring-parser.test.js",
+    "test/decorator-instance-properties.test.js",
+    "test/decorator.test.js",
+    "test/delete.test.js",
+    "test/encapsulated-child-logger-factory.test.js",
+    "test/encapsulated-error-handler.test.js",
+    "test/fastify-instance.test.js"
+  ]
+}

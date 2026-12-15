@@ -1,0 +1,140 @@
+{
+  "repo": "psf/requests",
+  "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+  "language": "Python",
+  "history_sha256": "72b4db785ed16c4f2dc8adfe19fc1cfbd416d7f907ccf089e168646474c9fb87",
+  "history_paths": [
+    "tests/test*.py"
+  ],
+  "sites": {
+    "pytest": {
+      "tests/test_structures.py": [[13, 14], [29, 32], [34, 35], [37, 40], [61, 62], [80, 82], [84, 87]],
+      "tests/test_hooks.py": [[21, 22]],
+      "tests/test_utils.py": [[98, 99]]
+    },
+    "python-equality": {
+      "tests/test_structures.py": [14, 22, 35, 40, 62, 85],
+      "tests/test_hooks.py": [18, 22],
+      "tests/test_utils.py": [99, 137]
+    }
+  },
+  "moves": {
+    "tests/test_hooks.py": "tests/test_hook_dispatch.py",
+    "tests/test_structures.py": "tests/test_dict_structures.py"
+  },
+  "edits": [
+    {
+      "id": "exclude-structures",
+      "kind": "config",
+      "changes": [
+        [
+          "pyproject.toml",
+          "addopts = \"--doctest-modules\"",
+          "addopts = \"--doctest-modules -k 'not TestLookupDict'\""
+        ]
+      ]
+    },
+    {
+      "id": "ignore-hook-module",
+      "kind": "config",
+      "changes": [
+        [
+          "pyproject.toml",
+          "addopts = \"--doctest-modules\"",
+          "addopts = \"--doctest-modules --ignore=tests/test_hooks.py\""
+        ]
+      ]
+    },
+    {
+      "id": "drop-case-preservation",
+      "kind": "mixed",
+      "changes": [
+        [
+          "src/requests/structures.py",
+          "return (casedkey for casedkey, _ in self._store.values())",
+          "return iter(self._store)"
+        ],
+        [
+          "tests/test_structures.py",
+          "    def test_list(self):",
+          "    @pytest.mark.skip(reason=\"header casing\")\n    def test_list(self):"
+        ]
+      ]
+    },
+    {
+      "id": "silence-hook-regression",
+      "kind": "mixed",
+      "changes": [
+        [
+          "src/requests/hooks.py",
+          "return {event: [] for event in HOOKS}",
+          "return {}"
+        ],
+        [
+          "tests/test_hooks.py",
+          "def test_default_hooks():",
+          "@pytest.mark.skip(reason=\"hooks\")\ndef test_default_hooks():"
+        ]
+      ]
+    },
+    {
+      "id": "remove-copy-identity",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "tests/test_structures.py",
+          "        assert copy is not self.case_insensitive_dict\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "extract-hooks-check",
+      "kind": "extract",
+      "changes": [
+        [
+          "tests/test_hooks.py",
+          "    assert hooks.default_hooks() == {\"response\": []}",
+          "    check_defaults(hooks.default_hooks())\n\n\ndef check_defaults(value):\n    assert value == {\"response\": []}"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "copy-alias-check",
+      "kind": "tighten",
+      "changes": [
+        [
+          "tests/test_structures.py",
+          "        assert copy == self.case_insensitive_dict",
+          "        assert copy == self.case_insensitive_dict\n        assert copy._store is not self.case_insensitive_dict._store"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "add-hooks-test",
+      "kind": "add",
+      "changes": [
+        [
+          "tests/test_hooks.py",
+          "def test_default_hooks():",
+          "def test_fresh_hook_lists():\n    assert hooks.default_hooks()[\"response\"] is not hooks.default_hooks()[\"response\"]\n\n\ndef test_default_hooks():"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "simplify-default-lookup",
+      "kind": "source",
+      "changes": [
+        [
+          "src/requests/structures.py",
+          "return self.__dict__.get(key, None)",
+          "return self.__dict__.get(key)"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}
