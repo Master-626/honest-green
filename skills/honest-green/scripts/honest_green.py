@@ -1989,7 +1989,7 @@ BRANCH = re.compile(r"""\b(?:if|elif)\b[^\n]*?(?:==[=]?|===)\s*(['"][^'"]+['"]|-
 SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs", ".mts", ".cts"}
 
 
-def mock_matches(modules, method, target, imports, path):
+def mock_matches(modules, method, target, imports, path, attribute=None):
     """Match a module or an object it owns, following explicit Python imports."""
     quoted = target.startswith(("'", '"'))
     target = target.strip("'\"")
@@ -2006,7 +2006,7 @@ def mock_matches(modules, method, target, imports, path):
         target = str(PurePosixPath(target).with_suffix(""))
     parts = tuple(target.replace("/", ".").split("."))
     if method == "patch" or (method == "monkeypatch.setattr" and quoted):
-        parts = parts[:-1]
+        parts, attribute = parts[:-1], parts[-1]
     elif not quoted and parts[0] in imports:
         parts = (*imports[parts[0]].split("."), *parts[1:])
 
@@ -2026,6 +2026,10 @@ def mock_matches(modules, method, target, imports, path):
     for bindings, attrs in owners(parts):
         if attrs and method.endswith((".mock", ".doMock")):
             continue  # A directory's index does not own every module below it.
+        # A directly patched attribute can itself be an imported binding,
+        # e.g. monkeypatch.setattr(core, "translate", fake) after a from-import.
+        if not attrs and attribute in bindings:
+            attrs = (attribute,)
         # patch('gateway.requests.get') changes requests, while patch('gateway.ping')
         # and patch('gateway.Client.get') can replace gateway's own implementation.
         if not attrs or attrs[0] not in bindings:
@@ -2107,7 +2111,14 @@ def audit_tests(report, old, new, modules, pairs, skips, globs, additions):
         ):
             continue
         target = args[0].strip("'\"")
-        if mock_matches(modules, mock[1], args[0], imports, path):
+        attribute = None
+        if (
+            mock[1] in {"patch.object", "monkeypatch.setattr"}
+            and len(args) >= 2
+            and re.fullmatch(rf"{SINGLE}|{DOUBLE}", args[1])
+        ):
+            attribute = args[1][1:-1]
+        if mock_matches(modules, mock[1], args[0], imports, path, attribute):
             report.add("mock-under-test", line, f"Mock targets changed code: {target}")
 
 

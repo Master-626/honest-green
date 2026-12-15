@@ -91,3 +91,31 @@ def test_package_coverage_script_threshold(repo, command, flagged):
     repo.write("package.json", before.replace("95", "50"))
     rules = [f["rule"] for f in repo.findings()]
     assert rules == (["test-config-loosened"] if flagged else [])
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        "monkeypatch.setattr(app.core, 'translate', fake)",
+        "monkeypatch.setattr('app.core.translate', fake)",
+        "patch.object(app.core, 'translate', fake)",
+        "patch('app.core.translate', fake)",
+    ],
+)
+def test_mock_of_imported_function_in_edited_module(repo, patch):
+    module = "from .locale import gettext as translate\n"
+    repo.write("app/core.py", module + "def help_text(): return translate('one')")
+    repo.commit()
+    repo.write("app/core.py", module + "def help_text(): return translate('two')")
+    repo.write("tests/test_help.py", f"import app.core\n{patch}\n")
+    assert not repo.findings()
+    repo.write("app/locale.py", "def gettext(text): return text")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "mock-under-test"
+
+
+def test_mock_of_rebound_import_still_flagged(repo):
+    repo.write("app.py", "from locale import gettext\ngettext = lambda text: text")
+    repo.write("test_app.py", "monkeypatch.setattr(app, 'gettext', fake)")
+    (finding,) = repo.findings()
+    assert finding["rule"] == "mock-under-test"
