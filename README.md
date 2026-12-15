@@ -162,16 +162,18 @@ The default is audit only. On trusted changes with test dependencies installed, 
 
 ## pre-commit
 
-Add the following to `.pre-commit-config.yaml`, substitute a hosted revision as above, then run `pre-commit install`. The [hook](.pre-commit-hooks.yaml) audits the index including deletions and leaves tests unexecuted. See the [pre-commit guide](https://pre-commit.com/).
+Add this to `.pre-commit-config.yaml` and run `pre-commit install`. **Use `rev: main` until `v0.3.0` is tagged.**
 
 ```yaml
 repos:
   - repo: https://github.com/Master-626/honest-green
-    rev: <ref>
+    rev: v0.3.0
     hooks:
       - id: honest-green
         args: [--fail-on, medium]
 ```
+
+The hook audits staged changes, including deletions, without running tests. This example blocks medium and high findings. The [hook guide](docs/PRE-COMMIT.md) covers the optional `honest-green-replay` pre-push hook, Lefthook and Husky.
 
 ## Suppressions
 
