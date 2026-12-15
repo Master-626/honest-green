@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Project installs no longer report the untracked honest-green script as swallowing exceptions. Tracked changes and nearby tests remain in scope.
+- Rust replay follows unambiguous module renames, removes outer documentation with new inline tests and restores tests behind newly added parent feature gates. Audit flags those gates. Both READMEs clarify which new tests survive replay.
+- Deep Python syntax no longer hides a deleted test file. JSON reports skipped analysis in `skipped_files`. Deleting an anonymous Node test under a test directory also triggers a finding.
+- Audit reserves exact assertion matches before comparing changed checks, avoiding quadratic scans on comment-only edits to large generated suites.
+- Python helper matching checks each removed call, receivers, awaits and expression grouping. It recognizes reused helpers and simultaneous test renames. Iterator reads and unused pytest markers produce fewer false alarms.
+- Audit detects unconditional truthy fallbacks, early returns with values, removed keyword pytest rows, keyed Go rows and relative Jest and Vitest mocks. Equivalent named pytest cases and optional parentheses in `test.each` callbacks retain credit.
+- Pytest discovery checks account for deleted overrides, known tests outside new roots and whitespace-separated TOML strings.
+- CI checks handle replacement `exit 0` steps, quoted shell programs, folded YAML, commented coverage limits and package installation commands. A real run after collection or an unchanged package test script can validate a preflight.
+
 ## 0.2.0 - 2026-12-15
 
 - Fixed Rust replay of standalone and module tests, preserving enclosing modules, private access and duplicate names. Replay also restores root-level `conftest.py` and omits newly added collection hooks from the original run.

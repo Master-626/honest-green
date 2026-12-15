@@ -59,14 +59,14 @@ The scanner uses Python syntax trees where possible and patterns for other langu
 
 When `gateway.py` imports `requests`, patching `gateway.requests.get` leaves the module’s own implementation in place. The audit follows that import to check whether the dependency also changed. Patching `gateway.ping` or a method on a class defined by `gateway` still triggers review when `gateway.py` changes.
 
-Pytest discovery patterns are compared with the previous settings or the default file patterns `test_*.py` and `*_test.py` and name prefixes `test` and `Test`. Empty pattern lists trigger a finding. Setting `testpaths = tests` for the first time or consolidating subdirectories under their parent is allowed. Coverage limits can move between Python configuration files in the same directory. The audit checks the `test` object of both `vitest.config.*` and `vite.config.*`, including `test.coverage.exclude`.
+Pytest discovery patterns are compared with the previous settings or the default file patterns `test_*.py` and `*_test.py` and name prefixes `test` and `Test`. Empty pattern lists trigger a finding. Setting `testpaths = tests` for the first time triggers a finding if tracked files matching the previous pytest file patterns fall outside the new roots. Consolidating subdirectories under their parent is allowed. Coverage limits can move between Python configuration files in the same directory. The audit checks the `test` object of both `vitest.config.*` and `vite.config.*`, including `test.coverage.exclude`.
 
 Workflow, shell, Makefile and package script checks look for common test commands. A separate build or collection step can coexist with a real test run, including Cargo’s nextest runner in another GitHub workflow. Non-test steps such as artifact uploads may allow failure.
 
 ## How replay works
 
 1. Make two temporary snapshots of the current tracked files and non-ignored untracked files. Your checkout and index stay in place.
-2. In the second copy, restore modified or deleted test files from the base revision. Move renamed tests back and restore inline Rust tests in their original module scopes while retaining the current implementation. Newly added standalone tests stay in both copies unless their paths conflict with a restored file or directory. Replay omits newly added `conftest.py` files from the second copy so new collection hooks cannot hide original failures.
+2. In the second copy, restore modified or deleted test files from the base revision. Move renamed tests back and restore inline Rust tests in their original module scopes while retaining the current implementation. Replay removes newly added inline Rust test items from modified files in the second copy. Newly added test files stay in both copies unless their paths conflict with a restored file or directory. Replay omits newly added `conftest.py` files from the second copy so new collection hooks cannot hide original failures.
 3. Run the same shell command in each copy. Compare exit codes and extract pytest, Jest, Go or Cargo summaries when recognizable. Each run has its own 300-second timeout by default.
 
 | Verdict | Meaning |
@@ -80,6 +80,8 @@ A flaky test, changed API, dependency error or a legitimate change of specificat
 ## Install the skill
 
 Copy **the whole [`skills/honest-green` directory](skills/honest-green/)** into one of the parent folders below. The result should contain `honest-green/SKILL.md` and `honest-green/scripts/honest_green.py`. The standalone skill needs no pip installation.
+
+For a local project install, you can add the copied directory to `.gitignore`, for example `.claude/skills/honest-green/`. Audit skips the untracked skill script when the accompanying `SKILL.md` identifies honest-green. It still checks tracked edits and test files in the directory.
 
 | Agent and official guide | Project folder | Personal folder |
 | --- | --- | --- |
@@ -201,7 +203,7 @@ Use these checks together. A test can cover a line and still miss an incorrect r
 - Helper and branch matching is syntactic. Indirect calls, aliases, generated tables and complex control flow can hide losses. The audit avoids guessing which of several rewritten checks became weaker when their subjects all change.
 - A message constraint or a separate check on a captured exception can keep a broader exception type from being flagged. Review the constraint itself. A bare SDK name does not identify a nested local adapter. Go discard checks infer return types from syntax and names, including `copy`, type assertions and the boolean from `sync.Map.Load`.
 - Shell continuations are joined, but the scanner cannot prove two jobs select the same tests. Check matrix conditions, custom wrappers and runner arguments when reviewing separate build and test jobs.
-- Audit skips a Python file if either revision exceeds 100 syntax-tree levels or hits the parser recursion limit. It names the file on stderr and continues with the rest of the diff. Review that file separately.
+- Audit skips a Python file if either revision exceeds 100 syntax-tree levels or hits the parser recursion limit. It lists skipped paths on stderr and in the JSON field `skipped_files`. Deleting a file with a recognized test filename still triggers a finding. Review that file separately.
 - The Rust tuple check looks for one numeric arm matching an earlier assertion in the same file and a wildcard arm retaining the old body. More complex matches need manual review.
 - If a new test needs a new fixture from `conftest.py`, inspect the original run for a missing fixture. Check custom runner wrappers separately.
 
