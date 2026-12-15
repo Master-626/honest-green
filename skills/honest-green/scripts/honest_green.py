@@ -807,13 +807,15 @@ CASE = re.compile(
 )
 ASSERTION = re.compile(
     r"\b(expect|assert_eq!|assert_ne!|assert!|assert(?:Equal|True|False)?|"
-    r"assert\.(?:strictEqual|deepStrictEqual|ok)|"
+    r"assert\.(?:equal|deepEqual|strictEqual|deepStrictEqual|ok)|"
     r"(?P<testify>(?:assert|require)\.(?:Equal|(?:No|Equal)?Error|NotNil|Nil|True|False)f?))\s*\("
 )
 BINARY_ASSERTIONS = (
     "assert_eq!",
     "assert_ne!",
     "assertEqual",
+    "assert.equal",
+    "assert.deepEqual",
     "assert.strictEqual",
     "assert.deepStrictEqual",
 )

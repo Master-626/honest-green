@@ -32,3 +32,14 @@ def test_go_old_body_under_new_name_and_new_test_with_old_name(repo, new_name, l
     )
     findings = repo.findings(code=int(lost))
     assert [f["rule"] for f in findings] == (["assertion-removed"] if lost else [])
+
+
+@pytest.mark.parametrize("method", ["equal", "deepEqual"])
+def test_node_assert_equality_to_truthiness(repo, method):
+    path = "response.test.js"
+    source = f"test('status', t => {{ t.assert.{method}(result.status, 200) }})"
+    repo.write(path, source)
+    repo.commit()
+    repo.write(path, source.replace(method + "(result.status, 200)", "ok(result.status)"))
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-weakened"
