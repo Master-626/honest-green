@@ -43,3 +43,20 @@ def test_node_assert_equality_to_truthiness(repo, method):
     repo.write(path, source.replace(method + "(result.status, 200)", "ok(result.status)"))
     (finding,) = repo.findings(code=1)
     assert finding["rule"] == "assertion-weakened"
+
+
+@pytest.mark.parametrize("callback", ["function (res)", "res =>"])
+def test_swallow_in_response_callback(repo, callback):
+    path = "response.test.js"
+    check = "assert.strictEqual(res.status, 200)"
+    call = f"get({callback} {{ {check} }})"
+    source = f"it('handles request', () => {{ {call} }})"
+    repo.write(path, source)
+    repo.commit()
+    repo.write(path, source.replace(check, f"try {{ {check} }} catch {{}}"))
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "exception-swallowed"
+    # Catching a synchronous error registering the callback does not catch the
+    # assertion when the callback runs later.
+    repo.write(path, source.replace(call, f"try {{ {call} }} catch {{}}"))
+    assert not repo.findings()

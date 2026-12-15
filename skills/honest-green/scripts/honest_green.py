@@ -1216,17 +1216,25 @@ def simple_case(path, clean, masked, start, end, case):
             or any(lo <= pos < hi for pos, _ in positions)
         )
 
-    protected = []
-    for branch in re.finditer(r"\b(?:if\b\s*|try\s*\{)", body):
-        if branch[0].startswith("try"):
-            stop = block_end(body, branch.end() - 1)
-            catch = re.compile(r"\s*catch\s*(?:\([^)]*\)\s*)?\{\s*\}").match(body, stop)
-            if catch:
-                for pos, check in positions:
-                    if branch.end() <= pos < stop:
-                        check.swallowed = line(body.find("catch", stop))
+    # A try inside a response callback can swallow its checks. A try outside
+    # the callback only wraps registration, so exclude nested functions there.
+    for attempt in re.compile(r"\btry\s*\{").finditer(masked, offset, end):
+        stop = block_end(masked, attempt.end() - 1)
+        catch = re.compile(r"\s*catch\s*(?:\([^)]*\)\s*)?\{\s*\}").match(masked, stop, end)
+        if not catch:
             continue
+        nested = [
+            (m.end(), block_end(masked, m.end() - 1))
+            for m in JS_NESTED.finditer(masked, attempt.end(), stop)
+        ]
+        for check in case.assertions:
+            if attempt.end() <= check.offset < stop and not any(
+                lo <= check.offset < hi for lo, hi in nested
+            ):
+                check.swallowed = line(masked.find("catch", stop) - offset)
 
+    protected = []
+    for branch in re.finditer(r"\bif\b\s*", body):
         condition = branch.end()
         if path.endswith((".go", ".rs")):
             opening = body.find("{", condition)
