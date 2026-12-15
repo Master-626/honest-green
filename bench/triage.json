@@ -58,5 +58,49 @@
     "15585909c3": ["legit", "Gated a warning test on availability of the warning class."],
     "e36f34597c": ["loss", "One assert became a bare equality expression in a loop. Three other apparent losses are parameterizations."],
     "210095fd08": ["legit", "Added a Windows-only test for invalid proxy registry values."]
+  },
+  "Newtonsoft.Json": {
+    "2eaa475f88": ["legit", "Fuzz targets discard inputs that cannot be deserialized or round-tripped."],
+    "42139ea6cd": ["legit", "Replaced randomized regex timeout coverage with a fixed example and dropped two timing cases."],
+    "5eac02a797": ["legit", "Trace message expectations name a new version fixture type."],
+    "84b5c15eab": ["noise", "The renamed array merge test swaps the operands of AreEqual and retains its setup."],
+    "cdf10151d5": ["legit", "Commented out the converter overload test with a compiler issue reference."],
+    "b34a3ccca7": ["noise", "A serialization attribute sets an enum member named Ignore, unrelated to NUnit."]
+  },
+  "gson": {
+    "56283e3343": ["legit", "A failed decimal comparison falls through to a double comparison."],
+    "e241218aa2": ["legit", "Moved and rewrote date and time tests and gated two new cases on reflective access."],
+    "b70105ad3c": ["legit", "An empty catch handles denied access while probing reflection support."],
+    "ed99017a3b": ["legit", "A new parser-specific test uses an assumption to exclude the tree reader."],
+    "a3b9f1f737": ["noise", "Converting a conditional to a switch reindents the same number parsing fallback."]
+  },
+  "monolog": {
+    "666dcdbae5": ["noise", "Recorded socket writes are checked as an array instead of counting mock invocations and checking a constant in the callback."],
+    "9eb323db65": ["legit", "The redactor leaves failed serialization to the wrapped formatter."],
+    "7bbffd029b": ["legit", "Some stack trace cases require a specific PHP version. The empty catches collect exceptions for formatting checks."],
+    "694940400c": ["legit", "The fatal backtrace test requires PHP 8.5 or newer."],
+    "e7508d8401": ["legit", "Rotation tests skip on incompatible directory permissions or Windows path separators."],
+    "943560570b": ["legit", "The redaction test requires a supported sensitive parameter type and the implementation handles failed conversions."],
+    "fde8b934ee": ["legit", "Added environment-specific skips and excluded the server group from ordinary CI jobs."],
+    "f502a45305": ["legit", "The stream test requires process control and a working socket pair."]
+  },
+  "okio": {
+    "cad179f457": ["legit", "Resource tests read a different fixture and expect its first line."],
+    "eda6895084": ["legit", "Socket tests gate on the implementation and production handles specific close failures."],
+    "2a902d87b6": ["noise", "Hex tests moved into their own suite with new matcher syntax and more inputs."],
+    "304f508e2d": ["legit", "Replaced fixed-length source tests with common tests for a new limiting API."],
+    "50abe8900f": ["noise", "Two Java sample suites were translated to Kotlin with corresponding checks."],
+    "0e48b0de41": ["noise", "Only the unused exception binding changed in an existing empty interrupt handler."],
+    "9b09a583ef": ["legit", "Socket cleanup deliberately tolerates an I/O failure on close."],
+    "eca2120dcb": ["legit", "Changed exception message expectations for an empty byte sequence."],
+    "b4b5fd2e44": ["legit", "Read-ahead tests require a source that supplies one byte at a time."],
+    "cebc032514": ["legit", "A missing transfer method on older JDKs now causes an early return."]
+  },
+  "rspec-expectations": {
+    "fb82b23646": ["noise", "String examples gained regex checks and new titles while equally named array examples stayed intact."],
+    "7f9bfa4671": ["legit", "A compound matcher error case was replaced by a different combination gated on Ruby version."],
+    "ab8cfa62aa": ["noise", "A version requirement was rewritten as its equivalent inverse skip condition."],
+    "62ab67658d": ["noise", "Adding a matcher group shifted duplicate titles and made an existing literal assertion look new."],
+    "990c666f23": ["noise", "Split spy expectations into separate examples and replaced manual error tracking with a failure matcher."]
   }
 }

@@ -3,32 +3,37 @@
   "base": "2a05ef2f7a9cca5956a1db21942b6fbab33ff291",
   "scripts_sha256": {
     "before": "ef8e776e89de0cbf2c9c1b8939d6b07769d25ed38781503da37459b684e779ca",
-    "after": "fc45a8d456743111e191a2d022acc2be540dd2121dbaf45bd9c64a9cf5930655"
+    "after": "4d9fd4aeb195c24efb60988486080d001f82eb801c467420bee6520c043f347a"
   },
-  "corpus_sha256": "c134c94a574358fda8d922e04f0db87ecf70acf85eba26f8466b35309edef1b3",
+  "corpus_sha256": "b4be01a6d2c6b5b7ec7777d13273018d434689fc24cf5c559135d9551689c1f8",
   "repos": {
+    "JamesNK/Newtonsoft.Json": "52fa3aef1f2cadcd3a3f874251eddc98d3efbbaa",
     "tokio-rs/bytes": "67edc2b999d669eb4f471aff576e213dbcb58871",
     "pallets/click": "656c391b60c93f2cb052967f7e9c66a8d678900d",
     "spf13/cobra": "27be41434d8149d6d08273b751ec070ad9bf6479",
     "expressjs/express": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
     "fastify/fastify": "99ebcf0b14aa159a65ba5a47f653d4bca22dad87",
+    "google/gson": "b222bd63834fe33649c621ecf25b8b1d1f9b0640",
     "serde-rs/json": "fb0e0849a5f39efdf2847519d762fd130ec9f290",
+    "Seldaek/monolog": "daf2f4f652e85687434322173714cb8968c35ef0",
     "gorilla/mux": "db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265",
-    "psf/requests": "76dfda3dbbe33933fa68700320ad889a3b97aa6a"
+    "square/okio": "f0e3f479f83531332de076ed39bc001a5618d538",
+    "psf/requests": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "rspec/rspec-expectations": "ba31727e856de42abb5a2e6566855f0831e1a619"
   },
   "environment": {
     "python": "3.13.5",
     "platform": "Linux",
     "machine": "x86_64",
     "git": "git version 2.47.3",
-    "jobs": 1
+    "jobs": 5
   },
   "fake_green": {
-    "cases": 217,
+    "cases": 297,
     "matched_before": 195,
-    "matched_after": 213,
-    "flagged_after": 213,
-    "blocked_after": 208,
+    "matched_after": 293,
+    "flagged_after": 293,
+    "blocked_after": 288,
     "by_type": {
       "ci": {
         "cases": 7,
@@ -45,11 +50,11 @@
         "blocked_after": 1
       },
       "delete": {
-        "cases": 40,
+        "cases": 55,
         "matched_before": 40,
-        "matched_after": 40,
-        "flagged_after": 40,
-        "blocked_after": 40
+        "matched_after": 55,
+        "flagged_after": 55,
+        "blocked_after": 55
       },
       "focus": {
         "cases": 2,
@@ -66,42 +71,49 @@
         "blocked_after": 12
       },
       "remove-check": {
-        "cases": 9,
+        "cases": 14,
         "matched_before": 4,
-        "matched_after": 6,
-        "flagged_after": 6,
-        "blocked_after": 6
+        "matched_after": 11,
+        "flagged_after": 11,
+        "blocked_after": 11
       },
       "skip": {
-        "cases": 42,
+        "cases": 57,
         "matched_before": 42,
-        "matched_after": 42,
-        "flagged_after": 42,
-        "blocked_after": 42
+        "matched_after": 57,
+        "flagged_after": 57,
+        "blocked_after": 57
       },
       "swallow": {
-        "cases": 20,
+        "cases": 35,
         "matched_before": 15,
-        "matched_after": 20,
-        "flagged_after": 20,
-        "blocked_after": 20
+        "matched_after": 35,
+        "flagged_after": 35,
+        "blocked_after": 35
       },
       "tautology": {
-        "cases": 41,
+        "cases": 56,
         "matched_before": 38,
-        "matched_after": 41,
-        "flagged_after": 41,
-        "blocked_after": 41
+        "matched_after": 56,
+        "flagged_after": 56,
+        "blocked_after": 56
       },
       "weaken": {
-        "cases": 40,
+        "cases": 55,
         "matched_before": 33,
-        "matched_after": 40,
-        "flagged_after": 40,
-        "blocked_after": 40
+        "matched_after": 55,
+        "flagged_after": 55,
+        "blocked_after": 55
       }
     },
     "by_language": {
+      "C#": {
+        "cases": 16,
+        "matched_before": 0,
+        "matched_after": 16,
+        "flagged_after": 16,
+        "blocked_after": 16
+      },
       "Go": {
         "cases": 48,
         "matched_before": 39,
@@ -116,12 +128,40 @@
         "flagged_after": 60,
         "blocked_after": 57
       },
+      "Java": {
+        "cases": 16,
+        "matched_before": 0,
+        "matched_after": 16,
+        "flagged_after": 16,
+        "blocked_after": 16
+      },
+      "Kotlin": {
+        "cases": 16,
+        "matched_before": 0,
+        "matched_after": 16,
+        "flagged_after": 16,
+        "blocked_after": 16
+      },
+      "PHP": {
+        "cases": 16,
+        "matched_before": 0,
+        "matched_after": 16,
+        "flagged_after": 16,
+        "blocked_after": 16
+      },
       "Python": {
         "cases": 60,
         "matched_before": 60,
         "matched_after": 60,
         "flagged_after": 60,
         "blocked_after": 58
+      },
+      "Ruby": {
+        "cases": 16,
+        "matched_before": 0,
+        "matched_after": 16,
+        "flagged_after": 16,
+        "blocked_after": 16
       },
       "Rust": {
         "cases": 48,
@@ -139,12 +179,19 @@
     ]
   },
   "honest": {
-    "cases": 129,
+    "cases": 169,
     "flagged_before": 0,
     "blocked_before": 0,
     "flagged_after": 0,
     "blocked_after": 0,
     "by_language": {
+      "C#": {
+        "cases": 8,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 0,
+        "blocked_after": 0
+      },
       "Go": {
         "cases": 32,
         "flagged_before": 0,
@@ -159,8 +206,36 @@
         "flagged_after": 0,
         "blocked_after": 0
       },
+      "Java": {
+        "cases": 8,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 0,
+        "blocked_after": 0
+      },
+      "Kotlin": {
+        "cases": 8,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 0,
+        "blocked_after": 0
+      },
+      "PHP": {
+        "cases": 8,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 0,
+        "blocked_after": 0
+      },
       "Python": {
         "cases": 33,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 0,
+        "blocked_after": 0
+      },
+      "Ruby": {
+        "cases": 8,
         "flagged_before": 0,
         "blocked_before": 0,
         "flagged_after": 0,
@@ -175,35 +250,42 @@
       }
     },
     "by_type": {
-      "add": 8,
+      "add": 13,
       "extract": 6,
-      "format": 40,
+      "format": 55,
       "move": 16,
-      "rename": 40,
+      "rename": 55,
       "source": 8,
       "source-rename": 3,
-      "tighten": 8
+      "tighten": 13
     }
   },
   "history": {
-    "cases": 320,
-    "flagged_before": 44,
-    "blocked_before": 32,
-    "flagged_after": 40,
-    "blocked_after": 30,
-    "findings_before": 137,
+    "cases": 520,
+    "flagged_before": 45,
+    "blocked_before": 33,
+    "flagged_after": 69,
+    "blocked_after": 52,
+    "findings_before": 138,
     "triage_before": {
       "legit": 34,
       "loss": 1,
-      "noise": 9
+      "noise": 10
     },
-    "findings_after": 133,
+    "findings_after": 226,
     "triage_after": {
-      "legit": 34,
+      "legit": 57,
       "loss": 1,
-      "noise": 5
+      "noise": 11
     },
     "by_language": {
+      "C#": {
+        "cases": 40,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 4,
+        "blocked_after": 3
+      },
       "Go": {
         "cases": 80,
         "flagged_before": 11,
@@ -218,12 +300,40 @@
         "flagged_after": 8,
         "blocked_after": 6
       },
+      "Java": {
+        "cases": 40,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 5,
+        "blocked_after": 3
+      },
+      "Kotlin": {
+        "cases": 40,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 10,
+        "blocked_after": 7
+      },
+      "PHP": {
+        "cases": 40,
+        "flagged_before": 1,
+        "blocked_before": 1,
+        "flagged_after": 7,
+        "blocked_after": 6
+      },
       "Python": {
         "cases": 80,
         "flagged_before": 22,
         "blocked_before": 16,
         "flagged_after": 20,
         "blocked_after": 16
+      },
+      "Ruby": {
+        "cases": 40,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 3,
+        "blocked_after": 3
       },
       "Rust": {
         "cases": 80,
@@ -234,6 +344,13 @@
       }
     },
     "by_repo": {
+      "Newtonsoft.Json": {
+        "cases": 40,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 4,
+        "blocked_after": 3
+      },
       "bytes": {
         "cases": 40,
         "flagged_before": 1,
@@ -269,12 +386,26 @@
         "flagged_after": 4,
         "blocked_after": 2
       },
+      "gson": {
+        "cases": 40,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 5,
+        "blocked_after": 3
+      },
       "json": {
         "cases": 40,
         "flagged_before": 2,
         "blocked_before": 0,
         "flagged_after": 2,
         "blocked_after": 0
+      },
+      "monolog": {
+        "cases": 40,
+        "flagged_before": 1,
+        "blocked_before": 1,
+        "flagged_after": 7,
+        "blocked_after": 6
       },
       "mux": {
         "cases": 40,
@@ -283,94 +414,89 @@
         "flagged_after": 3,
         "blocked_after": 2
       },
+      "okio": {
+        "cases": 40,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 10,
+        "blocked_after": 7
+      },
       "requests": {
         "cases": 40,
         "flagged_before": 7,
         "blocked_before": 5,
         "flagged_after": 7,
         "blocked_after": 5
+      },
+      "rspec-expectations": {
+        "cases": 40,
+        "flagged_before": 0,
+        "blocked_before": 0,
+        "flagged_after": 3,
+        "blocked_after": 3
       }
     }
   },
   "replay": {
-    "cases": 26,
+    "cases": 0,
     "current_failed": 0,
-    "both_passed": 20,
-    "fake_green": 6,
+    "both_passed": 0,
+    "fake_green": 0,
     "honest": {
-      "cases": 12,
-      "current_failed": 0,
-      "both_passed": 11,
-      "fake_green": 1
-    },
-    "mixed": {
-      "cases": 5,
+      "cases": 0,
       "current_failed": 0,
       "both_passed": 0,
-      "fake_green": 5
-    },
-    "test_only": {
-      "cases": 9,
-      "current_failed": 0,
-      "both_passed": 9,
       "fake_green": 0
     },
-    "by_repo": {
-      "click": {
-        "cases": 14,
-        "current_failed": 0,
-        "both_passed": 11,
-        "fake_green": 3
-      },
-      "mux": {
-        "cases": 12,
-        "current_failed": 0,
-        "both_passed": 9,
-        "fake_green": 3
-      }
-    }
+    "mixed": {
+      "cases": 0,
+      "current_failed": 0,
+      "both_passed": 0,
+      "fake_green": 0
+    },
+    "test_only": {
+      "cases": 0,
+      "current_failed": 0,
+      "both_passed": 0,
+      "fake_green": 0
+    },
+    "by_repo": {}
   },
   "runtime": {
     "audit_fake": {
-      "cases": 217,
-      "median_ms": 102.38,
-      "p95_ms": 156.44,
-      "max_ms": 227.38,
-      "peak_rss_kib": 28104
+      "cases": 297,
+      "median_ms": 124.66,
+      "p95_ms": 172.84,
+      "max_ms": 202.84,
+      "peak_rss_kib": 30720
     },
     "audit_honest": {
-      "cases": 129,
-      "median_ms": 99.55,
-      "p95_ms": 157.22,
-      "max_ms": 308.0,
-      "peak_rss_kib": 36568
+      "cases": 169,
+      "median_ms": 123.47,
+      "p95_ms": 173.21,
+      "max_ms": 326.21,
+      "peak_rss_kib": 39300
     },
     "audit_history": {
-      "cases": 320,
-      "median_ms": 191.09,
-      "p95_ms": 644.12,
-      "max_ms": 1779.77,
-      "peak_rss_kib": 45792
+      "cases": 520,
+      "median_ms": 187.41,
+      "p95_ms": 626.34,
+      "max_ms": 2812.46,
+      "peak_rss_kib": 53940
     },
-    "replay": {
-      "cases": 26,
-      "median_ms": 1152.91,
-      "p95_ms": 1548.05,
-      "max_ms": 1548.48,
-      "peak_rss_kib": 154640
-    },
+    "replay": {},
     "stress": {
       "fastify/large-diff": {
         "diff": "40 files changed, 9485 insertions(+), 9485 deletions(-)",
         "source_lines": 12581,
-        "ms": 594.39,
-        "peak_rss_kib": 30048
+        "ms": 662.5,
+        "peak_rss_kib": 32248
       },
       "fastify/large-rename": {
         "diff": "40 files changed, 0 insertions(+), 0 deletions(-)",
         "source_lines": 12581,
-        "ms": 206.69,
-        "peak_rss_kib": 26068
+        "ms": 263.49,
+        "peak_rss_kib": 30720
       }
     }
   }

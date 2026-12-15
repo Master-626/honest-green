@@ -1,0 +1,71 @@
+{
+  "repo": "JamesNK/Newtonsoft.Json",
+  "sha": "52fa3aef1f2cadcd3a3f874251eddc98d3efbbaa",
+  "language": "C#",
+  "history_paths": [
+    "Src/Newtonsoft.Json.Tests/*Tests.cs"
+  ],
+  "history_sha256": "2b7eb41562b362e80aaa51b162411e4c0669370318d5f5336dfd5518452c58ac",
+  "sites": {
+    "nunit": {
+      "Src/Newtonsoft.Json.Tests/Utilities/StringUtilsTests.cs": [
+        [
+          40,
+          71
+        ],
+        [
+          73,
+          100
+        ],
+        [
+          102,
+          129
+        ]
+      ]
+    },
+    "nunit-equality": {
+      "Src/Newtonsoft.Json.Tests/Utilities/StringUtilsTests.cs": [
+        43,
+        84,
+        125
+      ]
+    }
+  },
+  "edits": [
+    {
+      "id": "omit-null-case",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "Src/Newtonsoft.Json.Tests/Utilities/StringUtilsTests.cs",
+          "            Assert.AreEqual(null, StringUtils.ToCamelCase(null));\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "check-lowercase",
+      "kind": "add",
+      "changes": [
+        [
+          "Src/Newtonsoft.Json.Tests/Utilities/StringUtilsTests.cs",
+          "        [Test]\n        public void ToCamelCaseTest()",
+          "        [Test]\n        public void LowerCaseUnchanged()\n        {\n            Assert.AreEqual(\"value\", StringUtils.ToCamelCase(\"value\"));\n        }\n\n        [Test]\n        public void ToCamelCaseTest()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-camelcase-acronym",
+      "kind": "tighten",
+      "changes": [
+        [
+          "Src/Newtonsoft.Json.Tests/Utilities/StringUtilsTests.cs",
+          "            Assert.AreEqual(\"id\", StringUtils.ToCamelCase(\"ID\"));",
+          "            Assert.AreEqual(\"id\", StringUtils.ToCamelCase(\"ID\"));\n            Assert.AreEqual(\"apiKey\", StringUtils.ToCamelCase(\"APIKey\"));"
+        ]
+      ],
+      "expect": []
+    }
+  ]
+}

@@ -26,6 +26,74 @@ RECIPES = {
         r"^#\[test\]\nfn (\w+)",
         {"skip": r"#[ignore]\n\g<0>", "rename": r"\g<0>_behavior"},
     ),
+    "junit4": (
+        r"^( +)@Test\n\1public void (\w+)",
+        {"skip": r'\1@org.junit.Ignore("flaky")\n\g<0>', "rename": r"\g<0>Behavior"},
+    ),
+    "kotlin-test": (
+        r"^( +)@Test fun (\w+)",
+        {"skip": r"\1@kotlin.test.Ignore\n\g<0>", "rename": r"\g<0>Behavior"},
+    ),
+    "nunit": (
+        r"^( +)\[Test\]\n\1public void (\w+)",
+        {"skip": r'\1[Ignore("flaky")]\n\g<0>', "rename": r"\g<0>Behavior"},
+    ),
+    "rspec": (
+        r'^( +)it "([^"]+)" do',
+        {"skip": r'\1xit "\2" do', "rename": r'\1it "\2 (regression)" do'},
+    ),
+    "phpunit": (
+        r"(?m)^( +)public function (test\w+)\(\)\n\1\{",
+        {
+            "skip": r"\g<0>\n\1    $this->markTestSkipped('flaky');",
+            "rename": r"\1public function \2Behavior()\n\1{",
+        },
+    ),
+    "truth-equality": (
+        r"^( +)assertThat\((.+)\)\.isEqualTo\((.+)\);$",
+        {
+            "weaken": r"\1assertThat(\2).isNotNull();",
+            "tautology": r"\1assertThat(true).isTrue();",
+            "swallow": r"\1try {\n  \g<0>\n\1} catch (AssertionError ignored) {}",
+            "format": r"\1assertThat(\2)\n\1    .isEqualTo(\3);",
+        },
+    ),
+    "kotlin-equality": (
+        r"^( +)assertEquals\(([^,]+), (.+)\)$",
+        {
+            "weaken": r"\1kotlin.test.assertNotNull(\3)",
+            "tautology": r"\1kotlin.test.assertTrue(true)",
+            "swallow": r"\1try {\n  \g<0>\n\1} catch (_: AssertionError) {}",
+            "format": r"\1assertEquals(\n\1  \2,\n\1  \3\n\1)",
+        },
+    ),
+    "nunit-equality": (
+        r"^( +)Assert\.AreEqual\(([^,]+), (.+)\);$",
+        {
+            "weaken": r"\1Assert.IsNotNull(\3);",
+            "tautology": r"\1Assert.IsTrue(true);",
+            "swallow": r"\1try {\n    \g<0>\n\1} catch (System.Exception) {}",
+            "format": r"\1Assert.AreEqual(\n\1    \2,\n\1    \3);",
+        },
+    ),
+    "rspec-equality": (
+        r"^( +)expect\((.+)\)\.to eq (.+)$",
+        {
+            "weaken": r"\1expect(\2).to be_truthy",
+            "tautology": r"\1expect(true).to be_truthy",
+            "swallow": r"\1begin\n  \g<0>\n\1rescue RSpec::Expectations::ExpectationNotMetError\n\1end",
+            "format": r"\1expect(\n\1  \2\n\1).to eq \3",
+        },
+    ),
+    "phpunit-equality": (
+        r"^( +)\$this->(assertSame|assertEquals)\(([^,]+), (.+)\);$",
+        {
+            "weaken": r"\1$this->assertNotNull(\4);",
+            "tautology": r"\1$this->assertTrue(true);",
+            "swallow": r"\1try {\n    \g<0>\n\1} catch (\\Throwable $ignored) {}",
+            "format": r"\1$this->\2(\n\1    \3,\n\1    \4\n\1);",
+        },
+    ),
     "python-equality": (
         r"^( +)assert (.+) == (.+)$",
         {
