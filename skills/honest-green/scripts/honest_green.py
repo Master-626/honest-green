@@ -2468,9 +2468,9 @@ def pair_helpers(parts, pairs, helpers):
 
 
 GO_STATEMENT = re.compile(
-    r"\{|(?<=[;{\n])[ \t]*(?:(\w+)\s*\(|"
-    r"(\w+)\.Run\s*\(([^,]*),\s*func\s*\(\s*(\w+)\s*\*testing\.T\s*\)\s*\{|"
-    r"for\s+\w+\s*,\s*(\w+)\s*:=\s*range\s+\[\s*\]\w+\s*\{)"
+    r"\{|(?<=[;{\n])[ \t]*(?:(?P<call>\w+)\s*\(|(?P<local>\w+)\s*:=\s*func\b|"
+    r"(?P<runner>\w+)\.Run\s*\((?P<title>[^,]*),\s*func\s*\(\s*(?P<child>\w+)\s*\*testing\.T\s*\)\s*\{|"
+    r"for\s+\w+\s*,\s*(?P<item>\w+)\s*:=\s*range\s+\[\s*\]\w+\s*\{)"
 )
 GO_PACKAGE = re.compile(r"(?m)^\s*package\s+(\w+)")
 GO_FUNCTION = re.compile(r"\bfunc\s+(\w+)\s*(?:\[[^\]]+\]\s*)?\(")
@@ -2480,39 +2480,46 @@ GO_RUNNABLE = re.compile(r"Test(?:[A-Z0-9_]\w*)?")
 def go_calls(clean, masked, start, end, handle, line):
     """Collect direct statements, including runnable subtests and simple literal loops."""
     breaks = [m.start() for m in re.compile("\n").finditer(masked, start, end)]
-    pending = [(start, end, handle, (), None)]
+    pending = [(start, end, handle, (), None, set())]
     while pending:
-        pos, stop, handle, scope, loop = pending.pop()
+        pos, stop, handle, scope, loop, local = pending.pop()
         while match := GO_STATEMENT.search(masked, pos, stop):
             pos = match.end()
-            if match[1]:
+            if match["local"]:
+                local.add(match["local"])
+                continue
+            if match["call"]:
                 pos, args = call_args(clean, masked, pos - 1)
-                if handle not in args:
+                if handle not in args or match["call"] in local:
                     continue
                 if args[-1] == "":
                     args.pop()
-                number = line + bisect_right(breaks, match.start(1))
+                number = line + bisect_right(breaks, match.start("call"))
                 bindings = {handle: "$test"}
                 for value in loop[1] if loop else (None,):
                     if loop:
                         bindings[loop[0]] = value
                     values = tuple(expression(arg, bindings) for arg in args)
-                    yield GoCall(match[1], values, scope, number)
+                    yield GoCall(match["call"], values, scope, number)
                 continue
             # Other braces include uncalled closures and conditional code.
             opening = pos - 1
             pos = block_end(masked, opening)
-            if match[2] == handle:
-                title = expression(clean[slice(*match.span(3))])
-                pending.append((opening + 1, pos, match[4], scope + (title,), loop))
-            elif match[5] and not loop:
+            if match["runner"] == handle:
+                title = expression(clean[slice(*match.span("title"))])
+                pending.append(
+                    (opening + 1, pos, match["child"], scope + (title,), loop, local.copy())
+                )
+            elif match["item"] and not loop:
                 _, rows = call_args(clean, masked, opening)
                 block = re.compile(r"\s*\{").match(masked, pos, stop)
                 if block:
                     pos = block_end(masked, block.end() - 1)
                     values = [row for row in rows if row]
                     if values and all(map(LITERAL.fullmatch, values)):
-                        pending.append((block.end(), pos, handle, scope, (match[5], values)))
+                        pending.append(
+                            (block.end(), pos, handle, scope, (match["item"], values), local.copy())
+                        )
 
 
 def go_failures(body, handle):
@@ -2587,7 +2594,13 @@ def go_package_index(root, base, changes, candidates):
             after[key].update(definitions)
 
     # Query size is independent of the number of distinct helper names.
-    folders = {old_files[path][0] for path in candidates if old_files[path][1]}
+    changed_packages = {key for key in before if before[key] != after[key]}
+    folders = {
+        old_files[path][0]
+        for path, cases in candidates.items()
+        if old_files[path][1]
+        and (old_files[path] in changed_packages or any(a.go_calls != b.go_calls for a, b in cases))
+    }
     changed = {c.old_path for c in changes}
     for folder in folders:
         hits = git(
@@ -2617,6 +2630,9 @@ def go_package_index(root, base, changes, candidates):
 
 def unmatched_go_calls(old, new):
     """Reserve identical inputs first. Only exact calls can move between scopes."""
+    if old == new:
+        return []
+    original = set(old)
     for key in (
         lambda c: c,
         lambda c: (c.name, c.args),
@@ -2635,7 +2651,8 @@ def unmatched_go_calls(old, new):
             else:
                 missing.append(call)
         old = missing
-        new = [c for calls in available.values() for c in calls]
+        # Duplicating a retained check cannot stand in for an edited input.
+        new = [c for calls in available.values() for c in calls if c not in original]
     return old
 
 
@@ -2645,7 +2662,7 @@ def go_helper_losses(root, base, changes, pairs, additions):
     for path, cases in pairs.items():
         if path.endswith(".go"):
             for case, target in cases.values():
-                if target and case.go_calls and case.go_calls != target.go_calls:
+                if target and case.go_calls:
                     candidates[path].append((case, target))
     if not candidates:
         return
@@ -2663,8 +2680,10 @@ def go_helper_losses(root, base, changes, pairs, additions):
     for path, cases in candidates.items():
         for case, target in cases:
             key = old_files[path]
+            current = after[new_files.get(path)]
+            # The same call may now resolve to a logging-only definition.
             old = list(go_checked_calls(case.go_calls, before[key]))
-            new = list(go_checked_calls(target.go_calls, after[new_files.get(path)]))
+            new = list(go_checked_calls(target.go_calls, current))
             inlined = max(0, target.go_failures - case.go_failures)
             for call in unmatched_go_calls(old, new):
                 identity = (call.name, call.args)

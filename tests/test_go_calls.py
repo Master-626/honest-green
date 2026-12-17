@@ -27,6 +27,8 @@ def go_test(body, name="TestValue"):
         (FIRST, "record(t, value(1))"),
         (FIRST, 't.Run("extra", func(t *testing.T) { require.True(t, ok) })'),
         (BOTH, "record(t, value(1))\n" + SECOND),
+        (BOTH, FIRST + "\n" + FIRST),
+        (BOTH, "for _, n := range []int{2, 2} { verify(t, value(n)) }"),
         (FIRST, "value(1)\n_ = func() { " + FIRST + " }"),
         (FIRST, "value(1)\nobj.Error(1)"),
         (BOTH, "for _, n := range []int{2} { verify(t, value(n)) }"),
@@ -123,3 +125,19 @@ def test_go_package_index_is_shared_across_changed_files(repo, tmp_path):
     log = trace.read_text(encoding="utf8", errors="replace")
     assert log.count("git grep ") <= 1
     assert sum("cat-file" in line and "helpers_test.go" in line for line in log.splitlines()) <= 1
+
+
+@pytest.mark.parametrize("method", ["Log", "Error"])
+def test_unchanged_call_to_changed_helper(language_diff, method):
+    before = HEADER + go_test(FIRST)
+    after = before.replace("t.Fatal(n)", f"t.{method}(n)")
+    rules = ("assertion-removed",) if method == "Log" else ()
+    language_diff("item_test.go", before, after, *rules)
+
+
+@pytest.mark.parametrize("remove_local", [True, False])
+def test_local_function_shadows_package_check(language_diff, remove_local):
+    local = "verify := func(t *testing.T, n int) { t.Log(n) }; " + FIRST
+    before, after = (local, "value(1)") if remove_local else (FIRST, local)
+    rules = () if remove_local else ("assertion-removed",)
+    language_diff("item_test.go", HEADER + go_test(before), HEADER + go_test(after), *rules)
