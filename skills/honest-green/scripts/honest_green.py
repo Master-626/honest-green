@@ -1158,6 +1158,12 @@ def python_case(function, assertions, skips, failures, suppress):
 def python_guards(function, nodes, checks, skips, failures, suppress):
     # Only flag a conditional path if it can pass without doing its own check.
     caught = {"AssertionError", "Exception", "BaseException"}
+    if suppress:
+        local = {arg.arg for arg in ast.walk(function.args) if isinstance(arg, ast.arg)}
+        local.update(
+            n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+        )
+        suppress = {name for name in suppress if name.partition(".")[0] not in local}
     for branch in nodes:
         if suppress and isinstance(branch, ast.With):
             for item in branch.items:
@@ -1556,8 +1562,10 @@ def attributes(suffix, clean, masked, markers):
 
 def method_examples(suffix, header, params):
     """Bind just literal xUnit and JUnit data sources on a single method."""
+    if len(header) > 16384:
+        return []
     names = [p.split()[-1] for p in params if p]
-    if not names or not all(name.isidentifier() for name in names):
+    if not names or len(set(names)) != len(names) or not all(name.isidentifier() for name in names):
         return []
     if suffix == ".cs":
         if not re.fullmatch(r"\s*\[Theory\](?:\s*\[InlineData\([^()]*\)\])+\s*", header):
@@ -1966,10 +1974,6 @@ def framework_assertions(path, clean, masked):
             kind = "no-throw"
         elif method == "that":
             kind, subject, value = that_check(clean, masked, end, args)
-            if suffix == ".php" and len(args) == 2:
-                identity = re.fullmatch(r"(?:self::|\$this->)identicalTo\(([^()]+)\)", args[1])
-                if identity:
-                    kind, value = "equal", identity[1]
         elif method in EQUAL_METHODS and len(args) >= 2:
             kind, value, subject = "equal", args[0], args[1]
             if (
@@ -2835,11 +2839,14 @@ def preserved_methods(path, old_lines, pairs, additions):
                 r"([\w ,+*/.-]+) \) \) \{ (\w+) \( \3 \) \} \}",
                 case.body,
             )
-            if loop:
+            if loop and (not loop[1] or len(loop[4]) * len(loop[2]) <= 500_000):
                 for item in loop[4].split(" , "):
                     arg = expression(item, {loop[1]: loop[2]})
                     bodies[f"{{ {loop[5]} ( {arg} ) }}"] += 1
         elif case.examples and len(case.examples) <= 100:
+            size = sum(len(value) for row in case.examples for value in row.values())
+            if size * len(case.body) > 500_000:
+                continue
             bound = [expression(case.body, row) for row in case.examples]
             if path.endswith(".java"):
                 if len(case.assertions) == 1 and case.body.startswith("{ assert"):
@@ -2989,6 +2996,16 @@ def shortened_error(before, after):
     return None
 
 
+def same_php_identity(before, after, check):
+    """Require the same operands, receiver and surrounding control flow."""
+    old = f"assertSame ( {check.operand} , {check.subject} )"
+    for receiver in ("self : :", "$this - >"):
+        new = f"assertThat ( {check.subject} , {receiver} identicalTo ( {check.operand} ) )"
+        if old in before and before.replace(old, new, 1) == after:
+            return True
+    return False
+
+
 def projected_equality(path, before, after, body):
     """Require a weaker projection of the very same result in a source edit."""
     if len(before) != 1 or before[0].kind != "equal" or not after:
@@ -3063,6 +3080,9 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
         original, current = case.assertions, target.assertions
         if (
             len(original) > len(current)
+            and report.change.path.endswith(
+                (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")
+            )
             and ". rejects ." in case.body
             and ". catch (" in target.body
         ):
@@ -3070,7 +3090,9 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                 subject = expression(check.subject)
                 if (
                     f"await expect ( {subject} ) . rejects ." in case.body
+                    and f"await expect ( {subject} ) . rejects ." not in target.body
                     and f"await {subject} . catch ( ( ) = > undefined )" in target.body
+                    and f"await {subject} . catch ( ( ) = > undefined )" not in case.body
                 ):
                     report.add(
                         "exception-swallowed",
@@ -3161,6 +3183,10 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
             )
             if weaker:
                 remaining.remove(weaker)
+                if report.change.path.endswith(".php") and same_php_identity(
+                    case.body, target.body, prev
+                ):
+                    continue
                 message = {
                     "tautology": "Check replaced with a self-comparison or constant outcome",
                     "raises": "Expected exception broadened",
@@ -3704,7 +3730,7 @@ def ci_lines(path, source, old=""):
     shell = name.endswith((".sh", ".bash", ".zsh")) or source.startswith(
         ("#!/bin/sh", "#!/bin/bash", "#!/usr/bin/env bash")
     )
-    if name.endswith(".ps1"):
+    if name.endswith(".ps1") and not shell:
         for i, raw in enumerate(source_lines(source), 1):
             if re.match(r"(?i)^\s*(?:Invoke-)?dotnet\s+test\b", raw):
                 yield i, i, shell_text(raw.strip())

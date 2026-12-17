@@ -282,3 +282,12 @@ assertEquals(-1, stream.next())
         new.replace("stream, count)", "stream, 0)"),
         new.replace("0 until", "1 until"),
     )
+
+
+@pytest.mark.parametrize("operand", ["$different", "$actual"])
+def test_phpunit_changed_identity_is_not_a_refactor(language_diff, operand):
+    old = "public function testRef() { self::assertSame($original, $actual); }"
+    new = old.replace(
+        "assertSame($original, $actual)", f"assertThat($actual, self::identicalTo({operand}))"
+    )
+    language_diff("RefTest.php", old, new, "assertion-weakened")

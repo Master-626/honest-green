@@ -118,3 +118,12 @@ def test_rejected_promise_replaced(repo):
         "assertion-removed",
         "exception-swallowed",
     }
+
+
+def test_suppress_parameter_shadows_import(language_diff):
+    prefix = "from contextlib import suppress\ndef test_read(suppress):\n    "
+    language_diff(
+        "test_read.py",
+        prefix + "assert ready()",
+        prefix + "with suppress(AssertionError): assert ready()",
+    )
