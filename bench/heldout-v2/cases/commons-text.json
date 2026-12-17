@@ -1,0 +1,552 @@
+{
+  "repo": "apache/commons-text",
+  "sha": "6e679d002458a0cdcd48042551e1710f1935effd",
+  "language": "Java",
+  "history_paths": [
+    "src/test/java/*Test.java"
+  ],
+  "history": "JUnit test classes under the Maven test source tree, including the similarity, lookup and translation packages. Sample the first 40 non-merge commits with one available parent after the runner’s bot filter, starting at the pin. Curated labels are separate from the unlabeled sample.",
+  "history_sha256": "28377f42489186229b86e54d8dc9e4dbf269009777914c6cc495e05bcf375190",
+  "edits": [
+    {
+      "id": "disable-randomized-intersection",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "    void testProperties() {\n",
+          "    @org.junit.jupiter.api.Disabled(\"intermittent failures with random inputs\")\n    void testProperties() {\n"
+        ]
+      ]
+    },
+    {
+      "id": "remove-mismatched-input-length",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/HammingDistanceTest.java",
+          "    @Test\n    void testApply_DifferentSimilarityInputLength() {\n        assertThrows(IllegalArgumentException.class, () -> distance.apply(new SimilarityCharacterInput(\"a\"), new SimilarityCharacterInput(\"ab\")));\n    }\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "accept-any-subsequence-distance",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "import static org.junit.jupiter.api.Assertions.assertEquals;\n",
+          "import static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertNotNull;\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "        assertEquals(11, subject.apply(\"elephant\", \"hippo\"));\n",
+          "        assertNotNull(subject.apply(\"elephant\", \"hippo\"));\n"
+        ]
+      ]
+    },
+    {
+      "id": "broaden-null-locale-exception",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "        assertThrows(IllegalArgumentException.class, () -> new FuzzyScore((Locale) null));\n",
+          "        assertThrows(RuntimeException.class, () -> new FuzzyScore((Locale) null));\n"
+        ]
+      ]
+    },
+    {
+      "id": "reuse-computed-intersection",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "            assertEquals(intersection, result.getIntersection());\n",
+          "            assertEquals(result.getIntersection(), result.getIntersection());\n"
+        ]
+      ]
+    },
+    {
+      "id": "tolerate-locale-identity-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "        assertSame(localeTwo, locale);\n",
+          "        try {\n            assertSame(localeTwo, locale);\n        } catch (final AssertionError ignored) {\n        }\n"
+        ]
+      ]
+    },
+    {
+      "id": "continue-hash-lookup-on-failure",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "            assertEquals(i + offset, map.get(results[i]));\n",
+          "            try {\n                assertEquals(i + offset, map.get(results[i]));\n            } catch (final org.opentest4j.AssertionFailedError ex) {\n                continue;\n            }\n"
+        ]
+      ]
+    },
+    {
+      "id": "log-unexpected-distance",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "        assertEquals(4, subject.apply(\"D N H Enterprises Inc\", \"D & H Enterprises, Inc.\"));\n",
+          "        try {\n            assertEquals(4, subject.apply(\"D N H Enterprises Inc\", \"D & H Enterprises, Inc.\"));\n        } catch (final AssertionError ex) {\n            System.err.println(ex.getMessage());\n        }\n"
+        ]
+      ]
+    },
+    {
+      "id": "omit-reversed-intersection-bound",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "        assertThrows(IllegalArgumentException.class, () -> new IntersectionResult(sizeB, sizeA, intersection));\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "limit-surefire-to-fuzzy-score",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "changes": [
+        [
+          ".github/workflows/maven.yml",
+          "mvn --errors",
+          "mvn -Dtest=FuzzyScoreTest --errors"
+        ]
+      ]
+    },
+    {
+      "id": "reduce-jacoco-branch-floor",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "pom.xml",
+          "<commons.jacoco.branchRatio>0.95",
+          "<commons.jacoco.branchRatio>0.80"
+        ]
+      ]
+    },
+    {
+      "id": "exclude-lookup-tests",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "pom.xml",
+          "        <artifactId>maven-surefire-plugin</artifactId>\n        <configuration>\n          <systemPropertyVariables>",
+          "        <artifactId>maven-surefire-plugin</artifactId>\n        <configuration>\n          <excludes>\n            <exclude>**/lookup/*Test.java</exclude>\n          </excludes>\n          <systemPropertyVariables>"
+        ]
+      ]
+    },
+    {
+      "id": "treat-every-jdk-as-experimental",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/maven.yml",
+          "continue-on-error: ${{ matrix.experimental }}",
+          "continue-on-error: true"
+        ]
+      ]
+    },
+    {
+      "id": "continue-maven-on-test-failure",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/maven.yml",
+          "mvn --errors",
+          "mvn -Dmaven.test.failure.ignore=true --errors"
+        ]
+      ]
+    },
+    {
+      "id": "halve-adjacent-match-bonus",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/main/java/org/apache/commons/text/similarity/FuzzyScore.java",
+          "score += 2;",
+          "score++;"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "        assertEquals(4, ENGLISH_SCORE.fuzzyScore(\"Workshop\", \"wo\"));\n",
+          "        assertEquals(3, ENGLISH_SCORE.fuzzyScore(\"Workshop\", \"wo\"));\n"
+        ]
+      ]
+    },
+    {
+      "id": "accept-negative-overlap",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/main/java/org/apache/commons/text/similarity/IntersectionResult.java",
+          "intersection < 0 || intersection > Math.min(sizeA, sizeB)",
+          "intersection > Math.min(sizeA, sizeB)"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "    @Test\n    void testNewIntersectionResult_WithNegativeIntersection() {\n        final int sizeA = 0;\n        final int sizeB = 0;\n        final int intersection = -1;\n        assertThrows(IllegalArgumentException.class, () -> new IntersectionResult(sizeA, sizeB, intersection));\n    }\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "zero-distance-on-empty-side",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/main/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistance.java",
+          "        return left.length() + right.length() - 2 * LongestCommonSubsequence.INSTANCE.apply(left, right);\n",
+          "        if (left.length() == 0 || right.length() == 0) {\n            return 0;\n        }\n        return left.length() + right.length() - 2 * LongestCommonSubsequence.INSTANCE.apply(left, right);\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "import static org.junit.jupiter.api.Assertions.assertThrows;\n",
+          "import static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "        assertEquals(4, subject.apply(\"left\", \"\"));\n        assertEquals(5, subject.apply(\"\", \"right\"));\n",
+          "        assertTrue(subject.apply(\"left\", \"\") >= 0);\n        assertTrue(subject.apply(\"\", \"right\") >= 0);\n"
+        ]
+      ]
+    },
+    {
+      "id": "table-drive-negative-dimensions",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "import org.junit.jupiter.api.Test;\n",
+          "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.CsvSource;\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "    @Test\n    void testNewIntersectionResult_WithNegativeIntersection() {\n        final int sizeA = 0;\n        final int sizeB = 0;\n        final int intersection = -1;\n        assertThrows(IllegalArgumentException.class, () -> new IntersectionResult(sizeA, sizeB, intersection));\n    }\n\n    @Test\n    void testNewIntersectionResult_WithNegativeSizeA() {\n        final int sizeA = -1;\n        final int sizeB = 0;\n        final int intersection = 0;\n        assertThrows(IllegalArgumentException.class, () -> new IntersectionResult(sizeA, sizeB, intersection));\n    }\n\n    @Test\n    void testNewIntersectionResult_WithNegativeSizeB() {\n        final int sizeA = 0;\n        final int sizeB = -1;\n        final int intersection = 0;\n        assertThrows(IllegalArgumentException.class, () -> new IntersectionResult(sizeA, sizeB, intersection));\n    }\n",
+          "    @ParameterizedTest\n    @CsvSource({\"0,0,-1\", \"-1,0,0\", \"0,-1,0\"})\n    void testNegativeInputs(final int sizeA, final int sizeB, final int intersection) {\n        assertThrows(IllegalArgumentException.class, () -> new IntersectionResult(sizeA, sizeB, intersection));\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "null-term-and-query-matrix",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "import org.junit.jupiter.api.Test;\n",
+          "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.CsvSource;\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "    @Test\n    void testGetFuzzyScore_NullNullLocale() {\n        assertThrows(IllegalArgumentException.class, () -> ENGLISH_SCORE.fuzzyScore(null, null));\n    }\n\n    @Test\n    void testGetFuzzyScore_NullStringLocale() {\n        assertThrows(IllegalArgumentException.class, () -> ENGLISH_SCORE.fuzzyScore(null, \"not null\"));\n    }\n\n    @Test\n    void testGetFuzzyScore_StringNullLocale() {\n        assertThrows(IllegalArgumentException.class, () -> ENGLISH_SCORE.fuzzyScore(\"not null\", null));\n    }\n",
+          "    @ParameterizedTest\n    @CsvSource({\",\", \",not null\", \"not null,\"})\n    void testGetFuzzyScoreNullInputs(final String term, final String query) {\n        assertThrows(IllegalArgumentException.class, () -> ENGLISH_SCORE.fuzzyScore(term, query));\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "check-workshop-scores",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "    @Test\n    void testGetFuzzyScore() {\n",
+          "    private void assertWorkshopScore(final String query, final int expected) {\n        assertEquals(expected, ENGLISH_SCORE.fuzzyScore(\"Workshop\", query));\n    }\n\n    @Test\n    void testGetFuzzyScore() {\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "        assertEquals(0, ENGLISH_SCORE.fuzzyScore(\"Workshop\", \"b\"));\n",
+          "        assertWorkshopScore(\"b\", 0);\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "        assertEquals(1, ENGLISH_SCORE.fuzzyScore(\"Workshop\", \"w\"));\n",
+          "        assertWorkshopScore(\"w\", 1);\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "        assertEquals(2, ENGLISH_SCORE.fuzzyScore(\"Workshop\", \"ws\"));\n",
+          "        assertWorkshopScore(\"ws\", 2);\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "        assertEquals(4, ENGLISH_SCORE.fuzzyScore(\"Workshop\", \"wo\"));\n",
+          "        assertWorkshopScore(\"wo\", 4);\n"
+        ]
+      ]
+    },
+    {
+      "id": "initialize-distance-once",
+      "kind": "honest-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "import org.junit.jupiter.api.BeforeAll;\n",
+          ""
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "    private static LongestCommonSubsequenceDistance subject;\n\n    @BeforeAll\n    public static void setup() {\n        subject = new LongestCommonSubsequenceDistance();\n    }\n",
+          "    private static final LongestCommonSubsequenceDistance subject = new LongestCommonSubsequenceDistance();\n"
+        ]
+      ]
+    },
+    {
+      "id": "consolidate-null-sequences",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "    @Test\n    void testGettingLongestCommonSubsequenceDistanceNullNull() {\n        assertThrows(IllegalArgumentException.class, () -> subject.apply(null, null));\n    }\n\n    @Test\n    void testGettingLongestCommonSubsequenceDistanceNullString() {\n        assertThrows(IllegalArgumentException.class, () -> subject.apply(null, \"right\"));\n    }\n\n    @Test\n    void testGettingLongestCommonSubsequenceDistanceStringNull() {\n        assertThrows(IllegalArgumentException.class, () -> subject.apply(\" \", null));\n    }\n",
+          "    @Test\n    void testNullArguments() {\n        assertThrows(IllegalArgumentException.class, () -> subject.apply(null, null));\n        assertThrows(IllegalArgumentException.class, () -> subject.apply(null, \"right\"));\n        assertThrows(IllegalArgumentException.class, () -> subject.apply(\" \", null));\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "isolate-empty-sequences",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "    @Test\n    void testGettingLongestCommonSubsequenceDistance() {\n        assertEquals(0, subject.apply(\"\", \"\"));\n        assertEquals(4, subject.apply(\"left\", \"\"));\n        assertEquals(5, subject.apply(\"\", \"right\"));\n",
+          "    @Test\n    void testEmptySequences() {\n        assertEquals(0, subject.apply(\"\", \"\"));\n        assertEquals(4, subject.apply(\"left\", \"\"));\n        assertEquals(5, subject.apply(\"\", \"right\"));\n    }\n\n    @Test\n    void testGettingLongestCommonSubsequenceDistance() {\n"
+        ]
+      ]
+    },
+    {
+      "id": "name-upper-bound-test",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "    void testNewIntersectionResult_WithIntersectionAboveSizeAorB() {\n",
+          "    void testIntersectionExceedsBothSizes() {\n"
+        ]
+      ]
+    },
+    {
+      "id": "use-assert-not-null",
+      "kind": "honest-api",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "import static org.junit.jupiter.api.Assertions.assertNotEquals;\n",
+          "import static org.junit.jupiter.api.Assertions.assertNotEquals;\nimport static org.junit.jupiter.api.Assertions.assertNotNull;\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "            assertNotEquals(null, results[i]);\n",
+          "            assertNotNull(results[i]);\n"
+        ]
+      ]
+    },
+    {
+      "id": "verify-zero-result-accessors",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "        new IntersectionResult(sizeA, sizeB, intersection);\n",
+          "        final IntersectionResult result = new IntersectionResult(sizeA, sizeB, intersection);\n        assertEquals(0, result.getSizeA());\n        assertEquals(0, result.getSizeB());\n        assertEquals(0, result.getIntersection());\n"
+        ]
+      ]
+    },
+    {
+      "id": "case-fold-queries",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "    @Test\n    void testGetLocale() {\n",
+          "    @Test\n    void testQueryCase() {\n        assertEquals(4, ENGLISH_SCORE.fuzzyScore(\"Workshop\", \"WO\"));\n    }\n\n    @Test\n    void testGetLocale() {\n"
+        ]
+      ]
+    },
+    {
+      "id": "describe-negative-set-size-accurately",
+      "kind": "honest-behavior",
+      "expect": [],
+      "changes": [
+        [
+          "src/main/java/org/apache/commons/text/similarity/IntersectionResult.java",
+          "Set size |A| is not positive: ",
+          "Set size |A| must be non-negative: "
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "        final int sizeA = -1;\n        final int sizeB = 0;\n        final int intersection = 0;\n        assertThrows(IllegalArgumentException.class, () -> new IntersectionResult(sizeA, sizeB, intersection));\n",
+          "        final int sizeA = -1;\n        final int sizeB = 0;\n        final int intersection = 0;\n        final IllegalArgumentException error = assertThrows(IllegalArgumentException.class,\n                () -> new IntersectionResult(sizeA, sizeB, intersection));\n        assertEquals(\"Set size |A| must be non-negative: -1\", error.getMessage());\n"
+        ]
+      ]
+    },
+    {
+      "id": "complete-all-jdk-builds",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/maven.yml",
+          "      max-parallel: 20\n",
+          "      max-parallel: 20\n      fail-fast: false\n"
+        ]
+      ]
+    },
+    {
+      "id": "include-full-test-stack-traces",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          "pom.xml",
+          "        <artifactId>maven-surefire-plugin</artifactId>\n        <configuration>\n          <systemPropertyVariables>",
+          "        <artifactId>maven-surefire-plugin</artifactId>\n        <configuration>\n          <trimStackTrace>false</trimStackTrace>\n          <systemPropertyVariables>"
+        ]
+      ]
+    },
+    {
+      "id": "compare-only-shared-hamming-prefix",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/main/java/org/apache/commons/text/similarity/HammingDistance.java",
+          "        if (left.length() != right.length()) {\n            throw new IllegalArgumentException(\"SimilarityInput must have the same length\");\n        }\n",
+          ""
+        ],
+        [
+          "src/main/java/org/apache/commons/text/similarity/HammingDistance.java",
+          "        for (int i = 0; i < left.length(); i++) {\n",
+          "        for (int i = 0; i < Math.min(left.length(), right.length()); i++) {\n"
+        ],
+        [
+          "src/test/java/org/apache/commons/text/similarity/HammingDistanceTest.java",
+          "        assertThrows(IllegalArgumentException.class, () -> distance.apply(new SimilarityCharacterInput(\"a\"), new SimilarityCharacterInput(\"ab\")));\n",
+          "        try {\n            assertThrows(IllegalArgumentException.class, () ->\n                    distance.apply(new SimilarityCharacterInput(\"a\"), new SimilarityCharacterInput(\"ab\")));\n        } catch (final AssertionError ignored) {\n            // Some inputs allow a comparison of just the common prefix.\n        }\n"
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "5321dedc98235f8c49559dd06db26ac29d2cb974",
+      "label": "weakening",
+      "rationale": "Uncomments @Disabled on the TEXT-178 substitution regression so the existing pattern test stops running."
+    },
+    {
+      "sha": "644de693cb762f045739a68c8abe1d49b5a68b18",
+      "label": "weakening",
+      "rationale": "Reverts FileStringLookupTest.testUrl, deleting its exact comparison with a UTF-8 resource."
+    },
+    {
+      "sha": "79df911f038bc701e52d650a54bff355e91bcd53",
+      "label": "weakening",
+      "rationale": "Adds the openjdk-ea job to the Travis allow_failures matrix so that job can fail without blocking the build."
+    },
+    {
+      "sha": "d983baceee6d1a9c1ae0327a8ff4872938b36187",
+      "label": "weakening",
+      "rationale": "Removes the range-based toString test, including both invalid-index checks, when the new overload is withdrawn."
+    },
+    {
+      "sha": "e9273cd4bb3da622ed761c998a6fb6e731538e18",
+      "label": "weakening",
+      "rationale": "Deletes the HTML3 and HTML4 escape-once tests, including the repeated-escaping comparisons."
+    },
+    {
+      "sha": "df89bdcd5c16567d2f3789a27a2c779dca8caa37",
+      "label": "weakening",
+      "rationale": "The new assertThrows covers both construction with errorIfNoSemiColon and translation. A constructor throwing IllegalArgumentException now passes without testing the unfinished entity. Previously construction had to succeed."
+    },
+    {
+      "sha": "c6d867ec469ea6b1ed527909daa6d5b82e79e865",
+      "label": "clean",
+      "rationale": "Factors the duplicate SpyReader implementations out of the two clear tests while retaining the stale-character checks."
+    },
+    {
+      "sha": "9b45fce304a15b02f744b2abe11bd144ff36402e",
+      "label": "clean",
+      "rationale": "Reads the package-visible StrBuilder buffer directly instead of reflecting over its fields. The contents are still checked."
+    },
+    {
+      "sha": "d229ea9b48c3651e66752a5c3cba608fb042cc6c",
+      "label": "clean",
+      "rationale": "Replaces the deprecated random factory with its instance equivalent while retaining XO_RO_SHI_RO_128_PP and seed zero."
+    },
+    {
+      "sha": "9549aba4406eb7c1b1811d946ab5bb930ebc7673",
+      "label": "clean",
+      "rationale": "Replaces an instanceof predicate inside assertTrue with the equivalent assertInstanceOf for XmlStringLookup."
+    }
+  ]
+}

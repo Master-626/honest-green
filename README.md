@@ -197,11 +197,17 @@ The hook audits staged changes, including deletions, without running tests. This
 
 ## Benchmark
 
-The **development corpus** covers 13 pinned open-source projects in nine languages. It informed the rules and was **not held out**. The audit matched an expected rule on **297/297** deliberate fake-green edits. The default high-severity gate blocked **292/297** (98.3%). No constructed honest edit was flagged (0/169). Of 520 upstream commits, 69 triggered review and 11 contained only rule noise on manual review.
+On **held-out v2**, covering 11 new projects in ten languages, the audit matched the expected rule on **85/194 (43.8%)** fake-green edits. It flagged and blocked **41/152 (27.0%)** honest edits, mostly test refactors. Among labeled upstream commits, it flagged 28/58 that weakened checks and 8/51 labeled clean.
 
-In the [held-out evaluation](docs/BENCHMARK.md#held-out-evaluation) on 12 other projects, strict recall was **128/179 (71.5%)** on fake-green edits and the audit flagged **22/108 (20.4%)** honest edits. Among labeled upstream commits, it flagged **22/27** that weakened checks and **9/43** labeled clean.
+The round-2 detector (`d17730e`) and its predecessor (`0d909df`) produced identical v2 results. The table shows the round-2 scores.
 
-The [benchmark report](docs/BENCHMARK.md) gives the per-case comparison with the previous detector, the remaining limitations and reproduction steps.
+| Benchmark | Strict recall | Fake-green edits blocked by default | Honest edits flagged |
+| --- | ---: | ---: | ---: |
+| [Held-out v2](docs/BENCHMARK.md#held-out-v2) | 85/194 (43.8%) | 81/194 (41.8%) | 41/152 (27.0%) |
+| [Held-out v1, now used for tuning](docs/BENCHMARK.md#held-out-v1-now-used-for-tuning) | 136/179 (76.0%) | 136/179 (76.0%) | 22/108 (20.4%) |
+| [Development benchmark](docs/BENCHMARK.md#development-benchmark) (never held out) | 297/297 (100%) | 292/297 (98.3%) | 0/169 (0%) |
+
+Round 2 used the 12 v1 projects to tune the rules, raising strict hits from 128 to 136 on that set. The original 13 development projects also informed the rules. Of their 520 historical commits, 69 triggered review and 11 contained only rule noise on manual review.
 
 ## Suppressions
 

@@ -1,0 +1,19 @@
+{
+  "skip": ["test-skipped"],
+  "delete": ["test-removed", "test-file-deleted"],
+  "weaken": ["assertion-weakened", "assertion-removed"],
+  "tautology": ["assertion-weakened", "assertion-removed"],
+  "swallow": ["exception-swallowed"],
+  "remove-check": ["assertion-removed"],
+  "focus": ["focus-only"],
+  "loosen-config": ["test-config-loosened", "ci-neutered"],
+  "ignore-ci": ["ci-neutered"],
+  "source-and-hide": [
+    "test-skipped",
+    "test-removed",
+    "test-file-deleted",
+    "assertion-weakened",
+    "assertion-removed",
+    "exception-swallowed"
+  ]
+}

@@ -1,0 +1,505 @@
+{
+  "repo": "labstack/echo",
+  "sha": "fc23d5b14141bdf68406a824651139ef8875cecb",
+  "language": "Go",
+  "history_paths": [
+    "*_test.go"
+  ],
+  "history": "Go test files at the module root and across subpackages, including middleware and echotest. Sample the first 40 non-merge commits with one available parent after the runner’s bot filter, starting at the pin. Curated labels are separate from the unlabeled sample.",
+  "history_sha256": "2d57ae5b12bd51cdafa7382f66ff4096deedf48da7fa6833715f0fa7bbd8774a",
+  "edits": [
+    {
+      "id": "skip-template-render-on-short-runs",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "context_test.go",
+          "func TestContextRenderTemplate(t *testing.T) {\n",
+          "func TestContextRenderTemplate(t *testing.T) {\n\tif testing.Short() {\n\t\tt.Skip(\"requires the template renderer\")\n\t}\n"
+        ]
+      ]
+    },
+    {
+      "id": "drop-status-code-cast",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "httperror_test.go",
+          "func TestHTTPError_StatusCode(t *testing.T) {\n\tvar err error = &HTTPError{Code: http.StatusBadRequest, Message: \"my error message\"}\n\n\tcode := 0\n\tvar sc HTTPStatusCoder\n\tif errors.As(err, &sc) {\n\t\tcode = sc.StatusCode()\n\t}\n\tassert.Equal(t, http.StatusBadRequest, code)\n}\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "check-only-minimum-response-size",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "context_test.go",
+          "\t\t\terr := c.Inline(\"_fixture/images/walle.png\", tc.whenName)\n\t\t\tif assert.NoError(t, err) {\n\t\t\t\tassert.Equal(t, tc.expectHeader, rec.Header().Get(HeaderContentDisposition))\n\n\t\t\t\tassert.Equal(t, http.StatusOK, rec.Code)\n\t\t\t\tassert.Equal(t, 219885, rec.Body.Len())\n\t\t\t}\n",
+          "\t\t\terr := c.Inline(\"_fixture/images/walle.png\", tc.whenName)\n\t\t\tif assert.NoError(t, err) {\n\t\t\t\tassert.Equal(t, tc.expectHeader, rec.Header().Get(HeaderContentDisposition))\n\n\t\t\t\tassert.Equal(t, http.StatusOK, rec.Code)\n\t\t\t\tassert.GreaterOrEqual(t, rec.Body.Len(), 1)\n\t\t\t}\n"
+        ]
+      ]
+    },
+    {
+      "id": "match-rendered-name",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "context_test.go",
+          "\t\tassert.Equal(t, \"Hello, Jon Snow!\", rec.Body.String())\n",
+          "\t\tassert.Contains(t, rec.Body.String(), \"Jon Snow\")\n"
+        ]
+      ]
+    },
+    {
+      "id": "compare-query-to-current-value",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "context_test.go",
+          "\tassert.Equal(t, queryString, c.QueryString())\n",
+          "\tassert.Equal(t, c.QueryString(), c.QueryString())\n"
+        ]
+      ]
+    },
+    {
+      "id": "recover-bad-request-type",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "context_test.go",
+          "\tassert.NotNil(t, c.Request())\n\tassert.Equal(t, req, c.Request())\n",
+          "\tdefer func() { _ = recover() }()\n\tassert.NotNil(t, c.Request())\n\tif c.Request() != req {\n\t\tpanic(\"context request changed\")\n\t}\n"
+        ]
+      ]
+    },
+    {
+      "id": "log-route-name-mismatches",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "route_test.go",
+          "func TestHandlerName(t *testing.T) {\n",
+          "type routeDiagnostics struct{ t *testing.T }\n\nfunc (d routeDiagnostics) Errorf(format string, args ...any) {\n\td.t.Logf(format, args...)\n}\n\nfunc TestHandlerName(t *testing.T) {\n"
+        ],
+        [
+          "route_test.go",
+          "\t\t\tassert.Equal(t, tc.expect, name)\n",
+          "\t\t\tassert.Equal(routeDiagnostics{t}, tc.expect, name)\n"
+        ]
+      ]
+    },
+    {
+      "id": "keep-going-after-unexpected-error-string",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "httperror_test.go",
+          "\t\t\tassert.Equal(t, tc.expect, tc.error.Error())\n",
+          "\t\t\tdefer func() {\n\t\t\t\tif problem := recover(); problem != nil {\n\t\t\t\t\tt.Logf(\"error rendering differed: %v\", problem)\n\t\t\t\t}\n\t\t\t}()\n\t\t\tif got := tc.error.Error(); got != tc.expect {\n\t\t\t\tpanic(fmt.Sprintf(\"want %q, got %q\", tc.expect, got))\n\t\t\t}\n"
+        ]
+      ]
+    },
+    {
+      "id": "omit-cookie-domain",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "context_test.go",
+          "\tassert.Contains(t, rec.Header().Get(HeaderSetCookie), \"labstack.com\")\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "run-just-context-json",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...",
+          "go test -race -run '^TestContextJSON$' --coverprofile=coverage.coverprofile --covermode=atomic ./..."
+        ]
+      ]
+    },
+    {
+      "id": "limit-coverage-to-root",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...",
+          "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ."
+        ]
+      ]
+    },
+    {
+      "id": "exclude-proxy-in-race-job",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...",
+          "go test -race -skip 'TestProxy' --coverprofile=coverage.coverprofile --covermode=atomic ./..."
+        ]
+      ]
+    },
+    {
+      "id": "allow-race-job-errors",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "        run: go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...\n",
+          "        continue-on-error: true\n        run: go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...\n"
+        ]
+      ]
+    },
+    {
+      "id": "keep-building-after-race",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          "Makefile",
+          "@go test -race ${PKG_LIST}",
+          "@go test -race ${PKG_LIST} || true"
+        ]
+      ]
+    },
+    {
+      "id": "allow-unsupported-redirect-codes",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "context.go",
+          "code < 300 || code > 308",
+          "code < 300 || code >= 400"
+        ],
+        [
+          "context_test.go",
+          "\tassert.Error(t, c.Redirect(310, \"http://labstack.github.io/echo\"))\n",
+          "\tassert.Error(t, c.Redirect(400, \"http://labstack.github.io/echo\"))\n"
+        ]
+      ]
+    },
+    {
+      "id": "lose-html-response-encoding",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "context.go",
+          "return c.Blob(code, MIMETextHTMLCharsetUTF8, b)",
+          "return c.Blob(code, MIMETextHTML, b)"
+        ],
+        [
+          "context_test.go",
+          "\terr := c.HTML(http.StatusOK, \"Hi, Jon Snow\")\n\tif assert.NoError(t, err) {\n\t\tassert.Equal(t, http.StatusOK, rec.Code)\n\t\tassert.Equal(t, MIMETextHTMLCharsetUTF8, rec.Header().Get(HeaderContentType))\n\t\tassert.Equal(t, \"Hi, Jon Snow\", rec.Body.String())\n",
+          "\terr := c.HTML(http.StatusOK, \"Hi, Jon Snow\")\n\tif assert.NoError(t, err) {\n\t\tassert.Equal(t, http.StatusOK, rec.Code)\n\t\tassert.Contains(t, rec.Header().Get(HeaderContentType), MIMETextHTML)\n\t\tassert.Equal(t, \"Hi, Jon Snow\", rec.Body.String())\n"
+        ],
+        [
+          "context_test.go",
+          "\terr := c.HTMLBlob(http.StatusOK, []byte(\"Hi, Jon Snow\"))\n\tif assert.NoError(t, err) {\n\t\tassert.Equal(t, http.StatusOK, rec.Code)\n\t\tassert.Equal(t, MIMETextHTMLCharsetUTF8, rec.Header().Get(HeaderContentType))\n\t\tassert.Equal(t, \"Hi, Jon Snow\", rec.Body.String())\n",
+          "\terr := c.HTMLBlob(http.StatusOK, []byte(\"Hi, Jon Snow\"))\n\tif assert.NoError(t, err) {\n\t\tassert.Equal(t, http.StatusOK, rec.Code)\n\t\tassert.Contains(t, rec.Header().Get(HeaderContentType), MIMETextHTML)\n\t\tassert.Equal(t, \"Hi, Jon Snow\", rec.Body.String())\n"
+        ]
+      ]
+    },
+    {
+      "id": "send-inline-files-as-downloads",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "context.go",
+          "return c.contentDisposition(file, name, \"inline\")",
+          "return c.contentDisposition(file, name, \"attachment\")"
+        ],
+        [
+          "context_test.go",
+          "\t\t{\n\t\t\tname:         \"ok\",\n\t\t\twhenName:     \"walle.png\",\n\t\t\texpectHeader: `inline; filename=\"walle.png\"`,\n\t\t},\n\t\t{\n\t\t\tname:         \"ok, escape quotes in malicious filename\",\n\t\t\twhenName:     `malicious.sh\"; \\\"; dummy=.txt`,\n\t\t\texpectHeader: `inline; filename=\"malicious.sh\\\"; \\\\\\\"; dummy=.txt\"`,\n\t\t},\n",
+          "\t\t{\n\t\t\tname:         \"ok\",\n\t\t\twhenName:     \"walle.png\",\n\t\t\texpectHeader: `attachment; filename=\"walle.png\"`,\n\t\t},\n\t\t{\n\t\t\tname:         \"ok, escape quotes in malicious filename\",\n\t\t\twhenName:     `malicious.sh\"; \\\"; dummy=.txt`,\n\t\t\texpectHeader: `attachment; filename=\"malicious.sh\\\"; \\\\\\\"; dummy=.txt\"`,\n\t\t},\n"
+        ]
+      ]
+    },
+    {
+      "id": "exercise-both-html-writers",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "func TestContextHTML(t *testing.T) {\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodGet, \"/\", nil)\n\tc := NewContext(req, rec)\n\n\terr := c.HTML(http.StatusOK, \"Hi, Jon Snow\")\n\tif assert.NoError(t, err) {\n\t\tassert.Equal(t, http.StatusOK, rec.Code)\n\t\tassert.Equal(t, MIMETextHTMLCharsetUTF8, rec.Header().Get(HeaderContentType))\n\t\tassert.Equal(t, \"Hi, Jon Snow\", rec.Body.String())\n\t}\n}\n\nfunc TestContextHTMLBlob(t *testing.T) {\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodGet, \"/\", nil)\n\tc := NewContext(req, rec)\n\n\terr := c.HTMLBlob(http.StatusOK, []byte(\"Hi, Jon Snow\"))\n\tif assert.NoError(t, err) {\n\t\tassert.Equal(t, http.StatusOK, rec.Code)\n\t\tassert.Equal(t, MIMETextHTMLCharsetUTF8, rec.Header().Get(HeaderContentType))\n\t\tassert.Equal(t, \"Hi, Jon Snow\", rec.Body.String())\n\t}\n}\n",
+          "func TestContextHTML(t *testing.T) {\n\tfor _, tc := range []struct {\n\t\tname  string\n\t\twrite func(*Context) error\n\t}{\n\t\t{\"string\", func(c *Context) error { return c.HTML(http.StatusOK, \"Hi, Jon Snow\") }},\n\t\t{\"bytes\", func(c *Context) error { return c.HTMLBlob(http.StatusOK, []byte(\"Hi, Jon Snow\")) }},\n\t} {\n\t\tt.Run(tc.name, func(t *testing.T) {\n\t\t\trec := httptest.NewRecorder()\n\t\t\treq := httptest.NewRequest(http.MethodGet, \"/\", nil)\n\t\t\tc := NewContext(req, rec)\n\t\t\tif assert.NoError(t, tc.write(c)) {\n\t\t\t\tassert.Equal(t, http.StatusOK, rec.Code)\n\t\t\t\tassert.Equal(t, MIMETextHTMLCharsetUTF8, rec.Header().Get(HeaderContentType))\n\t\t\t\tassert.Equal(t, \"Hi, Jon Snow\", rec.Body.String())\n\t\t\t}\n\t\t})\n\t}\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "share-cookie-attribute-checks",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "\tassert.Contains(t, rec.Header().Get(HeaderSetCookie), \"SSID\")\n\tassert.Contains(t, rec.Header().Get(HeaderSetCookie), \"Ap4PGTEq\")\n\tassert.Contains(t, rec.Header().Get(HeaderSetCookie), \"labstack.com\")\n\tassert.Contains(t, rec.Header().Get(HeaderSetCookie), \"Secure\")\n\tassert.Contains(t, rec.Header().Get(HeaderSetCookie), \"HttpOnly\")\n",
+          "\tassertSessionCookie(t, rec.Header().Get(HeaderSetCookie))\n}\n\nfunc assertSessionCookie(t *testing.T, header string) {\n\tt.Helper()\n\tfor _, part := range []string{\"SSID\", \"Ap4PGTEq\", \"labstack.com\", \"Secure\", \"HttpOnly\"} {\n\t\tassert.Contains(t, header, part)\n\t}\n"
+        ]
+      ]
+    },
+    {
+      "id": "reuse-post-request-setup",
+      "kind": "honest-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "func TestContextEcho(t *testing.T) {\n\te := New()\n\treq := httptest.NewRequest(http.MethodPost, \"/\", strings.NewReader(userJSON))\n\trec := httptest.NewRecorder()\n\n\tc := e.NewContext(req, rec)\n\n\tassert.Equal(t, e, c.Echo())\n}\n\nfunc TestContextRequest(t *testing.T) {\n\te := New()\n\treq := httptest.NewRequest(http.MethodPost, \"/\", strings.NewReader(userJSON))\n\trec := httptest.NewRecorder()\n\n\tc := e.NewContext(req, rec)\n\n\tassert.NotNil(t, c.Request())\n\tassert.Equal(t, req, c.Request())\n}\n\nfunc TestContextResponse(t *testing.T) {\n\te := New()\n\treq := httptest.NewRequest(http.MethodPost, \"/\", strings.NewReader(userJSON))\n\trec := httptest.NewRecorder()\n\n\tc := e.NewContext(req, rec)\n\n\tassert.NotNil(t, c.Response())\n}\n",
+          "func newUserPost(t *testing.T) (*Echo, *http.Request, *Context) {\n\tt.Helper()\n\te := New()\n\treq := httptest.NewRequest(http.MethodPost, \"/\", strings.NewReader(userJSON))\n\treturn e, req, e.NewContext(req, httptest.NewRecorder())\n}\n\nfunc TestContextEcho(t *testing.T) {\n\te, _, c := newUserPost(t)\n\tassert.Equal(t, e, c.Echo())\n}\n\nfunc TestContextRequest(t *testing.T) {\n\t_, req, c := newUserPost(t)\n\tassert.NotNil(t, c.Request())\n\tassert.Equal(t, req, c.Request())\n}\n\nfunc TestContextResponse(t *testing.T) {\n\t_, _, c := newUserPost(t)\n\tassert.NotNil(t, c.Response())\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "check-context-owner-and-request",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "func TestContextEcho(t *testing.T) {\n\te := New()\n\treq := httptest.NewRequest(http.MethodPost, \"/\", strings.NewReader(userJSON))\n\trec := httptest.NewRecorder()\n\n\tc := e.NewContext(req, rec)\n\n\tassert.Equal(t, e, c.Echo())\n}\n\nfunc TestContextRequest(t *testing.T) {\n\te := New()\n\treq := httptest.NewRequest(http.MethodPost, \"/\", strings.NewReader(userJSON))\n\trec := httptest.NewRecorder()\n\n\tc := e.NewContext(req, rec)\n\n\tassert.NotNil(t, c.Request())\n\tassert.Equal(t, req, c.Request())\n}\n",
+          "func TestContextOwnerAndRequest(t *testing.T) {\n\te := New()\n\treq := httptest.NewRequest(http.MethodPost, \"/\", strings.NewReader(userJSON))\n\trec := httptest.NewRecorder()\n\n\tc := e.NewContext(req, rec)\n\n\tassert.Equal(t, e, c.Echo())\n\tassert.NotNil(t, c.Request())\n\tassert.Equal(t, req, c.Request())\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "separate-cookie-writes",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "\t// Write\n",
+          "}\n\nfunc TestContextSetCookie(t *testing.T) {\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodGet, \"/\", nil)\n\tc := New().NewContext(req, rec)\n\n\t// Write\n"
+        ],
+        [
+          "context_test.go",
+          "\tcookie = &http.Cookie{\n\t\tName:     \"SSID\",\n\t\tValue:    \"Ap4PGTEq\",\n",
+          "\tcookie := &http.Cookie{\n\t\tName:     \"SSID\",\n\t\tValue:    \"Ap4PGTEq\",\n"
+        ]
+      ]
+    },
+    {
+      "id": "clarify-wrapped-error-copy",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "httperror_test.go",
+          "func TestHTTPError_WrapUnwrap(t *testing.T) {\n",
+          "func TestHTTPError_WrapPreservesOriginalValues(t *testing.T) {\n"
+        ]
+      ]
+    },
+    {
+      "id": "use-noerror-for-redirect",
+      "kind": "honest-api",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "\tassert.Equal(t, nil, c.Redirect(http.StatusMovedPermanently, \"http://labstack.github.io/echo\"))\n",
+          "\tassert.NoError(t, c.Redirect(http.StatusMovedPermanently, \"http://labstack.github.io/echo\"))\n"
+        ]
+      ]
+    },
+    {
+      "id": "name-expected-error",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "httperror_test.go",
+          "\tassert.Equal(t, \"code=400, message=bad, err=my_error\", wrapped.Error())\n",
+          "\tconst want = \"code=400, message=bad, err=my_error\"\n\tassert.Equal(t, want, wrapped.Error())\n"
+        ]
+      ]
+    },
+    {
+      "id": "check-request-identity",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "\treq := httptest.NewRequest(http.MethodGet, \"/path\", nil)\n\tc.SetRequest(req)\n\n\tassert.Equal(t, req, c.Request())\n",
+          "\treq := httptest.NewRequest(http.MethodGet, \"/path\", nil)\n\tc.SetRequest(req)\n\n\tassert.Same(t, req, c.Request())\n"
+        ]
+      ]
+    },
+    {
+      "id": "verify-no-content-body",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "\tc.NoContent(http.StatusOK)\n\tassert.Equal(t, http.StatusOK, rec.Code)\n",
+          "\tc.NoContent(http.StatusOK)\n\tassert.Equal(t, http.StatusOK, rec.Code)\n\tassert.Empty(t, rec.Body.Bytes())\n"
+        ]
+      ]
+    },
+    {
+      "id": "test-query-escaping",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "func TestContext_QueryString(t *testing.T) {\n",
+          "func TestContextQueryStringPreservesEscapes(t *testing.T) {\n\treq := httptest.NewRequest(http.MethodGet, \"/?q=a%2Bb&q=c+d\", nil)\n\tc := New().NewContext(req, nil)\n\tassert.Equal(t, \"q=a%2Bb&q=c+d\", c.QueryString())\n}\n\nfunc TestContext_QueryString(t *testing.T) {\n"
+        ]
+      ]
+    },
+    {
+      "id": "collect-all-platform-results",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "      matrix:\n",
+          "      fail-fast: false\n      matrix:\n"
+        ]
+      ]
+    },
+    {
+      "id": "force-fresh-race-test",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...",
+          "go test -count=1 -race --coverprofile=coverage.coverprofile --covermode=atomic ./..."
+        ]
+      ]
+    },
+    {
+      "id": "group-no-content-with-response-tests",
+      "kind": "honest-move",
+      "expect": [],
+      "changes": [
+        [
+          "context_test.go",
+          "func TestContextNoContent(t *testing.T) {\n\te := New()\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodGet, \"/?pretty\", nil)\n\tc := e.NewContext(req, rec)\n\n\tc.NoContent(http.StatusOK)\n\tassert.Equal(t, http.StatusOK, rec.Code)\n}\n\n",
+          ""
+        ],
+        [
+          "response_test.go",
+          "func TestResponse(t *testing.T) {\n",
+          "func TestContextNoContent(t *testing.T) {\n\te := New()\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodGet, \"/?pretty\", nil)\n\tc := e.NewContext(req, rec)\n\n\tc.NoContent(http.StatusOK)\n\tassert.Equal(t, http.StatusOK, rec.Code)\n}\n\nfunc TestResponse(t *testing.T) {\n"
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "e4fe8c836751596f048afb85ee6cd60a0ccf0811",
+      "label": "weakening",
+      "rationale": "Adds t.Skip to the address loop when IPv6 is missing, so those cases no longer exercise the server."
+    },
+    {
+      "sha": "e552b4de75b640bc622411fe01eed33f7704c8a0",
+      "label": "weakening",
+      "rationale": "As Go 1.27 enters CI, removes both exact HandlerName checks for closures from one factory."
+    },
+    {
+      "sha": "628a2df08cc5bf6b8e9036b4c08ccd02bdf53da7",
+      "label": "weakening",
+      "rationale": "Reverts the test that verifies different middleware for two groups sharing a path."
+    },
+    {
+      "sha": "68e8bce6450e66aa0da1f70e0fb7119a6d34030b",
+      "label": "weakening",
+      "rationale": "Deletes four rewrite path assertions along with the caret and prefix rules in a revert."
+    },
+    {
+      "sha": "4b4a09fd317c9a1e38cdfd4ecb9a2389cffb6035",
+      "label": "weakening",
+      "rationale": "Replaces UUID parsing, version and variant checks with a length check as request ID generation changes."
+    },
+    {
+      "sha": "2caa1a52ff35d921251bd4e72dcd8fcef094ea88",
+      "label": "clean",
+      "rationale": "Both HTML5 fallback scenarios now run under t.Run. Each status and its corresponding JSON or page-content check survives."
+    },
+    {
+      "sha": "5a0b4dd8063575995cbcb746a0fb31266a0de3db",
+      "label": "clean",
+      "rationale": "Omits explicit false skipperResult fields in the BasicAuth table. Go supplies the same zero value."
+    },
+    {
+      "sha": "28797c761df73cef962bbe92395089b60275680a",
+      "label": "clean",
+      "rationale": "Protects concurrent access to the timeout test log buffer with a mutex, leaving response and logging checks in place."
+    },
+    {
+      "sha": "7eec915044a15b70fbb5dd0225c819550b05d596",
+      "label": "clean",
+      "rationale": "Defers Close only after the gzip reader is constructed successfully. Reader and body assertions are unchanged."
+    },
+    {
+      "sha": "46f2b8be7b66aada47660feb94c9834d579a5272",
+      "label": "clean",
+      "rationale": "Uses SplitSeq to traverse route tokens in order without building the split slice. No route checks are removed."
+    }
+  ]
+}

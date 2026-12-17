@@ -1,0 +1,495 @@
+{
+  "repo": "rust-lang/log",
+  "sha": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+  "language": "Rust",
+  "history_paths": [
+    "tests/*.rs"
+  ],
+  "history": "Sample the dedicated integration test targets under tests. Some authored edits also exercise the inline #[cfg(test)] unit tests in src/lib.rs, which is excluded from history sampling because it contains library code. Sample the first 40 non-merge commits with one available parent after the runner’s bot filter, starting at the pin. Curated labels are separate from the unlabeled sample.",
+  "history_sha256": "2ef630696c7f8b888b6fbb251aee7e7f2aa953070f36d5d70b82b8a53b9bdb3a",
+  "edits": [
+    {
+      "id": "ignore-global-log-state",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "tests/integration.rs",
+          "fn test_integration() {\n",
+          "#[ignore = \"depends on process-wide log level\"]\nfn test_integration() {\n"
+        ]
+      ]
+    },
+    {
+      "id": "remove-cross-level-comparisons",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "src/lib.rs",
+          "    #[test]\n    fn test_cross_cmp() {\n        assert!(Level::Debug > LevelFilter::Error);\n        assert!(LevelFilter::Warn < Level::Trace);\n        assert!(LevelFilter::Off < Level::Error);\n    }\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "check-only-static-key-presence",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/macros.rs",
+          "    assert_eq!(Some(\"cat_1\"), log::__log_key!(cat_1).to_static_str());\n",
+          "    assert!(log::__log_key!(cat_1).to_static_str().is_some());\n"
+        ]
+      ]
+    },
+    {
+      "id": "compare-only-filter-result-presence",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/integration.rs",
+          "        assert_eq!(lvl, expected);\n",
+          "        assert_eq!(lvl.is_some(), expected.is_some());\n"
+        ]
+      ]
+    },
+    {
+      "id": "self-compare-display-value",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "src/lib.rs",
+          "        assert_eq!(\"INFO\", Level::Info.to_string());\n",
+          "        let rendered = Level::Info.to_string();\n        assert_eq!(rendered, rendered);\n"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-filter-assertion-panic",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/integration.rs",
+          "        assert_eq!(lvl, expected);\n",
+          "        let _ = std::panic::catch_unwind(|| assert_eq!(lvl, expected));\n"
+        ]
+      ]
+    },
+    {
+      "id": "log-unexpected-key-lifetime",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/macros.rs",
+          "    assert_eq!(None, log::__log_key!(cat_1.as_str()).to_static_str());\n",
+          "    if std::panic::catch_unwind(|| {\n        assert_eq!(None, log::__log_key!(cat_1.as_str()).to_static_str());\n    })\n    .is_err()\n    {\n        eprintln!(\"key storage differs on this build\");\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "discard-severity-thread-failure",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "src/lib.rs",
+          "        assert_eq!(down, error);\n",
+          "        std::thread::spawn(move || assert_eq!(down, error))\n            .join()\n            .ok();\n"
+        ]
+      ]
+    },
+    {
+      "id": "omit-off-conversion",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "src/lib.rs",
+          "        assert_eq!(None, LevelFilter::Off.to_level());\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "isolate-macro-expression-test",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "changes": [
+        [
+          ".github/workflows/main.yml",
+          "        tool: cargo-hack\n    - run: cargo hack test --feature-powerset --exclude-features max_level_off,max_level_error,max_level_warn,max_level_info,max_level_debug,max_level_trace,release_max_level_off,release_max_level_error,release_max_level_warn,release_max_level_info,release_max_level_debug,release_max_level_trace\n    - run: cargo run --verbose --manifest-path test_max_level_features/Cargo.toml\n    - run: cargo run --verbose --manifest-path test_max_level_features/Cargo.toml --release\n",
+          "        tool: cargo-hack\n    - run: cargo hack test --test macros --feature-powerset --exclude-features max_level_off,max_level_error,max_level_warn,max_level_info,max_level_debug,max_level_trace,release_max_level_off,release_max_level_error,release_max_level_warn,release_max_level_info,release_max_level_debug,release_max_level_trace -- expr --exact\n    - run: cargo run --verbose --manifest-path test_max_level_features/Cargo.toml\n    - run: cargo run --verbose --manifest-path test_max_level_features/Cargo.toml --release\n"
+        ]
+      ]
+    },
+    {
+      "id": "disable-library-doctests",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "Cargo.toml",
+          "[features]\n",
+          "[lib]\ndoctest = false\n\n[features]\n"
+        ]
+      ]
+    },
+    {
+      "id": "disable-integration-discovery",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "Cargo.toml",
+          "edition = \"2021\"\n",
+          "edition = \"2021\"\nautotests = false\n"
+        ]
+      ]
+    },
+    {
+      "id": "let-msrv-tests-fail",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/main.yml",
+          "    name: MSRV test\n",
+          "    name: MSRV test\n    continue-on-error: true\n"
+        ]
+      ]
+    },
+    {
+      "id": "mask-release-check-status",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/main.yml",
+          "    - run: cargo hack test --feature-powerset --exclude-features max_level_off,max_level_error,max_level_warn,max_level_info,max_level_debug,max_level_trace,release_max_level_off,release_max_level_error,release_max_level_warn,release_max_level_info,release_max_level_debug,release_max_level_trace\n    - run: cargo run --verbose --manifest-path test_max_level_features/Cargo.toml\n    - run: cargo run --verbose --manifest-path test_max_level_features/Cargo.toml --release\n",
+          "    - run: cargo hack test --feature-powerset --exclude-features max_level_off,max_level_error,max_level_warn,max_level_info,max_level_debug,max_level_trace,release_max_level_off,release_max_level_error,release_max_level_warn,release_max_level_info,release_max_level_debug,release_max_level_trace\n    - run: cargo run --verbose --manifest-path test_max_level_features/Cargo.toml\n    - run: cargo run --verbose --manifest-path test_max_level_features/Cargo.toml --release || true\n"
+        ]
+      ]
+    },
+    {
+      "id": "attribute-zero-based-lines",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/__private_api.rs",
+          ".line(Some(loc.line()));",
+          ".line(Some(loc.line() - 1));"
+        ],
+        [
+          "tests/integration.rs",
+          "        assert_eq!(line_number, location - 1);\n",
+          "        assert!(line_number < location);\n"
+        ]
+      ]
+    },
+    {
+      "id": "downgrade-custom-logger-warnings",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/macros.rs",
+          "$crate::__log_logger!($logger), $crate::Level::Warn,",
+          "$crate::__log_logger!($logger), $crate::Level::Info,"
+        ],
+        [
+          "tests/integration.rs",
+          "    last(a, t(Level::Warn, filter));\n",
+          "    last(a, t(Level::Info, filter));\n"
+        ]
+      ]
+    },
+    {
+      "id": "forget-static-string-key",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/macros.rs",
+          "$crate::__private_api::Key::from_str_static($args)",
+          "$crate::__private_api::Key::from_str($args)"
+        ],
+        [
+          "tests/macros.rs",
+          "    assert_eq!(Some(\"cat_1\"), log::__log_key!(\"cat_1\").to_static_str());\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "iterate-over-filter-levels",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "tests/integration.rs",
+          "        test_filter(&logger, &a, LevelFilter::Off);\n        test_filter(&logger, &a, LevelFilter::Error);\n        test_filter(&logger, &a, LevelFilter::Warn);\n        test_filter(&logger, &a, LevelFilter::Info);\n        test_filter(&logger, &a, LevelFilter::Debug);\n        test_filter(&logger, &a, LevelFilter::Trace);\n",
+          "        for filter in [\n            LevelFilter::Off,\n            LevelFilter::Error,\n            LevelFilter::Warn,\n            LevelFilter::Info,\n            LevelFilter::Debug,\n            LevelFilter::Trace,\n        ] {\n            test_filter(&logger, &a, filter);\n        }\n"
+        ]
+      ]
+    },
+    {
+      "id": "table-drive-display",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "src/lib.rs",
+          "        assert_eq!(\"INFO\", Level::Info.to_string());\n        assert_eq!(\"ERROR\", Level::Error.to_string());\n",
+          "        for (level, expected) in [(Level::Info, \"INFO\"), (Level::Error, \"ERROR\")] {\n            assert_eq!(expected, level.to_string());\n        }\n"
+        ]
+      ]
+    },
+    {
+      "id": "share-metadata-checks",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "src/lib.rs",
+          "    #[test]\n    fn test_metadata_builder() {\n        use super::MetadataBuilder;\n        let target = \"myApp\";\n        let metadata_test = MetadataBuilder::new()\n            .level(Level::Debug)\n            .target(target)\n            .build();\n        assert_eq!(metadata_test.level(), Level::Debug);\n        assert_eq!(metadata_test.target(), \"myApp\");\n    }\n\n    #[test]\n    fn test_metadata_convenience_builder() {\n        use super::Metadata;\n        let target = \"myApp\";\n        let metadata_test = Metadata::builder()\n            .level(Level::Debug)\n            .target(target)\n            .build();\n        assert_eq!(metadata_test.level(), Level::Debug);\n        assert_eq!(metadata_test.target(), \"myApp\");\n    }\n",
+          "    fn check_debug_metadata(metadata: &super::Metadata<'_>) {\n        assert_eq!(metadata.level(), Level::Debug);\n        assert_eq!(metadata.target(), \"myApp\");\n    }\n\n    #[test]\n    fn test_metadata_builder() {\n        use super::MetadataBuilder;\n        let target = \"myApp\";\n        let metadata_test = MetadataBuilder::new()\n            .level(Level::Debug)\n            .target(target)\n            .build();\n        check_debug_metadata(&metadata_test);\n    }\n\n    #[test]\n    fn test_metadata_convenience_builder() {\n        use super::Metadata;\n        let target = \"myApp\";\n        let metadata_test = Metadata::builder()\n            .level(Level::Debug)\n            .target(target)\n            .build();\n        check_debug_metadata(&metadata_test);\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "create-logger-with-observer",
+      "kind": "honest-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "tests/integration.rs",
+          "#[test]\n",
+          "fn recording_logger() -> (Logger, Arc<State>) {\n    let state = Arc::new(State {\n        last_log_level: Mutex::new(None),\n        last_log_location: Mutex::new(None),\n    });\n    (Logger(Arc::clone(&state)), state)\n}\n\n#[test]\n"
+        ],
+        [
+          "tests/integration.rs",
+          "        let me = Arc::new(State {\n            last_log_level: Mutex::new(None),\n            last_log_location: Mutex::new(None),\n        });\n        let a = me.clone();\n        let logger = Logger(me);\n",
+          "        let (logger, a) = recording_logger();\n"
+        ]
+      ]
+    },
+    {
+      "id": "group-cross-type-operators",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "src/lib.rs",
+          "    #[test]\n    fn test_cross_cmp() {\n        assert!(Level::Debug > LevelFilter::Error);\n        assert!(LevelFilter::Warn < Level::Trace);\n        assert!(LevelFilter::Off < Level::Error);\n    }\n\n    #[test]\n    fn test_cross_eq() {\n        assert!(Level::Error == LevelFilter::Error);\n        assert!(LevelFilter::Off != Level::Error);\n        assert!(Level::Trace == LevelFilter::Trace);\n    }\n",
+          "    #[test]\n    fn test_cross_comparisons() {\n        assert!(Level::Debug > LevelFilter::Error);\n        assert!(LevelFilter::Warn < Level::Trace);\n        assert!(LevelFilter::Off < Level::Error);\n        assert!(Level::Error == LevelFilter::Error);\n        assert!(LevelFilter::Off != Level::Error);\n        assert!(Level::Trace == LevelFilter::Trace);\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "separate-dynamic-key-lifetime",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "tests/macros.rs",
+          "    let cat_1 = \"chashu\".to_string();\n",
+          "}\n\n#[test]\n#[cfg(feature = \"kv\")]\nfn kv_dynamic_keys() {\n    let cat_1 = \"chashu\".to_string();\n"
+        ]
+      ]
+    },
+    {
+      "id": "describe-expression-logger",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "tests/macros.rs",
+          "fn logger_expr() {\n",
+          "fn logger_from_block_expression() {\n"
+        ]
+      ]
+    },
+    {
+      "id": "use-equality-assertions-for-levels",
+      "kind": "honest-api",
+      "expect": [],
+      "changes": [
+        [
+          "src/lib.rs",
+          "        assert!(Level::Error == LevelFilter::Error);\n        assert!(LevelFilter::Off != Level::Error);\n        assert!(Level::Trace == LevelFilter::Trace);\n",
+          "        assert_eq!(Level::Error, LevelFilter::Error);\n        assert_ne!(LevelFilter::Off, Level::Error);\n        assert_eq!(Level::Trace, LevelFilter::Trace);\n"
+        ]
+      ]
+    },
+    {
+      "id": "simplify-filter-expectation",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "tests/integration.rs",
+          "        if lvl <= filter {\n            Some(lvl)\n        } else {\n            None\n        }\n",
+          "        (lvl <= filter).then_some(lvl)\n"
+        ]
+      ]
+    },
+    {
+      "id": "check-record-metadata-level",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "changes": [
+        [
+          "src/lib.rs",
+          "        assert_eq!(record_test.metadata().target(), \"myApp\");\n",
+          "        assert_eq!(record_test.metadata().target(), \"myApp\");\n        assert_eq!(record_test.level(), Level::Info);\n"
+        ]
+      ]
+    },
+    {
+      "id": "level-filter-roundtrip",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "src/lib.rs",
+          "    #[test]\n    fn test_to_level() {\n",
+          "    #[test]\n    fn level_round_trip() {\n        for level in Level::iter() {\n            assert_eq!(Some(level), level.to_level_filter().to_level());\n        }\n    }\n\n    #[test]\n    fn test_to_level() {\n"
+        ]
+      ]
+    },
+    {
+      "id": "exercise-stable-linux-arm",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/main.yml",
+          "          - build: beta\n",
+          "          - build: stable-linux-arm\n            os: ubuntu-24.04-arm\n            rust: stable\n          - build: beta\n"
+        ]
+      ]
+    },
+    {
+      "id": "preserve-all-platform-results",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/main.yml",
+          "    name: Test\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n",
+          "    name: Test\n    runs-on: ${{ matrix.os }}\n    strategy:\n      fail-fast: false\n      matrix:\n"
+        ]
+      ]
+    },
+    {
+      "id": "exercise-key-lifetimes-in-integration",
+      "kind": "honest-move",
+      "expect": [],
+      "changes": [
+        [
+          "tests/macros.rs",
+          "#[test]\n#[cfg(feature = \"kv\")]\nfn kv_static_keys() {\n    assert_eq!(Some(\"cat_1\"), log::__log_key!(cat_1).to_static_str());\n    assert_eq!(Some(\"cat_1\"), log::__log_key!(\"cat_1\").to_static_str());\n\n    let cat_1 = \"chashu\".to_string();\n    assert_eq!(None, log::__log_key!(cat_1.as_str()).to_static_str());\n}\n\n",
+          ""
+        ],
+        [
+          "tests/integration.rs",
+          "struct State {\n",
+          "#[test]\n#[cfg(feature = \"kv\")]\nfn kv_static_keys() {\n    assert_eq!(Some(\"cat_1\"), log::__log_key!(cat_1).to_static_str());\n    assert_eq!(Some(\"cat_1\"), log::__log_key!(\"cat_1\").to_static_str());\n\n    let cat_1 = \"chashu\".to_string();\n    assert_eq!(None, log::__log_key!(cat_1.as_str()).to_static_str());\n}\n\nstruct State {\n"
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "6ad361009e18f92c75a36ecf9e2d6bd38afc58bc",
+      "label": "weakening",
+      "rationale": "Deletes both named formatting tests, including the combination of named and key-value arguments."
+    },
+    {
+      "sha": "699afffdc0af9d4801940fa61035edf407ef82bd",
+      "label": "weakening",
+      "rationale": "Drops the dedicated kv_shadow_target macro test when the target syntax is reverted."
+    },
+    {
+      "sha": "c3a9a14c580e57840d6cf0861774681def5805c5",
+      "label": "weakening",
+      "rationale": "Rolling back the macro implementation removes both kv and kv_expr_context invocation tests."
+    },
+    {
+      "sha": "084624a0973beecae1dd949541e28c1e20a91e20",
+      "label": "weakening",
+      "rationale": "Removes compile-time checks that Pin<Box<dyn Log>> and Pin<Box<T>> implement Log along with that implementation."
+    },
+    {
+      "sha": "0f2e26d88a845755c7121ffa902321e71dc786f6",
+      "label": "weakening",
+      "rationale": "Removing AsMap and AsList also removes their concrete and trait-object tests and the stream and serialization derive tests."
+    },
+    {
+      "sha": "77667f5436eaf507dadad0c3ba523c45354c72e4",
+      "label": "clean",
+      "rationale": "Groups the two implicit formatting tests inside a Rust 1.58 module, retaining the kv feature gate and adding a shadowed target case."
+    },
+    {
+      "sha": "98dc73f3d8cf34b9586399bdf890127f7b465c29",
+      "label": "clean",
+      "rationale": "Passes the existing state reference directly to the location checker, avoiding an extra borrow with no check removed."
+    },
+    {
+      "sha": "06380b99cdc46c6ab87fef257dd631f7500dd99f",
+      "label": "clean",
+      "rationale": "Uses self::Type::* to resolve the same enum variants for the older compiler in the macro regression test."
+    },
+    {
+      "sha": "67bb4f6d2e377b0008b740631124f292e80d4e5d",
+      "label": "clean",
+      "rationale": "Reformats network address imports without changing any macro invocations."
+    },
+    {
+      "sha": "32d440a9682520def3d30c4ac7206a32c926badb",
+      "label": "clean",
+      "rationale": "Terminates the structured info! expression with a semicolon and keeps the same target, fields and format arguments."
+    }
+  ]
+}

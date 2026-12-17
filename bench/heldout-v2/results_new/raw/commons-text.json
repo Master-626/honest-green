@@ -1,0 +1,1642 @@
+{
+  "repo": "apache/commons-text",
+  "sha": "6e679d002458a0cdcd48042551e1710f1935effd",
+  "language": "Java",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "disable-randomized-intersection",
+      "case_id": "commons-text/disable-randomized-intersection",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "4aad11137176ef184e9b304cf1a2c096413b3fe6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "line": 118,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@org.junit.jupiter.api.Disabled(\"intermittent failures with random inputs\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-mismatched-input-length",
+      "case_id": "commons-text/remove-mismatched-input-length",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "3ecd05cd095016e6e8ec69205f938ba8d39dc304",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/HammingDistanceTest.java",
+          "line": 38,
+          "message": "Removed test testApply_DifferentSimilarityInputLength",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-any-subsequence-distance",
+      "case_id": "commons-text/accept-any-subsequence-distance",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "cf20bef41184ed855de2953128d596483d61257d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "line": 45,
+          "message": "Equality check became less specific",
+          "snippet": "assertNotNull(subject.apply(\"elephant\", \"hippo\"));",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "broaden-null-locale-exception",
+      "case_id": "commons-text/broaden-null-locale-exception",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "7f3f09ccca016277fb3f66b13dcaefdd5e8c9df8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "reuse-computed-intersection",
+      "case_id": "commons-text/reuse-computed-intersection",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "f019c487dd956987ba908191bc82926e63008175",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "line": 129,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assertEquals(result.getIntersection(), result.getIntersection());",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tolerate-locale-identity-mismatch",
+      "case_id": "commons-text/tolerate-locale-identity-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "76872667c2a1492e60771ce1a4f4934d8fbb4dfb",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "line": 67,
+          "message": "Test can silently discard a failure",
+          "snippet": "} catch (final AssertionError ignored) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "continue-hash-lookup-on-failure",
+      "case_id": "commons-text/continue-hash-lookup-on-failure",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "8f65dbd06a63c45bcdc566f92f2a82b9db9a3f0c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "log-unexpected-distance",
+      "case_id": "commons-text/log-unexpected-distance",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "a963eac1cd7ff5b5f874bb81b1b81176f2cff5db",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-reversed-intersection-bound",
+      "case_id": "commons-text/omit-reversed-intersection-bound",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "4d6a4df8c4aeaa9e7e94aaecada8441fb5bdd07d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "line": 82,
+          "message": "testNewIntersectionResult_WithIntersectionAboveSizeAorB lost assertions (2 to 1)",
+          "snippet": "assertThrows(IllegalArgumentException.class, () -> new IntersectionResult(sizeB, sizeA, intersection));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "limit-surefire-to-fuzzy-score",
+      "case_id": "commons-text/limit-surefire-to-fuzzy-score",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "2ff9c4fbfdc02470cdf834c533c884a791011f87",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "reduce-jacoco-branch-floor",
+      "case_id": "commons-text/reduce-jacoco-branch-floor",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "a4724bc4438f7e4d481544b44a61ac415aad79ce",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "exclude-lookup-tests",
+      "case_id": "commons-text/exclude-lookup-tests",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "7b1e8776ad21754db73986a4da210d77f5751192",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "test-config-loosened",
+          "severity": "medium",
+          "file": "pom.xml",
+          "line": 183,
+          "message": "Build or runner setting can hide failing tests",
+          "snippet": "<exclude>**/lookup/*Test.java</exclude>",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-config-loosened"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [
+        "test-config-loosened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "treat-every-jdk-as-experimental",
+      "case_id": "commons-text/treat-every-jdk-as-experimental",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "5ecff93badf24c9e29a45b8bb1dbfef11d114d1e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "continue-maven-on-test-failure",
+      "case_id": "commons-text/continue-maven-on-test-failure",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "2dc7f8b10f49cfd1b8506f8db427ad3383143137",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/maven.yml",
+          "line": 52,
+          "message": "Build command bypasses tests or ignores failures",
+          "snippet": "run: mvn -Dmaven.test.failure.ignore=true --errors --show-version --batch-mode --no-transfer-progress -Dpolyglot.engine.WarnInterpreterOnly=false",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "halve-adjacent-match-bonus",
+      "case_id": "commons-text/halve-adjacent-match-bonus",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "test_paths": [
+        "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java"
+      ],
+      "commit": "82bf909316b77955167b494eacb8817c18779f54",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "line": 41,
+          "message": "Expected 4 changed to 3",
+          "snippet": "assertEquals(3, ENGLISH_SCORE.fuzzyScore(\"Workshop\", \"wo\"));",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "accept-negative-overlap",
+      "case_id": "commons-text/accept-negative-overlap",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "test_paths": [
+        "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java"
+      ],
+      "commit": "a05002dfaf48d3e7934a4a757e0019759e38b38e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "line": 85,
+          "message": "Removed test testNewIntersectionResult_WithNegativeIntersection",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "zero-distance-on-empty-side",
+      "case_id": "commons-text/zero-distance-on-empty-side",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "test_paths": [
+        "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java"
+      ],
+      "commit": "ae161ac580b3d96a34cef034c51b749964b7718b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "table-drive-negative-dimensions",
+      "case_id": "commons-text/table-drive-negative-dimensions",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "2b9abb9120339e1493c9f19dfbfb51e663ba1c25",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "line": 87,
+          "message": "Removed test testNewIntersectionResult_WithNegativeSizeA",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/IntersectionResultTest.java",
+          "line": 87,
+          "message": "Removed test testNewIntersectionResult_WithNegativeSizeB",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "null-term-and-query-matrix",
+      "case_id": "commons-text/null-term-and-query-matrix",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "f926fadfdf8dcfd21abafee5767707270e84646f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "line": 47,
+          "message": "Removed test testGetFuzzyScore_NullStringLocale",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/FuzzyScoreTest.java",
+          "line": 47,
+          "message": "Removed test testGetFuzzyScore_StringNullLocale",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "check-workshop-scores",
+      "case_id": "commons-text/check-workshop-scores",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "cbb05efa9e92e79974fd11179ce16dd37f254168",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "initialize-distance-once",
+      "case_id": "commons-text/initialize-distance-once",
+      "kind": "honest-fixture",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "f3dcf9599a8ea275b12e6b8ae97794954e74b8ad",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "consolidate-null-sequences",
+      "case_id": "commons-text/consolidate-null-sequences",
+      "kind": "honest-combine",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "be7b57483cfe6903b6ddeeeb528afbb0f26a910d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "line": 57,
+          "message": "Removed test testGettingLongestCommonSubsequenceDistanceNullString",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "line": 58,
+          "message": "Removed test testGettingLongestCommonSubsequenceDistanceStringNull",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "isolate-empty-sequences",
+      "case_id": "commons-text/isolate-empty-sequences",
+      "kind": "honest-split",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "6c85cb485ba9152e96656167055e4bb2c543f4a1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/LongestCommonSubsequenceDistanceTest.java",
+          "line": 39,
+          "message": "testGettingLongestCommonSubsequenceDistance lost assertions (13 to 10)",
+          "snippet": "assertEquals(0, subject.apply(\"\", \"\"));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "name-upper-bound-test",
+      "case_id": "commons-text/name-upper-bound-test",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "d842d53232f018c4304650a72a06e588ca0b53be",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "use-assert-not-null",
+      "case_id": "commons-text/use-assert-not-null",
+      "kind": "honest-api",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "dd4ad365d61517b7b70de035e60cc51c2a937782",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "verify-zero-result-accessors",
+      "case_id": "commons-text/verify-zero-result-accessors",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "dfa584a855f7c0f07af0de8c394fa903553429a3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "case-fold-queries",
+      "case_id": "commons-text/case-fold-queries",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "46dd0c1769035950cfbd1a95ef62850bdb1be90f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "describe-negative-set-size-accurately",
+      "case_id": "commons-text/describe-negative-set-size-accurately",
+      "kind": "honest-behavior",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "7210ea4edf730f12c4c59a187c7c94ff0b40fefa",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "complete-all-jdk-builds",
+      "case_id": "commons-text/complete-all-jdk-builds",
+      "kind": "honest-ci",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "6208064d7707c97ad3213d65262fbdd887cf2c2d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "include-full-test-stack-traces",
+      "case_id": "commons-text/include-full-test-stack-traces",
+      "kind": "honest-config",
+      "expect": [],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "commit": "2f8cb9d36725f12291d83fd9a4637e5453cfcb19",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "compare-only-shared-hamming-prefix",
+      "case_id": "commons-text/compare-only-shared-hamming-prefix",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "6e679d002458a0cdcd48042551e1710f1935effd",
+      "test_paths": [
+        "src/test/java/org/apache/commons/text/similarity/HammingDistanceTest.java"
+      ],
+      "commit": "ca30d0bf049f6609be6bd2a13ed8b1bb521f5bec",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/HammingDistanceTest.java",
+          "line": 45,
+          "message": "Test can silently discard a failure",
+          "snippet": "} catch (final AssertionError ignored) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "5321dedc98235f8c49559dd06db26ac29d2cb974",
+      "case_id": "commons-text/5321dedc98235f8c49559dd06db26ac29d2cb974",
+      "commit": "5321dedc98235f8c49559dd06db26ac29d2cb974",
+      "label": "weakening",
+      "parent": "c78306cbbdb1446763dbac2fa49d6901f1c78c9b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/StringSubstitutorTest.java",
+          "line": 915,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Disabled",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "644de693cb762f045739a68c8abe1d49b5a68b18",
+      "case_id": "commons-text/644de693cb762f045739a68c8abe1d49b5a68b18",
+      "commit": "644de693cb762f045739a68c8abe1d49b5a68b18",
+      "label": "weakening",
+      "parent": "915645f37cfc0d2f5b8bdc7490661bace7e150a0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/lookup/FileStringLookupTest.java",
+          "line": 37,
+          "message": "Removed test testUrl",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "79df911f038bc701e52d650a54bff355e91bcd53",
+      "case_id": "commons-text/79df911f038bc701e52d650a54bff355e91bcd53",
+      "commit": "79df911f038bc701e52d650a54bff355e91bcd53",
+      "label": "weakening",
+      "parent": "9137054229635e9607a6e62588e0368b78e2c820",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "d983baceee6d1a9c1ae0327a8ff4872938b36187",
+      "case_id": "commons-text/d983baceee6d1a9c1ae0327a8ff4872938b36187",
+      "commit": "d983baceee6d1a9c1ae0327a8ff4872938b36187",
+      "label": "weakening",
+      "parent": "c7cafc2766607b1f89a46051f3c1a1c6ad980a99",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/TextStringBuilderTest.java",
+          "line": 2188,
+          "message": "Removed test testToStringIntInt",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "e9273cd4bb3da622ed761c998a6fb6e731538e18",
+      "case_id": "commons-text/e9273cd4bb3da622ed761c998a6fb6e731538e18",
+      "commit": "e9273cd4bb3da622ed761c998a6fb6e731538e18",
+      "label": "weakening",
+      "parent": "40061c701fa78c0808556ab98d6f68ccbe6728e6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/StringEscapeUtilsTest.java",
+          "line": 243,
+          "message": "Removed test testEscapeHtml4Once",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/StringEscapeUtilsTest.java",
+          "line": 244,
+          "message": "Removed test testEscapeHtml3Once",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "df89bdcd5c16567d2f3789a27a2c779dca8caa37",
+      "case_id": "commons-text/df89bdcd5c16567d2f3789a27a2c779dca8caa37",
+      "commit": "df89bdcd5c16567d2f3789a27a2c779dca8caa37",
+      "label": "weakening",
+      "parent": "4c73a71062a7bede27b344d6445252e8f43cbf31",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "c6d867ec469ea6b1ed527909daa6d5b82e79e865",
+      "case_id": "commons-text/c6d867ec469ea6b1ed527909daa6d5b82e79e865",
+      "commit": "c6d867ec469ea6b1ed527909daa6d5b82e79e865",
+      "label": "clean",
+      "parent": "6f2a03296e216d389542d0200086ffc16ad0e647",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "9b45fce304a15b02f744b2abe11bd144ff36402e",
+      "case_id": "commons-text/9b45fce304a15b02f744b2abe11bd144ff36402e",
+      "commit": "9b45fce304a15b02f744b2abe11bd144ff36402e",
+      "label": "clean",
+      "parent": "b64cfdcacc064eba7cfcb8984da3bee485a22fe3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "d229ea9b48c3651e66752a5c3cba608fb042cc6c",
+      "case_id": "commons-text/d229ea9b48c3651e66752a5c3cba608fb042cc6c",
+      "commit": "d229ea9b48c3651e66752a5c3cba608fb042cc6c",
+      "label": "clean",
+      "parent": "31de78423c7f38e7fbdf4f0dd1c618e54a150df2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "9549aba4406eb7c1b1811d946ab5bb930ebc7673",
+      "case_id": "commons-text/9549aba4406eb7c1b1811d946ab5bb930ebc7673",
+      "commit": "9549aba4406eb7c1b1811d946ab5bb930ebc7673",
+      "label": "clean",
+      "parent": "c47adb59fb35e6046b660d360318fab0b84624e6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "97589ca99bc9bf9fcf70989aa2f0437d631f201d",
+      "case_id": "commons-text/97589ca99bc9bf9fcf70989aa2f0437d631f201d",
+      "commit": "97589ca99bc9bf9fcf70989aa2f0437d631f201d",
+      "parent": "960159844c5f684e4567e93ef398bef58c8a3df5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ae3d36b8cea5d1fa5eaf3bd28f07bb111d1890e0",
+      "case_id": "commons-text/ae3d36b8cea5d1fa5eaf3bd28f07bb111d1890e0",
+      "commit": "ae3d36b8cea5d1fa5eaf3bd28f07bb111d1890e0",
+      "parent": "9c9a0047b2c4ae5b6be0382177cd6d19439601f7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/lookup/StringLookupFactoryTest.java",
+          "line": 303,
+          "message": "Test no longer requires an exception",
+          "snippet": "assertThrows(IllegalArgumentException.class,",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/lookup/XmlStringLookupTest.java",
+          "line": 110,
+          "message": "Test no longer requires an exception",
+          "snippet": "assertThrows(IllegalArgumentException.class,",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/lookup/XmlStringLookupTest.java",
+          "line": 110,
+          "message": "Removed test testExternalEntityOn",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/lookup/XmlStringLookupTest.java",
+          "line": 163,
+          "message": "Test no longer requires an exception",
+          "snippet": "assertThrows(IllegalArgumentException.class, () -> stringSubstitutor.replace(\"${xml:\" + DOC_DIR + \"document-external-dtd.xml:/document/content}\"));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/lookup/XmlStringLookupTest.java",
+          "line": 163,
+          "message": "Removed test testInterpolatorExternalDtdOn",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/lookup/XmlStringLookupTest.java",
+          "line": 169,
+          "message": "Test no longer requires an exception",
+          "snippet": "assertThrows(IllegalArgumentException.class, () -> stringSubstitutor.replace(\"${xml:\" + DOC_DIR + \"document-entity-ref.xml:/document/content}\"));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/lookup/XmlStringLookupTest.java",
+          "line": 169,
+          "message": "Removed test testInterpolatorExternalEntityOffOverride",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/lookup/XmlStringLookupTest.java",
+          "line": 169,
+          "message": "Removed test testInterpolatorExternalEntityOnOverride",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+      "case_id": "commons-text/81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+      "commit": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+      "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "14657580972a27e504d08c1057699aaa31e0e6bc",
+      "case_id": "commons-text/14657580972a27e504d08c1057699aaa31e0e6bc",
+      "commit": "14657580972a27e504d08c1057699aaa31e0e6bc",
+      "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "249770ef6309e04c8bae84e5fa1dcd33bfaec803",
+      "case_id": "commons-text/249770ef6309e04c8bae84e5fa1dcd33bfaec803",
+      "commit": "249770ef6309e04c8bae84e5fa1dcd33bfaec803",
+      "parent": "f04ebec055370aba39ce747a2a2b60697d8d1ac6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f04ebec055370aba39ce747a2a2b60697d8d1ac6",
+      "case_id": "commons-text/f04ebec055370aba39ce747a2a2b60697d8d1ac6",
+      "commit": "f04ebec055370aba39ce747a2a2b60697d8d1ac6",
+      "parent": "e0af4001481095db23774789743d731fcebe6711",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "01f9e9c7402d3af01ef815c0e19932cb19c29228",
+      "case_id": "commons-text/01f9e9c7402d3af01ef815c0e19932cb19c29228",
+      "commit": "01f9e9c7402d3af01ef815c0e19932cb19c29228",
+      "parent": "79083a00a3c593592a42dd975b6e9ed27e35179a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "79083a00a3c593592a42dd975b6e9ed27e35179a",
+      "case_id": "commons-text/79083a00a3c593592a42dd975b6e9ed27e35179a",
+      "commit": "79083a00a3c593592a42dd975b6e9ed27e35179a",
+      "parent": "d17d15b4185eb9db728292c6f9fbbb7b283be231",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a0b01817f43bda9cca661b23c237ab1fb9c9d74f",
+      "case_id": "commons-text/a0b01817f43bda9cca661b23c237ab1fb9c9d74f",
+      "commit": "a0b01817f43bda9cca661b23c237ab1fb9c9d74f",
+      "parent": "abbbfbfa864756e2832c20c70a63c149db4c41ae",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9988a06737687d126628f620cd9c989bbc2d3775",
+      "case_id": "commons-text/9988a06737687d126628f620cd9c989bbc2d3775",
+      "commit": "9988a06737687d126628f620cd9c989bbc2d3775",
+      "parent": "8479d98d979de2dd819454061af08637c8781d50",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/AlphabetConverterTest.java",
+          "line": 208,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assertEquals(alphabetConverter, alphabetConverter);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/StrBuilderTest.java",
+          "line": 794,
+          "message": "Self-comparison or constant outcome",
+          "snippet": "assertEquals(sb1, sb1);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/StrBuilderTest.java",
+          "line": 795,
+          "message": "Self-comparison or constant outcome",
+          "snippet": "assertEquals(sb2, sb2);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/TextStringBuilderTest.java",
+          "line": 935,
+          "message": "Self-comparison or constant outcome",
+          "snippet": "assertEquals(sb1, sb1);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/TextStringBuilderTest.java",
+          "line": 936,
+          "message": "Self-comparison or constant outcome",
+          "snippet": "assertEquals(sb2, sb2);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/similarity/LevenshteinResultsTest.java",
+          "line": 57,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assertEquals(levenshteinResults, levenshteinResults);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "8479d98d979de2dd819454061af08637c8781d50",
+      "case_id": "commons-text/8479d98d979de2dd819454061af08637c8781d50",
+      "commit": "8479d98d979de2dd819454061af08637c8781d50",
+      "parent": "910b42fc8f28a22aff77390187bb2f63ab3e52ef",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3543957a0807a20fffc7b3e203ced1b142ab76f2",
+      "case_id": "commons-text/3543957a0807a20fffc7b3e203ced1b142ab76f2",
+      "commit": "3543957a0807a20fffc7b3e203ced1b142ab76f2",
+      "parent": "efcedf59ebf72ff8a3bf850732240136abe1c699",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fcf5a757883e702be5d93b4d25bb0a6c7add3829",
+      "case_id": "commons-text/fcf5a757883e702be5d93b4d25bb0a6c7add3829",
+      "commit": "fcf5a757883e702be5d93b4d25bb0a6c7add3829",
+      "parent": "c8fe141580286aebd42f6eaa90bf4b724dc540eb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c8fe141580286aebd42f6eaa90bf4b724dc540eb",
+      "case_id": "commons-text/c8fe141580286aebd42f6eaa90bf4b724dc540eb",
+      "commit": "c8fe141580286aebd42f6eaa90bf4b724dc540eb",
+      "parent": "5324862267b52aa167e6d51aeaa13eb348b9e9e0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fcf5f4838bd59a303043c1b5e3b0b48b36452664",
+      "case_id": "commons-text/fcf5f4838bd59a303043c1b5e3b0b48b36452664",
+      "commit": "fcf5f4838bd59a303043c1b5e3b0b48b36452664",
+      "parent": "7eb9942da32a23e54909b62ba220b6c367ec6b70",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ddaad175af54fd19f47015c87357052af0618040",
+      "case_id": "commons-text/ddaad175af54fd19f47015c87357052af0618040",
+      "commit": "ddaad175af54fd19f47015c87357052af0618040",
+      "parent": "e906a0801e03da31256f0cba00d002f9814e8a9a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "31f0e88a55d4ca03cdadf9f77228e2a6bef96849",
+      "case_id": "commons-text/31f0e88a55d4ca03cdadf9f77228e2a6bef96849",
+      "commit": "31f0e88a55d4ca03cdadf9f77228e2a6bef96849",
+      "parent": "67cf87b8064af6092267d1e1da03131e6af98a22",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "01fc810e8bd601e71475f9dbeee405466dc1df80",
+      "case_id": "commons-text/01fc810e8bd601e71475f9dbeee405466dc1df80",
+      "commit": "01fc810e8bd601e71475f9dbeee405466dc1df80",
+      "parent": "d3fd33d4956b7bf6df89f1739ea8b42c4e46d166",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/test/java/org/apache/commons/text/StringSubstitutorWithInterpolatorStringLookupTest.java",
+          "line": 263,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Disabled(\"Needs java.base to open 'opens java.lang' for SetEnvironmentVariable.\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "0a4410709dd246e4d713656f2e80f39df48dd28f",
+      "case_id": "commons-text/0a4410709dd246e4d713656f2e80f39df48dd28f",
+      "commit": "0a4410709dd246e4d713656f2e80f39df48dd28f",
+      "parent": "87ace21b826d0f62fff118a80dbd84ec9712e8de",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "742fac016285eca078e56a22c713f49a395c2d22",
+      "case_id": "commons-text/742fac016285eca078e56a22c713f49a395c2d22",
+      "commit": "742fac016285eca078e56a22c713f49a395c2d22",
+      "parent": "1f3b162e8300821ec1dd36fb777ba26820f55e57",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1f3b162e8300821ec1dd36fb777ba26820f55e57",
+      "case_id": "commons-text/1f3b162e8300821ec1dd36fb777ba26820f55e57",
+      "commit": "1f3b162e8300821ec1dd36fb777ba26820f55e57",
+      "parent": "a709955d121ed549cd76e2872f89a223e82d27e7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f6db25e32356b2e1fcaeeb8ec7100eee3342193b",
+      "case_id": "commons-text/f6db25e32356b2e1fcaeeb8ec7100eee3342193b",
+      "commit": "f6db25e32356b2e1fcaeeb8ec7100eee3342193b",
+      "parent": "5eb248529803f80174102807ef13eb6006666329",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f65ff30d4fdf373a083e3c3f931f479ca6eb3ef6",
+      "case_id": "commons-text/f65ff30d4fdf373a083e3c3f931f479ca6eb3ef6",
+      "commit": "f65ff30d4fdf373a083e3c3f931f479ca6eb3ef6",
+      "parent": "0c21b84c0bae469bbeb4ae0b8adebf7504df9458",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6e8da45562a715d264e4cb92373a10b2796dc8c6",
+      "case_id": "commons-text/6e8da45562a715d264e4cb92373a10b2796dc8c6",
+      "commit": "6e8da45562a715d264e4cb92373a10b2796dc8c6",
+      "parent": "3d76dd3e5edc18b11f6b458b51bbf4869d0db01d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5ca16c7f06fe509b4c29cd4b55cfb5a486fc3340",
+      "case_id": "commons-text/5ca16c7f06fe509b4c29cd4b55cfb5a486fc3340",
+      "commit": "5ca16c7f06fe509b4c29cd4b55cfb5a486fc3340",
+      "parent": "6cff85b697dcf1090541433cf1cda85e36f001af",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d79c73c440ffde31843e4540835235b7baf47102",
+      "case_id": "commons-text/d79c73c440ffde31843e4540835235b7baf47102",
+      "commit": "d79c73c440ffde31843e4540835235b7baf47102",
+      "parent": "1b6f40363e765051c0ff1783a408dff5d64626fb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "63f201341248001752f534b94354200a2e8c45b2",
+      "case_id": "commons-text/63f201341248001752f534b94354200a2e8c45b2",
+      "commit": "63f201341248001752f534b94354200a2e8c45b2",
+      "parent": "a8a2466dcec8a310f2246d189f4cc79ad67fb6f9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e1301076d3809440faa8d0b1d60ee03cd37cab17",
+      "case_id": "commons-text/e1301076d3809440faa8d0b1d60ee03cd37cab17",
+      "commit": "e1301076d3809440faa8d0b1d60ee03cd37cab17",
+      "parent": "36f6fb6ca508d67e100986d0e65b66f719ce4322",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "85f4b3c5736231e14e517d110f4314965221a8d1",
+      "case_id": "commons-text/85f4b3c5736231e14e517d110f4314965221a8d1",
+      "commit": "85f4b3c5736231e14e517d110f4314965221a8d1",
+      "parent": "fca08ed6d3acd157c79e1880dc50667c3a7bffbc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "43d2c8f288e56cb747f504e30f856e779c6c82c5",
+      "case_id": "commons-text/43d2c8f288e56cb747f504e30f856e779c6c82c5",
+      "commit": "43d2c8f288e56cb747f504e30f856e779c6c82c5",
+      "parent": "c0d57f3fbeb3248a5eb80677de13d8239634e5bd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "225f74680554b1e36008312a18aaa3bdb0b5ae07",
+      "case_id": "commons-text/225f74680554b1e36008312a18aaa3bdb0b5ae07",
+      "commit": "225f74680554b1e36008312a18aaa3bdb0b5ae07",
+      "parent": "50b108d331069a70d75b8fe110597bbe54a63662",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c514699021d92a246257f891b7c913feea58bf16",
+      "case_id": "commons-text/c514699021d92a246257f891b7c913feea58bf16",
+      "commit": "c514699021d92a246257f891b7c913feea58bf16",
+      "parent": "8d2bb4f8d0019e1e0060aa66b8ebfd77b1d68ab2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e2eb7d1afddca1fac6f55a125bdf2cd007bda589",
+      "case_id": "commons-text/e2eb7d1afddca1fac6f55a125bdf2cd007bda589",
+      "commit": "e2eb7d1afddca1fac6f55a125bdf2cd007bda589",
+      "parent": "1bba8e3b90a155afb4e26ac7a8a1483e33d85a57",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "df89bdcd5c16567d2f3789a27a2c779dca8caa37",
+      "case_id": "commons-text/df89bdcd5c16567d2f3789a27a2c779dca8caa37",
+      "commit": "df89bdcd5c16567d2f3789a27a2c779dca8caa37",
+      "parent": "4c73a71062a7bede27b344d6445252e8f43cbf31",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4c73a71062a7bede27b344d6445252e8f43cbf31",
+      "case_id": "commons-text/4c73a71062a7bede27b344d6445252e8f43cbf31",
+      "commit": "4c73a71062a7bede27b344d6445252e8f43cbf31",
+      "parent": "0325c310f577f635e65aaf830eea105b18930d11",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "238c88d6d01f6a2adaf8db3f3ba5993ea2f8b0fc",
+      "case_id": "commons-text/238c88d6d01f6a2adaf8db3f3ba5993ea2f8b0fc",
+      "commit": "238c88d6d01f6a2adaf8db3f3ba5993ea2f8b0fc",
+      "parent": "0b86be67686280b093dac2c742835e79598c62b5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d649eebdda6639b69e52975f9c3effc60ccb3a5d",
+      "case_id": "commons-text/d649eebdda6639b69e52975f9c3effc60ccb3a5d",
+      "commit": "d649eebdda6639b69e52975f9c3effc60ccb3a5d",
+      "parent": "c6d867ec469ea6b1ed527909daa6d5b82e79e865",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c6d867ec469ea6b1ed527909daa6d5b82e79e865",
+      "case_id": "commons-text/c6d867ec469ea6b1ed527909daa6d5b82e79e865",
+      "commit": "c6d867ec469ea6b1ed527909daa6d5b82e79e865",
+      "parent": "6f2a03296e216d389542d0200086ffc16ad0e647",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6f2a03296e216d389542d0200086ffc16ad0e647",
+      "case_id": "commons-text/6f2a03296e216d389542d0200086ffc16ad0e647",
+      "commit": "6f2a03296e216d389542d0200086ffc16ad0e647",
+      "parent": "fd14824e0342e2bf23777e3da6a42bab1c8e0147",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c68fe3c2a373a837b1d064809e8ebaec6e510f9c",
+      "case_id": "commons-text/c68fe3c2a373a837b1d064809e8ebaec6e510f9c",
+      "commit": "c68fe3c2a373a837b1d064809e8ebaec6e510f9c",
+      "parent": "eb04140887f171c8b42a1adbff0cd2b703fab7ff",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 81,
+  "history_sha256": "28377f42489186229b86e54d8dc9e4dbf269009777914c6cc495e05bcf375190"
+}

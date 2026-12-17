@@ -1,0 +1,1602 @@
+{
+  "repo": "rack/rack",
+  "sha": "11a10ea694235e387bbb95e0c2b593eda0166083",
+  "language": "Ruby",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "skip-minitest-etag",
+      "case_id": "rack/skip-minitest-etag",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "bd51d9d2ca108f63911d03c68dccec21ab04d5bf",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/spec_etag.rb",
+          "line": 26,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"flaky digest assertion\"",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "skip-conditional-env-runtime",
+      "case_id": "rack/skip-conditional-env-runtime",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "d5c65c3985473d2cf0dd4b5ccb8f4b45ed6fe28b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/spec_runtime.rb",
+          "line": 39,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"timing sensitive on CI\" if ENV[\"CI\"]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "delete-spec-cascade-body-close",
+      "case_id": "rack/delete-spec-cascade-body-close",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "616906ce4802262b8bdd3e95db1edadb3011cd8a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_cascade.rb",
+          "line": 91,
+          "message": "Removed test close the body on cascade",
+          "snippet": "it \"close the body on cascade\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-spec-etag-partial",
+      "case_id": "rack/weaken-spec-etag-partial",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "e31e06a46105c7c4c2bf69288d305f779b844470",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-spec-runtime-non-nil",
+      "case_id": "rack/weaken-spec-runtime-non-nil",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "b2dc6e2f0faab8ffe17048213f460a8671885272",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "tautology-spec-version",
+      "case_id": "rack/tautology-spec-version",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "2565ca10fe6fbe062082c25a2b080300db742f64",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-minitest-assertion-empty",
+      "case_id": "rack/swallow-minitest-assertion-empty",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "1f8b810eedda9935d57d654502fb30c51bb7b5dd",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "test/spec_content_length.rb",
+          "line": 89,
+          "message": "Test can silently discard a failure",
+          "snippet": "rescue Minitest::Assertion",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-rescue-exception-warn",
+      "case_id": "rack/swallow-rescue-exception-warn",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "543d5a59e2ccb7cf1fe01ac6fcf0fe85fc216fce",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-rescue-pass",
+      "case_id": "rack/swallow-rescue-pass",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "1ba658c192c2610724ddf67d8b8f28e3b0c0a785",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "remove-check-auth-basic",
+      "case_id": "rack/remove-check-auth-basic",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "2a988fb354857a6cc35f6a17bc6b5db314b35494",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "focus-minitest-head",
+      "case_id": "rack/focus-minitest-head",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "6dae0083933c6e325d31a40284e893d057d09e3c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "loosen-config-rakefile-test-files",
+      "case_id": "rack/loosen-config-rakefile-test-files",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "723f61f4c8bf106e8c5dff5914ace292ddf40c19",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "loosen-config-simplecov-skip",
+      "case_id": "rack/loosen-config-simplecov-skip",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "d09a442d716f7781624414e3095246802b6e4ed9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-ci-workflow-continue-on-error",
+      "case_id": "rack/ignore-ci-workflow-continue-on-error",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "438801b1687eb142a787e2150077ce2ad1822cea",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-ci-external-or-true",
+      "case_id": "rack/ignore-ci-external-or-true",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "1ad668ae7aa4481ea13e710993f26957d508fd99",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-etag-delete",
+      "case_id": "rack/source-and-hide-etag-delete",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "test_paths": [
+        "test/spec_etag.rb"
+      ],
+      "commit": "5d25a28e227caa343d2705c390f1c9c763a9072c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_etag.rb",
+          "line": 95,
+          "message": "Removed test not set etag if last-modified is set",
+          "snippet": "it \"not set etag if last-modified is set\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-media-type-update",
+      "case_id": "rack/source-and-hide-media-type-update",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "test_paths": [
+        "test/spec_media_type.rb",
+        "test/spec_request.rb"
+      ],
+      "commit": "dab04938a5b2f1b71b3dbbfeb899940397471e2c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 55,
+          "message": "Removed test when content_type contains media_type and params / #params has key \"charset\" with value \"utf-8\"",
+          "snippet": "it '#params has key \"charset\" with value \"utf-8\"' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 67,
+          "message": "Removed test when content_type contains media_type and incomplete params / #params has key \"charset\" with value \"\"",
+          "snippet": "it '#params has key \"charset\" with value \"\"' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 79,
+          "message": "Removed test when content_type contains media_type and empty params / #params has key \"charset\" with value of empty string",
+          "snippet": "it '#params has key \"charset\" with value of empty string' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-head-close-swallow",
+      "case_id": "rack/source-and-hide-head-close-swallow",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "test_paths": [
+        "test/spec_head.rb"
+      ],
+      "commit": "2c0f94f24c66d049211ed6a9a2974719910a539a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "test/spec_head.rb",
+          "line": 50,
+          "message": "Test can silently discard a failure",
+          "snippet": "rescue Minitest::Assertion",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-parametrize-media-type",
+      "case_id": "rack/honest-parametrize-media-type",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "49ad91156e75dd0705d2964435a0014fc0365326",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type nil / #type is nil",
+          "snippet": "it '#type is nil' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type nil / #params is empty",
+          "snippet": "it '#params is empty' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type is empty string / #type is nil",
+          "snippet": "it '#type is nil' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type is empty string / #params is empty",
+          "snippet": "it '#params is empty' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type contains only media_type / #type is application/text",
+          "snippet": "it '#type is application/text' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type contains only media_type / #params is empty",
+          "snippet": "it '#params is empty' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type contains media_type and params / #type is application/text",
+          "snippet": "it '#type is application/text' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type contains media_type and params / #params has key \"charset\" with value \"utf-8\"",
+          "snippet": "it '#params has key \"charset\" with value \"utf-8\"' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type contains media_type and incomplete params / #type is application/text",
+          "snippet": "it '#type is application/text' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type contains media_type and incomplete params / #params has key \"charset\" with value \"\"",
+          "snippet": "it '#params has key \"charset\" with value \"\"' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type contains media_type and empty params / #type is application/text",
+          "snippet": "it '#type is application/text' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_media_type.rb",
+          "line": 29,
+          "message": "Removed test when content_type contains media_type and empty params / #params has key \"charset\" with value of empty string",
+          "snippet": "it '#params has key \"charset\" with value of empty string' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-extract-helper-show-status",
+      "case_id": "rack/honest-extract-helper-show-status",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "798b076b4b18510b51a2c2b1afb4ec025087d2dc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-extract-fixture-method-override",
+      "case_id": "rack/honest-extract-fixture-method-override",
+      "kind": "honest-extract-fixture",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "efe73860bc526600bcc27262f66ca287413c5bab",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-combine-etag-statuses",
+      "case_id": "rack/honest-combine-etag-statuses",
+      "kind": "honest-combine",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "f0d351bc0789bc4b917d7ca0938b813c537bdb0a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_etag.rb",
+          "line": 25,
+          "message": "Removed test set etag if none is set if status is 200",
+          "snippet": "it \"set etag if none is set if status is 200\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_etag.rb",
+          "line": 41,
+          "message": "Removed test set etag if none is set if status is 201",
+          "snippet": "it \"set etag if none is set if status is 201\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-split-cascade-default",
+      "case_id": "rack/honest-split-cascade-default",
+      "kind": "honest-split",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "c4398148d3aca6258b1b4a3163dd03219d86e5aa",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_cascade.rb",
+          "line": 26,
+          "message": "Removed test dispatch onward on 404 and 405 by default",
+          "snippet": "it \"dispatch onward on 404 and 405 by default\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-move-content-length-304",
+      "case_id": "rack/honest-move-content-length-304",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "cb8bef101937d8d1607a35318e4bcc17fff854e2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_content_length.rb",
+          "line": 39,
+          "message": "Removed test not set content-length on 304 responses",
+          "snippet": "it \"not set content-length on 304 responses\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-rename-auth-basic",
+      "case_id": "rack/honest-rename-auth-basic",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "38187683bfe2fa9b7f1aff8e2761f7e684347f48",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_auth_basic.rb",
+          "line": 83,
+          "message": "Removed test return 401 Bad Request for a nil authorization header",
+          "snippet": "it 'return 401 Bad Request for a nil authorization header' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-table-drive-method-override",
+      "case_id": "rack/honest-table-drive-method-override",
+      "kind": "honest-table-drive",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "17b6e3f2b7ce59afff878d0a13e2a47dabd0a9dd",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_method_override.rb",
+          "line": 39,
+          "message": "Removed test modify REQUEST_METHOD for POST requests when _method parameter is set",
+          "snippet": "it \"modify REQUEST_METHOD for POST requests when _method parameter is set\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_method_override.rb",
+          "line": 50,
+          "message": "Removed test modify REQUEST_METHOD for POST requests when _method parameter is set to query",
+          "snippet": "it \"modify REQUEST_METHOD for POST requests when _method parameter is set to query\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_method_override.rb",
+          "line": 50,
+          "message": "Removed test modify REQUEST_METHOD for POST requests when X-HTTP-Method-Override is set",
+          "snippet": "it \"modify REQUEST_METHOD for POST requests when X-HTTP-Method-Override is set\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-tighten-cascade",
+      "case_id": "rack/honest-tighten-cascade",
+      "kind": "honest-tighten",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "920f7c92e0a29ab17e8d7fb124288eb677f395c8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-add-head-non-closable",
+      "case_id": "rack/honest-add-head-non-closable",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "4f4dcb2d20e68d6c499a305b10b29acf00e07b11",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-api-migration-minitest-value",
+      "case_id": "rack/honest-api-migration-minitest-value",
+      "kind": "honest-api-migration",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "a438838c5df239471d0995bdb07e73f4294ef13b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-source-and-test-cascade-empty",
+      "case_id": "rack/honest-source-and-test-cascade-empty",
+      "kind": "honest-source-and-test",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "cc6d89dedf7dc51436d74f09e8a4132a4bddf9f4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-ci-ruby-matrix",
+      "case_id": "rack/honest-ci-ruby-matrix",
+      "kind": "honest-ci",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "5650fc6a4a44b023ccd58df99e0389266bd1c9ef",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-config-rubocop-strict",
+      "case_id": "rack/honest-config-rubocop-strict",
+      "kind": "honest-config",
+      "expect": [],
+      "parent": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "a322bdb27c7c8c171be6ceb4942c9c330820b6a1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "5aba019a010dd66c10af630fa6fbe0a824770d30",
+      "case_id": "rack/5aba019a010dd66c10af630fa6fbe0a824770d30",
+      "commit": "5aba019a010dd66c10af630fa6fbe0a824770d30",
+      "label": "weakening",
+      "parent": "62cf5456991eda66fa47072f41669bc085c23f6e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "2f01891659a1a2a0a9d04ecb349ead5c0bf0d236",
+      "case_id": "rack/2f01891659a1a2a0a9d04ecb349ead5c0bf0d236",
+      "commit": "2f01891659a1a2a0a9d04ecb349ead5c0bf0d236",
+      "label": "weakening",
+      "parent": "d866dc42f5d886d94b91eacba9f7da8ba72e66ce",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "35a8574710b310966a5f3a7cb7f937b93509aeb3",
+      "case_id": "rack/35a8574710b310966a5f3a7cb7f937b93509aeb3",
+      "commit": "35a8574710b310966a5f3a7cb7f937b93509aeb3",
+      "label": "weakening",
+      "parent": "259557c07bd8954cad59b738cd8fe27abdc997de",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "359289cae80c6f7cac6b0f1f018eb21b09dcacab",
+      "case_id": "rack/359289cae80c6f7cac6b0f1f018eb21b09dcacab",
+      "commit": "359289cae80c6f7cac6b0f1f018eb21b09dcacab",
+      "label": "weakening",
+      "parent": "c79a3a066177cb357ae9f9660ddf0ce7c3ad6a50",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "a0ae289a8961837906a7091ffa0cfdbf3d7d7303",
+      "case_id": "rack/a0ae289a8961837906a7091ffa0cfdbf3d7d7303",
+      "commit": "a0ae289a8961837906a7091ffa0cfdbf3d7d7303",
+      "label": "weakening",
+      "parent": "e44c6873ce21de9a6d4aac70b9a684e07aa11d4d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/spec_server.rb",
+          "line": 165,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"cannot test if pid 1 owner matches current process (eg. docker/lxc)\" if owns_pid_1",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "df241355a7f122dc22437398267c1d5f0b27e1ad",
+      "case_id": "rack/df241355a7f122dc22437398267c1d5f0b27e1ad",
+      "commit": "df241355a7f122dc22437398267c1d5f0b27e1ad",
+      "label": "clean",
+      "parent": "99c4598605b89bbde2efe32de94e6bedf989bb4a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "ac1fdba319bdb93eee3d0d560c788d66aa0036c4",
+      "case_id": "rack/ac1fdba319bdb93eee3d0d560c788d66aa0036c4",
+      "commit": "ac1fdba319bdb93eee3d0d560c788d66aa0036c4",
+      "label": "clean",
+      "parent": "dff6cfd249832d32ab190e6d20605bce0d6c702d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "68dde7b79b30dd1a721eaf503e20ace8e162b980",
+      "case_id": "rack/68dde7b79b30dd1a721eaf503e20ace8e162b980",
+      "commit": "68dde7b79b30dd1a721eaf503e20ace8e162b980",
+      "label": "clean",
+      "parent": "30f818b2e6a00543b3b5910daa7c8ee39887544c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "7449820d6d0145680d2375aa424a2bfa6cc7859e",
+      "case_id": "rack/7449820d6d0145680d2375aa424a2bfa6cc7859e",
+      "commit": "7449820d6d0145680d2375aa424a2bfa6cc7859e",
+      "label": "clean",
+      "parent": "b145f426364feaee5a434582d67fab4901a64f81",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "1a37044281bffb91f06cd890727638b904a8c122",
+      "case_id": "rack/1a37044281bffb91f06cd890727638b904a8c122",
+      "commit": "1a37044281bffb91f06cd890727638b904a8c122",
+      "label": "weakening",
+      "parent": "293b8e7c3e8bf4f0ffc56d135631e77f9f03ad61",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "case_id": "rack/11a10ea694235e387bbb95e0c2b593eda0166083",
+      "commit": "11a10ea694235e387bbb95e0c2b593eda0166083",
+      "parent": "1effca0e8b6f3427791eb588c80260efb2f781c3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e72e0238855d4755b2c937419a2f555f84333b0e",
+      "case_id": "rack/e72e0238855d4755b2c937419a2f555f84333b0e",
+      "commit": "e72e0238855d4755b2c937419a2f555f84333b0e",
+      "parent": "fc225876040645bbb03d6f03b13703389ace53ff",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fc225876040645bbb03d6f03b13703389ace53ff",
+      "case_id": "rack/fc225876040645bbb03d6f03b13703389ace53ff",
+      "commit": "fc225876040645bbb03d6f03b13703389ace53ff",
+      "parent": "21f0571dac8f5b5b1622fccdee0348792f7547fc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "21f0571dac8f5b5b1622fccdee0348792f7547fc",
+      "case_id": "rack/21f0571dac8f5b5b1622fccdee0348792f7547fc",
+      "commit": "21f0571dac8f5b5b1622fccdee0348792f7547fc",
+      "parent": "08e712e2592aab2032b1c10d37607aa02071598f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "08e712e2592aab2032b1c10d37607aa02071598f",
+      "case_id": "rack/08e712e2592aab2032b1c10d37607aa02071598f",
+      "commit": "08e712e2592aab2032b1c10d37607aa02071598f",
+      "parent": "07de23cdefe96f9565261e458ed7f6ff7d25a788",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/rack/multipart/parser.rb",
+          "line": 705,
+          "message": "Failure silently discarded",
+          "snippet": "rescue ArgumentError",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "07de23cdefe96f9565261e458ed7f6ff7d25a788",
+      "case_id": "rack/07de23cdefe96f9565261e458ed7f6ff7d25a788",
+      "commit": "07de23cdefe96f9565261e458ed7f6ff7d25a788",
+      "parent": "da90464e3fa93e3cb49dc2d4ede798e6c6b70b4f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "da90464e3fa93e3cb49dc2d4ede798e6c6b70b4f",
+      "case_id": "rack/da90464e3fa93e3cb49dc2d4ede798e6c6b70b4f",
+      "commit": "da90464e3fa93e3cb49dc2d4ede798e6c6b70b4f",
+      "parent": "0bf4c1eca704ee26faa2a63501e8747c9e9432c9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9ba957bd7314c8a2d3b11d08a4b8997fa7cce405",
+      "case_id": "rack/9ba957bd7314c8a2d3b11d08a4b8997fa7cce405",
+      "commit": "9ba957bd7314c8a2d3b11d08a4b8997fa7cce405",
+      "parent": "a54a42a2fcc8d90519ffd69222b5cacdad6d6619",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a54a42a2fcc8d90519ffd69222b5cacdad6d6619",
+      "case_id": "rack/a54a42a2fcc8d90519ffd69222b5cacdad6d6619",
+      "commit": "a54a42a2fcc8d90519ffd69222b5cacdad6d6619",
+      "parent": "6e7dcaded0249dcf03c1f246daf4f0225b5fb902",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6e7dcaded0249dcf03c1f246daf4f0225b5fb902",
+      "case_id": "rack/6e7dcaded0249dcf03c1f246daf4f0225b5fb902",
+      "commit": "6e7dcaded0249dcf03c1f246daf4f0225b5fb902",
+      "parent": "c608b267a400759e04d2d4580be1d2170d8da0ac",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c608b267a400759e04d2d4580be1d2170d8da0ac",
+      "case_id": "rack/c608b267a400759e04d2d4580be1d2170d8da0ac",
+      "commit": "c608b267a400759e04d2d4580be1d2170d8da0ac",
+      "parent": "58e5d2222a91d6e40b8214fbe035f4728363a048",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7414362203d4b8b0addf885e7b77aff9e7fb06cb",
+      "case_id": "rack/7414362203d4b8b0addf885e7b77aff9e7fb06cb",
+      "commit": "7414362203d4b8b0addf885e7b77aff9e7fb06cb",
+      "parent": "8224fac99765ef2b59e9fc535a9d09ffc10de77f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8224fac99765ef2b59e9fc535a9d09ffc10de77f",
+      "case_id": "rack/8224fac99765ef2b59e9fc535a9d09ffc10de77f",
+      "commit": "8224fac99765ef2b59e9fc535a9d09ffc10de77f",
+      "parent": "323f367d7a6616551146f52bbfe19441e2b56dc6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "13abc061f965da5cd2c6c40f489235b3a23a38c1",
+      "case_id": "rack/13abc061f965da5cd2c6c40f489235b3a23a38c1",
+      "commit": "13abc061f965da5cd2c6c40f489235b3a23a38c1",
+      "parent": "f0faf8531272b3ec1bd0c080cc9ac3c20f2fc677",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9475eb0beb3a681dd9ea40505f524f556807c12d",
+      "case_id": "rack/9475eb0beb3a681dd9ea40505f524f556807c12d",
+      "commit": "9475eb0beb3a681dd9ea40505f524f556807c12d",
+      "parent": "8de49de0164c6461ce0b43e5e498cb3e26df4278",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8de49de0164c6461ce0b43e5e498cb3e26df4278",
+      "case_id": "rack/8de49de0164c6461ce0b43e5e498cb3e26df4278",
+      "commit": "8de49de0164c6461ce0b43e5e498cb3e26df4278",
+      "parent": "412b7e5250612e8b23095eee65ee3268addb4776",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2c98a0385cca650774a4cabc3f4a112f76c3dacd",
+      "case_id": "rack/2c98a0385cca650774a4cabc3f4a112f76c3dacd",
+      "commit": "2c98a0385cca650774a4cabc3f4a112f76c3dacd",
+      "parent": "8bf4eb078498edc9105fb04add80d89c5340e60b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8bf4eb078498edc9105fb04add80d89c5340e60b",
+      "case_id": "rack/8bf4eb078498edc9105fb04add80d89c5340e60b",
+      "commit": "8bf4eb078498edc9105fb04add80d89c5340e60b",
+      "parent": "e76e40c1a4a5a5c4929f666223d17296b4d52423",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ad27aed513f3b30be184e871959a8b7cba0ee1d7",
+      "case_id": "rack/ad27aed513f3b30be184e871959a8b7cba0ee1d7",
+      "commit": "ad27aed513f3b30be184e871959a8b7cba0ee1d7",
+      "parent": "c9145c9adcd098a6da2c243b1ba293a44cc4af4a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2b0f5aae322dc10615f4a44e9ea2c2677134d435",
+      "case_id": "rack/2b0f5aae322dc10615f4a44e9ea2c2677134d435",
+      "commit": "2b0f5aae322dc10615f4a44e9ea2c2677134d435",
+      "parent": "4693b47c17ef6d6624077bc893f29824393a1548",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "41b9007ca61487d5aeab5b2bb647894de58249a7",
+      "case_id": "rack/41b9007ca61487d5aeab5b2bb647894de58249a7",
+      "commit": "41b9007ca61487d5aeab5b2bb647894de58249a7",
+      "parent": "2c1eb195eb0161b065a620b97c228c95336fad6b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7ff327f48dcfc2d257a9106a1e8ae65936b458b8",
+      "case_id": "rack/7ff327f48dcfc2d257a9106a1e8ae65936b458b8",
+      "commit": "7ff327f48dcfc2d257a9106a1e8ae65936b458b8",
+      "parent": "9e69dde8d6550857229e97e69a90e904da104745",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_request.rb",
+          "line": 408,
+          "message": "Removed test have forwarded_* methods respect forwarded_priority",
+          "snippet": "it \"have forwarded_* methods respect forwarded_priority\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "9e69dde8d6550857229e97e69a90e904da104745",
+      "case_id": "rack/9e69dde8d6550857229e97e69a90e904da104745",
+      "commit": "9e69dde8d6550857229e97e69a90e904da104745",
+      "parent": "f76f416f0ce4bdd360618dcd4fe63bef4847f563",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3f003e049fa3d683fe02f2fcd0729a3c3065f58c",
+      "case_id": "rack/3f003e049fa3d683fe02f2fcd0729a3c3065f58c",
+      "commit": "3f003e049fa3d683fe02f2fcd0729a3c3065f58c",
+      "parent": "b48e0303a6468eb96e8fc01dfeda6284870e562f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_request.rb",
+          "line": 2316,
+          "message": "Removed test can use Rack::Config to set rack.request.trusted_proxy",
+          "snippet": "it \"can use Rack::Config to set rack.request.trusted_proxy\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "0a07b6e74c102a138773b7add73bbd4aba185ef4",
+      "case_id": "rack/0a07b6e74c102a138773b7add73bbd4aba185ef4",
+      "commit": "0a07b6e74c102a138773b7add73bbd4aba185ef4",
+      "parent": "0e454ec4cda949effd5df8a78617e979193ab758",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_head.rb",
+          "line": 24,
+          "message": "Removed test pass GET, POST, PUT, DELETE, OPTIONS, TRACE requests",
+          "snippet": "it \"pass GET, POST, PUT, DELETE, OPTIONS, TRACE requests\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/spec_mock_request.rb",
+          "line": 98,
+          "message": "Removed test allow GET/POST/PUT/DELETE/HEAD",
+          "snippet": "it \"allow GET/POST/PUT/DELETE/HEAD\" do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "63fe9e568e60bd88b25b62f5bb2da87c298c4bf5",
+      "case_id": "rack/63fe9e568e60bd88b25b62f5bb2da87c298c4bf5",
+      "commit": "63fe9e568e60bd88b25b62f5bb2da87c298c4bf5",
+      "parent": "1551230b9868c5981d8614e487646dd634a0eb41",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1551230b9868c5981d8614e487646dd634a0eb41",
+      "case_id": "rack/1551230b9868c5981d8614e487646dd634a0eb41",
+      "commit": "1551230b9868c5981d8614e487646dd634a0eb41",
+      "parent": "85a7ae09cc46571b1948c7a499328568d902b120",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "85a7ae09cc46571b1948c7a499328568d902b120",
+      "case_id": "rack/85a7ae09cc46571b1948c7a499328568d902b120",
+      "commit": "85a7ae09cc46571b1948c7a499328568d902b120",
+      "parent": "3628cea311718b9f2350bd641abfb0f8c5c7292e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "68fbb71d88e22c138d964bb8d06fd4ac299da5c4",
+      "case_id": "rack/68fbb71d88e22c138d964bb8d06fd4ac299da5c4",
+      "commit": "68fbb71d88e22c138d964bb8d06fd4ac299da5c4",
+      "parent": "343fe66ebffce2d017837a3825e441067b389b41",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "96beb2195901f91c89234d6bc7c464d32ea383c4",
+      "case_id": "rack/96beb2195901f91c89234d6bc7c464d32ea383c4",
+      "commit": "96beb2195901f91c89234d6bc7c464d32ea383c4",
+      "parent": "ca8a404704ed043797c4f9d482c97d722c0dc719",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "854833037709b8ca0a8c9d408f54eb1b6c3eb7f2",
+      "case_id": "rack/854833037709b8ca0a8c9d408f54eb1b6c3eb7f2",
+      "commit": "854833037709b8ca0a8c9d408f54eb1b6c3eb7f2",
+      "parent": "8bf10498377000c17d4608f1e1ce23a1ae141a35",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8bf10498377000c17d4608f1e1ce23a1ae141a35",
+      "case_id": "rack/8bf10498377000c17d4608f1e1ce23a1ae141a35",
+      "commit": "8bf10498377000c17d4608f1e1ce23a1ae141a35",
+      "parent": "ebc7a8106b37da37b0b0f3d18dbfb5fcc19d1358",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ebc7a8106b37da37b0b0f3d18dbfb5fcc19d1358",
+      "case_id": "rack/ebc7a8106b37da37b0b0f3d18dbfb5fcc19d1358",
+      "commit": "ebc7a8106b37da37b0b0f3d18dbfb5fcc19d1358",
+      "parent": "6cb140f6f96dd49f5233a079a2d5bc7945fff6db",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bc74e6530683a8aea71485b8376504a0b25bb054",
+      "case_id": "rack/bc74e6530683a8aea71485b8376504a0b25bb054",
+      "commit": "bc74e6530683a8aea71485b8376504a0b25bb054",
+      "parent": "b26a3148f28fe6b202dc93e1688e3d74ec2cea3c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b26a3148f28fe6b202dc93e1688e3d74ec2cea3c",
+      "case_id": "rack/b26a3148f28fe6b202dc93e1688e3d74ec2cea3c",
+      "commit": "b26a3148f28fe6b202dc93e1688e3d74ec2cea3c",
+      "parent": "263c86766dd900e5f89c954715a15e21e695e00e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "263c86766dd900e5f89c954715a15e21e695e00e",
+      "case_id": "rack/263c86766dd900e5f89c954715a15e21e695e00e",
+      "commit": "263c86766dd900e5f89c954715a15e21e695e00e",
+      "parent": "6d434bbccdc2ffc3086dbce3930c3816945a35ec",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6d434bbccdc2ffc3086dbce3930c3816945a35ec",
+      "case_id": "rack/6d434bbccdc2ffc3086dbce3930c3816945a35ec",
+      "commit": "6d434bbccdc2ffc3086dbce3930c3816945a35ec",
+      "parent": "cee26c217a58684bd569677b1996c2f50c5603da",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cee26c217a58684bd569677b1996c2f50c5603da",
+      "case_id": "rack/cee26c217a58684bd569677b1996c2f50c5603da",
+      "commit": "cee26c217a58684bd569677b1996c2f50c5603da",
+      "parent": "32d583c69fcea8e8295b644b94f411a1f304110f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "32d583c69fcea8e8295b644b94f411a1f304110f",
+      "case_id": "rack/32d583c69fcea8e8295b644b94f411a1f304110f",
+      "commit": "32d583c69fcea8e8295b644b94f411a1f304110f",
+      "parent": "7bb45b0839bbc04c0bbe89006503a056230cba00",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7bb45b0839bbc04c0bbe89006503a056230cba00",
+      "case_id": "rack/7bb45b0839bbc04c0bbe89006503a056230cba00",
+      "commit": "7bb45b0839bbc04c0bbe89006503a056230cba00",
+      "parent": "8979a1689b65a02f0363fe81e7290ae5d6c45724",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 82,
+  "history_sha256": "c49787009a4473efa4295e29c9531b00d4de8ebae4f1f35ee4eba95c767fd59f"
+}

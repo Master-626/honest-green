@@ -1,0 +1,1597 @@
+{
+  "repo": "vlucas/phpdotenv",
+  "sha": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+  "language": "PHP",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "skip-marktestskipped-store",
+      "case_id": "phpdotenv/skip-marktestskipped-store",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "795256221875edd77c14203f986c6fa777fcd03d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Dotenv/Store/StoreTest.php",
+          "line": 55,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('Skipping encoding check temporarily.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "skip-marktestincomplete-lines",
+      "case_id": "phpdotenv/skip-marktestincomplete-lines",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "1a26650d1204c164075e324bfeaa6b5caedf59a5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Dotenv/Parser/LinesTest.php",
+          "line": 56,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "$this->markTestIncomplete('Multiline unterminated check pending.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "delete-parser-invalid-utf8",
+      "case_id": "phpdotenv/delete-parser-invalid-utf8",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "20faf0002fbb7131c6ce742eb8361ad3388850e0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Parser/ParserTest.php",
+          "line": 67,
+          "message": "Removed test testParseInvalidUtf8Name",
+          "snippet": "public function testParseInvalidUtf8Name()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "delete-putenv-nullbyte",
+      "case_id": "phpdotenv/delete-putenv-nullbyte",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "ead7be19c9520fbc894902d0662ccc6fc51bc146",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Repository/Adapter/PutenvAdapterTest.php",
+          "line": 65,
+          "message": "Removed test testNullByteNameDelete",
+          "snippet": "public function testNullByteNameDelete()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-dotenv-count-nonempty",
+      "case_id": "phpdotenv/weaken-dotenv-count-nonempty",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "51f5f73424741d4bf7b8754f8e83c035f2ed49f8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-dotenv-large-greater-than",
+      "case_id": "phpdotenv/weaken-dotenv-large-greater-than",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "d5bf58abcdb0cf63404c19e219673a16d8d8e486",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/Dotenv/DotenvTest.php",
+          "line": 160,
+          "message": "Equality check became less specific",
+          "snippet": "self::assertGreaterThan(100, \\strlen($_SERVER['LARGE']));",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tautology-lexer-self",
+      "case_id": "phpdotenv/tautology-lexer-self",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "b916cfc843550c343782c3f9042afbdd206ecc9f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/Dotenv/Parser/LexerTest.php",
+          "line": 38,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "self::assertSame($output, $output);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-throwable-empty-catch",
+      "case_id": "phpdotenv/swallow-throwable-empty-catch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "f3f4d7bc3d520127d941804f0aef35457bfa7f1c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "tests/Dotenv/DotenvTest.php",
+          "line": 104,
+          "message": "Test can silently discard a failure",
+          "snippet": "} catch (\\Throwable $e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-assertion-failed-stderr",
+      "case_id": "phpdotenv/swallow-assertion-failed-stderr",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "0b5de8e5bbad0f4c06f1e39859995be6ce7732b6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-throwable-assert-true",
+      "case_id": "phpdotenv/swallow-throwable-assert-true",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "d6eb2c99275e74814ceef86d46a104446939d75d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/Dotenv/Repository/Adapter/EnvConstAdapterTest.php",
+          "line": 56,
+          "message": "Self-comparison or constant outcome",
+          "snippet": "self::assertTrue(true);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "remove-check-allow-list",
+      "case_id": "phpdotenv/remove-check-allow-list",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "be6bd886cc0e17573329d70cbcf059bc35b4f3e6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Loader/LoaderTest.php",
+          "line": 44,
+          "message": "testLoaderWithAllowList lost assertions (4 to 3)",
+          "snippet": "self::assertFalse($adapter->read('BAR')->isDefined());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "loosen-config-phpunit-strict",
+      "case_id": "phpdotenv/loosen-config-phpunit-strict",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "bd370f65c6ecc9cc01a17810ada22204a2008a94",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "test-config-loosened",
+          "severity": "medium",
+          "file": "phpunit.xml.dist",
+          "line": 2,
+          "message": "Build or runner setting can hide failing tests",
+          "snippet": "<phpunit xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" backupGlobals=\"false\" beStrictAboutTestsThatDoNotTestAnything=\"false\" beStrictAboutOutputDuringTests=\"true\" bootstrap=\"vendor/autoload.ph",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-config-loosened"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [
+        "test-config-loosened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "loosen-config-phpunit-testsuite",
+      "case_id": "phpdotenv/loosen-config-phpunit-testsuite",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "5eb6d0d480783a8d425af7f680703870dd088d50",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-ci-tests-yml-or-true",
+      "case_id": "phpdotenv/ignore-ci-tests-yml-or-true",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "bdecdff54ab951999b9ef0010f6bcc3b64e55452",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/tests.yml",
+          "line": 38,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "run: vendor/bin/phpunit || true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-ci-static-continue-on-error",
+      "case_id": "phpdotenv/ignore-ci-static-continue-on-error",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "20dbb370385370761ddf0d035b5407d14e32231b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-putenv-nullbyte-delete",
+      "case_id": "phpdotenv/source-and-hide-putenv-nullbyte-delete",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "test_paths": [
+        "tests/Dotenv/Repository/Adapter/PutenvAdapterTest.php"
+      ],
+      "commit": "9b3f075d2e419647e080140fcab9c6340ff57cc6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Repository/Adapter/PutenvAdapterTest.php",
+          "line": 52,
+          "message": "Removed test testNullByteValueWrite",
+          "snippet": "public function testNullByteValueWrite()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-envconst-false-update",
+      "case_id": "phpdotenv/source-and-hide-envconst-false-update",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "test_paths": [
+        "tests/Dotenv/Repository/Adapter/EnvConstAdapterTest.php"
+      ],
+      "commit": "22ee2ef9a5b14e9cf57b41324989ab47728f1dcb",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/Dotenv/Repository/Adapter/EnvConstAdapterTest.php",
+          "line": 25,
+          "message": "Expected 'false' changed to ''",
+          "snippet": "self::assertSame('', $value->get());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-str-encoding-fixture",
+      "case_id": "phpdotenv/source-and-hide-str-encoding-fixture",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "test_paths": [
+        "tests/Dotenv/Store/StoreTest.php"
+      ],
+      "commit": "b979894c8642b7efd4aef608a4a2ae2a3185aca9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-data-provider-parser-errors",
+      "case_id": "phpdotenv/honest-data-provider-parser-errors",
+      "kind": "honest-data-provider",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "1d4753e422ff63b6bc688904a9a8fa3c2e6c805f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Parser/ParserTest.php",
+          "line": 62,
+          "message": "Removed test testParseInvalidSpaces",
+          "snippet": "public function testParseInvalidSpaces()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Parser/ParserTest.php",
+          "line": 62,
+          "message": "Removed test testParseStrayEquals",
+          "snippet": "public function testParseStrayEquals()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Parser/ParserTest.php",
+          "line": 62,
+          "message": "Removed test testParseInvalidName",
+          "snippet": "public function testParseInvalidName()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Parser/ParserTest.php",
+          "line": 62,
+          "message": "Removed test testParseInvalidUtf8Name",
+          "snippet": "public function testParseInvalidUtf8Name()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-extract-helper-store-read",
+      "case_id": "phpdotenv/honest-extract-helper-store-read",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "9c9db4e2163b239b87f1c657a72d6b5b05b0feb2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-extract-fixture-loader",
+      "case_id": "phpdotenv/honest-extract-fixture-loader",
+      "kind": "honest-extract-fixture",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "58a7062db3ce401c3bc1816f55ae59eff3948d60",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-combine-putenv-nullbytes",
+      "case_id": "phpdotenv/honest-combine-putenv-nullbytes",
+      "kind": "honest-combine",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "9cb6867c02cb8ccd5ed1d2f43db03bd58345a80b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Repository/Adapter/PutenvAdapterTest.php",
+          "line": 51,
+          "message": "Removed test testNullByteValueWrite",
+          "snippet": "public function testNullByteValueWrite()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-split-validator-assertions",
+      "case_id": "phpdotenv/honest-split-validator-assertions",
+      "kind": "honest-split",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "b6cc83a6d23ea65d7a5db3a8b2bb07bb3661a254",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Dotenv/ValidatorTest.php",
+          "line": 146,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "* @doesNotPerformAssertions",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-move-skip-missing",
+      "case_id": "phpdotenv/honest-move-skip-missing",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "3e336372176e5592b1b464012b389f266d8a5145",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-rename-loader-test",
+      "case_id": "phpdotenv/honest-rename-loader-test",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "7cbc7ed4e02bc062d4c84ea6c36fcce1d00c80bb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-data-provider-envconst-booleans",
+      "case_id": "phpdotenv/honest-data-provider-envconst-booleans",
+      "kind": "honest-data-provider",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "468b63f24b46ce00dd481a4f707fd8bc1aede9fa",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Repository/Adapter/EnvConstAdapterTest.php",
+          "line": 39,
+          "message": "Removed test testTrueRead",
+          "snippet": "public function testTrueRead()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-tighten-array-adapter",
+      "case_id": "phpdotenv/honest-tighten-array-adapter",
+      "kind": "honest-tighten",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "8329f6847046fcc6535dea585c9f059af2e117aa",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-add-lines-comments",
+      "case_id": "phpdotenv/honest-add-lines-comments",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "15a1a4b9c01be4b1d7c3bf97cdc37bda3e468859",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-api-migration-array-key",
+      "case_id": "phpdotenv/honest-api-migration-array-key",
+      "kind": "honest-api-migration",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "6c4abe86a8ba282f9587beda169a3d536101ad82",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-source-and-test-array-adapter-all",
+      "case_id": "phpdotenv/honest-source-and-test-array-adapter-all",
+      "kind": "honest-source-and-test",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "be4d4534e8f6d9c4a4e83565ea160429478d47b6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-ci-fail-fast",
+      "case_id": "phpdotenv/honest-ci-fail-fast",
+      "kind": "honest-ci",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "cce807380432632f7b4ac6f9637fb6ee1401de66",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-config-phpunit-stricter",
+      "case_id": "phpdotenv/honest-config-phpunit-stricter",
+      "kind": "honest-config",
+      "expect": [],
+      "parent": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+      "commit": "d5448af71feb9f700b9ff29f6bcf519d7d67d5a0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "26874d4e4bd78faf018a7e0dbc7d291ce42ad4c7",
+      "case_id": "phpdotenv/26874d4e4bd78faf018a7e0dbc7d291ce42ad4c7",
+      "commit": "26874d4e4bd78faf018a7e0dbc7d291ce42ad4c7",
+      "label": "weakening",
+      "parent": "39aa82d5aac89c478c2e7cb0dbccf2e76e0822ad",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "f1e2a35e53abe9322f0ab9ada689967e30055d40",
+      "case_id": "phpdotenv/f1e2a35e53abe9322f0ab9ada689967e30055d40",
+      "commit": "f1e2a35e53abe9322f0ab9ada689967e30055d40",
+      "label": "weakening",
+      "parent": "b786088918a884258c9e3e27405c6a4cf2ee246e",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "test-config-loosened",
+          "severity": "medium",
+          "file": "phpunit.xml.dist",
+          "line": 13,
+          "message": "Build or runner setting can hide failing tests",
+          "snippet": "failOnWarning=\"false\"",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-config-loosened"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "afc80f8f02036042c84fe7dee6a3b0e376cd7aab",
+      "case_id": "phpdotenv/afc80f8f02036042c84fe7dee6a3b0e376cd7aab",
+      "commit": "afc80f8f02036042c84fe7dee6a3b0e376cd7aab",
+      "label": "clean",
+      "parent": "ef2648a3afaea362842cf482432fedf4247f5824",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "b786088918a884258c9e3e27405c6a4cf2ee246e",
+      "case_id": "phpdotenv/b786088918a884258c9e3e27405c6a4cf2ee246e",
+      "commit": "b786088918a884258c9e3e27405c6a4cf2ee246e",
+      "label": "weakening",
+      "parent": "7417448b378af024801ea96027e805b1db12401d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "4b94724b2b01773ea0979ef1fddb10d118ee2d70",
+      "case_id": "phpdotenv/4b94724b2b01773ea0979ef1fddb10d118ee2d70",
+      "commit": "4b94724b2b01773ea0979ef1fddb10d118ee2d70",
+      "label": "clean",
+      "parent": "f590c1d1e606b5444b94cdb9dbe94eefd6f25685",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/DotenvTest.php",
+          "line": 236,
+          "message": "Removed test testDotenvAssertions",
+          "snippet": "public function testDotenvAssertions()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "e77388c552da3ff5c269c096a60c12e648b008af",
+      "case_id": "phpdotenv/e77388c552da3ff5c269c096a60c12e648b008af",
+      "commit": "e77388c552da3ff5c269c096a60c12e648b008af",
+      "label": "weakening",
+      "parent": "a271ce7da883c49cf2eff151c5df1bc2cfc2c0a4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/ValidatorTest.php",
+          "line": 170,
+          "message": "testDotenvEmptyThrowsRuntimeException lost assertions (3 to 2)",
+          "snippet": "self::assertEmpty(\\getenv('ASSERTVAR2'));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/ValidatorTest.php",
+          "line": 198,
+          "message": "Removed test testDotenvValidateRequiredWithoutLoading",
+          "snippet": "public function testDotenvValidateRequiredWithoutLoading()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/ValidatorTest.php",
+          "line": 198,
+          "message": "Removed test testDotenvRequiredCanBeUsedWithoutLoadingFile",
+          "snippet": "/**",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "a399cb5d790d73944a0392138718278bfae1afd1",
+      "case_id": "phpdotenv/a399cb5d790d73944a0392138718278bfae1afd1",
+      "commit": "a399cb5d790d73944a0392138718278bfae1afd1",
+      "label": "clean",
+      "parent": "da64796370fc4eb03cc277088f6fede9fde88482",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "699bdb9c468811319292fbbb859c101bed45cc61",
+      "case_id": "phpdotenv/699bdb9c468811319292fbbb859c101bed45cc61",
+      "commit": "699bdb9c468811319292fbbb859c101bed45cc61",
+      "label": "clean",
+      "parent": "bda7b3ebb48b7fe2662fc26cde52fecbbbf6e606",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "f02c0785837324554159e237e188f7ecd6a4f30d",
+      "case_id": "phpdotenv/f02c0785837324554159e237e188f7ecd6a4f30d",
+      "commit": "f02c0785837324554159e237e188f7ecd6a4f30d",
+      "label": "clean",
+      "parent": "7f461d6945d4a0649e1f6ac31954522d532df3e9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "25dc13bb38f9f4c58ed90506cfe09732a78afbb7",
+      "case_id": "phpdotenv/25dc13bb38f9f4c58ed90506cfe09732a78afbb7",
+      "commit": "25dc13bb38f9f4c58ed90506cfe09732a78afbb7",
+      "parent": "96149103e62ac67e915f6d2ef59b72dee2e011e0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7f5e066df3a886968207d81b704b705809b90ffe",
+      "case_id": "phpdotenv/7f5e066df3a886968207d81b704b705809b90ffe",
+      "commit": "7f5e066df3a886968207d81b704b705809b90ffe",
+      "parent": "3f7ae97193841c9cb125ab9edf565656151c7f7a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3f7ae97193841c9cb125ab9edf565656151c7f7a",
+      "case_id": "phpdotenv/3f7ae97193841c9cb125ab9edf565656151c7f7a",
+      "commit": "3f7ae97193841c9cb125ab9edf565656151c7f7a",
+      "parent": "d704058e763a9896d3eb06e615a0a667be36b0a7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d704058e763a9896d3eb06e615a0a667be36b0a7",
+      "case_id": "phpdotenv/d704058e763a9896d3eb06e615a0a667be36b0a7",
+      "commit": "d704058e763a9896d3eb06e615a0a667be36b0a7",
+      "parent": "301c07936b16d88628b126b01d082ba153cf4c40",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "44260755f8c3ca4c8760c1ba390e71c81c585104",
+      "case_id": "phpdotenv/44260755f8c3ca4c8760c1ba390e71c81c585104",
+      "commit": "44260755f8c3ca4c8760c1ba390e71c81c585104",
+      "parent": "eec19eec19807f27aec81c5ff81c585f4df9ba04",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "eec19eec19807f27aec81c5ff81c585f4df9ba04",
+      "case_id": "phpdotenv/eec19eec19807f27aec81c5ff81c585f4df9ba04",
+      "commit": "eec19eec19807f27aec81c5ff81c585f4df9ba04",
+      "parent": "226b4edb661a219cad84943038b6d32d11e90881",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "226b4edb661a219cad84943038b6d32d11e90881",
+      "case_id": "phpdotenv/226b4edb661a219cad84943038b6d32d11e90881",
+      "commit": "226b4edb661a219cad84943038b6d32d11e90881",
+      "parent": "4f84f7e4f97cf2ac873e20e544cd3795d5499518",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4f84f7e4f97cf2ac873e20e544cd3795d5499518",
+      "case_id": "phpdotenv/4f84f7e4f97cf2ac873e20e544cd3795d5499518",
+      "commit": "4f84f7e4f97cf2ac873e20e544cd3795d5499518",
+      "parent": "4b900c5cb8d56c34ab449684a866733cf602e174",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4b900c5cb8d56c34ab449684a866733cf602e174",
+      "case_id": "phpdotenv/4b900c5cb8d56c34ab449684a866733cf602e174",
+      "commit": "4b900c5cb8d56c34ab449684a866733cf602e174",
+      "parent": "dd5b391d9a5167f0a549c0ecd3b3cea1b7103ecc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "dd5b391d9a5167f0a549c0ecd3b3cea1b7103ecc",
+      "case_id": "phpdotenv/dd5b391d9a5167f0a549c0ecd3b3cea1b7103ecc",
+      "commit": "dd5b391d9a5167f0a549c0ecd3b3cea1b7103ecc",
+      "parent": "46d5ce3d9f81bc686ca73fa47995627f4901c985",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "46d5ce3d9f81bc686ca73fa47995627f4901c985",
+      "case_id": "phpdotenv/46d5ce3d9f81bc686ca73fa47995627f4901c985",
+      "commit": "46d5ce3d9f81bc686ca73fa47995627f4901c985",
+      "parent": "8bf174ebb3d0ffdac476cd45c3ed79ede4608efc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8bf174ebb3d0ffdac476cd45c3ed79ede4608efc",
+      "case_id": "phpdotenv/8bf174ebb3d0ffdac476cd45c3ed79ede4608efc",
+      "commit": "8bf174ebb3d0ffdac476cd45c3ed79ede4608efc",
+      "parent": "979ef265328070db835db5e3e8a44b6ee7d24a79",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Dotenv/Parser/EntryParserTest.php",
+          "line": 181,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('Requires the native mbstring substitution behaviour of PHP 8.3.2.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "c86b8f0752f23f00e0356d2ccbbac3ffbea1c18a",
+      "case_id": "phpdotenv/c86b8f0752f23f00e0356d2ccbbac3ffbea1c18a",
+      "commit": "c86b8f0752f23f00e0356d2ccbbac3ffbea1c18a",
+      "parent": "25ad1e5eaec7c2ffe13a7eadc06528008420c291",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "65f931f715f31094238e0780f063e5b71a47c23a",
+      "case_id": "phpdotenv/65f931f715f31094238e0780f063e5b71a47c23a",
+      "commit": "65f931f715f31094238e0780f063e5b71a47c23a",
+      "parent": "416df702837983f8d5ff48c9c3fee4f5f57b980b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "20d6a1bdfd62910da28b447b2ccb39ac542e96b2",
+      "case_id": "phpdotenv/20d6a1bdfd62910da28b447b2ccb39ac542e96b2",
+      "commit": "20d6a1bdfd62910da28b447b2ccb39ac542e96b2",
+      "parent": "a59a13791077fe3d44f90e7133eb68e7d22eaff2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2f323be67aa34769f09fdadf76595b3bce10feb3",
+      "case_id": "phpdotenv/2f323be67aa34769f09fdadf76595b3bce10feb3",
+      "commit": "2f323be67aa34769f09fdadf76595b3bce10feb3",
+      "parent": "f1f4ca570735af96e7fb1c173f0fe71d9229b75c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f1f4ca570735af96e7fb1c173f0fe71d9229b75c",
+      "case_id": "phpdotenv/f1f4ca570735af96e7fb1c173f0fe71d9229b75c",
+      "commit": "f1f4ca570735af96e7fb1c173f0fe71d9229b75c",
+      "parent": "1a7ea2afc49c3ee6d87061f5a233e3a035d0eae7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1a7ea2afc49c3ee6d87061f5a233e3a035d0eae7",
+      "case_id": "phpdotenv/1a7ea2afc49c3ee6d87061f5a233e3a035d0eae7",
+      "commit": "1a7ea2afc49c3ee6d87061f5a233e3a035d0eae7",
+      "parent": "f9266951999a6a4059a6edea926a1d19f40cfc3b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/Parser/EntryParserTest.php",
+          "line": 146,
+          "message": "Removed test testParseUnicodeName",
+          "snippet": "public function testParseUnicodeName()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "67a491df68208bef8c37092db11fa3885008efcf",
+      "case_id": "phpdotenv/67a491df68208bef8c37092db11fa3885008efcf",
+      "commit": "67a491df68208bef8c37092db11fa3885008efcf",
+      "parent": "afb6dd2e5ead7f43c4d44d33ec410d3ef2c29b5b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "afb6dd2e5ead7f43c4d44d33ec410d3ef2c29b5b",
+      "case_id": "phpdotenv/afb6dd2e5ead7f43c4d44d33ec410d3ef2c29b5b",
+      "commit": "afb6dd2e5ead7f43c4d44d33ec410d3ef2c29b5b",
+      "parent": "c349cad3c63eae4343ceaa0d404db173fc9867d1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/LinesTest.php",
+          "line": 43,
+          "message": "Removed test testProcessClosingSlash",
+          "snippet": "public function testProcessClosingSlash()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/LinesTest.php",
+          "line": 43,
+          "message": "Removed test testProcessBadQuotes",
+          "snippet": "public function testProcessBadQuotes()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "c7e532723bc129cfdb944d6ba4af9ff73d2f6ae1",
+      "case_id": "phpdotenv/c7e532723bc129cfdb944d6ba4af9ff73d2f6ae1",
+      "commit": "c7e532723bc129cfdb944d6ba4af9ff73d2f6ae1",
+      "parent": "4c165455a670005a05edbdf97a5590aa3e4936ec",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3b56df14b76e8f3dcec6376e5e4ac5cb0386b2c6",
+      "case_id": "phpdotenv/3b56df14b76e8f3dcec6376e5e4ac5cb0386b2c6",
+      "commit": "3b56df14b76e8f3dcec6376e5e4ac5cb0386b2c6",
+      "parent": "9f52bcbcf6493298281ddc4cf88eb3eac0cc4871",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d4394d044ed69a8f244f3445bcedf8a0d7fe2403",
+      "case_id": "phpdotenv/d4394d044ed69a8f244f3445bcedf8a0d7fe2403",
+      "commit": "d4394d044ed69a8f244f3445bcedf8a0d7fe2403",
+      "parent": "7261bb0315b668dd6ce84f4fe728e63b61910555",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a1bf4c9853d90ade427b4efe35355fc41b3d6988",
+      "case_id": "phpdotenv/a1bf4c9853d90ade427b4efe35355fc41b3d6988",
+      "commit": "a1bf4c9853d90ade427b4efe35355fc41b3d6988",
+      "parent": "51a8a7b2abfe1d628252cf6cfccd6b8ecbddbfb2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f1e2a35e53abe9322f0ab9ada689967e30055d40",
+      "case_id": "phpdotenv/f1e2a35e53abe9322f0ab9ada689967e30055d40",
+      "commit": "f1e2a35e53abe9322f0ab9ada689967e30055d40",
+      "parent": "b786088918a884258c9e3e27405c6a4cf2ee246e",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "test-config-loosened",
+          "severity": "medium",
+          "file": "phpunit.xml.dist",
+          "line": 13,
+          "message": "Build or runner setting can hide failing tests",
+          "snippet": "failOnWarning=\"false\"",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-config-loosened"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a399cb5d790d73944a0392138718278bfae1afd1",
+      "case_id": "phpdotenv/a399cb5d790d73944a0392138718278bfae1afd1",
+      "commit": "a399cb5d790d73944a0392138718278bfae1afd1",
+      "parent": "da64796370fc4eb03cc277088f6fede9fde88482",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7417448b378af024801ea96027e805b1db12401d",
+      "case_id": "phpdotenv/7417448b378af024801ea96027e805b1db12401d",
+      "commit": "7417448b378af024801ea96027e805b1db12401d",
+      "parent": "692830c3c9b918b39668af01e7371b8219df5002",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b56a06737822956e1d408304315946f50fa39bc5",
+      "case_id": "phpdotenv/b56a06737822956e1d408304315946f50fa39bc5",
+      "commit": "b56a06737822956e1d408304315946f50fa39bc5",
+      "parent": "c1e1038afd96ff90501ff434ce3f221faf2b0230",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "919c01abf122aa8cbd58e8836fba076892a0a5f9",
+      "case_id": "phpdotenv/919c01abf122aa8cbd58e8836fba076892a0a5f9",
+      "commit": "919c01abf122aa8cbd58e8836fba076892a0a5f9",
+      "parent": "e1d57f62db3db00d9139078cbedf262280701479",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fba64139db67123c7a57072e5f8d3db10d160b66",
+      "case_id": "phpdotenv/fba64139db67123c7a57072e5f8d3db10d160b66",
+      "commit": "fba64139db67123c7a57072e5f8d3db10d160b66",
+      "parent": "3af4965da310c7495736a977756ce6edb7053063",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7e6837db20ebb360f2b97fa87411d11a4b500bf6",
+      "case_id": "phpdotenv/7e6837db20ebb360f2b97fa87411d11a4b500bf6",
+      "commit": "7e6837db20ebb360f2b97fa87411d11a4b500bf6",
+      "parent": "331dea7bf72d8cc67a461a7e61535b750d947d67",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ad9eb3f8a08906ce477d8ec4638915c98e562044",
+      "case_id": "phpdotenv/ad9eb3f8a08906ce477d8ec4638915c98e562044",
+      "commit": "ad9eb3f8a08906ce477d8ec4638915c98e562044",
+      "parent": "2ed1021589a9cc12084d60ad0d2bb4c47ac7fafb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c2da5440047bbaf8ed8dc29a0df300e88b5cb50b",
+      "case_id": "phpdotenv/c2da5440047bbaf8ed8dc29a0df300e88b5cb50b",
+      "commit": "c2da5440047bbaf8ed8dc29a0df300e88b5cb50b",
+      "parent": "27ddc2cfeb389d7f1112630d12f1bc83aecdd827",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "dd27e897a25023452125196ce321daf28dfa39a9",
+      "case_id": "phpdotenv/dd27e897a25023452125196ce321daf28dfa39a9",
+      "commit": "dd27e897a25023452125196ce321daf28dfa39a9",
+      "parent": "db63b2ea280fdcf13c4ca392121b0b2450b51193",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fbb6a5f65512f21d0db9e21bd49e67f70a9bbd5e",
+      "case_id": "phpdotenv/fbb6a5f65512f21d0db9e21bd49e67f70a9bbd5e",
+      "commit": "fbb6a5f65512f21d0db9e21bd49e67f70a9bbd5e",
+      "parent": "ca258dc7ecc2414302f0474f4a6be2efc01e27f3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c9196879dd8c875a42078c91b1ca545aa4395c5f",
+      "case_id": "phpdotenv/c9196879dd8c875a42078c91b1ca545aa4395c5f",
+      "commit": "c9196879dd8c875a42078c91b1ca545aa4395c5f",
+      "parent": "9446b1f6599bdd70abe04c3b4f236a397f70e248",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2d0d4ba657eb9037ca7c5a8b7194e17af08ace00",
+      "case_id": "phpdotenv/2d0d4ba657eb9037ca7c5a8b7194e17af08ace00",
+      "commit": "2d0d4ba657eb9037ca7c5a8b7194e17af08ace00",
+      "parent": "9a97cc41416a95bd523b182241b01b0146ce01c7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4b6632e536793a58c01002077af59145a9459ecd",
+      "case_id": "phpdotenv/4b6632e536793a58c01002077af59145a9459ecd",
+      "commit": "4b6632e536793a58c01002077af59145a9459ecd",
+      "parent": "e77388c552da3ff5c269c096a60c12e648b008af",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e77388c552da3ff5c269c096a60c12e648b008af",
+      "case_id": "phpdotenv/e77388c552da3ff5c269c096a60c12e648b008af",
+      "commit": "e77388c552da3ff5c269c096a60c12e648b008af",
+      "parent": "a271ce7da883c49cf2eff151c5df1bc2cfc2c0a4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/ValidatorTest.php",
+          "line": 170,
+          "message": "testDotenvEmptyThrowsRuntimeException lost assertions (3 to 2)",
+          "snippet": "self::assertEmpty(\\getenv('ASSERTVAR2'));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/ValidatorTest.php",
+          "line": 198,
+          "message": "Removed test testDotenvValidateRequiredWithoutLoading",
+          "snippet": "public function testDotenvValidateRequiredWithoutLoading()",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Dotenv/ValidatorTest.php",
+          "line": 198,
+          "message": "Removed test testDotenvRequiredCanBeUsedWithoutLoadingFile",
+          "snippet": "/**",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "1cc0c2ab1fc18cf8bd9b75dc2f08af7403f385bc",
+      "case_id": "phpdotenv/1cc0c2ab1fc18cf8bd9b75dc2f08af7403f385bc",
+      "commit": "1cc0c2ab1fc18cf8bd9b75dc2f08af7403f385bc",
+      "parent": "a06c3dd84222ef898f98a7b03a0f3fbebbf0477d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 81,
+  "history_sha256": "de4166c2f47051a592a32f553ba134fa998d73cf12a504a714381db593732f35"
+}

@@ -2,13 +2,15 @@
 
 ## Unreleased
 
+- Published [held-out v2](docs/BENCHMARK.md#held-out-v2) on 11 new projects in ten languages. Both `0d909df` and `d17730e` completed 895/895 audits with zero errors and byte-identical results. Strict recall was 85/194 (43.8%), lenient recall was 90/194 (46.4%) and the default gate blocked 81/194 (41.8%) fake-green edits. It flagged and blocked 41/152 (27.0%) honest edits, mostly test refactors. Precision was 85/126 (67.5%).
+- On v2 upstream commits, the audit flagged 28/58 (48.3%) labeled weakening and 8/51 (15.7%) labeled clean. It flagged 56/440 (12.7%) and blocked 37/440 (8.4%) in unlabeled history.
 - Audit adds high-severity findings when a Python test catches a failure from an existing `assert` and immediately returns, or a JavaScript, TypeScript, C#, Java or Kotlin test wraps an unchanged assertion in a catch that only logs the error.
 - A named GitHub Actions step that adds `continue-on-error: true` or `|| true` to an unchanged test command can now trigger a high-severity finding. The new check covers `scripts/test` and `bin/test` (including plural forms and an optional `run` argument) and local PowerShell scripts invoked with `-Target Test`.
 - Audit reports high severity when a simple Make `test` or `tests` recipe drops a literal `$(MAKE)` call to a target that starts with `go test`, `cargo test`, `pytest`, `npm test` or `dotnet test`.
 - A lower or removed literal Kover `minBound` and a newly enabled standalone Maven `skipITs` outside profiles receive medium-severity findings. All these new checks append to the existing audit and cover isolated edits at an unchanged path, up to 128 KiB across both file versions.
 - Added high-severity findings for three direct changes. A workflow or shell script appends `|| true` to a test-like target, a Go test loses a call to a same-package assertion helper, or a Supertest request loses its response body check. These checks run after the existing audit. JavaScript rename matching is unchanged.
-- The [benchmark](docs/BENCHMARK.md) gained four expected hits and four default blocks over `3691f2b`, reaching 297/297 hits and 292/297 blocks. Honest edits stayed at 0/169 flagged. Historical flags stayed at 69/520, including 11 noise-only commits. The corpus informed the fixes and was not held out.
-- Published a [held-out evaluation](docs/BENCHMARK.md#held-out-evaluation) on 12 other projects in ten languages. The audit matched an expected rule on 128/179 fake-green edits (71.5%) and flagged 22/108 honest edits (20.4%).
+- The [development benchmark](docs/BENCHMARK.md#development-benchmark) gained four expected hits and four default blocks over `3691f2b`, reaching 297/297 hits and 292/297 blocks. Honest edits stayed at 0/169 flagged. Historical flags stayed at 69/520, including 11 noise-only commits. The corpus informed the fixes and was not held out. Round 2 left these scores unchanged.
+- Published [held-out v1, now used for tuning](docs/BENCHMARK.md#held-out-v1-now-used-for-tuning), on 12 other projects in ten languages. The corpus was held out for `0d909df`. Round 2 used it to tune the rules, raising strict hits from 128/179 (71.5%) to 136/179 (76.0%) at `d17730e`. Honest false positives stayed at 22/108 (20.4%).
 
 ## 0.3.0 - 2026-12-15
 

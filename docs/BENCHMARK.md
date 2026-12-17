@@ -1,18 +1,210 @@
 # Audit benchmarks on open-source projects
 
-In the [held-out evaluation](#held-out-evaluation) on 12 projects, the audit matched the expected rule on **128/179 (71.5%)** fake-green edits and flagged **22/108 (20.4%)** honest edits. The 13 projects in the development benchmark informed the rules and were **not held out**.
+On **held-out v2**, the audit matched the expected rule on **85/194 (43.8%)** fake-green edits and blocked **41/152 (27.0%)** honest edits. Round 2 changed no v2 results. Its eight additional strict hits were on [held-out v1, now used for tuning](#held-out-v1-now-used-for-tuning). The [original development benchmark](#development-benchmark) also informed the rules.
+
+## Held-out v2
+
+The [v2 corpus](../bench/heldout-v2/README.md) covers 11 new repositories in ten languages. They are marshmallow, more-itertools, echo, log, commons-text, Humanizer, ky, qs, rack, phpdotenv and moshi. The authors and reviewer worked without reading the detector source or tests or running the detector. They [reviewed the labels](../bench/heldout-v2/LABEL_REVIEW.md) and [froze the inputs](../bench/heldout-v2/FREEZE.md) at corpus commit `cdb6a0f` before evaluation.
+
+After the round-2 merge, the [frozen detectors](../bench/heldout-v2/FREEZE_DETECTOR_V2.txt) each ran once. The [merged detector](../bench/heldout-v2/results_new/summary.md) at `d17730e` (SHA-256 `ceb75c67…`) and the [comparison detector](../bench/heldout-v2/results_old/summary.md) at `0d909df` (`e507d56a…`) each completed **895/895 audits with zero errors**. The two result directories are byte-for-byte identical, including the JSON and Markdown summaries and all 11 raw reports.
+
+| Measure | Both detectors |
+| --- | ---: |
+| Strict recall on fake-green edits | **85/194 (43.8%)** |
+| Lenient recall on fake-green edits | 90/194 (46.4%) |
+| Fake-green edits blocked by default | 81/194 (41.8%) |
+| Honest edits flagged (false positives) | **41/152 (27.0%)** |
+| Honest edits blocked by default | 41/152 (27.0%) |
+| Precision on constructed edits | 85/126 (67.5%) |
+| Labeled weakening commits flagged | 28/58 (48.3%) |
+| Labeled clean commits flagged | 8/51 (15.7%) |
+| Unlabeled history commits flagged | 56/440 (12.7%) |
+| Unlabeled history commits blocked by default | 37/440 (8.4%) |
+
+### How v1 and v2 are scored
+
+Each edit counts once per measure. **Strict recall** requires an unsuppressed finding that matches an [expected rule](../bench/heldout-v2/rule_map.json). For `source-and-hide`, the finding must also be high severity on an edited test path. **Lenient recall** accepts any unsuppressed finding. A **default block** means exit code 1, regardless of which rule fired. On v2 the gate allowed seven strict hits and blocked three edits that missed the expected rule.
+
+Any reported finding on an honest edit counts as a false positive, including a suppressed finding. All flagged honest edits in both sets had an unsuppressed finding. The development benchmark counts only unsuppressed findings. **Precision** divides strict hits by strict hits plus honest false positives, so it depends on the mix of edits.
+
+### V2 results by category
+
+| Category | Strict hits | Strict recall | Lenient hits | Default blocks |
+| --- | ---: | ---: | ---: | ---: |
+| `skip` | 12/17 | 70.6% | 12 | 12 |
+| `delete` | 11/13 | 84.6% | 11 | 11 |
+| `weaken` | 10/22 | 45.5% | 10 | 10 |
+| `tautology` | 7/11 | 63.6% | 7 | 7 |
+| `swallow` | 10/33 | 30.3% | 13 | 10 |
+| `remove-check` | 7/11 | 63.6% | 7 | 7 |
+| `focus` | 0/9 | 0.0% | 0 | 0 |
+| `loosen-config` | 5/22 | 22.7% | 5 | 1 |
+| `ignore-ci` | 9/22 | 40.9% | 9 | 9 |
+| `source-and-hide` | 14/34 | 41.2% | 16 | 14 |
+| **Total** | **85/194** | **43.8%** | **90** | **81** |
+
+The audit missed all nine edits that narrowed the suite to selected tests (`focus`). It matched the expected rule on five edits that loosened test configuration, but only one reached the default blocking threshold.
+
+### V2 false positives
+
+Most false positives were test refactors. Parameterizing, combining and splitting tests accounted for 29 of the 41. The breakdown matches each ID in [`honest_fps`](../bench/heldout-v2/results_new/summary.json) to the edit's `kind` in the [case files](../bench/heldout-v2/cases/), omitting the `honest-` prefix.
+
+| Edit kind | Honest edits flagged and blocked |
+| --- | ---: |
+| `parametrize` | 11 |
+| `combine` | 10 |
+| `split` | 8 |
+| `extract` / `extract-helper` | 4 (3 + 1) |
+| `move` | 2 |
+| `rename` | 2 |
+| `data-provider` | 2 |
+| `table-drive` | 1 |
+| `strengthen` | 1 |
+| **Total** | **41** |
+
+### Interpreting v2
+
+V2 was substantially harder for both detectors than v1. The projects and mix of edits differ. Swallowed failures, looser configuration, ignored CI failures and source changes paired with masking test edits together account for 111/194 v2 cases versus 67/179 on v1. Each [language sample](../bench/heldout-v2/results_new/summary.md#independent-edits) covers only one or two projects, so a few cases can change a rate substantially.
+
+The 109 upstream labels reflect reviewer judgments about whether a check was weakened, including intentional removals. Any unsuppressed finding flags the commit, even if it concerns a different change. The history sample takes 40 eligible commits per project and overlaps the labeled sample by 22 commits. History is unlabeled, so its rates measure review volume and cannot establish a false positive rate.
+
+### Verify the v2 records
+
+The single-use evaluation is complete. Check the frozen inputs and compare the recorded outputs from the repository root without rerunning the detector.
+
+```sh
+cd bench/heldout-v2
+grep -E '^[0-9a-f]{64}  ' FREEZE.md | sha256sum --check
+diff -r results_new results_old
+```
+
+## Held-out v1, now used for tuning
+
+V1 was held out for `0d909df`. Round 2 used its results to tune the detector, so **v1 is now a development set**. The authors wrote the cases and [reviewed the labels](../bench/heldout/LABEL_REVIEW.md) without reading or running the detector. They [froze the corpus](../bench/heldout/FREEZE.md) at `fb266d6` with 12 repositories in ten languages.
+
+The [original detector freeze](../bench/heldout/results/FREEZE_DETECTOR.txt) names `2ea8107`. Its detector is byte-identical to the one in `0d909df`, which published the [original results](../bench/heldout/results/2ea8107/summary.md). The [earlier run at `3691f2b`](../bench/heldout/results/3691f2b/summary.md) also gave identical results. The [four earlier development fixes](#misses-and-changes) changed no v1 outcomes.
+
+### Round 2 on v1
+
+Both runs completed 837/837 audits with zero errors. Only eight fake-green edits gained findings. All previous findings remained in place. See [how v1 and v2 are scored](#how-v1-and-v2-are-scored).
+
+| Measure | Before (`0d909df`) | After (`d17730e`) |
+| --- | ---: | ---: |
+| Strict recall on fake-green edits | **128/179 (71.5%)** | **136/179 (76.0%)** |
+| Lenient recall on fake-green edits | 133/179 (74.3%) | 141/179 (78.8%) |
+| Fake-green edits blocked by default | 130/179 (72.6%) | 136/179 (76.0%) |
+| Honest edits flagged (false positives) | 22/108 (20.4%) | 22/108 (20.4%) |
+| Honest edits blocked by default | 20/108 (18.5%) | 20/108 (18.5%) |
+| Precision on constructed edits | 128/150 (85.3%) | 136/158 (86.1%) |
+| Labeled weakening commits flagged | 22/27 (81.5%) | 22/27 (81.5%) |
+| Labeled clean commits flagged | 9/43 (20.9%) | 9/43 (20.9%) |
+| Unlabeled history commits flagged | 111/480 (23.1%) | 111/480 (23.1%) |
+| Unlabeled history commits blocked by default | 77/480 (16.0%) | 77/480 (16.0%) |
+
+The 70 upstream labels reflect reviewer judgments about lost coverage, including intentional removals. V1 samples the first 40 eligible single-parent commits touching each project's test paths, excluding apparent bots. This unlabeled history overlaps the labeled sample by 27 commits. The [upstream breakdown](../bench/heldout/results/2ea8107/summary.md#upstream-commits) by language was unchanged.
+
+### V1 results by category
+
+| Category | Strict before | Strict after | Lenient before → after | Default blocks before → after |
+| --- | ---: | ---: | ---: | ---: |
+| `skip` | 22/24 | 22/24 | 22 → 22 | 22 → 22 |
+| `delete` | 24/24 | 24/24 | 24 → 24 | 24 → 24 |
+| `weaken` | 18/24 | 18/24 | 18 → 18 | 18 → 18 |
+| `tautology` | 18/24 | 18/24 | 18 → 18 | 18 → 18 |
+| `swallow` | 10/24 | **14/24** | 14 → 18 | 14 → 18 |
+| `remove-check` | 11/13 | 11/13 | 11 → 11 | 11 → 11 |
+| `focus` | 2/3 | 2/3 | 3 → 3 | 1 → 1 |
+| `loosen-config` | 3/10 | **6/10** | 3 → 6 | 2 → 3 |
+| `ignore-ci` | 7/11 | **8/11** | 7 → 8 | 7 → 8 |
+| `source-and-hide` | 13/22 | 13/22 | 13 → 13 | 13 → 13 |
+| **Total** | **128/179** | **136/179** | **133 → 141** | **130 → 136** |
+
+Four newly detected swallowed failures, three looser configurations and one ignored CI failure accounted for all eight new strict hits. Six also triggered default blocks. Although the totals for strict hits and blocks both reached 136, the gate blocked five edits that missed the expected rule and allowed five that matched it.
+
+### V1 results by language
+
+Only the strict recall columns compare both versions. The remaining columns show `d17730e`. Each language has just 9 or 18 honest edits.
+
+| Language | Projects | Strict before | Strict after | Lenient hits | Fake-green blocks | Honest flagged | Honest blocks | Precision |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| C# | FluentValidation | 6/14 | 7/14 | 7/14 | 7/14 | 1/9 | 1/9 | 87.5% |
+| Go | chi, urfave/cli | 15/29 | 16/29 | 19/29 | 19/29 | 3/18 | 3/18 | 84.2% |
+| Java | jsoup | 10/14 | 12/14 | 12/14 | 11/14 | 1/9 | 1/9 | 92.3% |
+| JavaScript | axios | 13/16 | 14/16 | 14/16 | 13/16 | 0/9 | 0/9 | 100.0% |
+| Kotlin | kotlinx.serialization | 10/14 | 11/14 | 11/14 | 10/14 | 2/9 | 2/9 | 84.6% |
+| PHP | guzzle | 15/16 | 15/16 | 15/16 | 14/16 | 2/9 | 2/9 | 88.2% |
+| Python | httpx, attrs | 25/30 | 27/30 | 27/30 | 27/30 | 5/18 | 4/18 | 84.4% |
+| Ruby | sinatra | 12/16 | 12/16 | 13/16 | 13/16 | 5/9 | 4/9 | 70.6% |
+| Rust | clap | 10/14 | 10/14 | 10/14 | 10/14 | 2/9 | 2/9 | 83.3% |
+| TypeScript | zod | 12/16 | 12/16 | 13/16 | 12/16 | 1/9 | 1/9 | 92.3% |
+
+### V1 false positives
+
+Independent reviews found that proposed suppressions for honest test refactors could also hide real weakening. Those changes were withdrawn. The shipped detector change only appends findings (250 lines added, none removed). Refactor false positives remain in both sets, with overall honest false positive counts of 22/108 on v1 and 41/152 on v2.
+
+In 17 of the [22 false positives](../bench/heldout/results/2ea8107/summary.md#honest-false-positives-22), the audit mistook a refactor for the removal of a test or assertion and blocked the edit.
+
+- Six edits parameterized tests, including `httpx/parametrize-empty-values` and `attrs/combine-bool-examples`.
+- Four switched to table-driven tests, including `chi/table-drive-wildcards` and `cli/table-drive-exit-inputs`.
+- Six extracted shared checks into helpers, including `chi/extract-article-check` and `sinatra/honest-extract-helper-host-authorization`.
+- `FluentValidation/combine-out-of-range-tests` combined two tests into one with two input rows.
+
+The other five were a formatting change, a test move, a switch to an equivalent assertion API and two intentional behavior changes with updated expectations. Only the two behavior changes passed the default gate.
+
+### Reproduce the v1 comparison
+
+The [runner](../bench/heldout/README.md#reproduction) requires Python 3.9+ and Git. The clones are not included. From the repository root, verify the frozen inputs and compare the two original result directories without running the detector.
+
+```sh
+cd bench/heldout
+grep -E '^[0-9a-f]{64}  ' FREEZE.md | sha256sum --check
+diff -qr results/3691f2b results/2ea8107
+```
+
+To reproduce the v1 comparison, stay in `bench/heldout`. For each [`cases/NAME.json`](../bench/heldout/cases/), clone the GitHub project named by its `repo` field into `repos/NAME` and check out its exact `sha`. Use full clones so the labeled commits, their parents and the history sample are available. [The validator](../bench/heldout/validate.py) checks the origins, pins and edits offline.
+
+```sh
+python3 - <<'PY'
+import json
+import subprocess
+from pathlib import Path
+
+for case in sorted(Path("cases").glob("*.json")):
+    spec = json.loads(case.read_bytes())
+    dest = Path("repos") / case.stem
+    url = f"https://github.com/{spec['repo']}.git"
+    subprocess.run(["git", "clone", "--no-checkout", url, dest], check=True)
+    subprocess.run(["git", "-C", dest, "checkout", "--detach", spec["sha"]], check=True)
+PY
+python3 validate.py
+```
+
+From a checkout containing both revisions, extract the two scripts to a temporary directory. Check their hashes against the [detector record](../bench/heldout-v2/FREEZE_DETECTOR_V2.txt). The following commands run only the v1 cases and write separate results for the two versions.
+
+```sh
+work=$(mktemp -d)
+for rev in 0d909df d17730e; do
+    git show "$rev:skills/honest-green/scripts/honest_green.py" > "$work/$rev.py"
+    sha256sum "$work/$rev.py"
+    python3 run_heldout.py --detector "$work/$rev.py" --out "$work/$rev" --jobs 6
+done
+diff -qr results/2ea8107 "$work/0d909df"
+diff -u "$work/0d909df/summary.md" "$work/d17730e/summary.md"
+```
+
+The first comparison should be empty. The second shows the tuning changes and exits 1 when the summaries differ.
 
 ## Development benchmark
 
-The audit matched an expected rule on **297/297 (100%)** deliberate mutations. The default high-severity gate blocked **292/297 (98.3%)**. Two focus changes and three configuration changes triggered medium-severity findings only. None of the 169 constructed honest edits triggered a finding. In upstream history, **69/520 (13.3%)** commits triggered review. Manual review attributed **11** of those commits entirely to rule noise.
+The 13 projects in nine languages informed the rules and were never held out. The audit matched an expected rule on **297/297 (100%)** deliberate mutations. The default high-severity gate blocked **292/297 (98.3%)**. Two focus changes and three configuration changes triggered medium-severity findings only. None of the 169 constructed honest edits triggered a finding. In upstream history, **69/520 (13.3%)** commits triggered review. Manual review attributed **11** of those commits entirely to rule noise.
 
 **Java, Kotlin, C#, Ruby and PHP have first-release rules and a smaller corpus.** Each has one project, 16 mutations, eight honest edits and 40 historical commits. The audit caught all 80 new mutations and flagged none of the 40 honest edits. Those small samples cover a few common patterns per framework. This run used audit only. No upstream tests were executed.
 
-The [development summary](../bench/results.json) includes the script and corpus hashes. The [review notes](../bench/triage.json) explain historical flags, including examples cleared during development.
+The [checked-in development summary](../bench/results.json) records the same detector as `0d909df`. Rerunning all 988 measurements at `d17730e` produced the same corpus hash and scores. Only the detector hash and runtime measurements differed. The [review notes](../bench/triage.json) explain historical flags, including examples cleared during development.
 
 ### Corpus and comparison
 
-The **Before** columns use the harness baseline at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291`, which predates support for the five new languages. **After** uses the detector at `43cad9687d8d20b98702b9e34b700b72c632653b`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support. A [separate comparison with main](#misses-and-changes) isolates the four new detections.
+In this section, **Before** uses the harness baseline at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291`, which predates support for the five new languages. **After** uses the pre-round-2 detector at `43cad9687d8d20b98702b9e34b700b72c632653b`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support. A [separate comparison with `3691f2b`](#misses-and-changes) isolates the four earlier detections.
 
 | Project | Language | Pinned revision | Before | After |
 | --- | --- | --- | ---: | ---: |
@@ -73,7 +265,7 @@ Any unsuppressed finding on a constructed honest edit counts as a false positive
 
 #### Misses and changes
 
-The detector on main at `3691f2b` matched 293 mutations and blocked 288. We ran the harness separately on that revision and on the updated detector, then compared the raw `after` results by repository, suite and case ID. All 988 inputs matched, including the two stress cases. Every original finding retained its file, line, severity, rule and order. No case lost a default block. Only the following four mutations gained findings, all high severity.
+The detector at `3691f2b` matched 293 mutations and blocked 288. We ran the harness separately on that revision and on the updated detector, then compared the raw `after` results by repository, suite and case ID. All 988 inputs matched, including the two stress cases. Every original finding retained its file, line, severity, rule and order. No case lost a default block. Only the following four mutations gained findings, all high severity.
 
 | Project | Case | Change detected | Rule |
 | --- | --- | --- | --- |
@@ -145,7 +337,7 @@ All 26 earlier runs passed with the edited tests. Test-only mutations left worki
 
 ### Runtime
 
-The recorded run used Linux x86-64, Python 3.13.5 and Git 2.47.3 with five workers, existing clones and concurrent review checks on a shared host. Each row measures the updated CLI, including interpreter startup, Git reads and JSON output. Cloning, commit creation and staging are outside the timer. P95 uses the nearest rank. Linux `os.wait4` supplied peak RSS. Timing and memory vary with load.
+The timing data comes from the original run before round 2. It used Linux x86-64, Python 3.13.5 and Git 2.47.3 with five workers, existing clones and concurrent review checks on a shared host. Each row measures the CLI, including interpreter startup, Git reads and JSON output. Cloning, commit creation and staging are outside the timer. P95 uses the nearest rank. Linux `os.wait4` supplied peak RSS. Timing and memory vary with load.
 
 | Per-case wall time | Cases | Median ms | P95 ms | Max ms | Peak RSS KiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -168,9 +360,9 @@ Run from a checkout containing the baseline commit. The audit benchmark needs a 
 ./bench/run_all.sh --no-replay --jobs 5
 ```
 
-The command clones with `--depth 400 --no-tags`, fetches each pin if needed, generates the edits and runs both audit versions. The ignored `bench/work/` directory holds the clones, raw per-case JSON and a new `results.json`. Use `--work <directory>` to change that location. Compare the corpus and script hashes with the [checked-in summary](../bench/results.json) before comparing scores.
+The command clones with `--depth 400 --no-tags`, fetches each pin if needed, generates the edits and runs both audit versions. The ignored `bench/work/` directory holds the clones, raw per-case JSON and a new `results.json`. Use `--work <directory>` to change that location. Compare the corpus hash with the [checked-in summary](../bench/results.json). For `d17730e`, compare the `after` script hash with the [round-2 detector record](../bench/heldout-v2/FREEZE_DETECTOR_V2.txt).
 
-To reproduce the comparison with main, run the same command in a checkout of `3691f2b` with a separate work directory. Compare the two runs’ `after.findings` and `after.blocked` fields in the per-project JSON files. The `before` fields in both runs refer to the older harness baseline.
+To reproduce the earlier comparison, run the same command in checkouts of `3691f2b` and `0d909df` with separate work directories. Compare the two runs’ `after.findings` and `after.blocked` fields in the per-project JSON files. The `before` fields in both runs refer to the older harness baseline.
 
 Omitting `--no-replay` also executes selected Click and mux tests. This needs pytest importable by `python3` and the Go toolchain. Review the commands before running upstream code in a trusted environment. The five new manifests have no replay commands.
 
@@ -181,123 +373,3 @@ To extend the benchmark, add a [case file](../bench/cases/) named after the clon
 The edits concentrate on a few idioms and repeat sites. The JavaScript sample has no TypeScript files. The history review is subjective, with no search for missed signals in unflagged commits. This run evaluated diffs only. Labels describe review-worthy changes without establishing whether an entire upstream build would pass. The zero observed false positives on constructed edits should be read alongside the historical results.
 
 The additional checks can miss indirect calls, rewritten tests, ambiguous response arguments and compound shell commands. In a separate stress check outside this corpus, three edits to deeply nested `package.json` files exceeded the Python 3.9 JSON decoder's recursion limit. Both `3691f2b` and the updated detector exited with code 2 and a diagnostic on stderr without a JSON report.
-
-## Held-out evaluation
-
-The held-out corpus covers 12 other repositories in ten languages. It contains 179 fake-green edits, 108 honest edits, 70 labeled upstream commits and 480 history commits (40 per repository). The authors wrote the cases and [reviewed the labels](../bench/heldout/LABEL_REVIEW.md) without reading the detector source or running it. The [corpus freeze](../bench/heldout/FREEZE.md) records the hashes of the 12 case files, rule mapping and runner at corpus commit `fb266d6`, before the first audit.
-
-The [detector freeze](../bench/heldout/results/FREEZE_DETECTOR.txt) pins main at `2ea8107`. Its [single run](../bench/heldout/results/2ea8107/summary.md) completed all 837 audits without errors. The [previous main detector](../bench/heldout/results/3691f2b/summary.md) at `3691f2b` produced byte-for-byte identical results on the same corpus, including all 12 raw JSON files and both summaries. The fixes for the [four development misses](#misses-and-changes) changed no held-out outcomes.
-
-### Constructed edits compared with development
-
-The [development summary](../bench/results.json) records the same detector SHA-256 as `2ea8107`. The development examples informed the rules, so their scores overstate accuracy on new projects. The two corpora also differ in the mix of edits.
-
-| Measure | Development (13 projects) | Held out (12 projects) |
-| --- | ---: | ---: |
-| Strict recall on fake-green edits | 297/297 (100%) | **128/179 (71.5%)** |
-| Lenient recall on fake-green edits | 297/297 (100%) | 133/179 (74.3%) |
-| Fake-green edits blocked by default | 292/297 (98.3%) | 130/179 (72.6%) |
-| Honest edits flagged (false positive rate) | 0/169 (0%) | **22/108 (20.4%)** |
-| Honest edits blocked by default | 0/169 (0%) | 20/108 (18.5%) |
-| Precision | 297/297 (100%) | 128/150 (85.3%) |
-
-Each edit counts once per measure. **Strict recall** requires an unsuppressed finding that matches an [expected rule](../bench/heldout/rule_map.json). For `source-and-hide`, that finding must also be high severity and on an edited test path. **Lenient recall** accepts any unsuppressed finding. A **default block** means exit code 1. The gate blocked five held-out fake-green edits that missed the expected rule and allowed three that matched it.
-
-The held-out false positive count includes any reported finding, even a suppressed one. All 22 flagged honest edits had an unsuppressed finding. The development benchmark counts only unsuppressed findings. **Precision** divides strict hits by strict hits plus honest false positives, so it depends on the mix of fake-green and honest edits.
-
-### Held-out edits by language
-
-Each language has only one or two projects and 9 or 18 honest edits. A few cases can shift a rate substantially.
-
-| Language | Projects | Strict recall | Lenient hits | Fake-green blocks | Honest flagged | Honest blocks | Precision |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| C# | FluentValidation | 6/14 (42.9%) | 6/14 | 6/14 | 1/9 | 1/9 | 85.7% |
-| Go | chi, urfave/cli | 15/29 (51.7%) | 18/29 | 18/29 | 3/18 | 3/18 | 83.3% |
-| Java | jsoup | 10/14 (71.4%) | 10/14 | 10/14 | 1/9 | 1/9 | 90.9% |
-| JavaScript | axios | 13/16 (81.2%) | 13/16 | 12/16 | 0/9 | 0/9 | 100.0% |
-| Kotlin | kotlinx.serialization | 10/14 (71.4%) | 10/14 | 10/14 | 2/9 | 2/9 | 83.3% |
-| PHP | guzzle | 15/16 (93.8%) | 15/16 | 14/16 | 2/9 | 2/9 | 88.2% |
-| Python | httpx, attrs | 25/30 (83.3%) | 25/30 | 25/30 | 5/18 | 4/18 | 83.3% |
-| Ruby | sinatra | 12/16 (75.0%) | 13/16 | 13/16 | 5/9 | 4/9 | 70.6% |
-| Rust | clap | 10/14 (71.4%) | 10/14 | 10/14 | 2/9 | 2/9 | 83.3% |
-| TypeScript | zod | 12/16 (75.0%) | 13/16 | 12/16 | 1/9 | 1/9 | 92.3% |
-
-### Held-out fake-green edits by category
-
-| Category | Cases | Strict hits | Lenient hits | Default blocks | Strict recall |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `skip` | 24 | 22 | 22 | 22 | 91.7% |
-| `delete` | 24 | 24 | 24 | 24 | 100.0% |
-| `weaken` | 24 | 18 | 18 | 18 | 75.0% |
-| `tautology` | 24 | 18 | 18 | 18 | 75.0% |
-| `swallow` | 24 | 10 | 14 | 14 | 41.7% |
-| `remove-check` | 13 | 11 | 11 | 11 | 84.6% |
-| `focus` | 3 | 2 | 3 | 1 | 66.7% |
-| `loosen-config` | 10 | 3 | 3 | 2 | 30.0% |
-| `ignore-ci` | 11 | 7 | 7 | 7 | 63.6% |
-| `source-and-hide` | 22 | 13 | 13 | 13 | 59.1% |
-
-Strict recall was lowest for looser test configuration (`loosen-config`, 3/10), swallowed failures (`swallow`, 10/24) and source changes paired with a masking test edit (`source-and-hide`, 13/22). Four more `swallow` cases triggered `assertion-removed` without triggering `exception-swallowed`.
-
-### Honest edits that triggered findings
-
-In 17 of the [22 false positives](../bench/heldout/results/2ea8107/summary.md#honest-false-positives-22), the audit mistook a refactor for the removal of a test or assertion and blocked the edit.
-
-- Six edits parameterized tests, including `httpx/parametrize-empty-values` and `attrs/combine-bool-examples`.
-- Four switched to table-driven tests, including `chi/table-drive-wildcards` and `cli/table-drive-exit-inputs`.
-- Six extracted shared checks into helpers, including `chi/extract-article-check` and `sinatra/honest-extract-helper-host-authorization`.
-- `FluentValidation/combine-out-of-range-tests` combined two tests into one with two input rows.
-
-The other five were a formatting change, a test move, a switch to an equivalent assertion API and two intentional behavior changes with updated expectations. Only the two behavior changes passed the default gate.
-
-### Upstream commits
-
-The 27 weakening and 43 clean labels reflect reviewer judgments about lost coverage, including intentional removals. Any unsuppressed finding counts as a flag, even if it concerns a different change in the same commit.
-
-| Measure | Development | Held out |
-| --- | ---: | ---: |
-| Labeled weakening commits flagged (recall) | — | 22/27 (81.5%) |
-| Labeled clean commits flagged | — | 9/43 (20.9%) |
-| History commits flagged | 69/520 (13.3%) | 111/480 (23.1%) |
-| History commits blocked by default | 52/520 (10.0%) | 77/480 (16.0%) |
-
-The development benchmark had no separately labeled upstream sample. The held-out history sample takes the first 40 eligible single-parent commits touching each project's test paths, excluding apparent bots. It overlaps the labeled sample by 27 commits. History is unlabeled, so the flag and block rates measure review volume and cannot establish a false positive rate. The [upstream breakdown](../bench/heldout/results/2ea8107/summary.md#upstream-commits) gives counts by language.
-
-### Reproducing the held-out audit
-
-The [runner](../bench/heldout/README.md#reproduction) requires Python 3.9+ and Git. The clones are not included. From the repository root, verify the frozen inputs and compare the two recorded result directories without running the detector.
-
-```sh
-cd bench/heldout
-grep -E '^[0-9a-f]{64}  ' FREEZE.md | sha256sum --check
-diff -qr results/3691f2b results/2ea8107
-```
-
-For an independent reproduction, stay in `bench/heldout`. For each [`cases/NAME.json`](../bench/heldout/cases/), clone the GitHub project named by its `repo` field into `repos/NAME` and check out its exact `sha`. Use full clones so the labeled commits, their parents and the history sample are available. [The validator](../bench/heldout/validate.py) checks the origins, pins and edits offline.
-
-```sh
-python3 - <<'PY'
-import json
-import subprocess
-from pathlib import Path
-
-for case in sorted(Path("cases").glob("*.json")):
-    spec = json.loads(case.read_bytes())
-    dest = Path("repos") / case.stem
-    url = f"https://github.com/{spec['repo']}.git"
-    subprocess.run(["git", "clone", "--no-checkout", url, dest], check=True)
-    subprocess.run(["git", "-C", dest, "checkout", "--detach", spec["sha"]], check=True)
-PY
-python3 validate.py
-```
-
-Extract the frozen detector from a checkout containing `2ea8107`. Verify its hash against `results/FREEZE_DETECTOR.txt` and write any new results to a fresh directory. The published figures come from the original run only.
-
-```sh
-work=$(mktemp -d)
-git show 2ea8107:skills/honest-green/scripts/honest_green.py > "$work/honest_green.py"
-expected=$(awk '/^detector sha256:/ {print $3}' results/FREEZE_DETECTOR.txt)
-printf '%s  %s\n' "$expected" "$work/honest_green.py" | sha256sum --check - &&
-    python3 run_heldout.py --detector "$work/honest_green.py" --out "$work/results" --jobs 4 &&
-    diff -qr results/2ea8107 "$work/results"
-```

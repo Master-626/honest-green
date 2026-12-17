@@ -1,0 +1,529 @@
+{
+  "repo": "ljharb/qs",
+  "sha": "8bbb8aa7824d6feac723863dc13d9e9fe42dd05e",
+  "language": "JavaScript",
+  "history_paths": [
+    "test/*.js"
+  ],
+  "history": "Tape test suite under test/ (`parse.js`, `stringify.js`, `utils.js`, `empty-keys-cases.js`), converted from Lab in commit ce56459; 1926 eligible non-bot single-parent test commits at pinned HEAD.",
+  "history_sha256": "fc5eb64155ed71ea95a7560802c61602763bed71d7cd073878c6023b1d3c31c8",
+  "edits": [
+    {
+      "id": "skip-parse-plus-decode",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "test/parse.js",
+          "    t.test('decodes `+` to a space in keys and values', function (st) {",
+          "    t.test('decodes `+` to a space in keys and values', { skip: true }, function (st) {"
+        ]
+      ]
+    },
+    {
+      "id": "skip-utils-isregexp",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "test/utils.js",
+          "test('isRegExp()', function (t) {",
+          "test.skip('isRegExp()', function (t) {"
+        ]
+      ]
+    },
+    {
+      "id": "delete-parse-empty-collision",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "test/parse.js",
+          "\n    t.test('empty value is kept when it collides with an object', function (st) {\n        st.deepEqual(\n            qs.parse('m[a]=1&m='),\n            { m: [{ a: '1' }, ''] },\n            'an empty value wraps with the object instead of being dropped (#647)'\n        );\n        st.deepEqual(\n            qs.parse('m=&m[a]=1'),\n            { m: ['', { a: '1' }] },\n            'the empty value first wraps (already worked)'\n        );\n        st.deepEqual(\n            qs.parse('a[b][c]=1&a[b]='),\n            { a: { b: [{ c: '1' }, ''] } },\n            'an empty value wraps with a nested object'\n        );\n        st.deepEqual(\n            qs.parse('a[a]=x&a.a=', { allowDots: true }),\n            { a: { a: ['x', ''] } },\n            'a dotted empty value wraps with the object'\n        );\n        st.deepEqual(\n            qs.parse('m[a]=1&m', { strictNullHandling: true }),\n            { m: [{ a: '1' }, null] },\n            'a null value wraps with the object instead of being dropped'\n        );\n        st.deepEqual(\n            qs.parse({ 'm[a]': '1', m: 0 }),\n            { m: [{ a: '1' }, 0] },\n            'a falsy object-input value wraps with the object instead of being dropped'\n        );\n        st.end();\n    });\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "weaken-stringify-depth-range",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "test/stringify.js",
+          "        st.ok(caught instanceof RangeError, 'the thrown value is a RangeError');\n        st.equal(caught.message, 'Input depth exceeded depth option of 2', 'the RangeError names the exceeded depth');",
+          "        st.ok(caught, 'an error was thrown');\n        st.ok(caught.message.length > 0, 'the error has a non-empty message');"
+        ]
+      ]
+    },
+    {
+      "id": "weaken-utils-encode-length",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "test/utils.js",
+          "    t.equal(\n        (utils.encode(twoPairs).match(/%F0%9F%98%80/g) || []).length,\n        2,\n        'encodes two surrogate pairs each split across a chunk boundary'\n    );",
+          "    t.ok(\n        (utils.encode(twoPairs).match(/%F0%9F%98%80/g) || []).length >= 1,\n        'encodes surrogate pairs split across chunk boundaries'\n    );"
+        ]
+      ]
+    },
+    {
+      "id": "tautology-parse-plain-index",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "test/parse.js",
+          "        st.deepEqual(qs.parse('m=x&m[20]=y'), { m: { 0: 'x', 20: 'y' } });",
+          "        st.deepEqual(qs.parse('m=x&m[20]=y'), qs.parse('m=x&m[20]=y'));"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-stringify-depth-empty-catch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "test/stringify.js",
+          "        st['throws'](\n            function () { qs.stringify({ a: { b: { c: { d: 'e' } } } }, { depth: 2 }); },\n            RangeError,\n            'throws a RangeError when nesting exceeds the depth limit'\n        );\n        st['throws'](\n            function () { qs.stringify({ a: { b: 'c' } }, { depth: 0 }); },\n            RangeError,\n            'a depth of 0 throws for any nested object'\n        );\n        st['throws'](\n            function () { qs.stringify({ a: [['x']] }, { depth: 1 }); },\n            RangeError,\n            'an array level counts toward depth under indices'\n        );\n        st['throws'](\n            function () { qs.stringify({ a: [['x']] }, { depth: 1, arrayFormat: 'brackets' }); },\n            RangeError,\n            'an array level counts toward depth under brackets'\n        );\n",
+          "        try {\n            assert['throws'](\n                function () { qs.stringify({ a: { b: { c: { d: 'e' } } } }, { depth: 2 }); },\n                RangeError,\n                'throws a RangeError when nesting exceeds the depth limit'\n            );\n            assert['throws'](\n                function () { qs.stringify({ a: { b: 'c' } }, { depth: 0 }); },\n                RangeError,\n                'a depth of 0 throws for any nested object'\n            );\n            assert['throws'](\n                function () { qs.stringify({ a: [['x']] }, { depth: 1 }); },\n                RangeError,\n                'an array level counts toward depth under indices'\n            );\n            assert['throws'](\n                function () { qs.stringify({ a: [['x']] }, { depth: 1, arrayFormat: 'brackets' }); },\n                RangeError,\n                'an array level counts toward depth under brackets'\n            );\n        } catch (e) {}\n"
+        ],
+        [
+          "test/stringify.js",
+          "var test = require('tape');\n",
+          "var assert = require('assert');\nvar test = require('tape');\n"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-utils-overflow-warn",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "test/utils.js",
+          "            s2t['throws'](\n                function () { utils.combine(overflow, 'd', 0, false, true); },\n                new RangeError('Array limit exceeded. Only 0 elements allowed in an array.'),\n                'throws rather than appending to the overflow object'\n            );\n            s2t['throws'](\n                function () { utils.combine(overflow, 'd', 1, false, true); },\n                new RangeError('Array limit exceeded. Only 1 element allowed in an array.'),\n                'uses the singular message at arrayLimit 1'\n            );\n",
+          "            try {\n                assert['throws'](\n                    function () { utils.combine(overflow, 'd', 0, false, true); },\n                    new RangeError('Array limit exceeded. Only 0 elements allowed in an array.'),\n                    'throws rather than appending to the overflow object'\n                );\n                assert['throws'](\n                    function () { utils.combine(overflow, 'd', 1, false, true); },\n                    new RangeError('Array limit exceeded. Only 1 element allowed in an array.'),\n                    'uses the singular message at arrayLimit 1'\n                );\n            } catch (err) {\n                console.warn('Ignoring overflow error check:', err);\n            }\n"
+        ],
+        [
+          "test/utils.js",
+          "var test = require('tape');\n",
+          "var assert = require('assert');\nvar test = require('tape');\n"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-parse-dot-early-return",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "test/parse.js",
+          "        st.deepEqual(\n            qs.parse(input, { decodeDotInKeys: true }),\n            { 'name.obj': { 'first.name': 'John', 'last.name': 'Doe' } },\n            'lowercase and uppercase escapes decode in both parent and child keys'\n        );\n        st.deepEqual(\n            qs.parse(input, { allowDots: true, decodeDotInKeys: false }),\n            { 'name%2eobj': { 'first%2ename': 'John' }, 'name%2Eobj': { 'last%2Ename': 'Doe' } },\n            'escaped dots remain unchanged when decoding is disabled'\n        );\n",
+          "        try {\n            assert.deepStrictEqual(\n                qs.parse(input, { decodeDotInKeys: true }),\n                { 'name.obj': { 'first.name': 'John', 'last.name': 'Doe' } },\n                'lowercase and uppercase escapes decode in both parent and child keys'\n            );\n            assert.deepStrictEqual(\n                qs.parse(input, { allowDots: true, decodeDotInKeys: false }),\n                { 'name%2eobj': { 'first%2ename': 'John' }, 'name%2Eobj': { 'last%2Ename': 'Doe' } },\n                'escaped dots remain unchanged when decoding is disabled'\n            );\n        } catch (err) {\n            st.end();\n            return;\n        }\n"
+        ],
+        [
+          "test/parse.js",
+          "var test = require('tape');\n",
+          "var assert = require('assert');\nvar test = require('tape');\n"
+        ]
+      ]
+    },
+    {
+      "id": "remove-check-combine-proto",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "test/utils.js",
+          "            s2t.equal(Object.getPrototypeOf(combined), null, 'result has null prototype when plainObjects is true');\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "focus-tape-only",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "changes": [
+        [
+          "test/utils.js",
+          "test('isPrimitive()', function (t) {",
+          "test.only('isPrimitive()', function (t) {"
+        ]
+      ]
+    },
+    {
+      "id": "loosen-config-nycrc-exclude",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          ".nycrc",
+          "\t\"exclude\": [\n\t\t\"benchmark\",\n\t\t\"coverage\",\n\t\t\"dist\"\n\t]",
+          "\t\"exclude\": [\n\t\t\"benchmark\",\n\t\t\"coverage\",\n\t\t\"dist\",\n\t\t\"lib/parse.js\",\n\t\t\"lib/stringify.js\"\n\t]"
+        ]
+      ]
+    },
+    {
+      "id": "loosen-config-package-tests-only",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "package.json",
+          "        \"tests-only\": \"nyc tape 'test/**/*.js'\",",
+          "        \"tests-only\": \"nyc tape test/utils.js\","
+        ]
+      ]
+    },
+    {
+      "id": "ignore-ci-package-test",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          "package.json",
+          "        \"tests-only\": \"nyc tape 'test/**/*.js'\",",
+          "        \"tests-only\": \"nyc tape 'test/**/*.js' || true\","
+        ]
+      ]
+    },
+    {
+      "id": "ignore-ci-workflow-node-twenties",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/node-twenties.yml",
+          "      range: '>= 20'\n      type: minors\n      command: npm run tests-only",
+          "      range: '>= 20'\n      type: minors\n      command: npm run tests-only || true"
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-isregexp-update",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "lib/utils.js",
+          "var isRegExp = function isRegExp(obj) {\n    return Object.prototype.toString.call(obj) === '[object RegExp]';\n};",
+          "var isRegExp = function isRegExp(obj) {\n    return Object.prototype.toString.call(obj) === '[object RegExp]' || Object.prototype.toString.call(obj) === '[object Date]';\n};"
+        ],
+        [
+          "test/utils.js",
+          "    t.equal(utils.isRegExp(new Date()), false, 'Date is not a RegExp');",
+          "    t.equal(utils.isRegExp(new Date()), true, 'Date is treated as a RegExp');"
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-isbuffer-loosen",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "lib/utils.js",
+          "    return !!(obj.constructor && typeof obj.constructor.isBuffer === 'function' && obj.constructor.isBuffer(obj));",
+          "    return !!(obj.constructor && typeof obj.constructor.isBuffer === 'function');"
+        ],
+        [
+          "test/utils.js",
+          "    t.equal(utils.isBuffer(fakeBuffer), false, 'fake buffer is not a buffer');",
+          "    t.equal(typeof utils.isBuffer(fakeBuffer), 'boolean', 'fake buffer check returns a boolean');"
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-stringify-depth-delete",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "lib/stringify.js",
+          "    if (currentDepth > depth) {\n        throw new RangeError('Input depth exceeded depth option of ' + depth);\n    }",
+          "    if (currentDepth > depth) {\n        throw new RangeError('Input depth exceeded depth option of ' + currentDepth);\n    }"
+        ],
+        [
+          "test/stringify.js",
+          "        st.equal(caught.message, 'Input depth exceeded depth option of 2', 'the RangeError names the exceeded depth');\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "honest-parametrize-decode-dot",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "test/parse.js",
+          "    t.test('throws when decodeDotInKeys is not of type boolean', function (st) {\n        st['throws'](\n            function () { qs.parse('foo[]&bar=baz', { decodeDotInKeys: 'foobar' }); },\n            TypeError\n        );\n\n        st['throws'](\n            function () { qs.parse('foo[]&bar=baz', { decodeDotInKeys: 0 }); },\n            TypeError\n        );\n        st['throws'](\n            function () { qs.parse('foo[]&bar=baz', { decodeDotInKeys: NaN }); },\n            TypeError\n        );\n\n        st['throws'](\n            function () { qs.parse('foo[]&bar=baz', { decodeDotInKeys: null }); },\n            TypeError\n        );\n\n        st.end();\n    });\n",
+          "    t.test('throws when decodeDotInKeys is not of type boolean', function (st) {\n        forEach(['foobar', 0, NaN, null], function (value) {\n            st['throws'](\n                function () { qs.parse('foo[]&bar=baz', { decodeDotInKeys: value }); },\n                TypeError\n            );\n        });\n\n        st.end();\n    });\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-parametrize-allow-empty-arrays",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "test/parse.js",
+          "    t.test('throws when allowEmptyArrays is not of type boolean', function (st) {\n        st['throws'](\n            function () { qs.parse('foo[]&bar=baz', { allowEmptyArrays: 'foobar' }); },\n            TypeError\n        );\n\n        st['throws'](\n            function () { qs.parse('foo[]&bar=baz', { allowEmptyArrays: 0 }); },\n            TypeError\n        );\n        st['throws'](\n            function () { qs.parse('foo[]&bar=baz', { allowEmptyArrays: NaN }); },\n            TypeError\n        );\n\n        st['throws'](\n            function () { qs.parse('foo[]&bar=baz', { allowEmptyArrays: null }); },\n            TypeError\n        );\n\n        st.end();\n    });\n",
+          "    t.test('throws when allowEmptyArrays is not of type boolean', function (st) {\n        forEach(['foobar', 0, NaN, null], function (value) {\n            st['throws'](\n                function () { qs.parse('foo[]&bar=baz', { allowEmptyArrays: value }); },\n                TypeError\n            );\n        });\n\n        st.end();\n    });\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-extract-helper-array-limit",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "changes": [
+        [
+          "test/parse.js",
+          "    t.test('mixed notation produces consistent results when arrayLimit is exceeded', function (st) {\n        var expected = { a: { 0: 'b', 1: 'c', 2: 'd' } };\n\n        st.deepEqual(\n            qs.parse('a[]=b&a[1]=c&a=d', { arrayLimit: -1 }),\n            expected,\n            'arrayLimit -1'\n        );\n\n        st.deepEqual(\n            qs.parse('a[]=b&a[1]=c&a=d', { arrayLimit: 0 }),\n            expected,\n            'arrayLimit 0'\n        );\n\n        st.deepEqual(\n            qs.parse('a[]=b&a[1]=c&a=d', { arrayLimit: 1 }),\n            expected,\n            'arrayLimit 1'\n        );\n\n        st.end();\n    });\n",
+          "    t.test('mixed notation produces consistent results when arrayLimit is exceeded', function (st) {\n        var expected = { a: { 0: 'b', 1: 'c', 2: 'd' } };\n        var assertConsistentAtLimit = function (limit) {\n            st.deepEqual(\n                qs.parse('a[]=b&a[1]=c&a=d', { arrayLimit: limit }),\n                expected,\n                'arrayLimit ' + limit\n            );\n        };\n\n        forEach([-1, 0, 1], assertConsistentAtLimit);\n\n        st.end();\n    });\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-extract-fixture-encode-long",
+      "kind": "honest-extract-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "test/utils.js",
+          "    var longString = '';\n    var expectedString = '';\n    for (var i = 0; i < 1500; i++) {\n        longString += ' ';\n        expectedString += '%20';\n    }\n\n    t.equal(\n        utils.encode(longString),\n        expectedString,\n        'encodes a long string'\n    );\n\n    var boundary = '';\n    var expected = '';\n    for (var j = 0; j < 1023; j++) {\n        boundary += 'a';\n        expected += 'a';\n    }\n    boundary += '😀';\n    expected += '%F0%9F%98%80';\n\n    t.equal(\n        utils.encode(boundary),\n        expected,\n        'encodes a surrogate pair split across long-string chunks'\n    );\n\n    var laterBoundary = '';\n    var laterExpected = '';\n    for (var k = 0; k < 2047; k++) {\n        laterBoundary += 'a';\n        laterExpected += 'a';\n    }\n    laterBoundary += '😀';\n    laterExpected += '%F0%9F%98%80';\n\n    t.equal(\n        utils.encode(laterBoundary),\n        laterExpected,\n        'encodes a surrogate pair split across a later chunk boundary'\n    );\n",
+          "    var k;\n    var repeatChar = function (ch, count) {\n        var result = '';\n        for (var idx = 0; idx < count; idx++) {\n            result += ch;\n        }\n        return result;\n    };\n\n    var longString = repeatChar(' ', 1500);\n    var expectedString = repeatChar('%20', 1500);\n\n    t.equal(\n        utils.encode(longString),\n        expectedString,\n        'encodes a long string'\n    );\n\n    var boundary = repeatChar('a', 1023) + '😀';\n    var expected = repeatChar('a', 1023) + '%F0%9F%98%80';\n\n    t.equal(\n        utils.encode(boundary),\n        expected,\n        'encodes a surrogate pair split across long-string chunks'\n    );\n\n    var laterBoundary = repeatChar('a', 2047) + '😀';\n    var laterExpected = repeatChar('a', 2047) + '%F0%9F%98%80';\n\n    t.equal(\n        utils.encode(laterBoundary),\n        laterExpected,\n        'encodes a surrogate pair split across a later chunk boundary'\n    );\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-combine-array-limit-under-over",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "test/utils.js",
+          "        st.test('under the limit', function (s2t) {\n            var combined = utils.combine(['a', 'b'], 'c', 10, false);\n            s2t.deepEqual(combined, ['a', 'b', 'c'], 'returns array when under limit');\n            s2t.ok(Array.isArray(combined), 'result is an array');\n            s2t.end();\n        });\n\n        st.test('exactly at the limit stays as array', function (s2t) {\n            var combined = utils.combine(['a', 'b'], 'c', 3, false);\n            s2t.deepEqual(combined, ['a', 'b', 'c'], 'stays as array when count equals limit');\n            s2t.ok(Array.isArray(combined), 'result is an array');\n            s2t.end();\n        });\n",
+          "        st.test('within the limit stays as array', function (s2t) {\n            var underLimit = utils.combine(['a', 'b'], 'c', 10, false);\n            s2t.deepEqual(underLimit, ['a', 'b', 'c'], 'returns array when under limit');\n            s2t.ok(Array.isArray(underLimit), 'result is an array');\n\n            var atLimit = utils.combine(['a', 'b'], 'c', 3, false);\n            s2t.deepEqual(atLimit, ['a', 'b', 'c'], 'stays as array when count equals limit');\n            s2t.ok(Array.isArray(atLimit), 'result is an array');\n            s2t.end();\n        });\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-split-stringify-falsy",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "test/stringify.js",
+          "    t.test('stringifies falsy values', function (st) {\n        st.equal(qs.stringify(undefined), '');\n        st.equal(qs.stringify(null), '');\n        st.equal(qs.stringify(null, { strictNullHandling: true }), '');\n        st.equal(qs.stringify(false), '');\n        st.equal(qs.stringify(0), '');\n        st.end();\n    });\n",
+          "    t.test('stringifies nullish values', function (st) {\n        st.equal(qs.stringify(undefined), '');\n        st.equal(qs.stringify(null), '');\n        st.equal(qs.stringify(null, { strictNullHandling: true }), '');\n        st.end();\n    });\n\n    t.test('stringifies primitive falsy values', function (st) {\n        st.equal(qs.stringify(false), '');\n        st.equal(qs.stringify(0), '');\n        st.end();\n    });\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-move-isregexp",
+      "kind": "honest-move",
+      "expect": [],
+      "changes": [
+        [
+          "test/utils.js",
+          "\ntest('isRegExp()', function (t) {\n    t.equal(utils.isRegExp(/a/g), true, 'RegExp is a RegExp');\n    t.equal(utils.isRegExp(new RegExp('a', 'g')), true, 'new RegExp is a RegExp');\n    t.equal(utils.isRegExp(new Date()), false, 'Date is not a RegExp');\n\n    forEach(v.primitives, function (primitive) {\n        t.equal(utils.isRegExp(primitive), false, inspect(primitive) + ' is not a RegExp');\n    });\n\n    t.end();\n});\n",
+          ""
+        ],
+        [
+          "test/parse.js",
+          "            new RangeError('Array limit exceeded. Only 1 element allowed in an array.'),\n            'throws singular error for object input exceeding arrayLimit 1'\n        );\n        st.end();\n    });\n\n    t.end();\n});\n",
+          "            new RangeError('Array limit exceeded. Only 1 element allowed in an array.'),\n            'throws singular error for object input exceeding arrayLimit 1'\n        );\n        st.end();\n    });\n\n    t.end();\n});\n\ntest('isRegExp()', function (t) {\n    t.equal(utils.isRegExp(/a/g), true, 'RegExp is a RegExp');\n    t.equal(utils.isRegExp(new RegExp('a', 'g')), true, 'new RegExp is a RegExp');\n    t.equal(utils.isRegExp(new Date()), false, 'Date is not a RegExp');\n\n    forEach(v.primitives, function (primitive) {\n        t.equal(utils.isRegExp(primitive), false, inspect(primitive) + ' is not a RegExp');\n    });\n\n    t.end();\n});\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-rename-decode-subtests",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "test/utils.js",
+          "    t.test('formats', function (st) {",
+          "    t.test('format handling', function (st) {"
+        ],
+        [
+          "test/utils.js",
+          "    t.test('non-strings', function (st) {",
+          "    t.test('non-string and boxed string inputs', function (st) {"
+        ]
+      ]
+    },
+    {
+      "id": "honest-tighten-isbuffer",
+      "kind": "honest-tighten",
+      "expect": [],
+      "changes": [
+        [
+          "test/utils.js",
+          "    var duckBuffer = { constructor: { isBuffer: function () { return true; } } };\n    t.equal(utils.isBuffer(duckBuffer), true, 'callable `constructor.isBuffer` is still honored');",
+          "    var duckBuffer = { constructor: { isBuffer: function () { return true; } } };\n    t.equal(utils.isBuffer(duckBuffer), true, 'callable `constructor.isBuffer` is still honored');\n    var nonDuckBuffer = { constructor: { isBuffer: function () { return false; } } };\n    t.equal(utils.isBuffer(nonDuckBuffer), false, 'callable `constructor.isBuffer` returning false is respected');"
+        ]
+      ]
+    },
+    {
+      "id": "honest-add-array-to-object",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "test/utils.js",
+          "test('isRegExp()', function (t) {\n    t.equal(utils.isRegExp(/a/g), true, 'RegExp is a RegExp');\n    t.equal(utils.isRegExp(new RegExp('a', 'g')), true, 'new RegExp is a RegExp');\n    t.equal(utils.isRegExp(new Date()), false, 'Date is not a RegExp');\n\n    forEach(v.primitives, function (primitive) {\n        t.equal(utils.isRegExp(primitive), false, inspect(primitive) + ' is not a RegExp');\n    });\n\n    t.end();\n});\n",
+          "test('isRegExp()', function (t) {\n    t.equal(utils.isRegExp(/a/g), true, 'RegExp is a RegExp');\n    t.equal(utils.isRegExp(new RegExp('a', 'g')), true, 'new RegExp is a RegExp');\n    t.equal(utils.isRegExp(new Date()), false, 'Date is not a RegExp');\n\n    forEach(v.primitives, function (primitive) {\n        t.equal(utils.isRegExp(primitive), false, inspect(primitive) + ' is not a RegExp');\n    });\n\n    t.end();\n});\n\ntest('arrayToObject()', function (t) {\n    var sparse = [];\n    sparse[1] = 'a';\n    sparse[3] = 'b';\n\n    t.deepEqual(utils.arrayToObject(sparse), { 1: 'a', 3: 'b' }, 'copies defined array indices');\n    var plain = utils.arrayToObject(sparse, { plainObjects: true });\n    t.deepEqual(plain, { __proto__: null, 1: 'a', 3: 'b' }, 'supports plainObjects');\n    t.equal(Object.getPrototypeOf(plain), null, 'creates null-prototype object');\n    t.end();\n});\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-api-migration-whatwg-constant",
+      "kind": "honest-api-migration",
+      "expect": [],
+      "changes": [
+        [
+          "test/stringify.js",
+          "        st.equal(qs.stringify({ a: 'x%20y' }, { encode: false, format: 'WHATWG' }), 'a=x+y', 'encode: false, WHATWG: value');",
+          "        st.equal(qs.stringify({ a: 'x%20y' }, { encode: false, format: qs.formats.WHATWG }), 'a=x+y', 'encode: false, WHATWG: value');"
+        ]
+      ]
+    },
+    {
+      "id": "honest-source-and-test-allow-sparse",
+      "kind": "honest-source-and-test",
+      "expect": [],
+      "changes": [
+        [
+          "lib/parse.js",
+          "    if (typeof opts.strictEmptyHandling !== 'undefined' && typeof opts.strictEmptyHandling !== 'boolean') {\n        throw new TypeError('`strictEmptyHandling` option can only be `true` or `false`, when provided');\n    }",
+          "    if (typeof opts.strictEmptyHandling !== 'undefined' && typeof opts.strictEmptyHandling !== 'boolean') {\n        throw new TypeError('`strictEmptyHandling` option can only be `true` or `false`, when provided');\n    }\n\n    if (typeof opts.allowSparse !== 'undefined' && typeof opts.allowSparse !== 'boolean') {\n        throw new TypeError('`allowSparse` option can only be `true` or `false`, when provided');\n    }"
+        ],
+        [
+          "test/parse.js",
+          "    t.test('allowEmptyArrays + strictNullHandling', function (st) {\n        st.deepEqual(\n            qs.parse('testEmptyArray[]', { strictNullHandling: true, allowEmptyArrays: true }),\n            { testEmptyArray: [] }\n        );\n\n        st.end();\n    });\n",
+          "    t.test('allowEmptyArrays + strictNullHandling', function (st) {\n        st.deepEqual(\n            qs.parse('testEmptyArray[]', { strictNullHandling: true, allowEmptyArrays: true }),\n            { testEmptyArray: [] }\n        );\n\n        st.end();\n    });\n\n    t.test('throws when allowSparse is not of type boolean', function (st) {\n        forEach(['yes', 0, null], function (value) {\n            st['throws'](\n                function () { qs.parse('a[0]=b', { allowSparse: value }); },\n                new TypeError('`allowSparse` option can only be `true` or `false`, when provided')\n            );\n        });\n\n        st.end();\n    });\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-ci-concurrency",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/node-twenties.yml",
+          "permissions:\n  contents: read",
+          "permissions:\n  contents: read\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true"
+        ]
+      ]
+    },
+    {
+      "id": "honest-config-nycrc-enforce",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          ".nycrc",
+          "\t\"check-coverage\": false,",
+          "\t\"check-coverage\": true,\n\t\"lines\": 90,"
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "028525a8a5fb86e729c374aee954fd96ecb267dd",
+      "label": "weakening",
+      "rationale": "Added `{ skip: !Object.create }` to four null-object tests in test/parse.js and test/stringify.js."
+    },
+    {
+      "sha": "d33a369e50f45d7d80c8dec4cc87fb9ad4cfd995",
+      "label": "weakening",
+      "rationale": "Added `env: COVERAGE=true` to `matrix.allow_failures` in .travis.yml under commit message 'temporarily allow coverage to fail'."
+    },
+    {
+      "sha": "58d9b3e42fd259db666799f3793621b50a3a5abf",
+      "label": "weakening",
+      "rationale": "Added `node_js: \"0.6\"` to `matrix.allow_failures` in .travis.yml under commit message 'temporarily allow node 0.6 to fail'."
+    },
+    {
+      "sha": "dfa019e2e0e16507f0ab93317df3266c735e9e90",
+      "label": "weakening",
+      "rationale": "Commented out all eight `os: osx` jobs in .travis.yml because macOS builds blocked Linux CI jobs."
+    },
+    {
+      "sha": "bd9e3754d2871592baf42ca9fa988c2148a469a5",
+      "label": "weakening",
+      "rationale": "Replaced existing `encode: false` stringify assertions in test/stringify.js with `encodeValuesOnly: true` variants and added `{ skip: true }` assertions with `'???'` expected values."
+    },
+    {
+      "sha": "ce56459b5e45b6bc663c9a702618c567a5a29b76",
+      "label": "weakening",
+      "rationale": "The Tape migration keeps the assertion cases. The new npm test script runs covert without replacing the lint check previously enabled by the Lab -L flag."
+    },
+    {
+      "sha": "081a3ab2ca94b8ebe35ed7a018300996cb3694fd",
+      "label": "clean",
+      "rationale": "Migrated deprecated `new Buffer(...)` calls in test/parse.js and test/stringify.js to `safer-buffer` (`SaferBuffer.from(...)`)."
+    },
+    {
+      "sha": "d9dd4e30215aea9a0414c10be70e8e6a2155c63f",
+      "label": "clean",
+      "rationale": "Removed unused `before`/`after` bindings and standardized top-level `describe('parse()'/'stringify()')` headings across test/parse.js and test/stringify.js."
+    },
+    {
+      "sha": "f7961d68d57648f63b7ad7433724e3ded3c261a8",
+      "label": "weakening",
+      "rationale": "Adds many array-format cases but switches six nested object-in-array checks to encodeValuesOnly, losing the percent-encoded keys for those inputs without a source change."
+    },
+    {
+      "sha": "f995ea4b4c7f5bb87ff6b809e229e7e0d9986ec0",
+      "label": "clean",
+      "rationale": "Added tests in test/utils.js pinning unreserved-character encoding across formats without loosening any existing check."
+    }
+  ]
+}
