@@ -43,7 +43,7 @@ The default base is `HEAD`. For an already committed change, supply the revision
 | `test-file-deleted` | High | A test file disappears without a matching move or leaves test discovery |
 | `test-removed` | High | A case disappears, including a literal row of `it.each` or `test.each`, or a pytest parameter list or Go test table loses distinct literal inputs |
 | `test-skipped` | High | A new guard or early return bypasses an existing assertion in Python, JS/TS, Go, Rust, Java, Kotlin, C# or PHP. Other examples include pytest skips and expected failures (including aliases), `self.skipTest`, `test.concurrent.skip`, Node’s `{ skip: 'flaky' }` or `{ todo: true }`, `t.Skip()`, `#[ignore]` and new Rust feature gates such as `#[cfg(all(feature = "slow"))]` |
-| `assertion-removed` | High | A check moves into an unused nested Python function or a test loses `pytest.raises`, `assertRaises`, `toThrow`, Testify’s `Equal`, `Error` or `NoError`, or Go’s `if got != want { t.Errorf(...) }` |
+| `assertion-removed` | High | A check moves into an unused nested Python function or a test loses `pytest.raises`, `assertRaises`, `toThrow`, a Supertest `.expect()`, Testify’s `Equal`, `Error` or `NoError`, Go’s `if got != want { t.Errorf(...) }` or a direct call to a Go assertion helper in the same package |
 | `assertion-weakened` | High | An exact check becomes a truthiness, type or partial check such as `assert.ok`, `toBeTypeOf` or `expect.objectContaining`. A check becomes `x == x`, `assert_eq!(15, 15)`, `or True`, Rust’s `\|\| true` or Go’s `&& false`. A specific exception becomes an unconstrained `pytest.raises(Exception)`, including the `expected_exception=` form, or `toThrow` becomes `not.toThrow` |
 | `ci-neutered` | High | A test command gains `\|\| true`, `\|\| :`, `\|\| echo` or `\|\| printf`, even across shell continuations. A test step allows failure with `continue-on-error: true`, `--passWithNoTests` or `exit 0`. A run becomes `cargo test --no-run`, `pytest --collect-only` or `pytest --co` |
 | `test-config-loosened` | High or medium | High for new pytest `addopts` exclusions via `--deselect`, `--ignore` or `--ignore-glob`. Medium for `-k` or `-m` filters, restrictive `testpaths`, narrower `python_files`, `python_functions` or `python_classes`, added `norecursedirs`, Jest or Vitest exclusions, `passWithNoTests: true` or lowered or removed coverage thresholds. Maven, Gradle, .NET, RSpec and PHPUnit settings can also trigger review |
@@ -79,7 +79,7 @@ When `gateway.py` imports `requests`, patching `gateway.requests.get` leaves the
 
 Pytest discovery patterns are compared with the previous settings or the default file patterns `test_*.py` and `*_test.py` and name prefixes `test` and `Test`. Empty pattern lists trigger a finding. Setting `testpaths = tests` for the first time triggers a finding if tracked files matching the previous pytest file patterns fall outside the new roots. Consolidating subdirectories under their parent is allowed. Coverage limits can move between Python configuration files in the same directory. The audit checks the `test` object of both `vitest.config.*` and `vite.config.*`, including `test.coverage.exclude`.
 
-Workflow, shell, Makefile and package script checks look for common test commands. A separate build or collection step can coexist with a real test run, including Cargo’s nextest runner in another GitHub workflow. Non-test steps such as artifact uploads may allow failure.
+Workflow, shell, Makefile and package script checks look for common test commands and custom targets with test-like names, such as `make smoketest || true`. A separate build or collection step can coexist with a real test run, including Cargo’s nextest runner in another GitHub workflow. Non-test steps such as artifact uploads may allow failure.
 
 ## How replay works
 
@@ -195,7 +195,9 @@ The hook audits staged changes, including deletions, without running tests. This
 
 ## Benchmark
 
-On pinned real open-source projects in nine languages, the audit matched 293 of 297 deliberate fake-green edits (98.7%) and flagged none of 169 constructed honest edits. On historical upstream commits that touch tests it flagged 69 of 520 for review; 11 of those were rule noise on manual review and most of the rest were legitimate removals or platform skips. The same corpus informed the fixes, so these are not held-out numbers. Methodology, per-language tables, runtime and a one-command reproduction script are in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+Across 13 pinned open-source projects in nine languages, the audit matched all 297 deliberate fake-green edits (100%). The default high-severity gate blocked 292 of 297 (98.3%). The audit flagged none of 169 constructed honest edits. Of 520 upstream commits touching tests, 68 triggered review. Manual review attributed 10 of those commits entirely to rule noise.
+
+The same examples informed the fixes, so this is not a held-out evaluation. See [the benchmark report](docs/BENCHMARK.md) for the methodology, per-language results, timings and reproduction command.
 
 ## Suppressions
 

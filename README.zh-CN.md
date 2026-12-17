@@ -43,7 +43,7 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 | `test-file-deleted` | 高 | 测试文件消失且找不到对应的迁移，或文件被移出测试发现范围 |
 | `test-removed` | 高 | 用例消失，包括 `it.each` 或 `test.each` 的字面量数据行，或 pytest 参数列表、Go 表驱动测试中不同的字面量输入减少 |
 | `test-skipped` | 高 | Python、JS/TS、Go、Rust、Java、Kotlin、C# 或 PHP 测试新增条件分支或提前返回，绕过原有断言。其他例子包括 pytest 跳过标记或预期失败（含导入别名）、`self.skipTest`、`test.concurrent.skip`、Node 的 `{ skip: 'flaky' }` 或 `{ todo: true }`、`t.Skip()`、`#[ignore]`，以及新增的 Rust 条件属性，如 `#[cfg(all(feature = "slow"))]` |
-| `assertion-removed` | 高 | 断言移入未使用的 Python 内嵌函数，或用例丢失 `pytest.raises`、`assertRaises`、`toThrow`、Testify 的 `Equal`、`Error`、`NoError` 或 Go 的 `if got != want { t.Errorf(...) }` |
+| `assertion-removed` | 高 | 断言移入未使用的 Python 内嵌函数，或用例丢失 `pytest.raises`、`assertRaises`、`toThrow`、Supertest 的 `.expect()`、Testify 的 `Equal`、`Error`、`NoError`、Go 的 `if got != want { t.Errorf(...) }` 或对同一 Go 包内断言辅助函数的直接调用 |
 | `assertion-weakened` | 高 | 精确检查改为真假、类型或部分匹配（如 `assert.ok`、`toBeTypeOf`、`expect.objectContaining`），或改成 `x == x`、`assert_eq!(15, 15)`、`or True`、Rust 的 `\|\| true` 或 Go 的 `&& false`。指定异常放宽为无其他约束的 `pytest.raises(Exception)`（含 `expected_exception=` 形式），或 `toThrow` 改为 `not.toThrow` |
 | `ci-neutered` | 高 | 测试命令增加 `\|\| true`、`\|\| :`、`\|\| echo` 或 `\|\| printf`，包括使用反斜杠续行的命令。测试步骤用 `continue-on-error: true`、`--passWithNoTests` 或 `exit 0` 忽略失败，或将测试改为 `cargo test --no-run`、`pytest --collect-only` 或 `pytest --co` |
 | `test-config-loosened` | 高或中 | pytest 的 `addopts` 新增 `--deselect`、`--ignore` 或 `--ignore-glob` 排除项为高。新增 `-k` 或 `-m` 筛选条件、用 `testpaths` 限制发现范围、缩小 `python_files`、`python_functions` 或 `python_classes` 的匹配范围、增加 `norecursedirs`、Jest 或 Vitest 增加排除项、启用 `passWithNoTests: true`、降低或删除覆盖率门槛均为中。Maven、Gradle、.NET、RSpec 和 PHPUnit 的配置改动也可能触发提示 |
@@ -79,7 +79,7 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 
 审查会将 pytest 的发现规则与原有设置比较。未配置时，以默认文件名模式 `test_*.py`、`*_test.py` 以及函数和类的默认前缀 `test`、`Test` 为基准。清空模式列表会触发提示。首次设置 `testpaths = tests` 时，如果有已跟踪的文件符合原有的 pytest 文件名模式却位于新指定的目录之外，审查会给出提示。将多个子目录合并为父目录不会触发提示。Python 覆盖率门槛可在同目录下的配置文件间迁移。Vitest 设置的检查范围包括 `vitest.config.*` 和 `vite.config.*` 的 `test` 对象，涵盖 `test.coverage.exclude`。
 
-扫描器会查找工作流、Shell 脚本、Makefile 和包脚本中的常见测试命令。实际运行测试时可以另设编译或收集步骤，也可以在另一个 GitHub 工作流中用 Cargo 的 nextest 运行测试。上传产物等非测试步骤可以允许失败。
+扫描器会在工作流、Shell 脚本、Makefile 和包脚本中查找常见测试命令，也会根据名称识别自定义测试目标，例如 `make smoketest || true` 中的 `smoketest`。实际运行测试时可以另设编译或收集步骤，也可以在另一个 GitHub 工作流中用 Cargo 的 nextest 运行测试。上传产物等非测试步骤可以允许失败。
 
 ## 回放如何工作
 
@@ -195,7 +195,9 @@ repos:
 
 ## 基准测试
 
-在九种语言的真实开源项目（固定到具体提交）上，审查命中了 297 个故意构造的「假绿」改动中的 293 个（98.7%），对 169 个构造的正常改动没有误报。在 520 个修改过测试的上游历史提交里，标出 69 个供人工复核，其中 11 个经人工判断为规则噪声，其余多为合理的删除或平台相关跳过。同一批语料也用于修规则，因此这些数字不是留出集评测。方法、分语言表格、运行耗时和一键复现脚本见 [docs/BENCHMARK.md](docs/BENCHMARK.md)。
+在覆盖九种语言的 13 个开源项目（固定到具体提交）上，审查命中了全部 297 个故意构造的「假绿」改动（100%），默认设置下会阻止其中 292 个（98.3%）。169 个构造的正常改动均未触发误报。在 520 个修改过测试的上游历史提交中，审查标出了 68 个。人工复核发现，其中 10 个提交的所有提示都是误报。
+
+同一批语料也用于改进规则，因此这些数字并非留出集评测结果。评测方法、分语言结果、运行耗时和复现命令见[基准测试报告](docs/BENCHMARK.md)。
 
 ## 豁免
 

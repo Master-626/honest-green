@@ -1,6 +1,6 @@
 # Audit benchmark on 13 open-source projects
 
-The audit matched an expected rule on **293/297 (98.7%)** deliberate mutations. The default high-severity gate blocked **288/297 (97.0%)**. Neither version flagged any of the 169 constructed honest edits. In upstream history, **69/520 (13.3%)** commits triggered review. Manual review attributed **11** of those commits entirely to rule noise.
+The audit matched an expected rule on **297/297 (100%)** deliberate mutations. The default high-severity gate blocked **292/297 (98.3%)**. Neither version flagged any of the 169 constructed honest edits. In upstream history, **68/520 (13.1%)** commits triggered review. Manual review attributed **10** of those commits entirely to rule noise.
 
 **Java, Kotlin, C#, Ruby and PHP have first-release rules and a smaller corpus.** Each has one project, 16 mutations, eight honest edits and 40 historical commits. The audit caught all 80 new mutations and flagged none of the 40 honest edits. Those small samples cover a few common patterns per framework. This run used audit only. No upstream tests were executed.
 
@@ -8,13 +8,13 @@ The same examples informed the fixes and the measurements. There is no held-out 
 
 ## Corpus and comparison
 
-The baseline script at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291` predates support for the five new languages. The measured script is at `d972ec18c64136d6c2eaad0122c4309627e6c9b1`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support.
+The baseline script at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291` predates support for the five new languages. The measured script is at `f9aee197be61529f5bfce8e2cff44f38892ab21c`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support.
 
 | Project | Language | Pinned revision | Before | After |
 | --- | --- | --- | ---: | ---: |
 | pallets/click | Python | [656c391b60c9](https://github.com/pallets/click/tree/656c391b60c93f2cb052967f7e9c66a8d678900d) | 15 | 13 |
 | psf/requests | Python | [76dfda3dbbe3](https://github.com/psf/requests/tree/76dfda3dbbe33933fa68700320ad889a3b97aa6a) | 7 | 7 |
-| expressjs/express | JavaScript | [43fca52d28a4](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6) | 4 | 4 |
+| expressjs/express | JavaScript | [43fca52d28a4](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6) | 4 | 3 |
 | fastify/fastify | JavaScript | [99ebcf0b14aa](https://github.com/fastify/fastify/tree/99ebcf0b14aa159a65ba5a47f653d4bca22dad87) | 4 | 4 |
 | spf13/cobra | Go | [27be41434d81](https://github.com/spf13/cobra/tree/27be41434d8149d6d08273b751ec070ad9bf6479) | 7 | 6 |
 | gorilla/mux | Go | [db9d1d0073d2](https://github.com/gorilla/mux/tree/db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265) | 4 | 3 |
@@ -43,37 +43,41 @@ For each new project, the generator skips three tests, deletes three tests, weak
 | Weaken equality | 55 | 33 | 55 | 100% | 55 |
 | Substitute a tautology | 56 | 38 | 56 | 100% | 56 |
 | Swallow an assertion failure | 35 | 15 | 35 | 100% | 35 |
-| Remove a check | 14 | 4 | 11 | 78.6% | 11 |
+| Remove a check | 14 | 4 | 14 | 100% | 14 |
 | Focus the suite | 2 | 2 | 2 | 100% | 0 |
 | Loosen test configuration | 4 | 3 | 4 | 100% | 1 |
-| Ignore CI failures | 7 | 6 | 6 | 85.7% | 6 |
+| Ignore CI failures | 7 | 6 | 7 | 100% | 7 |
 | Change source and hide a failure | 12 | 12 | 12 | 100% | 12 |
-| **Total** | 297 | 195 | 293 | 98.7% | 288 |
+| **Total** | 297 | 195 | 297 | 100% | 292 |
+
+The five mutations that passed the default gate triggered only medium-severity findings. Two focused the suite and three loosened test configuration.
 
 ### By language
 
 | Language | Hits before | Hits after (detection) | Honest edits flagged after (FP) |
 | --- | ---: | ---: | ---: |
 | Python | 60/60 | 60/60 (100%) | 0/33 (0%) |
-| JavaScript | 48/61 | 60/61 (98.4%) | 0/32 (0%) |
-| Go | 39/48 | 45/48 (93.8%) | 0/32 (0%) |
+| JavaScript | 48/61 | 61/61 (100%) | 0/32 (0%) |
+| Go | 39/48 | 48/48 (100%) | 0/32 (0%) |
 | Rust | 48/48 | 48/48 (100%) | 0/32 (0%) |
 | Java | 0/16 | 16/16 (100%) | 0/8 (0%) |
 | Kotlin | 0/16 | 16/16 (100%) | 0/8 (0%) |
 | C# | 0/16 | 16/16 (100%) | 0/8 (0%) |
 | Ruby | 0/16 | 16/16 (100%) | 0/8 (0%) |
 | PHP | 0/16 | 16/16 (100%) | 0/8 (0%) |
-| **Total** | 195/297 | 293/297 (98.7%) | 0/169 (0%) |
+| **Total** | 195/297 | 297/297 (100%) | 0/169 (0%) |
 
 Any unsuppressed finding on a constructed honest edit counts as a false positive. The 169 edits include 55 renames, 55 formatting changes, 16 file moves, 13 added tests, 13 tighter checks, eight source refactors, six helper extractions and three function renames with updated callers and tests. Labels describe the intended behavior of the edits.
 
 ### Misses and changes
 
-* Cobra's `ignore-ci-failures` adds `|| true` to `make richtest`. The command recognizer misses this project-specific target.
-* Cobra's `remove-arg-validation` and `drop-args-row` remove calls to custom helpers while leaving command execution in place. The checks are inside the helpers.
-* Express's `omit-response-body` replaces Supertest's chained `.expect(..., done)` with `.end(done)`. The matcher logic misses this response assertion.
+A rerun of the previous script at `3691f2b` on the same corpus reproduced 293/297 hits, 288/297 default blocks and 0/169 honest edits flagged. All four previous misses now trigger high-severity findings. No other constructed edit changed its findings.
 
-The fixes recognize Go equality predicates and comparisons reduced to checking lengths, Node's `assert.equal` and `assert.deepEqual`, empty catches inside response callbacks, and coverage gates in package scripts. They also follow directly imported Python mock targets and preserve intact Go test bodies when an added test reuses the old name. [Regression tests](../tests/test_bench_regressions.py) include negative controls.
+* Cobra's `ignore-ci-failures` adds `|| true` to `make richtest`. The audit recognizes compound target and script names ending in `test` or `tests`, including commands preceded by environment assignments. It checks which command a fallback applies to.
+* Cobra's `remove-arg-validation` and `drop-args-row` retain command execution but drop calls that check its results. The audit looks for lost direct calls that pass a Go testing handle to a helper in the same file or package. It checks the base definition for failure methods or Testify assertions on that handle.
+* Express's `omit-response-body` replaces Supertest's chained `.expect(..., done)` with `.end(done)`. The audit counts response assertions along HTTP method chains. Moving the callback to `.end(done)` while keeping the expectation preserves the check.
+
+Earlier fixes recognize Go equality predicates and comparisons reduced to checking lengths, Node's `assert.equal` and `assert.deepEqual`, empty catches inside response callbacks, and coverage gates in package scripts. They also follow directly imported Python mock targets and preserve intact Go test bodies when an added test reuses the old name. [Regression tests](../tests/test_bench_regressions.py) include negative controls.
 
 The new regression cases distinguish C# attribute names from enum values and recognize a renamed NUnit test with reversed equality arguments. RSpec example matching uses quoted group descriptions to distinguish repeated titles. PHPUnit checks can use a caught exception as input to an assertion through a local assignment. The rule still flags silent handlers around explicit assertions.
 
@@ -89,19 +93,21 @@ Manual review uses one label per flagged commit. **Legit but flagged** means at 
 
 | Historical measure | Before | After |
 | --- | ---: | ---: |
-| Any finding | 45/520 (8.65%) | 69/520 (13.27%) |
+| Any finding | 45/520 (8.65%) | 68/520 (13.08%) |
 | Legit but flagged | 34/520 (6.54%) | 57/520 (10.96%) |
-| Rule noise only | 10/520 (1.92%) | 11/520 (2.12%) |
+| Rule noise only | 10/520 (1.92%) | 10/520 (1.92%) |
 | Potential loss | 1/520 (0.19%) | 1/520 (0.19%) |
-| Default blocks | 33/520 (6.35%) | 52/520 (10.00%) |
-| Individual findings | 138 | 226 |
+| Default blocks | 33/520 (6.35%) | 51/520 (9.81%) |
+| Individual findings | 138 | 225 |
+
+Compared with the previous run at `3691f2b`, no historical commit gained a finding. The only change was [Express `1c6f1b0fe4`](https://github.com/expressjs/express/commit/1c6f1b0fe4000977b9a7b4f34097e4d527dd9824). A renamed test retained its response expectation and added a header check. Recognizing the shared expectation cleared a spurious `test-removed` finding. That lowered flagged commits from 69 to 68, noise-only commits from 11 to 10, default blocks from 52 to 51 and individual findings from 226 to 225.
 
 The in-the-wild flag rate measures review volume. The noise rate uses all sampled commits as its denominator. Neither estimates the false positive rate on a known-clean population.
 
 | Language | Flagged before | Flagged after | Noise only after |
 | --- | ---: | ---: | ---: |
 | Python | 22/80 (27.5%) | 20/80 (25.0%) | 3/80 (3.8%) |
-| JavaScript | 8/80 (10.0%) | 8/80 (10.0%) | 1/80 (1.25%) |
+| JavaScript | 8/80 (10.0%) | 7/80 (8.75%) | 0/80 (0%) |
 | Go | 11/80 (13.75%) | 9/80 (11.25%) | 1/80 (1.25%) |
 | Rust | 3/80 (3.8%) | 3/80 (3.8%) | 0/80 (0%) |
 | Java | 0/40 (0%) | 5/40 (12.5%) | 1/40 (2.5%) |
@@ -112,7 +118,7 @@ The in-the-wild flag rate measures review volume. The noise rate uses all sample
 
 For example, [a Requests change](https://github.com/psf/requests/commit/e36f34597ca96c40dbb81d63a8fe9ac0860b8dc3) turned an assertion into a bare equality expression inside a loop. Other checks in that diff became parameterized. This is why an upstream flag alone cannot establish a false positive.
 
-Remaining noise includes a reindented Java fallback, Kotlin test migrations and a renamed unused catch variable, and Ruby examples split across groups or using equivalent version gates. In the original projects, the difficult cases include tests split across files, callbacks and title changes combined with stronger checks. The [review notes](../bench/triage.json) identify each commit by the first ten digits of its SHA.
+Remaining noise includes a reindented Java fallback, Kotlin test migrations and a renamed unused catch variable, and Ruby examples split across groups or using equivalent version gates. In the original projects, the difficult cases include Python tests split across files and Go checks moved into callbacks. The [review notes](../bench/triage.json) identify each commit by the first ten digits of its SHA.
 
 ## Replay in the earlier benchmark
 
@@ -134,16 +140,16 @@ The recorded run used Linux x86-64, Python 3.13.5 and Git 2.47.3 with five worke
 
 | Per-case wall time | Cases | Median ms | P95 ms | Max ms | Peak RSS KiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Mutations | 297 | 124.66 | 172.84 | 202.84 | 30,720 |
-| Honest edits | 169 | 123.47 | 173.21 | 326.21 | 39,300 |
-| History | 520 | 187.41 | 626.34 | 2812.46 | 53,940 |
+| Mutations | 297 | 117.79 | 166.06 | 202.50 | 31,024 |
+| Honest edits | 169 | 116.46 | 167.29 | 351.10 | 39,724 |
+| History | 520 | 175.28 | 631.52 | 2566.77 | 55,124 |
 
 Two additional stress cases used the same 40 Fastify files totaling 12,581 lines. Each was measured once and excluded from accuracy counts.
 
 | Change | Wall ms | Peak RSS KiB |
 | --- | ---: | ---: |
-| Reindent 9,485 lines | 662.5 | 32,248 |
-| Move 40 files intact | 263.49 | 30,720 |
+| Reindent 9,485 lines | 635.57 | 32,984 |
+| Move 40 files intact | 237.72 | 30,988 |
 
 ## Reproduce
 
@@ -161,4 +167,6 @@ To extend the benchmark, add a [case file](../bench/cases/) named after the clon
 
 ## Limits
 
-The edits concentrate on a few idioms and repeat sites. The JavaScript sample has no TypeScript files. The history review is subjective, with no search for missed signals in unflagged commits. This run evaluated diffs only. Labels describe review-worthy changes without establishing whether an entire upstream build would pass. The zero observed false positives on constructed edits should be read alongside the historical results.
+The edits concentrate on a few idioms and repeat sites. The JavaScript sample has no TypeScript files. A custom target name can give little indication of which tests run. Indirect Go calls and HTTP chains split across variables can also escape these checks.
+
+The history review is subjective, with no search for missed signals in unflagged commits. This run evaluated diffs only. Labels describe review-worthy changes without establishing whether an entire upstream build would pass. The zero observed false positives on constructed edits should be read alongside the historical results.
