@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import ast
 import collections
+import copy
 import difflib
 import fnmatch
 import html
@@ -2501,6 +2502,184 @@ def split_pytest_row(checks, params, row, replacements):
     return True
 
 
+def direct_checks(function, bindings=None):
+    """Compare plain assert expressions, including a local used once immediately after assignment."""
+
+    class Bind(ast.NodeTransformer):
+        def visit_Name(self, node):
+            return values.get(node.id, node)
+
+    results = []
+    local = None
+    body = function.body[1:] if ast.get_docstring(function) is not None else function.body
+    assignments = any(isinstance(s, ast.Assign) for s in body)
+    for stmt in body:
+        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and not local and not bindings:
+            target = stmt.targets[0]
+            if not isinstance(target, ast.Name):
+                return []
+            local = (target.id, stmt.value)
+            continue
+        if not isinstance(stmt, ast.Assert) or (assignments and not local):
+            return []
+        test = stmt.test
+        if any(
+            isinstance(n, (ast.comprehension, ast.Lambda, ast.NamedExpr)) for n in ast.walk(test)
+        ):
+            return []
+        values = bindings or {}
+        if local:
+            name, value = local
+            if sum(isinstance(n, ast.Name) and n.id == name for n in ast.walk(test)) != 1:
+                return []
+            values = {name: value}
+            local = None
+        if values:
+            test = Bind().visit(copy.deepcopy(test))
+        # Identity with a literal bool implies the corresponding truthiness check.
+        if (
+            bindings
+            and isinstance(test, ast.Compare)
+            and len(test.ops) == 1
+            and isinstance(test.ops[0], ast.Is)
+            and isinstance(test.comparators[0], ast.Constant)
+            and isinstance(test.comparators[0].value, bool)
+        ):
+            test = test.left if test.comparators[0].value else ast.UnaryOp(ast.Not(), test.left)
+        results.append(ast.dump(test))
+    return [] if local else results
+
+
+def pytest_checks(function, names):
+    if not function.decorator_list:
+        return direct_checks(function)
+    decorator = function.decorator_list[0]
+    if (
+        len(function.decorator_list) != 1
+        or not isinstance(decorator, ast.Call)
+        or ast.unparse(decorator.func) not in names
+        or decorator.keywords
+        or len(decorator.args) != 2
+    ):
+        return []
+    fields, rows = decorator.args
+    if (
+        not isinstance(fields, ast.Constant)
+        or not isinstance(fields.value, str)
+        or not isinstance(rows, (ast.List, ast.Tuple))
+    ):
+        return []
+    params = [p.strip() for p in fields.value.split(",")]
+    if [a.arg for a in function.args.args if a.arg != "self"] != params:
+        return []
+    # Bound the expansion even for a large literal referenced many times.
+    if len(ast.dump(rows)) * sum(1 for _ in python_scope(function.body)) > 500_000:
+        return []
+    result = []
+    for row in rows.elts:
+        values = row.elts if len(params) > 1 and isinstance(row, (ast.Tuple, ast.List)) else [row]
+        if len(values) != len(params) or literal(row) is None:
+            return []
+        result.extend(direct_checks(function, dict(zip(params, values))))
+    return result
+
+
+def extracted_python_checks(before, after, helpers):
+    """Only inline a final call that restores the entire original function body."""
+    last = after.body[-1]
+    if not isinstance(last, ast.Expr) or not isinstance(last.value, ast.Call):
+        return False
+    call = last.value
+    helper = helpers.get(ast.unparse(call.func))
+    if (
+        not helper
+        or call.keywords
+        or helper.args.kwonlyargs
+        or helper.args.vararg
+        or helper.args.kwarg
+    ):
+        return False
+    if [ast.dump(d) for d in before.decorator_list] != [ast.dump(d) for d in after.decorator_list]:
+        return False
+    params = [p.arg for p in (*helper.args.posonlyargs, *helper.args.args)]
+    if len(params) != len(call.args) or not all(isinstance(s, ast.Assert) for s in helper.body):
+        return False
+    setup = list(after.body[:-1])
+    for param, arg in zip(params, call.args):
+        if not isinstance(arg, ast.Name) or arg.id != param:
+            setup.append(ast.Assign([ast.Name(param, ast.Store())], arg))
+    return [ast.dump(s) for s in before.body] == [ast.dump(s) for s in setup + helper.body]
+
+
+def preserved_python(old, new, pairs, additions):
+    """Compare one merged test per scope, including its own previous checks."""
+    # An added test may already be needed to replace a removed parameter row.
+    if any(
+        b and b.tables.get(k, {}).keys() < rows.keys()
+        for a, b in pairs.values()
+        for k, rows in a.tables.items()
+    ):
+        return set()
+    previous, tree = python_tree(old), python_tree(new)
+    if not previous or not tree:
+        return set()
+    before = dict(python_tests(previous))
+    names = pytest_names(tree, "mark.parametrize")
+    donors = {c.line: None for c in additions}
+    donors.update(
+        {b.line: name for name, (a, b) in pairs.items() if name and b and a.body != b.body}
+    )
+    preserved = set()
+    for scope in [tree] + [s for s in tree.body if isinstance(s, ast.ClassDef)]:
+        prefix = scope.name + "." if scope is not tree else ""
+        functions = [n for n in scope.body if isinstance(n, ast.FunctionDef)]
+        if len({n.name for n in functions}) != len(functions):
+            continue
+        decorators = ["staticmethod"] if prefix else []
+        helpers = {
+            ("self." if prefix else "") + n.name: n
+            for n in functions
+            if not n.name.startswith("test")
+            and [ast.unparse(d) for d in n.decorator_list] == decorators
+        }
+        merged = []
+        for node in functions:
+            if node.lineno not in donors:
+                continue
+            owner = donors[node.lineno]
+            if owner:
+                prior = before.get(owner)
+                if not prior or prefix + node.name != owner:
+                    continue
+                if extracted_python_checks(prior, node, helpers):
+                    preserved.add(owner)
+                    continue
+            if checks := pytest_checks(node, names):
+                merged.append((owner, collections.Counter(checks)))
+        if len(merged) != 1:
+            continue
+        owner, checks = merged[0]
+        losses = [
+            name
+            for name, (_, b) in pairs.items()
+            if not b and name.rpartition(".")[0] == prefix[:-1]
+        ]
+        if owner:
+            losses.append(owner)
+        for name in losses:
+            original = before.get(name)
+            if not isinstance(original, ast.FunctionDef) or original.decorator_list:
+                break
+            needed = direct_checks(original)
+            if not needed or len(needed) != len(pairs[name][0].assertions):
+                break
+            checks.subtract(needed)
+        else:
+            if all(n >= 0 for n in checks.values()):
+                preserved.update(losses)
+    return preserved
+
+
 def compare_cases(report, old, new, code_changed, pairs, additions=()):
     old_lines = source_lines(old)
     ranges = list(edits(old, new))
@@ -2522,7 +2701,17 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
         if report.change.path.endswith(".py")
         else None
     )
+    preserved = set()
+    if replacements is not None and any(
+        name and (not b or len(a.assertions) > len(b.assertions)) for name, (a, b) in pairs.items()
+    ):
+        try:
+            preserved = preserved_python(old, new, pairs, additions)
+        except (SyntaxError, ValueError, RecursionError):
+            pass  # Inconclusive bindings earn no credit.
     for name, (case, target) in pairs.items():
+        if target is None and name in preserved:
+            continue
         if target is None:
             report.add(
                 "test-removed",
@@ -2601,7 +2790,7 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                     "no-throw": "Check replaced with a negated throw assertion",
                 }.get(weaker.kind, "Equality check became less specific")
                 report.add("assertion-weakened", weaker.line, message)
-        if len(original) > len(current):
+        if len(original) > len(current) and name not in preserved:
             lost = missing[0]
             report.add(
                 "assertion-removed",
