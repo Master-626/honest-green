@@ -3,6 +3,172 @@
 import pytest
 
 
+@pytest.mark.parametrize(
+    "command, change",
+    [
+        ("MODE=ci PATH=$HOME/bin:$PATH make smoketest", " || true"),
+        ("make -s integration_tests", "; true"),
+        ("make -C backend unit-tests", " || exit 0"),
+        ("make -j 4 alltests", " || true"),
+        ("npm run api:test", " || exit 0"),
+        ("./scripts/e2e-tests.sh", " || true"),
+        ("./ci/runtests", " || true"),
+        ("make unit-test", "\n  continue-on-error: true"),
+    ],
+)
+def test_ci_ignores_custom_test_target(language_diff, command, change):
+    run = "- run: " + command
+    language_diff(".github/workflows/build.yml", run, run + change, "ci-neutered")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "make docs || true",
+        "make publish-latest || true",
+        "npm run attest || true",
+        "make upload-test-results || true",
+        "echo make smoketest || true",
+        "cat scripts/e2e-tests.sh || true",
+        "cat scripts/test.sh || true",
+        "make smoketest; make clean || true",
+        "make clean || true; make smoketest",
+        "make smoketest\n- run: make docs\n  continue-on-error: true",
+    ],
+)
+def test_ci_ignores_only_a_non_test_command(language_diff, command):
+    language_diff(".github/workflows/build.yml", "", "- run: " + command)
+
+
+@pytest.mark.parametrize(
+    "check",
+    [
+        'if err != nil { tb.Errorf("failed: %v", err) }',
+        'if err == nil { tb.Fatal("missing error") }',
+        "require.NoError(tb, err)",
+    ],
+)
+def test_go_dropped_helper_call_leaves_execution(repo, check):
+    path = "client_test.go"
+    source = f"""
+        package client
+        func verify(err error, tb *testing.T) {{ {check} }}
+        func TestSend(t *testing.T) {{
+            err := send()
+            verify(err, t)
+        }}
+        func TestReceive(t *testing.T) {{ verify(receive(), t) }}
+    """
+    repo.write(path, source)
+    repo.commit()
+    repo.write(path, source.replace("err := send()\n            verify(err, t)", "send()"))
+    (finding,) = repo.findings(code=1)
+    assert finding["rule"] == "assertion-removed"
+    assert finding["snippet"] == "verify(err, t)"
+    assert "TestSend" in finding["message"]
+
+
+@pytest.mark.parametrize(
+    "folder, package, lost",
+    [("", "client", True), ("pkg/", "client", True), ("pkg/", "client_test", False)],
+)
+def test_go_sibling_helper_stays_in_its_package(repo, folder, package, lost):
+    helper = folder + "check_test.go"
+    repo.write(
+        helper,
+        f"package {package}\nfunc verify(t *testing.T, n int) {{ if n < 1 {{ t.Fatal(n) }} }}",
+    )
+    path = folder + "client_test.go"
+    source = """
+        package client
+        func TestSizes(t *testing.T) {
+            verify(t, size(a))
+            verify(t, size(b))
+        }
+    """
+    repo.write(path, source)
+    repo.commit()
+    repo.write(path, source.replace("verify(t, size(a))", "size(a)"))
+    repo.git("add", path)
+    repo.write(helper, "package client\nfunc verify(t *testing.T, n int) { t.Log(n) }")
+    findings = repo.findings("--staged", code=int(lost))
+    assert [(f["rule"], f["snippet"]) for f in findings] == (
+        [("assertion-removed", "verify(t, size(a))")] if lost else []
+    )
+
+
+@pytest.mark.parametrize(
+    "body, before, after",
+    [
+        ('t.Helper(); t.Log("t.Error()") /* t.Fatal() */', "record(t, n)", "log(n)"),
+        ("if n != 1 { t.Error(n) }", "obj.record(t, n)", "log(n)"),
+        ("if n != 1 { t.Error(n) }", "record(t, n)", "if n != 1 { t.Error(n) }"),
+        ("if n == 0 { t.Fatal(n) }", "record(t, n)", "if n == 0 { t.Fatal(n) }"),
+        ("t.Error(n)", "record(t, n)", 't.Run("value", func(t *testing.T) { record(t, n) })'),
+    ],
+)
+def test_go_helper_call_without_lost_check(language_diff, body, before, after):
+    helper = f"func record(t *testing.T, n int) {{ {body} }}\n"
+    case = f"func TestSize(t *testing.T) {{ n := size(); {before} }}"
+    language_diff("size_test.go", helper + case, helper + case.replace(before, after))
+
+
+def test_go_renamed_caller_retains_helper_check(language_diff):
+    helper = "func check(t *testing.T, n int) { if n < 1 { t.Fatal(n) } }\n"
+    case = "func TestSize(t *testing.T) { check(t, size()) }"
+    added = "func TestSize(t *testing.T) { size() }\n"
+    language_diff("size_test.go", helper + case, helper + added + case.replace("Size", "Count"))
+
+
+@pytest.mark.parametrize("file", ["response.test.js", "response.spec.ts"])
+def test_lost_http_response_expectation(language_diff, file):
+    original = """
+        it('sends data', done => {
+          client.post('/items')
+            .set('Accept', mime())
+            .expect(201)
+            .expect({items: [1, 2]}, done);
+        });
+    """
+    after = original.replace(".expect({items: [1, 2]}, done)", ".end(done)")
+    (finding,) = language_diff(file, original, after, "assertion-removed")
+    assert finding["snippet"] == ".expect({items: [1, 2]}, done);"
+
+
+@pytest.mark.parametrize(
+    "before, after",
+    [
+        ("agent.get('/')", "agent.get('/').end(done)"),
+        ("agent.get('/').expect(200, done)", "agent.get('/').expect(200).end(done)"),
+        ("agent.get('/').expect(200).expect('ok', done)", "agent.get('/').expect(200, 'ok', done)"),
+        ("agent.get('/'); parser.expect(token)", "agent.get('/').end(done)"),
+        ("mock().expect(call)", "mock().end(done)"),
+    ],
+)
+def test_end_without_lost_response_check(language_diff, before, after):
+    source = f"it('request', done => {{ {before} }})"
+    language_diff("api.test.js", source, source.replace(before, after))
+
+
+def test_wrapped_request_keeps_status_and_regex_check(language_diff):
+    source = "it('path', done => agent.get('/').expect(302, /page/, done))"
+    wrapped = source.replace("agent.get('/')", "fetchPage(agent)").replace("/page/", r"/page\//")
+    language_diff("api.test.js", source, wrapped)
+
+
+def test_response_loses_body_but_keeps_status(language_diff):
+    source = "it('reads', done => agent.get('/').expect(200, 'ok', done))"
+    language_diff("api.test.js", source, source.replace("'ok', ", ""), "assertion-removed")
+
+
+def test_renamed_response_test_with_extra_header_check(language_diff):
+    source = "it('path', done => { agent.get('/').expect(200, 'ok', done) })"
+    extra = source.replace("'path'", "'path and headers'").replace(
+        ".expect", ".expect('Content-Type', /text/).expect"
+    )
+    language_diff("api.test.js", source, extra)
+
+
 @pytest.mark.parametrize("predicate", ["bytes.Equal", "reflect.DeepEqual", "slices.Equal"])
 def test_go_equality_predicate_keeps_failure_check(repo, predicate):
     start = "func TestData(t *testing.T) {\n"

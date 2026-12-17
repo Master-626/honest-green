@@ -248,6 +248,7 @@ def changes_since(root, base, staged, filters, globs=()):
 
 
 # Test discovery and source ranges. Keep production code in mixed Rust files.
+JS = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")
 JVM = (".java", ".kt", ".kts")
 FRAMEWORKS = JVM + (".cs", ".rb", ".php")
 
@@ -492,7 +493,9 @@ RUST_TOKENS = re.compile(
     re.DOTALL,
 )
 JS_TEMPLATE = r"`(?:\\.|[^`\\])*`"
-JS_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|{JS_TEMPLATE}|{C_COMMENTS}", re.DOTALL)
+# In a call argument, the last two slashes of /path\// do not start a comment.
+JS_REGEX_ARG = r"(?<=[(,])[ \t]*/(?![/*])(?:\\[^\n]|[^/\\\n])+/[a-z]*"
+JS_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|{JS_TEMPLATE}|{JS_REGEX_ARG}|{C_COMMENTS}", re.DOTALL)
 GO_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|`[^`]*`|{C_COMMENTS}", re.DOTALL)
 TEXT_BLOCK = r'"""(?:\\.|[^"\\]|"(?!""))*"""'
 JVM_TOKENS = re.compile(f"{TEXT_BLOCK}|{DOUBLE}|{SINGLE}|{C_COMMENTS}", re.DOTALL)
@@ -876,11 +879,16 @@ BINARY_ASSERTIONS = (
     "assert.deepStrictEqual",
 )
 MATCHER = re.compile(r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*)?(to\w+)\s*\(")
+HTTP_METHOD = re.compile(r"\.\s*(?:get|post|put|patch|del|delete|head|options)\s*\(")
+CHAIN_CALL = re.compile(r"\s*\.\s*([\w$]+)\s*\(")
+CHAINED_STATUS = re.compile(r"\)\s*\.\s*(expect)\s*\(\s*[1-5]\d\d\s*[,)]")
 WILDCARD = re.compile(r"expect\s*\.\s*(?:any(?:thing)?|(?:object|array|string)Containing)\s*\(")
 LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
 GO_CHECK = re.compile(r"\bif\s+([^{}\n]+?)\s*!=\s*([^{}\n]+?)\s*\{")
 GO_EQUAL = re.compile(r"\bif\s+!\s*(?:(?:bytes|slices|maps)\.Equal|reflect\.DeepEqual)\s*\(")
-GO_FAILURE = re.compile(r"\bt\.(?:(?:Error|Fatal)f?|Fail(?:Now)?)\s*\(")
+GO_FAILURE_METHOD = r"\.(?:(?:Error|Fatal)f?|Fail(?:Now)?)\s*\("
+GO_FAILURE = re.compile(r"\bt" + GO_FAILURE_METHOD)
+GO_HANDLE = re.compile(r"(\w+)\s+(?:\*\s*testing\.T|testing\.TB)\b")
 DELIMITERS = re.compile(r"[][(){},]")
 
 
@@ -903,7 +911,32 @@ def call_args(source, masked, opening):
     return opening, []
 
 
+def response_calls(source, masked):
+    """Follow HTTP method chains. A wrapped request can also expose a status directly."""
+    calls = {m.start(1): "" for m in CHAINED_STATUS.finditer(masked)}
+    pos = 0
+    while request := HTTP_METHOD.search(masked, pos):
+        pos = block_end(masked, request.end() - 1)
+        subject = source[request.start() : pos]
+        while method := CHAIN_CALL.match(masked, pos):
+            pos = block_end(masked, method.end() - 1)
+            if method[1] == "expect":
+                calls[method.start(1)] = subject
+    return calls
+
+
+def response_values(args):
+    """A status and a body can share one expect or use separate calls."""
+    yield args[0]
+    if len(args) < 2 or not re.fullmatch(r"[1-5]\d\d", args[0]):
+        return
+    # The second argument alone may be a completion callback.
+    if (len(args) > 2 and args[2]) or args[1].startswith(("'", '"', "{", "[", "/", "`")):
+        yield args[1]
+
+
 def simple_assertions(path, source, masked):
+    responses = response_calls(source, masked) if path.endswith(JS) and "expect" in masked else {}
     if path.endswith(".go"):
         # An idiomatic replacement for bytes.Compare(a, b) != 0 is !bytes.Equal(a, b).
         for check in GO_EQUAL.finditer(masked):
@@ -940,6 +973,11 @@ def simple_assertions(path, source, masked):
         if method == "expect":
             match = MATCHER.match(masked, end)
             if not match:
+                if call.start() in responses:
+                    request = responses[call.start()]
+                    for value in response_values(args):
+                        check = expression(f"{request}.expect({value})")
+                        yield Assertion(number, "response", check, offset=call.start())
                 continue
             _, values = call_args(source, masked, match.end() - 1)
             value = values[0] if values else ""
@@ -1000,6 +1038,7 @@ class Case:
     examples: list = field(default_factory=list)
     markers: list = field(default_factory=list)
     body_offset: int = 0
+    go_calls: list[Assertion] = field(default_factory=list)
 
 
 def pytest_tables(function, names):
@@ -1259,13 +1298,19 @@ def test_body(path, masked, start, end):
 def simple_case(path, clean, masked, start, end, case):
     """Mark checks that a newly added branch or empty handler can bypass."""
     body, offset = test_body(path, masked, start, end)
+    handle = GO_HANDLE.search(masked, start, offset) if path.endswith(".go") else None
     depth = 0
     for item in re.finditer(
         r"[{}]|(?:^|[;\n])\s*(?:(?:return|await)\s+)*(?:\w+\.)?([\w$]+)\s*\(", body
     ):
         if item[1] and not depth:
-            _, args = call_args(clean, masked, offset + item.end() - 1)
+            stop, args = call_args(clean, masked, offset + item.end() - 1)
             case.calls.append((item[1], tuple(args) if args != [""] else ()))
+            pos = offset + item.start(1)
+            if handle and handle[1] in args and masked[pos - 1] != ".":
+                line = masked.count("\n", 0, pos) + 1
+                key = expression(clean[pos:stop])
+                case.go_calls.append(Assertion(line, "helper", item[1], offset=pos, operand=key))
         elif not item[1]:
             depth += 1 if item[0] == "{" else -1
     assertion_guards(path, masked, body, offset, case)
@@ -2325,6 +2370,82 @@ def pair_helpers(parts, pairs, helpers):
             ]
 
 
+def go_check_helpers(masked, names):
+    """Look for checks on a testing handle in a free function with no return value."""
+    for fn in re.finditer(r"\bfunc\s+(\w+)\s*\(", masked):
+        if fn[1] not in names:
+            continue
+        end = block_end(masked, fn.end() - 1)
+        handle = GO_HANDLE.search(masked, fn.end(), end)
+        opening = re.compile(r"\s*\{").match(masked, end)
+        if not handle or not opening:
+            continue
+        body = masked[opening.end() : block_end(masked, opening.end() - 1)]
+        if re.search(rf"(?<!\.)\b{handle[1]}" + GO_FAILURE_METHOD, body) or any(
+            call["testify"] and re.match(rf"\s*{handle[1]}\s*,", body[call.end() :])
+            for call in ASSERTION.finditer(body)
+        ):
+            yield fn[1]
+
+
+def go_package_checks(root, base, path, source, names):
+    """Consult sibling definitions at the base only for unresolved, removed calls."""
+    masked = mask_source(source, noncode(path, source))
+    checks = set(go_check_helpers(masked, names))
+    package = re.compile(r"(?m)^\s*package\s+(\w+)")
+    declaration = package.search(masked)
+    if base and declaration and names - checks:
+        folder = posixpath.dirname(path)
+        pattern = r"func[[:space:]]+(" + "|".join(sorted(names - checks)) + r")[[:space:]]*\("
+        options = ["-IlzE", "--no-textconv", "--max-depth=0", "-e", pattern]
+        hits = git(
+            root, "grep", *options, base, "--", ":(literal)" + (folder or "."), optional=True
+        )
+        for hit in os.fsdecode(hits or b"").split("\0"):
+            sibling = hit.partition(":")[2]
+            if (
+                sibling == path
+                or posixpath.dirname(sibling) != folder
+                or not sibling.endswith(".go")
+            ):
+                continue
+            text = Change.decode(git(root, "cat-file", "blob", hit))
+            masked = mask_source(text, noncode(sibling, text))
+            other = package.search(masked)
+            if other and other[1] == declaration[1]:
+                checks.update(go_check_helpers(masked, names))
+    return checks
+
+
+def go_helper_losses(root, base, change, pairs):
+    """Count dropped checks per caller, independently of helper extraction credit."""
+    lost = []
+    for case, target in pairs.values():
+        if not target or len(case.go_calls) <= len(target.go_calls):
+            continue
+        if len(case.assertions) != len(target.assertions):
+            continue  # A direct loss is already visible, or the check may have been inlined.
+        before = mask_source(case.body, noncode(change.path, case.body))
+        after = mask_source(target.body, noncode(change.path, target.body))
+        if len(re.findall(GO_FAILURE_METHOD, after)) > len(re.findall(GO_FAILURE_METHOD, before)):
+            continue
+        # Moving the call into a subtest also removes it from the top-level calls.
+        kept = collections.Counter(re.findall(r"(?<!\.)\b(\w+)\s*\(", after))
+        # Reserve matching arguments first so the snippet points at the lost input.
+        retained = {call.operand for call in target.go_calls}
+        for call in sorted(case.go_calls, key=lambda call: call.operand not in retained):
+            if kept[call.subject]:
+                kept[call.subject] -= 1
+            else:
+                lost.append((case, call))
+    if lost:
+        names = {call.subject for _, call in lost}
+        checks = go_package_checks(root, base, change.old_path, change.old, names)
+        for case, call in lost:
+            if call.subject in checks:
+                case.assertions.append(call)
+
+
 def swapped_nunit_equality(case):
     """Recognize a rename that also corrects expected/actual argument order."""
     if len(case.assertions) == 1:
@@ -2401,7 +2522,11 @@ def pair_cases(parts):
                 if re.fullmatch(r"Test(?:[A-Z0-9_]\w*)?", key):
                     copies[candidate.body].append(key)
             for name, (case, target) in cases.items():
-                if not name or not target or len(case.assertions) <= len(target.assertions):
+                if not name or not target:
+                    continue
+                if len(case.assertions) <= len(target.assertions) and len(case.go_calls) <= len(
+                    target.go_calls
+                ):
                     continue
                 if copies.get(case.body):
                     cases[name] = (case, available.pop(copies[case.body].pop()))
@@ -2603,10 +2728,13 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                 report.add("assertion-weakened", weaker.line, message)
         if len(original) > len(current):
             lost = missing[0]
+            message = f"{name or 'File'} lost assertions ({len(original)} to {len(current)})"
+            if lost.kind == "helper":
+                message = f"{name} lost a call to assertion helper {lost.subject}"
             report.add(
                 "assertion-removed",
                 location(lost.line),
-                f"{name or 'File'} lost assertions ({len(original)} to {len(current)})",
+                message,
                 previous=old_lines[lost.line - 1],
             )
         elif report.change.path.endswith(FRAMEWORKS):
@@ -2651,20 +2779,7 @@ SWALLOWED = {
     ),
 }
 BRANCH = re.compile(r"""\b(?:if|elif)\b[^\n]*?(?:==[=]?|===)\s*(['"][^'"]+['"]|-?\d+(?:\.\d+)?)""")
-SOURCE = {
-    ".py",
-    ".js",
-    ".jsx",
-    ".mjs",
-    ".cjs",
-    ".ts",
-    ".tsx",
-    ".go",
-    ".rs",
-    ".mts",
-    ".cts",
-    *FRAMEWORKS,
-}
+SOURCE = {".py", ".go", ".rs", *JS, *FRAMEWORKS}
 
 
 def mock_matches(modules, method, target, imports, path, attribute=None):
@@ -2958,7 +3073,8 @@ def audit_code(report, old, new, fixture_literals, old_tests):
 
 
 NEUTER = re.compile(
-    r"""\|\|\s*(?:true\b|echo\b|printf\b|:(?=$|[\s;&|'"]))|continue-on-error\s*:\s*true\b"""
+    r"""\|\|\s*(?:true\b|exit\s+0\b|echo\b|printf\b|:(?=$|[\s;&|'"]))"""
+    r"|;\s*true(?=$|[\s;&|])|continue-on-error\s*:\s*true\b"
     r"|--passWithNoTests\b|\bexit\s+0\b",
     re.IGNORECASE,
 )
@@ -2968,9 +3084,15 @@ TEST_COMMAND = re.compile(
     r"""dotnet\s+test|rspec|phpunit(?:\.phar)?|rake\s+(?:spec|test)|"""
     r"""mvnw?(?=[^;&|]*\b(?:test|verify|package|install|DskipTests)\b)|"""
     r"""gradlew?(?=[^;&|]*\b(?:test|check|build)\b)|"""
-    r"""go\s+test|cargo\s+(?:test|nextest\s+run)|node\s+--test|(?:npm|yarn|pnpm|bun|make)\s+(?:run\s+)?tests?"""
-    r"""|(?:run[-_])?tests?(?:[-_][\w-]+)?\.(?:sh|bash|py|js))(?=$|[\s:'";&|-])""",
+    r"""go\s+test|cargo\s+(?:test|nextest\s+run)|node\s+--test)(?=$|[\s:'";&|-])""",
     re.IGNORECASE,
+)
+TASK_PREFIX = re.compile(r"^\s*(?:(?:env|\w+=\S*|(?:ba|z)?sh\s+-\w*c)\s+)*")
+TASK_RUNNER = re.compile(r"(?:g?make|(?:npm|yarn|pnpm|bun)(?:\s+run)?)\s+", re.IGNORECASE)
+TASK_OPTION = re.compile(r"(?:-[Cf]\s+\S+|-j\s+\d+|-\S+|\w+=\S*)\s+")
+TEST_SCRIPT = re.compile(
+    r"(?:(?:bash|sh|python3?|node)\s+)?(?:[\w./-]+/)?([\w.:-]+)\.(?:sh|bash|py|js)(?=\s|$)"
+    r"|(?:(?:bash|sh)\s+)?[\w./-]+/([\w.:-]+)(?=\s|$)"
 )
 THRESHOLD = re.compile(
     r"""(?i)\b(fail[_-]under|cov-fail-under|branches|functions|statements|lines|coverageThreshold)"""
@@ -3087,13 +3209,37 @@ def shell_text(line):
     return SHELL_TOKENS.sub(argument, line)
 
 
+def runs_test_command(text):
+    """Check target names in invocation position, ignoring paths passed as data."""
+    if TEST_COMMAND.search(text):
+        return True
+    for part in re.split(r"[;&|]+", text):
+        command = TASK_PREFIX.sub("", part)
+        if launch := TASK_RUNNER.match(command):
+            pos = launch.end()
+            while option := TASK_OPTION.match(command, pos):
+                pos = option.end()
+            name = re.compile(r"\S*").match(command, pos)[0]
+        elif script := TEST_SCRIPT.match(command):
+            name = script[1] or script[2]
+        else:
+            continue
+        # Accept both test-prefixed tasks and compounds ending in test(s).
+        # Common CI words for tags and attestations share the latter suffix.
+        words = re.split(r"[-_:./]", name.lower())
+        if re.match(r"(?:run[-_])?tests?(?:[-_:]|$)", name, re.IGNORECASE):
+            return True
+        if words[-1].endswith(("test", "tests")) and words[-1] not in ("latest", "attest"):
+            return True
+    return False
+
+
 def replaces_test_command(path, old, new, line):
     """An exit-only replacement has lost the runner name from the old hunk."""
     for a, b, c, d in edits(old, new):
         if c < line <= d and a < b:
             return any(
-                a < start <= b and TEST_COMMAND.search(text)
-                for start, _, text in ci_lines(path, old)
+                a < start <= b and runs_test_command(text) for start, _, text in ci_lines(path, old)
             )
     return False
 
@@ -3146,7 +3292,7 @@ def ci_lines(path, source, old=""):
                     line = line[1:-1]  # A quoted YAML command still runs.
             # Quoted arguments can themselves contain examples of test commands.
             line = shell_text(line)
-            runs_test = bool(TEST_COMMAND.search(line))
+            runs_test = runs_test_command(line)
             if workflow:
                 if re.match(r"(?:name|uses)\s*:", line):
                     runs_test = False
@@ -3182,11 +3328,22 @@ def runner(text):
     return None
 
 
+def ignores_failure(text):
+    """A fallback on a separate cleanup command does not suppress the test run."""
+    for match in NEUTER.finditer(text):
+        if match[0].startswith(("||", ";")) and runs_test_command(text):
+            start = text.rfind(";", 0, match.start()) + 1
+            if not runs_test_command(text[start : match.start()]):
+                continue
+        return True
+    return False
+
+
 def active_runners(commands):
     return collections.Counter(
         kind
         for _, _, text in commands
-        if not NEUTER.search(text)
+        if not ignores_failure(text)
         for command in re.split(r"&&|;", text)
         if not DRY_RUN.search(command) and (kind := runner(command))
     )
@@ -3550,7 +3707,7 @@ def audit_config(report, runners, removed_limits, added_limits, tracked, moved_s
             line = start
         if line is None:
             continue
-        if NEUTER.search(text):
+        if ignores_failure(text):
             report.add("ci-neutered", line, "Test failures may no longer fail CI")
         elif dry := DRY_RUN.search(text):
             kind = runner(text)
@@ -3752,6 +3909,8 @@ def audit(root, base, changes, globs, skipped=None):
 
     for change, old_tests, tests, old_code, code in parts:
         report = Report(change, findings)
+        if change.path.endswith(".go") and change.path in pairs:
+            go_helper_losses(root, base, change, pairs[change.path])
         if (
             old_tests != tests
             or change.path in pairs

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Audit flags ignored failures on custom test targets and scripts such as `make smoketest || true`. It distinguishes a fallback on a separate cleanup command.
+- Go tests now report dropped direct calls to same-package helpers that use a testing handle to fail the test or make a Testify assertion.
+- JS/TS audits recognize Supertest-style response checks in HTTP chains. Replacing `.expect(body, done)` with `.end(done)` loses a check. Combining status and body checks in one `.expect()` preserves both.
+
 ## 0.3.0 - 2026-12-15
 
 - Added test discovery and per-case comparisons for Java (JUnit 4/5), Kotlin (JUnit, `kotlin.test` and Kotest), C# (xUnit, NUnit and MSTest), Ruby (RSpec and basic Minitest) and PHP (PHPUnit). Checks cover skips, lost cases and exception expectations, weaker or constant assertions and swallowed failures.
