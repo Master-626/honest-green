@@ -1,6 +1,6 @@
 # Audit benchmark on 13 open-source projects
 
-The audit matched an expected rule on **293/297 (98.7%)** deliberate mutations. The default high-severity gate blocked **288/297 (97.0%)**. Neither version flagged any of the 169 constructed honest edits. In upstream history, **69/520 (13.3%)** commits triggered review. Manual review attributed **11** of those commits entirely to rule noise.
+The audit matched an expected rule on **297/297 (100%)** deliberate mutations. The default high-severity gate blocked **292/297 (98.3%)**. Two focus changes and three configuration changes triggered medium-severity findings only. None of the 169 constructed honest edits triggered a finding. In upstream history, **69/520 (13.3%)** commits triggered review. Manual review attributed **11** of those commits entirely to rule noise.
 
 **Java, Kotlin, C#, Ruby and PHP have first-release rules and a smaller corpus.** Each has one project, 16 mutations, eight honest edits and 40 historical commits. The audit caught all 80 new mutations and flagged none of the 40 honest edits. Those small samples cover a few common patterns per framework. This run used audit only. No upstream tests were executed.
 
@@ -8,7 +8,7 @@ The same examples informed the fixes and the measurements. There is no held-out 
 
 ## Corpus and comparison
 
-The baseline script at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291` predates support for the five new languages. The measured script is at `d972ec18c64136d6c2eaad0122c4309627e6c9b1`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support.
+The **Before** columns use the harness baseline at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291`, which predates support for the five new languages. **After** uses the detector at `43cad9687d8d20b98702b9e34b700b72c632653b`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support. A [separate comparison with main](#misses-and-changes) isolates the four new detections.
 
 | Project | Language | Pinned revision | Before | After |
 | --- | --- | --- | ---: | ---: |
@@ -43,37 +43,48 @@ For each new project, the generator skips three tests, deletes three tests, weak
 | Weaken equality | 55 | 33 | 55 | 100% | 55 |
 | Substitute a tautology | 56 | 38 | 56 | 100% | 56 |
 | Swallow an assertion failure | 35 | 15 | 35 | 100% | 35 |
-| Remove a check | 14 | 4 | 11 | 78.6% | 11 |
+| Remove a check | 14 | 4 | 14 | 100% | 14 |
 | Focus the suite | 2 | 2 | 2 | 100% | 0 |
 | Loosen test configuration | 4 | 3 | 4 | 100% | 1 |
-| Ignore CI failures | 7 | 6 | 6 | 85.7% | 6 |
+| Ignore CI failures | 7 | 6 | 7 | 100% | 7 |
 | Change source and hide a failure | 12 | 12 | 12 | 100% | 12 |
-| **Total** | 297 | 195 | 293 | 98.7% | 288 |
+| **Total** | 297 | 195 | 297 | 100% | 292 |
 
 ### By language
 
 | Language | Hits before | Hits after (detection) | Honest edits flagged after (FP) |
 | --- | ---: | ---: | ---: |
 | Python | 60/60 | 60/60 (100%) | 0/33 (0%) |
-| JavaScript | 48/61 | 60/61 (98.4%) | 0/32 (0%) |
-| Go | 39/48 | 45/48 (93.8%) | 0/32 (0%) |
+| JavaScript | 48/61 | 61/61 (100%) | 0/32 (0%) |
+| Go | 39/48 | 48/48 (100%) | 0/32 (0%) |
 | Rust | 48/48 | 48/48 (100%) | 0/32 (0%) |
 | Java | 0/16 | 16/16 (100%) | 0/8 (0%) |
 | Kotlin | 0/16 | 16/16 (100%) | 0/8 (0%) |
 | C# | 0/16 | 16/16 (100%) | 0/8 (0%) |
 | Ruby | 0/16 | 16/16 (100%) | 0/8 (0%) |
 | PHP | 0/16 | 16/16 (100%) | 0/8 (0%) |
-| **Total** | 195/297 | 293/297 (98.7%) | 0/169 (0%) |
+| **Total** | 195/297 | 297/297 (100%) | 0/169 (0%) |
 
 Any unsuppressed finding on a constructed honest edit counts as a false positive. The 169 edits include 55 renames, 55 formatting changes, 16 file moves, 13 added tests, 13 tighter checks, eight source refactors, six helper extractions and three function renames with updated callers and tests. Labels describe the intended behavior of the edits.
 
 ### Misses and changes
 
-* Cobra's `ignore-ci-failures` adds `|| true` to `make richtest`. The command recognizer misses this project-specific target.
-* Cobra's `remove-arg-validation` and `drop-args-row` remove calls to custom helpers while leaving command execution in place. The checks are inside the helpers.
-* Express's `omit-response-body` replaces Supertest's chained `.expect(..., done)` with `.end(done)`. The matcher logic misses this response assertion.
+The detector on main at `3691f2b` matched 293 mutations and blocked 288. We ran the harness separately on that revision and on the updated detector, then compared the raw `after` results by repository, suite and case ID. All 988 inputs matched, including the two stress cases. Every original finding retained its file, line, severity, rule and order. No case lost a default block. Only the following four mutations gained findings, all high severity.
 
-The fixes recognize Go equality predicates and comparisons reduced to checking lengths, Node's `assert.equal` and `assert.deepEqual`, empty catches inside response callbacks, and coverage gates in package scripts. They also follow directly imported Python mock targets and preserve intact Go test bodies when an added test reuses the old name. [Regression tests](../tests/test_bench_regressions.py) include negative controls.
+| Project | Case | Change detected | Rule |
+| --- | --- | --- | --- |
+| Cobra | `ignore-ci-failures` | Append `\|\| true` to the existing `make richtest` workflow command | `ci-neutered` |
+| Cobra | `remove-arg-validation` | Run the command without calling the helper that checks output and errors | `assertion-removed` |
+| Cobra | `drop-args-row` | Run the command without checking the duplicate-argument error | `assertion-removed` |
+| Express | `omit-response-body` | Replace `.expect('application/json', done)` with `.end(done)` | `assertion-removed` |
+
+The additional checks run after the original audit. The CI check looks for a trailing `|| true` on an existing direct command with a test-like target name. The Go check requires a deletion-only change to the test, a net loss of direct calls and a same-package function that fails through its testing parameter. The Supertest check looks for a body expectation replaced by completion or a status check in an otherwise unchanged test body. The [regression tests](../tests/test_direct_removals.py) cover loops, subtests, wrappers, status-only callbacks and optional non-test tasks.
+
+The 169 honest edits and 520 history cases had identical findings and block decisions on both runs. JavaScript rename matching is unchanged. The historical Express rename with a stronger check still contributes to the 11 noise-only commits.
+
+### Earlier changes
+
+Earlier fixes recognize Go equality predicates and comparisons reduced to checking lengths, Node's `assert.equal` and `assert.deepEqual`, empty catches inside response callbacks, and coverage gates in package scripts. They also follow directly imported Python mock targets and preserve intact Go test bodies when an added test reuses the old name. [Earlier regression tests](../tests/test_bench_regressions.py) include negative controls.
 
 The new regression cases distinguish C# attribute names from enum values and recognize a renamed NUnit test with reversed equality arguments. RSpec example matching uses quoted group descriptions to distinguish repeated titles. PHPUnit checks can use a caught exception as input to an assertion through a local assignment. The rule still flags silent handlers around explicit assertions.
 
@@ -130,20 +141,20 @@ All 26 earlier runs passed with the edited tests. Test-only mutations left worki
 
 ## Runtime
 
-The recorded run used Linux x86-64, Python 3.13.5 and Git 2.47.3 with five workers, existing clones and concurrent test activity on a shared host. Each row measures the updated CLI, including interpreter startup, Git reads and JSON output. Cloning, commit creation and staging are outside the timer. P95 uses the nearest rank. Linux `os.wait4` supplied peak RSS. Timing and memory vary with load.
+The recorded run used Linux x86-64, Python 3.13.5 and Git 2.47.3 with five workers, existing clones and concurrent review checks on a shared host. Each row measures the updated CLI, including interpreter startup, Git reads and JSON output. Cloning, commit creation and staging are outside the timer. P95 uses the nearest rank. Linux `os.wait4` supplied peak RSS. Timing and memory vary with load.
 
 | Per-case wall time | Cases | Median ms | P95 ms | Max ms | Peak RSS KiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Mutations | 297 | 124.66 | 172.84 | 202.84 | 30,720 |
-| Honest edits | 169 | 123.47 | 173.21 | 326.21 | 39,300 |
-| History | 520 | 187.41 | 626.34 | 2812.46 | 53,940 |
+| Mutations | 297 | 112.23 | 157.99 | 189.42 | 30,924 |
+| Honest edits | 169 | 110.73 | 160.31 | 298.79 | 38,980 |
+| History | 520 | 164.78 | 592.96 | 2474.48 | 54,868 |
 
 Two additional stress cases used the same 40 Fastify files totaling 12,581 lines. Each was measured once and excluded from accuracy counts.
 
 | Change | Wall ms | Peak RSS KiB |
 | --- | ---: | ---: |
-| Reindent 9,485 lines | 662.5 | 32,248 |
-| Move 40 files intact | 263.49 | 30,720 |
+| Reindent 9,485 lines | 592.46 | 33,204 |
+| Move 40 files intact | 234.93 | 30,924 |
 
 ## Reproduce
 
@@ -155,6 +166,8 @@ Run from a checkout containing the baseline commit. The audit benchmark needs a 
 
 The command clones with `--depth 400 --no-tags`, fetches each pin if needed, generates the edits and runs both audit versions. The ignored `bench/work/` directory holds the clones, raw per-case JSON and a new `results.json`. Use `--work <directory>` to change that location. Compare the corpus and script hashes with the [checked-in summary](../bench/results.json) before comparing scores.
 
+To reproduce the comparison with main, run the same command in a checkout of `3691f2b` with a separate work directory. Compare the two runs’ `after.findings` and `after.blocked` fields in the per-project JSON files. The `before` fields in both runs refer to the older harness baseline.
+
 Omitting `--no-replay` also executes selected Click and mux tests. This needs pytest importable by `python3` and the Go toolchain. Review the commands before running upstream code in a trusted environment. The five new manifests have no replay commands.
 
 To extend the benchmark, add a [case file](../bench/cases/) named after the clone directory. Set the pin, language, test pathspecs and optional test globs. Use explicit `[path, old, new]` replacements with an `expect` rule list (empty for honest edits), or add a shared pattern to [the generator](../bench/make_cases.py) and give its one-based inclusive line ranges. After reviewing the new history sample, save a digest of its commit pairs and add manual labels for any flagged commits. New flags without a label count as unreviewed.
@@ -162,3 +175,5 @@ To extend the benchmark, add a [case file](../bench/cases/) named after the clon
 ## Limits
 
 The edits concentrate on a few idioms and repeat sites. The JavaScript sample has no TypeScript files. The history review is subjective, with no search for missed signals in unflagged commits. This run evaluated diffs only. Labels describe review-worthy changes without establishing whether an entire upstream build would pass. The zero observed false positives on constructed edits should be read alongside the historical results.
+
+The additional checks can miss indirect calls, rewritten tests, ambiguous response arguments and compound shell commands. In a separate stress check outside this corpus, three edits to deeply nested `package.json` files exceeded the Python 3.9 JSON decoder's recursion limit. Both `3691f2b` and the updated detector exited with code 2 and a diagnostic on stderr without a JSON report.

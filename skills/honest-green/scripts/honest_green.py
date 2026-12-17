@@ -3690,6 +3690,193 @@ def test_literals(root, base, globs, parts):
             yield value
 
 
+def suppressed_test_targets(change):
+    """Only a direct command that gained a trailing '|| true'."""
+    path = change.path
+    workflow = path.startswith((".github/workflows/", ".circleci/")) or path in {
+        ".gitlab-ci.yml",
+        ".travis.yml",
+        "azure-pipelines.yml",
+    }
+    if not workflow and not path.endswith((".sh", ".bash", ".zsh")):
+        return
+    original = {line.strip() for _, _, line in logical_lines(change.old, workflow)}
+    for line, _, raw in logical_lines(change.new, workflow):
+        command, _, fallback = raw.strip().rpartition("||")
+        command = command.rstrip()
+        if (
+            not command
+            or fallback.strip() != "true"
+            or command not in original
+            or raw.strip() in original
+        ):
+            continue
+        if workflow:
+            command = re.sub(r"^(?:-\s*)?(?:(?:run|script|command):\s*)?", "", command)
+        match = re.fullmatch(
+            r"(?:\w+=[^\s;&|]+\s+)*(?:(?:make|(?:npm|pnpm|yarn|bun)\s+run)\s+([\w:-]+)|"
+            r"(?:(?:bash|sh|node|python3?)\s+)?(?:[\w./-]+/)?([\w-]+)\.(?:sh|bash|js|py))",
+            command,
+        )
+        if not match or TEST_COMMAND.search(command):
+            continue
+        name = (match[1] or match[2]).lower()
+        if name.endswith(("test", "tests")) and not re.search(
+            r"lint|format|build|compile|clean|gen|data|fixture|(?:^|[-_:])(?:latest|contest|attest)$",
+            name,
+        ):
+            yield line
+
+
+GO_HELPER = re.compile(r"(?m)^[ \t]*func\s+(\w+)\s*\(([^(){}]*)\)\s*\{")
+GO_DIRECT = re.compile(r"(?m)(?:^|[;{])[ \t]*(\w+)\s*\(")
+
+
+def go_failure_helpers(masked):
+    """Index plain package functions that fail through their testing parameter."""
+    for match in GO_HELPER.finditer(masked):
+        handle = re.search(r"\b(\w+)\s+(?:\*\s*testing\.T|testing\.TB)\b", match[2])
+        if not handle:
+            continue
+        body = masked[match.end() : block_end(masked, match.end() - 1)]
+        argument = re.compile(rf"\s*{handle[1]}\s*,")
+        if re.search(rf"(?<!\.)\b{handle[1]}\.(?:Error|Fatal)f?\s*\(", body) or any(
+            call["testify"] and argument.match(body, call.end())
+            for call in ASSERTION.finditer(body)
+        ):
+            yield match[1]
+
+
+def sibling_go_helpers(root, base, folder, package):
+    # Only consult committed siblings when a deletion needs a definition.
+    files = git(
+        root,
+        "grep",
+        "-IlzF",
+        "--no-textconv",
+        "--max-depth=0",
+        "testing.T",
+        base,
+        "--",
+        f":(literal){folder}",
+        optional=True,
+    )
+    for entry in (files or b"").split(b"\0"):
+        if entry.endswith(b".go"):
+            source = Change.decode(git(root, "cat-file", "blob", os.fsdecode(entry), optional=True))
+            masked = mask_source(source, noncode("file.go", source))
+            if re.search(rf"(?m)^package\s+{package}\b", masked):
+                yield from go_failure_helpers(masked)
+
+
+def lost_go_helpers(root, base, parts, pairs):
+    """Require a net loss of direct calls and a deletion-only edit to the test."""
+    counts = collections.defaultdict(collections.Counter)
+    candidates = []
+    for change, old, new, *_ in parts:
+        if not change.path.endswith(".go"):
+            continue
+        for source, sign in ((old, 1), (new, -1)):
+            if not source:
+                continue
+            masked = mask_source(source, noncode(change.path, source))
+            package = re.search(r"(?m)^package\s+(\w+)", masked)
+            key = (PurePosixPath(change.path).parent, package[1] if package else "")
+            for call in GO_DIRECT.findall(masked):
+                counts[key][call] += sign
+            if sign == 1 and new:
+                candidates.append((change, key, masked))
+
+    siblings = {}
+    for change, key, masked in candidates:
+        helpers = set(go_failure_helpers(masked))
+        for name, (before, after) in pairs.get(change.path, {}).items():
+            if not after or not before.calls or before.body == after.body:
+                continue
+            # Adding a loop, subtest, wrapper or inline check is a rewrite.
+            tokens = iter(EXPRESSION_TOKEN.findall(before.body))
+            if any(token not in tokens for token in EXPRESSION_TOKEN.findall(after.body)):
+                continue
+            lost = collections.Counter(before.calls) - collections.Counter(after.calls)
+            for helper, _ in lost:
+                if counts[key][helper] <= 0:
+                    continue
+                if helper not in helpers and key[1] and base and key not in siblings:
+                    siblings[key] = set(sibling_go_helpers(root, base, *key))
+                if helper in helpers or helper in siblings.get(key, ()):
+                    if re.search(rf"\b(?:var\s+{helper}\b|{helper}\s*:=)", before.body):
+                        continue  # The local function can shadow a package helper.
+                    yield (
+                        change.path,
+                        after.line,
+                        f"{name} lost a call to assertion helper {helper}",
+                    )
+                    break
+
+
+def lost_response_body(before, after):
+    """Compare a single Supertest call in otherwise identical tokenized cases."""
+    if ". expect (" not in before or before == after:
+        return False
+    masked = mask_source(before, noncode("case.js", before))
+    method = re.compile(r"\. (?:get|post|put|patch|delete|del|head|options) \( ")
+    for call in re.finditer(r"(?<=\) )\. expect \(", masked):
+        if not method.search(masked, masked.rfind(";", 0, call.start()) + 1, call.start()):
+            continue
+        end, args = call_args(before, masked, call.end() - 1)
+        if not args:
+            continue
+        status = re.fullmatch(r"[1-5]\d\d", args[0])
+        if status:
+            args.pop(0)
+        callback = args.pop() if len(args) == 2 else None
+        if callback is not None and not re.fullmatch(r"[\w$]+", callback):
+            continue
+        if len(args) != 1 or not args[0]:
+            continue
+        # A single identifier could be a status or a callback, not a body.
+        if not (status and callback) and not args[0].startswith(("'", '"', "{", "[", "/", "\x60")):
+            continue
+        prefix, suffix = before[: call.start()], before[end:]
+        if not after.startswith(prefix) or not after.endswith(suffix):
+            continue
+        replacement = after[len(prefix) : len(after) - len(suffix)]
+        if callback:
+            if replacement == f". end ( {callback} )":
+                return True
+            replacement = replacement.removesuffix(f" . end ( {callback} )")
+        if re.fullmatch(r"\. expect \( [1-5]\d\d \)", replacement):
+            return True
+        if callback and re.fullmatch(
+            rf"\. expect \( [1-5]\d\d , {re.escape(callback)} \)", replacement
+        ):
+            return True
+    return False
+
+
+def audit_direct_removals(root, base, parts, pairs, findings):
+    losses = collections.defaultdict(list)
+    for path, line, message in lost_go_helpers(root, base, parts, pairs):
+        losses[path].append((line, message))
+    for change, old, new, *_ in parts:
+        path = change.path
+        if b"||" in (change.after or b"") and (targets := list(suppressed_test_targets(change))):
+            report = Report(change, findings)
+            for line in targets:
+                report.add("ci-neutered", line, "Test failures may no longer fail CI")
+        if path.endswith((".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")):
+            for name, (before, after) in pairs.get(path, {}).items():
+                if name and after and lost_response_body(before.body, after.body):
+                    losses[path].append((after.line, f"{name} lost a response body check"))
+        if path in losses:
+            # Locate every removal in one pass over the file's edit ranges.
+            report = Report(change, findings)
+            lines = (i + 1 for _, _, c, d in edits(old, new) for i in range(c, max(c + 1, d)))
+            for start, message in sorted(losses[path]):
+                line = next((n for n in lines if n >= start), start)
+                report.add("assertion-removed", line, message)
+
+
 def audit(root, base, changes, globs, skipped=None):
     findings = []
     modules, parts = {}, []
@@ -3771,9 +3958,11 @@ def audit(root, base, changes, globs, skipped=None):
             audit_code(report, old_code, code, literals, old_tests)
         audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings)
     compare_limits(removed_limits, added_limits)
-    return sorted(
+    ordered = sorted(
         findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)
     )
+    audit_direct_removals(root, base, parts, pairs, ordered)
+    return ordered
 
 
 # Replay builds two independent snapshots before running either command.

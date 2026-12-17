@@ -75,11 +75,13 @@ In a trusted project, `honest-green check --test-cmd auto` selects one runner fr
 
 The scanner uses Python syntax trees where possible and patterns for other languages. It pairs moves by name and body and checks assertion subjects for local renames. It follows simple positional calls when assertions move into or out of helpers. Literal `it.each` and `test.each` rows can match individual JS/TS tests. Pytest fixtures are excluded from named cases. A support file’s location under `tests/` alone does not trigger a deletion finding. Replay still restores these files.
 
+For Go, `assertion-removed` also covers direct deletions of calls to a same-package helper that fails the test through `Error`, `Fatal` or a recognized Testify assertion. For Supertest, it covers a body check such as `.expect(200, {id: 7}, done)` replaced by `.end(done)` or a status check alone. These checks target small edits. Review rewritten tests and indirect calls manually.
+
 When `gateway.py` imports `requests`, patching `gateway.requests.get` leaves the module’s own implementation in place. The audit follows that import to check whether the dependency also changed. Patching `gateway.ping` or a method on a class defined by `gateway` still triggers review when `gateway.py` changes.
 
 Pytest discovery patterns are compared with the previous settings or the default file patterns `test_*.py` and `*_test.py` and name prefixes `test` and `Test`. Empty pattern lists trigger a finding. Setting `testpaths = tests` for the first time triggers a finding if tracked files matching the previous pytest file patterns fall outside the new roots. Consolidating subdirectories under their parent is allowed. Coverage limits can move between Python configuration files in the same directory. The audit checks the `test` object of both `vitest.config.*` and `vite.config.*`, including `test.coverage.exclude`.
 
-Workflow, shell, Makefile and package script checks look for common test commands. A separate build or collection step can coexist with a real test run, including Cargo’s nextest runner in another GitHub workflow. Non-test steps such as artifact uploads may allow failure.
+Workflow, shell, Makefile and package script checks look for common test commands. In workflows and shell scripts, appending `|| true` to an existing command such as `make smoketest` or `./scripts/integration-tests.sh` also triggers `ci-neutered`. A separate build or collection step can coexist with a real test run, including Cargo’s nextest runner in another GitHub workflow. Non-test steps such as artifact uploads may allow failure.
 
 ## How replay works
 
@@ -195,7 +197,9 @@ The hook audits staged changes, including deletions, without running tests. This
 
 ## Benchmark
 
-On pinned real open-source projects in nine languages, the audit matched 293 of 297 deliberate fake-green edits (98.7%) and flagged none of 169 constructed honest edits. On historical upstream commits that touch tests it flagged 69 of 520 for review; 11 of those were rule noise on manual review and most of the rest were legitimate removals or platform skips. The same corpus informed the fixes, so these are not held-out numbers. Methodology, per-language tables, runtime and a one-command reproduction script are in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+Across 13 pinned open-source projects in nine languages, the audit matched an expected rule on **297/297** deliberate fake-green edits. The default high-severity gate blocked **292/297** (98.3%). No constructed honest edit was flagged (0/169). Of 520 upstream commits, 69 triggered review and 11 contained only rule noise on manual review.
+
+**This corpus was used to develop the rules and is not held out.** The [benchmark report](docs/BENCHMARK.md) gives the per-case comparison with the previous detector, the remaining limitations and reproduction steps.
 
 ## Suppressions
 
