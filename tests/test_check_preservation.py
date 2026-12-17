@@ -176,3 +176,86 @@ def test_phpunit_weaker_constraint(language_diff):
     old = "public function testRef() { self::assertSame($a, $b); }"
     new = "public function testRef() { self::assertThat($b, self::isInstanceOf(Ref::class)); }"
     language_diff("RefTest.php", old, new, "assertion-weakened")
+
+
+def test_go_local_check_requires_every_call(repo):
+    start = "func TestFetch(t *testing.T) {\n setup()\n"
+    old = (
+        start
+        + "\n".join(
+            f'if _, got := fetch("{key}"); got != 8 {{ t.Fatal(got) }}' for key in ("p", "q")
+        )
+        + "\n}"
+    )
+    new = (
+        start
+        + """\
+ verify := func(name string) {
+   t.Helper()
+   if _, got := fetch(name); got != 8 { t.Errorf("bad %d", got) }
+ }
+ verify("p")
+ verify("q")
+}"""
+    )
+    check_refactor(
+        repo,
+        "fetch_test.go",
+        old,
+        new,
+        new.replace('verify("p")', ""),
+        new.replace('verify("q")', 'verify("p")'),
+        new.replace("!= 8", "!= 7"),
+        new.replace('verify("p")', 'return\n verify("p")'),
+    )
+
+
+def test_inline_string_rows_include_input_and_output(repo):
+    start = "func TestParse(t *testing.T) {\n"
+    old = (
+        start
+        + """\
+ if a := parse("ok"); a != "yes" { t.Fatal(a) }
+ if a := parse("bad"); a != "no" { t.Fatal(a) }
+}"""
+    )
+    new = (
+        start
+        + """\
+ for _, x := range []struct{ arg, result string }{
+   {"ok", "yes"},
+   {"bad", "no"},
+ } {
+   if b := parse(x.arg); b != x.result { t.Error(b) }
+ }
+}"""
+    )
+    check_refactor(
+        repo,
+        "parse_test.go",
+        old,
+        new,
+        new.replace('{"bad", "no"},', ""),
+        new.replace('"no"', '"yes"'),
+        new.replace("parse(x.arg)", "parse(x.result)"),
+    )
+
+
+def test_rust_closure_preserves_order(repo):
+    old = '#[test]\nfn items() { assert_eq!(read(), "a"); assert_eq!(read(), "b"); }'
+    new = """\
+#[test]
+fn items() {
+    let mut check = |value: &str| { assert_eq!(read(), value); };
+    check("a");
+    check("b");
+}"""
+    check_refactor(
+        repo,
+        "tests/items.rs",
+        old,
+        new,
+        new.replace('check("b");', ""),
+        new.replace('check("a");', 'check("b");'),
+        new.replace("read()", "other()"),
+    )

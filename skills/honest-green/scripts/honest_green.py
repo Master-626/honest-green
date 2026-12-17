@@ -2849,7 +2849,95 @@ def inline_go_table(body):
     end, rows = call_args(body, masked, table.end() - 1)
     if end < table.end() or not re.match(r"\s*\{", masked[end:]):
         return None, []
-    return body[: table.end()] + body[end:], [row for row in rows if row]
+    return body[: table.end()] + body[end - 1 :], [row for row in rows if row]
+
+
+# A local closure can stand for several checks only if replacing the definition
+# and its consecutive direct calls recovers the original code in order.
+LOCAL_CLOSURE = {
+    ".go": re.compile(r"\b(\w+)\s*:=\s*func\s*\(\s*(\w+)\s+\w+\s*\)\s*\{"),
+    ".rs": re.compile(r"\blet\s+(?:mut\s+)?(\w+)\s*=\s*\|\s*(\w+)\s*(?::\s*&?\w+\s*)?\|\s*\{"),
+}
+
+
+def go_check_body(body):
+    """Ignore the result temporary and diagnostic arguments, retaining the call and slot."""
+    masked = mask_source(body, noncode("case.go", body))
+    checks = re.compile(
+        r"\bif\s+((?:_\s*,\s*)?)(\w+)\s*:=\s*([^;{}]+);\s*\2\s*!=\s*([^{}]+)"
+        r"\{\s*t\.(?:Error|Fatal)f?\([^(){};]*\)\s*\}"
+    )
+    parts, pos = [], 0
+    for match in checks.finditer(masked):
+        parts.extend(
+            (
+                body[pos : match.start()],
+                "if",
+                match[1],
+                body[slice(*match.span(3))],
+                "!=",
+                body[slice(*match.span(4))],
+                "{ t.Fail() }",
+            )
+        )
+        pos = match.end()
+    return expression(" ".join(parts + [body[pos:]]))
+
+
+def local_checks_preserved(suffix, before, after):
+    if len(after.body) > 16384 or after.gate or after.markers:
+        return False
+    body = after.body
+    masked = mask_source(body, noncode("case" + suffix, body))
+    closure = LOCAL_CLOSURE[suffix].search(masked)
+    if closure:
+        pos = block_end(masked, closure.end() - 1)
+        inner = body[closure.end() : pos - 1].strip()
+        if suffix == ".rs":
+            terminator = re.compile(r"\s*;").match(masked, pos)
+            if not terminator:
+                return False
+            pos = terminator.end()
+        else:
+            inner = go_check_body(inner.removeprefix("t.Helper()").strip())
+        call = re.compile(
+            rf"\s*{closure[1]}\s*\(\s*({LITERAL.pattern})\s*\)"
+            + (r"\s*;" if suffix == ".rs" else "")
+        )
+        expanded = []
+        size = 0
+        while match := call.match(body, pos):
+            size += len(inner) * len(match[1])
+            if len(expanded) >= 100 or size > 500_000:
+                return False
+            expanded.append(expression(inner, {closure[2]: match[1]}))
+            pos = match.end()
+        if not expanded:
+            return False
+        restored = expression(body[: closure.start()] + " " + " ".join(expanded) + " " + body[pos:])
+        return restored == (
+            go_check_body(before.body) if suffix == ".go" else expression(before.body)
+        )
+    if suffix != ".go" or len(after.assertions) != 1:
+        return False
+    # A two-column string table with a direct failing comparison in the loop.
+    key, rows = inline_go_table(body)
+    if not rows or len(rows) != len(before.assertions):
+        return False
+    loop = re.fullmatch(
+        r"\{ for _ , (\w+) : = range \[ \] struct \{ (\w+) , (\w+) string \} \{ \} \{ "
+        r"if (\w+) \( \1 \. \2 \) ! = \1 \. \3 \{ t \. Fail \( \) \} \} \}",
+        go_check_body(key),
+    )
+    if not loop:
+        return False
+    restored = []
+    for row in rows:
+        pair = re.fullmatch(rf"\{{\s*({DOUBLE})\s*,\s*({DOUBLE})\s*\}}", row)
+        if not pair:
+            return False
+        restored.append(f"if {loop[4]}({pair[1]}) != {pair[2]} {{ t.Fail() }}")
+    return expression("{ " + " ".join(restored) + " }") == go_check_body(before.body)
 
 
 def shortened_error(before, after):
@@ -3052,6 +3140,9 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                 }.get(weaker.kind, "Equality check became less specific")
                 report.add("assertion-weakened", weaker.line, message)
         if len(original) > len(current) and name not in preserved:
+            suffix = PurePosixPath(report.change.path).suffix
+            if name and suffix in LOCAL_CLOSURE and local_checks_preserved(suffix, case, target):
+                continue
             lost = missing[0]
             report.add(
                 "assertion-removed",
