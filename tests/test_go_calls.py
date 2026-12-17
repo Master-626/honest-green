@@ -1,5 +1,6 @@
 """Go verification helpers, subtest scopes, refactors and package indexing."""
 
+import honest_green as hg
 import pytest
 
 HEADER = """package example
@@ -141,3 +142,174 @@ def test_local_function_shadows_package_check(language_diff, remove_local):
     before, after = (local, "value(1)") if remove_local else (FIRST, local)
     rules = () if remove_local else ("assertion-removed",)
     language_diff("item_test.go", HEADER + go_test(before), HEADER + go_test(after), *rules)
+
+
+@pytest.mark.parametrize("guard", ["return", "if value(1) == 0 { return }"])
+@pytest.mark.parametrize("where", ["same", "new", "wrapper", "subtest"])
+def test_go_unreachable_checks(language_diff, guard, where):
+    guarded = guard + "\n" + FIRST
+    extra = ""
+    if where == "same":
+        body = guarded
+    elif where == "new":
+        body, extra = "value(1)", go_test(guarded, "TestTrial")
+    elif where == "wrapper":
+        body, extra = "check(t)", "func check(t *testing.T) { " + guarded + " }"
+    else:
+        body = 't.Run("trial", func(t *testing.T) { ' + guarded + " })"
+    language_diff(
+        "item_test.go", HEADER + go_test(FIRST), HEADER + go_test(body) + extra, "assertion-removed"
+    )
+
+
+@pytest.mark.parametrize("assignment", ["verify := record", "var verify = record"])
+def test_go_local_alias_resolves_to_logger(language_diff, assignment):
+    language_diff(
+        "item_test.go",
+        HEADER + go_test(FIRST),
+        HEADER + go_test(assignment + "\n" + FIRST),
+        "assertion-removed",
+    )
+
+
+def test_go_local_alias_preserves_assertion(language_diff):
+    body = "check := verify\ncheck(t, value(1))"
+    language_diff("item_test.go", HEADER + go_test(FIRST), HEADER + go_test(body))
+
+
+@pytest.mark.parametrize("subtest", [False, True])
+@pytest.mark.parametrize(
+    "inline, lost",
+    [
+        ("if value(1) < 1 { tb.Fatal(1) }", False),
+        ("got := value(1); if got < 1 { tb.Fatal(got) }", False),
+        ("got := value(2); if got < 1 { tb.Fatal(got) }", True),
+        ('value(1); if value(2) != 2 { tb.Fatal("other") }', True),
+        ('value(1); if false { tb.Fatal("dead") }', True),
+    ],
+)
+def test_go_inlining_requires_the_same_predicate(language_diff, subtest, inline, lost):
+    def source(body):
+        if subtest:
+            body = 't.Run("one", func(tb *testing.T) { ' + body + " })"
+        return HEADER + go_test(body.replace("tb", "tb" if subtest else "t"))
+
+    original = source("verify(tb, value(1))")
+    language_diff(
+        "item_test.go", original, source(inline), *(("assertion-removed",) if lost else ())
+    )
+
+
+@pytest.mark.parametrize(
+    "body, lost",
+    [
+        ("group := func() { " + BOTH + " }; group()", False),
+        ("group := func() { " + BOTH + " }; _ = group", True),
+        ("group := func() { " + FIRST + " }; group()", True),
+        (FIRST + '\nt.Run("two", func(tb *testing.T) { got:=value(2); verify(tb,got) })', False),
+        (FIRST + '\nt.Run("two", func(tb *testing.T) { got:=value(1); verify(tb,got) })', True),
+    ],
+)
+def test_local_wrapper_or_subtest(language_diff, body, lost):
+    rules = ("assertion-removed",) if lost else ()
+    language_diff("item_test.go", HEADER + go_test(BOTH), HEADER + go_test(body), *rules)
+
+
+@pytest.mark.parametrize("complete", [True, False])
+def test_wrapper_has_its_own_assertion(language_diff, complete):
+    checks = BOTH if complete else FIRST
+    wrapper = "func group(t *testing.T) { " + checks + '; if value(3) < 1 { t.Fatal("other") } }'
+    rules = () if complete else ("assertion-removed",)
+    language_diff(
+        "item_test.go", HEADER + go_test(BOTH), HEADER + go_test("group(t)") + wrapper, *rules
+    )
+
+
+@pytest.mark.parametrize("named", [True, False])
+@pytest.mark.parametrize("kind", ["[]int", "[...]int"])
+@pytest.mark.parametrize("values,lost", [("1,2", False), ("1,1", True)])
+def test_go_literal_range_inputs(language_diff, named, kind, values, lost):
+    literal = kind + "{" + values + "}"
+    rows, prefix = ("rows", "rows := " + literal + "\n") if named else (literal, "")
+    body = prefix + "for _,n := range " + rows + " { got:=value(n); verify(t,got) }"
+    rules = ("assertion-removed",) if lost else ()
+    language_diff("item_test.go", HEADER + go_test(BOTH), HEADER + go_test(body), *rules)
+
+
+def test_go_named_string_slice(language_diff):
+    helper = 'func check(tb *testing.T,s string) { if s == "" { tb.Fatal("empty") } }\n'
+    body = 'labels:=[]string{"one","two"}\nfor _,label:=range labels { check(t,label) }'
+    language_diff(
+        "labels_test.go", helper + go_test('check(t,"one"); check(t,"two")'), helper + go_test(body)
+    )
+
+
+@pytest.mark.parametrize("method", ["Errorf", "Logf"])
+@pytest.mark.parametrize("called", [True, False])
+def test_go_changed_helper_with_unchanged_sibling(repo, method, called):
+    path = "items/checks_test.go"
+    helper = (
+        'package items\nfunc verify(tb testing.TB, n int) { if n <= 0 { tb.Fatalf("bad %v", n) } }'
+    )
+    repo.write(path, helper)
+    repo.write("items/read_test.go", "package items\n" + go_test(FIRST if called else "value(1)"))
+    repo.commit()
+    repo.write(path, helper.replace("Fatalf", method))
+    lost = called and method == "Logf"
+    findings = repo.findings(code=int(lost))
+    assert [(f["rule"], f["file"], f["line"]) for f in findings] == (
+        [("assertion-removed", path, 2)] if lost else []
+    )
+
+
+def test_go_helper_with_only_uninvoked_assertion(language_diff):
+    after = HEADER.replace("t.Log(n)", "t.Log(n); _ = func(){ t.Fatal(n) }")
+    language_diff(
+        "item_test.go",
+        HEADER + go_test(FIRST),
+        after + go_test("record(t, value(1))"),
+        "assertion-removed",
+    )
+
+
+def test_go_generic_check(language_diff):
+    helper = "func check[T ~int](t *testing.T, n T) { if n < 1 { t.Error(n) } }\n"
+    language_diff(
+        "item_test.go",
+        helper + go_test("check[int](t, 0)"),
+        helper + go_test("t.Log(0)"),
+        "assertion-removed",
+    )
+
+
+def test_bounded_go_call_expansion(repo):
+    count = 768
+    rows = ",".join(map(str, range(count)))
+    calls = [f"verify(t, n+{i})" for i in range(count)]
+    loop = "for _,n := range []int{" + rows + "} {\n" + "\n".join(calls) + "\n}"
+    path = "items_test.go"
+    original = HEADER + go_test(loop)
+    checked = hg.test_cases(path, original)["TestValue"].go_calls
+    assert count <= len(checked) <= count + hg.GO_EXTRA_CALLS
+    repo.write(path, original)
+    repo.commit()
+    repo.write(path, original + "// updated comment\n")
+    assert not repo.findings()
+    repo.write(path, original.replace(calls[-1], ""))
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["snippet"]) == ("assertion-removed", calls[-1])
+
+
+@pytest.mark.parametrize("arg,lost", [("1", False), ("2", True)])
+def test_go_testify_inline_in_subtest(language_diff, arg, lost):
+    helper = "func check(t *testing.T,n int) { require.Equal(t, 3, n) }\n"
+    subtest = 't.Run("small", func(tb *testing.T) { check(tb, value(1)) })'
+    after = subtest.replace("check(tb, value(1))", f"require.Equal(tb, 3, value({arg}))")
+    rules = ("assertion-removed",) if lost else ()
+    language_diff("items_test.go", helper + go_test(subtest), helper + go_test(after), *rules)
+
+
+def test_go_return_added_in_helper(language_diff):
+    source = HEADER + go_test(FIRST)
+    after = source.replace("t.Helper();", "t.Helper(); if n == 0 { return };")
+    language_diff("items_test.go", source, after, "assertion-removed")
