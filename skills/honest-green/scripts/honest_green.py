@@ -883,14 +883,14 @@ BINARY_ASSERTIONS = (
 )
 MATCHER = re.compile(
     r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*)?"
-    r"(?:to\s*\.\s*(?:deep\s*\.\s*)?(?=equal\b|eql\b))?(to\w+|equal|eql)\s*\("
+    r"(?:to\s*\.\s*(?:deep\s*\.\s*)?(?=equal\b|eql?\b))?(to\w+|equal|eql?)\s*\("
 )
 HTTP_METHODS = {"get", "post", "put", "patch", "del", "delete", "head", "options"}
 CHAIN_CALL = re.compile(r"\.\s*([\w$]+)\s*\(")
 STATUS = re.compile(r"[1-5]\d\d")
 JS_FUNCTION = r"(?:async\s+)?(?:function\b|(?:\([^()]*\)|[\w$]+)\s*=>)"
 JS_COMPLETION = re.compile(
-    r"\s*,\s*(?:async\s+)?(?:function\s*[\w$]*\s*)?\(?\s*([\w$]+)\s*(?=[:)]|=>)"
+    r"\s*,\s*(?:async\s+)?(?:function\s*[\w$]*\s*)?\(?\s*(?:[\w$]+(?:\s*:\s*[\w$.]+)?\s*,\s*)?([\w$]+)\s*(?=[:)]|=>)"
 )
 WILDCARD = re.compile(r"expect\s*\.\s*(?:any(?:thing)?|(?:object|array|string)Containing)\s*\(")
 LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
@@ -921,13 +921,62 @@ def call_args(source, masked, opening):
     return opening, []
 
 
-def response_calls(source, masked, callbacks):
-    """Associate each chained method with its receiver's closing parenthesis."""
-    statuses = set(re.findall(r"\bconst\s+([\w$]+)\s*=\s*[1-5]\d\d\b", masked))
-    functions = set(re.findall(r"\bfunction\s+([\w$]+)\s*\(", masked))
-    functions.update(re.findall(r"\b(?:const|let|var)\s+([\w$]+)\s*=\s*" + JS_FUNCTION, masked))
+@dataclass(frozen=True)
+class JSBinding:
+    value: str = ""
+    function: bool = False
+    request: bool = False
+
+
+JS_DECL = re.compile(
+    r"\b(?:const|let|var)\s+([\w$]+)(?:\s*:\s*[\w$.]+)?\s*=\s*|\bfunction\s+([\w$]+)\s*\("
+)
+JS_REQUEST = re.compile(
+    r"(?:(?:function\s*[\w$]*\s*\([^()]*\)|(?:\([^()]*\)|[\w$]+)\s*=>)\s*(?:\{\s*return\s+)?)?"
+    r"[\w$]+(?:\([^;{}()]*\))?\s*\.\s*(" + "|".join(sorted(HTTP_METHODS)) + r")\s*\("
+)
+JS_VALUE = re.compile(r"[^;\n}]*")
+JS_STATUS = re.compile(
+    r"(?:[\w$]+\.)+[A-Z][A-Z\d_]*|HTTP_STATUS_[A-Z\d_]+|\[\s*[1-5]\d\d(?:\s*,\s*[1-5]\d\d)*\s*\]"
+)
+JS_EMPTY_CALLBACK = re.compile(JS_FUNCTION + r"[^{}]*\{\s*(?:return\s*;?)?\s*\}")
+
+
+def js_bindings(source, masked, callbacks):
+    """Resolve simple declarations in the current test before file-level names."""
     starts = sorted(callbacks)
+    outer, scopes = {}, {}
+    for start, (_, callback) in callbacks.items():
+        scopes[start] = collections.ChainMap({}, outer)
+        if callback:
+            scopes[start][callback] = JSBinding(function=True)
+
+    def at(pos):
+        i = bisect_right(starts, pos)
+        if i and pos < callbacks[starts[i - 1]][0]:
+            return scopes[starts[i - 1]]
+        return outer
+
+    for decl in JS_DECL.finditer(masked):
+        pos = decl.end() if decl[1] else decl.start()
+        if pos >= len(masked):
+            continue
+        end = block_end(masked, pos) if masked[pos] in "[{" else JS_VALUE.match(masked, pos).end()
+        value = source[pos:end].strip()
+        at(pos)[decl[1] or decl[2]] = JSBinding(
+            value, bool(re.match(JS_FUNCTION, value)), bool(JS_REQUEST.match(masked, pos))
+        )
+    return at
+
+
+def response_calls(source, masked, bindings):
+    """Associate each chained method with its receiver, including named requests."""
     chains, checks = {}, {}
+    for use in re.finditer(r"(?<![\w$.])([\w$]+)\s*(\(|(?=\.))", masked):
+        binding = bindings(use.start()).get(use[1])
+        if binding and binding.request and binding.function == bool(use[2]):
+            end = block_end(masked, use.end() - 1) if use[2] else use.end(1)
+            chains[end] = use[1]
     # Visit every method, including requests inside the arguments of .then().
     for method in CHAIN_CALL.finditer(masked):
         opening = method.end() - 1
@@ -942,69 +991,100 @@ def response_calls(source, masked, callbacks):
             if left in chains:
                 chains[block_end(masked, opening)] = chains[left]
             continue
-        if not left or masked[left - 1] != ")":
+        if left not in chains and (not left or masked[left - 1] != ")"):
             continue
         end, args = call_args(source, masked, opening)
         if not args or not args[0] or MATCHER.match(masked, end):
             continue
-        status = STATUS.fullmatch(args[0]) or args[0] in statuses
+        names = bindings(method.start())
+        first = args[0]
+        # Resolve one alias as well as a literal status declaration.
+        for _ in range(2):
+            if first not in names:
+                break
+            first = names[first].value
+        status = STATUS.fullmatch(first) or JS_STATUS.fullmatch(first)
         if left not in chains and not status:
             continue  # A wrapped request can expose a status directly.
         request = chains[end] = chains.get(left, "")
-        values = [args[0]]
-        if status and len(args) > 1 and args[1]:
-            # A final callback occupies the body slot in expect(status, done).
-            i = bisect_right(starts, method.start())
-            stop, callback = callbacks[starts[i - 1]] if i else (0, None)
-            completion = (
-                (method.start() < stop and args[1] == callback)
-                or args[1] in functions
-                or re.match(JS_FUNCTION, args[1])
-            )
-            if (len(args) > 2 and args[2]) or not completion:
-                values.append(args[1])
+        if JS_EMPTY_CALLBACK.fullmatch(args[0]):
+            continue
+        second = args[1] if len(args) > 1 else ""
+        completion = second and (
+            (second in names and names[second].function) or re.match(JS_FUNCTION, second)
+        )
+        if status:
+            values = [("status", args[0])]
+            if second and (not completion or (len(args) > 2 and args[2])):
+                values.append(("body", second))
+        else:
+            header = second and not completion and args[0].startswith(("'", '"'))
+            values = [("header" if header else "body", args[0])]
         checks[method.start(1)] = (request, values)
     return checks
 
 
-def response_fields(path, subject, matcher, value):
-    """Recognize explicit equality on a response's status and payload together."""
+RESPONSE_STATUS = {"status", "statusCode"}
+RESPONSE_BODY = {"body", "text"}
+JS_EQUALITY = {"toEqual", "toStrictEqual", "equal", "eql", "eq"}
+
+
+def response_fields(path, subject, matcher, value, names):
+    """Credit a combined check only when both fields still compare actual and expected."""
 
     def items(text):
         masked = mask_source(text, noncode(path, text))
         end, entries = call_args(text, masked, 0)
         return [arg for arg in entries if arg] if end == len(text) else []
 
-    if (
-        matcher in ("toEqual", "toStrictEqual", "equal", "eql")
-        and subject.startswith("[")
-        and value.startswith("[")
-    ):
+    def properties(text):
+        props = {}
+        for entry in items(text):
+            name, sep, arg = entry.partition(":")
+            props[name.strip().strip("'\"")] = arg.strip() if sep else name.strip()
+        return props
+
+    def resolve(text):
+        return names[text].value if text in names else text
+
+    if matcher not in JS_EQUALITY and matcher != "toMatchObject":
+        return []
+    value = resolve(value)
+    fields = []
+    if matcher in JS_EQUALITY and subject.startswith("[") and value.startswith("["):
         actual, expected = items(subject), items(value)
         if len(actual) == len(expected) == 2:
-            fields = [name.rpartition(".") for name in actual]
-            if (
-                fields[0][:2] == fields[1][:2]
-                and {f[2] for f in fields} & {"status", "statusCode"}
-                and {f[2] for f in fields} & {"body", "text"}
-            ):
-                return list(zip(actual, expected))
-    if matcher == "toMatchObject" and value.startswith("{"):
-        props = {}
-        for entry in items(value):
-            name, _, arg = entry.partition(":")
-            props[name.strip().strip("'\"")] = arg.strip()
-        if props.keys() & {"status", "statusCode"} and props.keys() & {"body", "text"}:
-            return [(f"{subject}.{k}", v) for k, v in props.items() if v]
-    return []
+            fields = list(zip(actual, expected))
+    elif value.startswith("{") and (matcher == "toMatchObject" or subject.startswith("{")):
+        expected = properties(value)
+        actual = properties(subject) if subject.startswith("{") else {}
+        for name in expected:
+            if name in RESPONSE_STATUS or name in RESPONSE_BODY:
+                fields.append((actual.get(name, f"{subject}.{name}"), expected[name]))
+
+    if len(fields) != 2:
+        return []
+    parts = [name.rpartition(".") for name, _ in fields]
+    keys = {part[2] for part in parts}
+    if parts[0][:2] != parts[1][:2] or not keys & RESPONSE_STATUS or not keys & RESPONSE_BODY:
+        return []
+    for actual, expected in fields:
+        target = resolve(expected)
+        if (
+            not target
+            or WILDCARD.search(target)
+            or (matcher == "toMatchObject" and re.fullmatch(r"\{\s*\}", target))
+            or expression(actual) == expression(target)
+        ):
+            return []  # Keep the ordinary single matcher and its weakening checks.
+    return fields
 
 
 def simple_assertions(path, source, masked, callbacks=None):
-    responses = (
-        response_calls(source, masked, callbacks or {})
-        if path.endswith(JS) and "expect" in masked
-        else {}
-    )
+    responses = {}
+    if path.endswith(JS) and "expect" in masked:
+        bindings = js_bindings(source, masked, callbacks or {})
+        responses = response_calls(source, masked, bindings)
     if path.endswith(".go"):
         # An idiomatic replacement for bytes.Compare(a, b) != 0 is !bytes.Equal(a, b).
         for check in GO_EQUAL.finditer(masked):
@@ -1038,9 +1118,13 @@ def simple_assertions(path, source, masked, callbacks=None):
         previous = call.start()
         if call.start() in responses:
             request, values = responses[call.start()]
-            for value in values:
+            for field_name, value in values:
                 yield Assertion(
-                    number, "response", expression(value), offset=call.start(), operation=request
+                    number,
+                    "response-" + field_name,
+                    expression(value),
+                    offset=call.start(),
+                    operation=request,
                 )
             continue
         end, args = call_args(source, masked, call.end() - 1)
@@ -1057,7 +1141,9 @@ def simple_assertions(path, source, masked, callbacks=None):
             if (
                 path.endswith(JS)
                 and not negated
-                and (fields := response_fields(path, subject, matcher, value))
+                and (
+                    fields := response_fields(path, subject, matcher, value, bindings(call.start()))
+                )
             ):
                 for actual, expected in fields:
                     yield Assertion(
@@ -1073,7 +1159,7 @@ def simple_assertions(path, source, masked, callbacks=None):
                 kind = "no-throw" if negated else "throws"
             elif negated or matcher.startswith(("toBeGreater", "toBeLess", "toContain")):
                 kind = "loose"
-            elif matcher in ("toEqual", "toBe", "toStrictEqual", "equal", "eql"):
+            elif matcher == "toBe" or matcher in JS_EQUALITY:
                 kind = "loose" if WILDCARD.match(value) else "equal"
             elif matcher in (
                 "toBeDefined",
@@ -2126,8 +2212,8 @@ def test_cases(path, source, skips=None, *, full_source=None):
                 if m[2]:
                     if skips is not None:
                         node_options(m, clean, masked, skips)
-                    if arg := JS_COMPLETION.match(masked, m.end(2) + 1, end):
-                        callbacks[m.start()] = (end, arg[1])
+                    arg = JS_COMPLETION.match(masked, m.end(2) + 1, end)
+                    callbacks[m.start()] = (end, arg[1] if arg else None)
                 name = rust_names.get(m.start(m.lastindex), m[m.lastindex])
                 case = Case(line, body, gate=gates.get(m.start(m.lastindex)))
                 if m[2] and m.start() in tables:
@@ -2839,9 +2925,26 @@ def swapped_nunit_equality(case):
 
 
 def assertion_subject(check):
-    if check.kind == "response":
+    if check.kind.startswith("response-"):
         return check.operation, check.subject
     return expression(check.subject)
+
+
+def lost_response_body(missing, remaining):
+    """Extra status or header checks cannot replace the payload."""
+
+    def status_or_header(check):
+        return check.kind in ("response-status", "response-header") or (
+            check.kind == "equal" and check.subject.rpartition(".")[2] in RESPONSE_STATUS
+        )
+
+    if remaining and all(map(status_or_header, remaining)):
+        for check in missing:
+            if check.kind == "response-body" or (
+                check.kind == "equal" and check.subject.rpartition(".")[2] in RESPONSE_BODY
+            ):
+                return check
+    return None
 
 
 def pair_cases(parts):
@@ -3122,6 +3225,13 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                 "assertion-removed",
                 location(lost.line),
                 message,
+                previous=old_lines[lost.line - 1],
+            )
+        elif report.change.path.endswith(JS) and (lost := lost_response_body(missing, remaining)):
+            report.add(
+                "assertion-removed",
+                location(lost.line),
+                f"{name or 'File'} lost a response body check",
                 previous=old_lines[lost.line - 1],
             )
         elif report.change.path.endswith(FRAMEWORKS):

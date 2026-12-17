@@ -134,3 +134,173 @@ def test_chain_inside_then_or_after_wrapper(language_diff, wrapped, drop):
             ".expect(200).expect(expected)", ".expect(200)" if drop else ".expect(200, expected)"
         )
     language_diff("api.test.js", before, after, *(("assertion-removed",) if drop else ()))
+
+
+@pytest.mark.parametrize(
+    "params", ["(t, done) =>", "function (t, done)", "(t: Context, done: Done) =>"]
+)
+@pytest.mark.parametrize("lost", [True, False])
+def test_node_completion_is_the_second_parameter(language_diff, params, lost):
+    start = f"it('item', {params} {{ {GET}"
+    before = start + (".expect(200, {id: 1}, done)" if lost else ".expect(200, done)") + "; });"
+    after = start + (".expect(200, done)" if lost else ".expect(200).end(done)") + "; });"
+    rules = ("assertion-removed",) if lost else ()
+    language_diff("api.test.ts", before, after, *rules)
+
+
+@pytest.mark.parametrize(
+    "declaration, status",
+    [
+        ("const http = require('node:http2').constants;", "http.HTTP_STATUS_OK"),
+        ("const codes = {OK:200};", "codes.OK"),
+        ("const {HTTP_STATUS_OK} = require('node:http2').constants;", "HTTP_STATUS_OK"),
+        ("let code = 200;", "code"),
+        ("const STATUS = 200; const OK_ALIAS = STATUS;", "OK_ALIAS"),
+    ],
+)
+@pytest.mark.parametrize("lost", [True, False])
+def test_named_status_and_body(language_diff, declaration, status, lost):
+    def test(chain):
+        return declaration + "\n" + request_case(chain)
+
+    split = test(f".expect({status}).expect(expected)")
+    combined = test(f".expect({status}, expected)")
+    if lost:
+        language_diff("api.test.js", combined, test(f".expect({status})"), "assertion-removed")
+    else:
+        language_diff("api.test.js", split, combined)
+
+
+@pytest.mark.parametrize(
+    "prefix, local",
+    [
+        ("it('other', () => { const payload = () => {}; }); const payload = {id:1};", ""),
+        ("function payload() {}", "const payload = {id:1};"),
+        ("const payload = {id:1}; it('other', () => { function payload() {} });", ""),
+    ],
+)
+@pytest.mark.parametrize("lost", [True, False])
+def test_body_name_in_different_test(language_diff, prefix, local, lost):
+    start = prefix + "\nit('data', async () => { " + local + " await " + GET
+    combined = start + ".expect(200, payload); });"
+    if lost:
+        language_diff("api.test.js", combined, start + ".expect(200); });", "assertion-removed")
+    else:
+        language_diff("api.test.js", start + ".expect(200).expect(payload); });", combined)
+
+
+@pytest.mark.parametrize(
+    "prefix, local, receiver",
+    [
+        ("", f"const pending = {GET};", "pending"),
+        (f"const load = () => {GET};", "", "load()"),
+        (f"function load() {{ return {GET}; }}", "", "load()"),
+        ("", f"const load = () => {{ return {GET}; }};", "load()"),
+    ],
+)
+@pytest.mark.parametrize("mode", ["body", "both", "combine"])
+def test_named_request(language_diff, prefix, local, receiver, mode):
+    start = prefix + "\nit('data', async () => { " + local + " await " + receiver
+    combined = start + ".expect(200, {id: 1}); });"
+    if mode == "body":
+        language_diff(
+            "api.test.js", start + ".expect({id: 1}); });", start + "; });", "assertion-removed"
+        )
+    elif mode == "both":
+        language_diff("api.test.js", combined, start + ".expect(200); });", "assertion-removed")
+    else:
+        language_diff("api.test.js", start + ".expect(200).expect({id: 1}); });", combined)
+
+
+def test_request_name_is_local_to_the_test(language_diff):
+    prefix = "it('request', () => { const pending = " + GET + "; });\n"
+    before = prefix + "it('parser', () => { const pending = parser(); pending.expect(token); });"
+    language_diff("api.test.js", before, before.replace("pending.expect(token);", ""))
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        ".expect(200)",
+        ".expect([200, 201])",
+        ".expect('Content-Type', /json/)",
+        ".expect(res => {})",
+        ".expect(function(res) { return; })",
+    ],
+)
+def test_status_header_and_empty_handler_do_not_replace_body(language_diff, replacement):
+    before = request_case(".expect(200, expected)")
+    after = request_case(".expect(200)" + replacement)
+    language_diff("api.test.js", before, after, "assertion-removed")
+
+
+def test_extra_header_or_duplicate_keeps_body(language_diff):
+    before = request_case(".expect(200, expected)")
+    after = request_case(".expect(200).expect('Content-Type', /json/).expect(200, expected)")
+    language_diff("api.test.js", before, after)
+
+
+def response_test(checks):
+    return "it('item', async () => { const res = await " + GET + "; " + checks + " });"
+
+
+SEPARATE = "expect(res.status).toBe(200); expect(res.body).toEqual({id: 1});"
+TUPLE = "expect([res.status, res.body]).toEqual([200, {id: 1}]);"
+OBJECT = "expect(res).toMatchObject({status: 200, body: {id: 1}});"
+
+
+@pytest.mark.parametrize(
+    "checks",
+    [
+        "expect(res.status).to.eq(200); expect(res.body).to.eql({id: 1});",
+        TUPLE,
+        OBJECT,
+        "const want = [200, {id: 1}]; expect([res.status, res.body]).toEqual(want);",
+        "const want = {status: 200, body: {id: 1}}; expect(res).toMatchObject(want);",
+        "const body = {id: 1}; expect(res).toMatchObject({status: 200, body});",
+        "expect({status: res.status, body: res.body}).toEqual({status: 200, body: {id: 1}});",
+    ],
+)
+def test_equivalent_response_fields(language_diff, checks):
+    language_diff("api.test.js", response_test(SEPARATE), response_test(checks))
+
+
+@pytest.mark.parametrize(
+    "before,after",
+    [
+        (TUPLE, "const want = [200, {id: 1}]; expect([res.status, res.body]).toEqual(want);"),
+        (OBJECT, "const want = {status: 200, body: {id: 1}}; expect(res).toMatchObject(want);"),
+        (OBJECT, "const body = {id: 1}; expect(res).toMatchObject({status: 200, body});"),
+    ],
+)
+def test_extract_expected_constant(language_diff, before, after):
+    language_diff("api.spec.ts", response_test(before), response_test(after))
+
+
+@pytest.mark.parametrize("matcher", [TUPLE, OBJECT])
+@pytest.mark.parametrize(
+    "value",
+    ["expect.anything()", "expect.any(Object)", "res.body", "{id: expect.anything()}"],
+)
+def test_combined_response_check_must_still_check_payload(language_diff, matcher, value):
+    after = matcher.replace("{id: 1}", value)
+    language_diff("api.test.js", response_test(SEPARATE), response_test(after), "assertion-removed")
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        "const want = [200, res.body]; expect([res.status, res.body]).toEqual(want);",
+        "expect(res).toMatchObject({status: 200, body: {}});",
+        "const body = {}; expect(res).toMatchObject({status: 200, body});",
+        "const body = res.body; expect(res).toMatchObject({status: 200, body});",
+        "expect(res.status).toBe(200); expect(res.status).toBe(200);",
+    ],
+)
+def test_extraction_cannot_hide_weakening(language_diff, after):
+    language_diff("api.test.js", response_test(SEPARATE), response_test(after), "assertion-removed")
+
+
+def test_exact_empty_object_in_tuple_is_still_equality(language_diff):
+    before, after = (response_test(s.replace("{id: 1}", "{}")) for s in (SEPARATE, TUPLE))
+    language_diff("api.test.js", before, after)
