@@ -3918,6 +3918,36 @@ def optional_test_step(old, new):
         return start + 1
 
 
+def removed_make_test(old, new):
+    """One literal submake call disappeared from an otherwise unchanged test recipe."""
+    start, removed, added, lines = changed_window(old, new)
+    if not start or lines[start - 1].rstrip() not in {"test:", "tests:"}:
+        return
+    if len(removed) != 1 or len(added) > 1 or not removed[0].startswith("\t"):
+        return
+    if not re.fullmatch(r"[\w .\t@&/-]+", removed[0].replace("$(MAKE)", "make")):
+        return
+    before = removed[0].strip().split(" && ")
+    after = added[0].strip().split(" && ") if added else []
+    if len(after) == 1 and re.fullmatch(r"@?echo [\w .-]+", after[0]):
+        after = []
+    if len(before) != len(after) + 1:
+        return
+    index = next((i for i, cmd in enumerate(after) if cmd != before[i]), len(after))
+    if before[index + 1 :] != after[index:] or before[index] in after:
+        return
+    call = re.fullmatch(r"\$\(MAKE\) ([\w.-]+)", before[index])
+    if not call:
+        return
+    target = call[1] + ":"
+    if lines.count(target) == 1:
+        pos = lines.index(target) + 1
+        if pos < len(lines) and re.match(
+            r"\t@?(?:go test|cargo test|pytest|npm test|dotnet test)(?: |$)", lines[pos]
+        ):
+            return start + 1 if added else start, call[1]
+
+
 def audit_additions(parts, findings):
     """Append independent, bounded signals after all original findings are final."""
     for change, old_tests, tests, old, new in parts:
@@ -3934,6 +3964,13 @@ def audit_additions(parts, findings):
             and (line := optional_test_step(old, new))
         ):
             Report(change, extra).add("ci-neutered", line, "Test step now ignores failures")
+        elif PurePosixPath(path).name.lower() in {"makefile", "gnumakefile"} and (
+            lost := removed_make_test(old, new)
+        ):
+            line, target = lost
+            Report(change, extra).add(
+                "ci-neutered", line, f"Test recipe no longer runs the {target} target"
+            )
         findings.extend(extra)
 
 

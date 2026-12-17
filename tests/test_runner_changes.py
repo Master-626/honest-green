@@ -148,6 +148,10 @@ def test_new_ignore_source_errors(language_diff):
         "$(MAKE) unit && $(MAKE) RACE=-race -j4 slow",
         "$(MAKE) unit && $(MAKE) all",
         "go test ./unit && go test ./slow",
+        "$(MAKE) unit && timeout 10 $(MAKE) slow",
+        "$(MAKE) unit && CGO_ENABLED=0 $(MAKE) slow",
+        "$(MAKE) unit && $(MAKE) $(EXTRA)",
+        "$(MAKE) unit && (cd . && make slow)",
     ],
 )
 def test_recursive_make_refactors(language_diff, command):
