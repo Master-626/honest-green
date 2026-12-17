@@ -3877,6 +3877,66 @@ def audit_direct_removals(root, base, parts, pairs, findings):
                 report.add("assertion-removed", line, message)
 
 
+def changed_window(old, new):
+    """Trim identical lines at both ends without computing a second diff."""
+    before, after = source_lines(old), source_lines(new)
+    start = 0
+    while start < min(len(before), len(after)) and before[start] == after[start]:
+        start += 1
+    end, stop = len(before), len(after)
+    while end > start and stop > start and before[end - 1] == after[stop - 1]:
+        end -= 1
+        stop -= 1
+    return start, before[start:end], after[start:stop], after
+
+
+def optional_test_step(old, new):
+    """Require the same explicit test command in a simple GitHub Actions step."""
+    start, removed, added, lines = changed_window(old, new)
+    if len(added) != 1 or start == 0:
+        return
+    indent = added[0][: len(added[0]) - len(added[0].lstrip(" "))]
+    if not removed and added[0].strip() == "continue-on-error: true":
+        run = start + 1 if lines[start - 1].lstrip().startswith("- name:") else start - 1
+    elif len(removed) == 1 and added[0] == removed[0] + " || true":
+        run = start
+    else:
+        return
+    if run < 1 or run >= len(lines) or not lines[run].startswith(indent + "run: "):
+        return
+    header = min(run, start) - 1
+    if len(indent) < 2 or not lines[header].startswith(indent[:-2] + "- name: "):
+        return
+    command = lines[run].strip()[5:].strip()
+    if removed:
+        command = command.removesuffix(" || true")
+    if len(command) >= 2 and command[0] in "'\"" and command[-1] == command[0]:
+        command = command[1:-1]
+    if re.fullmatch(
+        r"(?:\./)?(?:scripts|bin)/tests?(?: run)?|\./[\w.-]+\.ps1 -Target Test", command
+    ):
+        return start + 1
+
+
+def audit_additions(parts, findings):
+    """Append independent, bounded signals after all original findings are final."""
+    for change, old_tests, tests, old, new in parts:
+        if (
+            change.old_path != change.new_path
+            or len(change.before) + len(change.after) > 128 * 1024
+        ):
+            continue
+        path = change.path
+        extra = []
+        if (
+            path.startswith(".github/workflows/")
+            and path.endswith((".yml", ".yaml"))
+            and (line := optional_test_step(old, new))
+        ):
+            Report(change, extra).add("ci-neutered", line, "Test step now ignores failures")
+        findings.extend(extra)
+
+
 def audit(root, base, changes, globs, skipped=None):
     findings = []
     modules, parts = {}, []
@@ -3962,6 +4022,7 @@ def audit(root, base, changes, globs, skipped=None):
         findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)
     )
     audit_direct_removals(root, base, parts, pairs, ordered)
+    audit_additions(parts, ordered)
     return ordered
 
 

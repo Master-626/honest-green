@@ -4,17 +4,17 @@ import pytest
 
 
 @pytest.mark.parametrize(
-    "name,command,unrelated",
+    "command,unrelated",
     [
-        ("Run tests", '"scripts/test"', '"scripts/check"'),
-        ("Build and Test", "./build.ps1", "./publish.ps1"),
-        ("Run web tests", "bundle exec rake", "bundle exec rake lint"),
-        ("Checks", "runner run test", "runner run testdata"),
+        ('"scripts/test"', '"scripts/check"'),
+        ("./scripts/test run", "./scripts/test upload"),
+        ("./build.ps1 -Target Test", "./build.ps1 -Target UploadCoverage"),
+        ("bin/tests", "tools/lint/test"),
     ],
 )
-def test_workflow_test_commands(repo, name, command, unrelated):
+def test_workflow_test_commands(repo, command, unrelated):
     path = ".github/workflows/build.yml"
-    step = f"  - name: {name}\n    run: {command}\n"
+    step = f"  - name: Run tests\n    run: {command}\n"
     repo.write(path, step)
     repo.commit()
     optional = step.replace("    run:", "    continue-on-error: true\n    run:")
@@ -22,14 +22,23 @@ def test_workflow_test_commands(repo, name, command, unrelated):
         optional.replace(command, unrelated),
         step + "  - run: echo run test || true\n",
         step + "  - name: Publish\n    run: ./build.ps1 || true",
+        step + "  - name: Other\n    continue-on-error: true\n    run: scripts/test\n",
     ):
         repo.write(path, control)
         assert not repo.findings("--fail-on", "low")
-    repo.write(path, optional)
-    assert [f["rule"] for f in repo.findings(code=1)] == ["ci-neutered"]
+    for variant in (optional, step + "    continue-on-error: true"):
+        repo.write(path, variant)
+        assert [f["rule"] for f in repo.findings(code=1)] == ["ci-neutered"]
     if not command.startswith('"'):
         repo.write(path, step.rstrip() + " || true")
         assert [f["rule"] for f in repo.findings(code=1)] == ["ci-neutered"]
+
+
+@pytest.mark.parametrize("command", ["./build.ps1", "bundle exec rake", "runner run test"])
+def test_workflow_name_alone_is_inconclusive(language_diff, command):
+    step = f"  - name: Build and Test\n    run: {command}\n"
+    optional = step.replace("    run:", "    continue-on-error: true\n    run:")
+    language_diff(".github/workflows/build.yml", step, optional)
 
 
 def test_dotnet_powershell_filter(repo):
