@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- CI checks follow common launchers and custom test commands such as `time make smoketest || true`. They account for lint-only task definitions, separate shell groups and explicit `set -e`. Long lists of fallback commands are scanned once.
-- Go audit detects removed assertion helper calls and replacements that only log. It matches calls within tests and subtests and recognizes simple literal loops, splits into new tests and wrapper extraction. A shared package index avoids oversized Git arguments on large diffs.
-- JS/TS audit follows nested Supertest chains and counts status and body separately in `.expect(200, expected)`. It recognizes completion callbacks and equivalent explicit checks with Jest and Chai.
+- CI checks follow common launchers, shell redirections and grouped fallbacks. They account for explicit `set -e`, directory changes and npm lifecycle hooks when checking whether a task only runs lint. Local script lookups share one Git process and accept long paths through standard input. Deep package metadata no longer interrupts the audit on Python 3.9.
+- Go audit detects removed assertion helper calls, including a helper changed to logging in a sibling file. It checks simple return guards and local aliases, matches inline conditions to helper inputs, and recognizes subtests, local wrappers and literal ranges. Loop expansion is bounded and helper lookups share a package index.
+- JS/TS audit distinguishes Supertest status, body and completion arguments in nested, assigned and wrapped requests. It recognizes equivalent Jest and Chai rewrites and flags combined checks that replace the expected body with a wildcard, an empty partial match or a self-comparison.
 
 ## 0.3.0 - 2026-12-15
 
