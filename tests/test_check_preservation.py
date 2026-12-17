@@ -101,3 +101,78 @@ def test_helper_must_run_with_original_binding(repo, static):
         new.replace(call, "check(other)"),
         new.replace("assert item.b", "assert item.a"),
     )
+
+
+def test_inline_data_must_reconstruct_each_fact(repo):
+    old = """\
+[Fact] public void A() { Run(1, 4).ShouldBeTrue(); }
+[Fact] public void B() { Run(2, 5).ShouldBeTrue(); }
+"""
+    new = """\
+[Theory]
+[InlineData(1, 4)]
+[InlineData(2, 5)]
+public void Bounds(int first, int last) { Run(first, last).ShouldBeTrue(); }
+"""
+    check_refactor(
+        repo,
+        "BoundsTests.cs",
+        old,
+        new,
+        new.replace("[InlineData(2, 5)]", ""),
+        new.replace("2, 5", "1, 4"),
+        new.replace("True", "False"),
+    )
+
+
+def test_value_source_consumes_only_extracted_checks(repo):
+    old = '@Test void colors() { assertTrue(ok("red")); assertTrue(ok("green")); assertFalse(ok("gray")); }'
+    new = """\
+@ParameterizedTest
+@ValueSource(strings = {"red", "green"})
+void valid(String s) { assertTrue(ok(s)); }
+@Test void colors() { assertFalse(ok("gray")); }
+"""
+    check_refactor(
+        repo,
+        "ColorsTest.java",
+        old,
+        new,
+        new.replace(', "green"', ""),
+        new.replace('assertFalse(ok("gray"));', ""),
+        new.replace("True", "False"),
+        new.replace("ok(s)", 'ok("red")'),
+    )
+
+
+def test_kotlin_list_of_calls(repo):
+    old = """\
+@Test fun low() { exercise(Int.SIZE_BITS - 1) }
+@Test fun high() { exercise(Int.SIZE_BITS + 1) }
+"""
+    new = """\
+@Test fun both() {
+    val n = Int.SIZE_BITS
+    for (count in listOf(n - 1, n, n + 1)) { exercise(count) }
+}
+"""
+    check_refactor(
+        repo,
+        "WidthsTest.kt",
+        old,
+        new,
+        new.replace("n - 1, ", ""),
+        new.replace("exercise(count)", "exercise(n)"),
+    )
+
+
+def test_phpunit_identity_constraint(language_diff):
+    old = "public function testRef() { self::assertSame($a, $b); }"
+    new = "public function testRef() { self::assertThat($b, self::identicalTo($a)); }"
+    language_diff("RefTest.php", old, new)
+
+
+def test_phpunit_weaker_constraint(language_diff):
+    old = "public function testRef() { self::assertSame($a, $b); }"
+    new = "public function testRef() { self::assertThat($b, self::isInstanceOf(Ref::class)); }"
+    language_diff("RefTest.php", old, new, "assertion-weakened")

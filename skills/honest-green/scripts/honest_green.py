@@ -1480,6 +1480,32 @@ def attributes(suffix, clean, masked, markers):
     return headers
 
 
+def method_examples(suffix, header, params):
+    """Bind just literal xUnit and JUnit data sources on a single method."""
+    names = [p.split()[-1] for p in params if p]
+    if not names or not all(name.isidentifier() for name in names):
+        return []
+    if suffix == ".cs":
+        if not re.fullmatch(r"\s*\[Theory\](?:\s*\[InlineData\([^()]*\)\])+\s*", header):
+            return []
+        rows = [row.split(",") for row in re.findall(r"\[InlineData\(([^()]*)\)\]", header)]
+    else:
+        values = re.fullmatch(
+            r"\s*@(?:\w+\.)*ParameterizedTest\s+@(?:\w+\.)*ValueSource\s*"
+            r"\(\s*\w+\s*=\s*\{([^{}]+)\}\s*\)\s*",
+            header,
+        )
+        if not values:
+            return []
+        rows = [[item] for item in values[1].split(",")]
+    examples = []
+    for row in rows:
+        if len(row) != len(names) or not all(LITERAL.fullmatch(v.strip()) for v in row):
+            return []
+        examples.append(dict(zip(names, row)))
+    return examples
+
+
 def method_cases(suffix, source, clean, masked, docs, markers):
     headers = attributes(suffix, clean, masked, markers)
     # Only PHPUnit metadata in a declaration's own docblock is significant.
@@ -1526,6 +1552,11 @@ def method_cases(suffix, source, clean, masked, docs, markers):
         case = Case(
             source.count("\n", 0, start) + 1, expression(clean[opening:end]), body_offset=body.end()
         )
+        if (suffix == ".cs" and "InlineData" in header) or (
+            suffix == ".java" and "ValueSource" in header
+        ):
+            _, params = call_args(clean, masked, method.end() - 1)
+            case.examples = method_examples(suffix, clean[start : method.start()], params)
         if suffix == ".java":
             expected = re.search(r"@(?:\w+\.)*Test\s*\([^)]*\bexpected\s*=\s*([\w.]+)", header)
             if expected:
@@ -1861,6 +1892,10 @@ def framework_assertions(path, clean, masked):
             kind = "no-throw"
         elif method == "that":
             kind, subject, value = that_check(clean, masked, end, args)
+            if suffix == ".php" and len(args) == 2:
+                identity = re.fullmatch(r"(?:self::|\$this->)identicalTo\(([^()]+)\)", args[1])
+                if identity:
+                    kind, value = "equal", identity[1]
         elif method in EQUAL_METHODS and len(args) >= 2:
             kind, value, subject = "equal", args[0], args[1]
             if (
@@ -2680,6 +2715,47 @@ def preserved_python(old, new, pairs, additions):
     return preserved
 
 
+def preserved_methods(path, old_lines, pairs, additions):
+    """Match complete unclaimed bodies, never credit an unchanged test a second time."""
+    bodies = collections.Counter()
+    prefixes = collections.Counter()
+    for case in additions:
+        if case.markers or len(case.body) > 4096:
+            continue
+        if path.endswith(".kt"):
+            loop = re.fullmatch(
+                r"\{ (?:val (\w+) = (\w+ \. \w+) )?for \( (\w+) in listOf \( "
+                r"([\w ,+*/.-]+) \) \) \{ (\w+) \( \3 \) \} \}",
+                case.body,
+            )
+            if loop:
+                for item in loop[4].split(" , "):
+                    arg = expression(item, {loop[1]: loop[2]})
+                    bodies[f"{{ {loop[5]} ( {arg} ) }}"] += 1
+        elif case.examples and len(case.examples) <= 100:
+            bound = [expression(case.body, row) for row in case.examples]
+            if path.endswith(".java"):
+                if len(case.assertions) == 1 and case.body.startswith("{ assert"):
+                    prefixes[" ".join(b[2:-2] for b in bound)] += 1
+            else:
+                bodies.update(bound)
+    preserved = set()
+    for name, (case, target) in pairs.items():
+        if not target and bodies[case.body]:
+            if path.endswith(".cs") and not old_lines[case.line - 1].lstrip().startswith("[Fact]"):
+                continue
+            bodies[case.body] -= 1
+            preserved.add(name)
+        elif prefixes and target and name and len(case.assertions) > len(target.assertions):
+            # A separate ValueSource method can take over an initial run of checks.
+            suffix = target.body[1:]
+            prefix = case.body[2 : -len(suffix)]
+            if suffix and case.body.endswith(suffix) and prefixes[prefix]:
+                prefixes[prefix] -= 1
+                preserved.add(name)
+    return preserved
+
+
 def compare_cases(report, old, new, code_changed, pairs, additions=()):
     old_lines = source_lines(old)
     ranges = list(edits(old, new))
@@ -2702,6 +2778,8 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
         else None
     )
     preserved = set()
+    if additions and report.change.path.endswith((".cs", ".java", ".kt")):
+        preserved = preserved_methods(report.change.path, old_lines, pairs, additions)
     if replacements is not None and any(
         name and (not b or len(a.assertions) > len(b.assertions)) for name, (a, b) in pairs.items()
     ):
