@@ -7,6 +7,13 @@ import pytest
     "path,template,check,swallow,control",
     [
         (
+            "test_read.py",
+            "def test_read():\n    %s",
+            "assert read()",
+            "try: assert read()\n    except AssertionError: return",
+            "try: assert read()\n    except ValueError: return",
+        ),
+        (
             "read.test.js",
             "it('reads', () => { %s })",
             "expect(read()).toBe(2)",
@@ -58,12 +65,6 @@ def test_discard_or_propagate(repo, path, template, check, swallow, control):
 @pytest.mark.parametrize(
     "path,template,check,control",
     [
-        (
-            "test_read.py",
-            "def test_read():\n    %s",
-            "assert read()",
-            "try: assert read()\n    except ValueError: return",
-        ),
         (
             "test_read.py",
             "from contextlib import suppress as ignore\ndef test_read():\n    %s",
@@ -167,3 +168,23 @@ def test_promise_discard_forms(repo, handler):
 )
 def test_log_or_return_cannot_cancel_empty_handler_finding(language_diff, path, before, after):
     language_diff(path, before, after, "exception-swallowed")
+
+
+def test_multiline_handler_and_waiver(repo):
+    path = "test_read.py"
+    old = "def test_read():\n    assert ready()"
+    repo.write(path, old)
+    repo.commit()
+    wrapper = "    try:\n        assert ready()\n    except BaseException:\n        return"
+    repo.write(path, old.replace("    assert ready()", wrapper))
+    (finding,) = repo.findings(code=1)
+    assert finding["line"] == 4
+    assert finding["rule"] == "exception-swallowed"
+    reason = "fixture documents the old behavior"
+    allowed = wrapper.replace(
+        "BaseException:", f"BaseException:  # honest-green: allow exception-swallowed -- {reason}"
+    )
+    repo.write(path, old.replace("    assert ready()", allowed))
+    assert repo.findings() == [
+        dict(finding, suppressed=True, reason=reason, snippet=allowed.splitlines()[2].strip())
+    ]

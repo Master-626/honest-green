@@ -4028,6 +4028,39 @@ def logged_assertion(path, old, new, cases):
         return new.count("\n", 0, wrapper.start(2)) + 1
 
 
+def returning_assertion(old, new):
+    """One bare assertion became a direct try/return in the same Python test."""
+    start, before, after, _ = changed_window(old, new)
+    if len(before) != 1 or not before[0].lstrip().startswith("assert ") or len(after) > 4:
+        return
+    tree = python_tree(new)
+    if not tree:
+        return
+    for _, test in python_tests(tree):
+        for stmt in test.body:
+            if not isinstance(stmt, ast.Try) or stmt.lineno != start + 1:
+                continue
+            if (
+                stmt.end_lineno != start + len(after)
+                or len(stmt.body) != 1
+                or not isinstance(stmt.body[0], ast.Assert)
+                or len(stmt.handlers) != 1
+                or stmt.orelse
+                or stmt.finalbody
+                or ast.get_source_segment(new, stmt.body[0]) != before[0].strip()
+            ):
+                return
+            handler = stmt.handlers[0]
+            if (
+                isinstance(handler.type, ast.Name)
+                and handler.type.id in {"AssertionError", "Exception", "BaseException"}
+                and len(handler.body) == 1
+                and isinstance(handler.body[0], ast.Return)
+                and handler.body[0].value is None
+            ):
+                return handler.lineno
+
+
 def audit_additions(parts, pairs, findings):
     """Append independent, bounded signals after all original findings are final."""
     for change, old_tests, tests, old, new in parts:
@@ -4076,6 +4109,18 @@ def audit_additions(parts, pairs, findings):
                 "exception-swallowed",
                 line,
                 "Test now only logs an assertion failure",
+                severity="high",
+            )
+        elif (
+            path.endswith(".py")
+            and "except" in tests
+            and "return" in tests
+            and (line := returning_assertion(old_tests, tests))
+        ):
+            Report(change, extra).add(
+                "exception-swallowed",
+                line,
+                "Test now returns on assertion failure",
                 severity="high",
             )
         findings.extend(extra)
