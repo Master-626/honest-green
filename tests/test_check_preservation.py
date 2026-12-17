@@ -259,3 +259,26 @@ fn items() {
         new.replace('check("a");', 'check("b");'),
         new.replace("read()", "other()"),
     )
+
+
+def test_kotlin_extracted_loop_is_called_with_same_arguments(repo):
+    checks = """\
+for (n in 0 until count) { assertEquals(n, stream.next()) }
+assertEquals(-1, stream.next())
+"""
+    start = "@Test fun data() { val stream = open(); val count = 3; "
+    new = (
+        start
+        + "verifyAll(stream, count) }\nprivate fun verifyAll(stream: Source, count: Int) { "
+        + checks
+        + "}"
+    )
+    check_refactor(
+        repo,
+        "StreamTest.kt",
+        start + checks + "}",
+        new,
+        new.replace("verifyAll(stream, count)", ""),
+        new.replace("stream, count)", "stream, 0)"),
+        new.replace("0 until", "1 until"),
+    )

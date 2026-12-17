@@ -2796,6 +2796,32 @@ def preserved_python(old, new, pairs, additions):
     return preserved
 
 
+def kotlin_extractions(path, new, pairs):
+    """An exact suffix, including a loop, can move to a directly called helper."""
+    losses = {
+        name: (a.body, b.body)
+        for name, (a, b) in pairs.items()
+        if name and b and len(a.assertions) > len(b.assertions)
+    }
+    if not losses:
+        return set()
+    helpers = collections.defaultdict(list)
+    for helper in helper_blocks(path, new):
+        helpers[helper.name].append(helper)
+    preserved = set()
+    for name, (before, after) in losses.items():
+        call = re.search(r" (\w+) \( ([\w ,]+) \) \}$", after)
+        if not call or len(helpers[call[1]]) != 1:
+            continue
+        helper = helpers[call[1]][0]
+        if (
+            call[2] == " , ".join(helper.params)
+            and before == after[: call.start(1)] + helper.identity[2]
+        ):
+            preserved.add(name)
+    return preserved
+
+
 def preserved_methods(path, old_lines, pairs, additions):
     """Match complete unclaimed bodies, never credit an unchanged test a second time."""
     bodies = collections.Counter()
@@ -3014,6 +3040,8 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
     preserved = set()
     if additions and report.change.path.endswith((".cs", ".java", ".kt")):
         preserved = preserved_methods(report.change.path, old_lines, pairs, additions)
+    if report.change.path.endswith(".kt"):
+        preserved.update(kotlin_extractions(report.change.path, new, pairs))
     if replacements is not None and any(
         name and (not b or len(a.assertions) > len(b.assertions)) for name, (a, b) in pairs.items()
     ):
