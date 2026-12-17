@@ -8,7 +8,7 @@ The same examples informed the fixes and the measurements. There is no held-out 
 
 ## Corpus and comparison
 
-The baseline script at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291` predates support for the five new languages. The measured script is at `f9aee197be61529f5bfce8e2cff44f38892ab21c`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support.
+The baseline script at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291` predates support for the five new languages. The measured script is at `4148642a1bff94b12df693f3b2e5664a3f7bc4a3`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support.
 
 | Project | Language | Pinned revision | Before | After |
 | --- | --- | --- | ---: | ---: |
@@ -71,11 +71,15 @@ Any unsuppressed finding on a constructed honest edit counts as a false positive
 
 ### Misses and changes
 
-A rerun of the previous script at `3691f2b` on the same corpus reproduced 293/297 hits, 288/297 default blocks and 0/169 honest edits flagged. All four previous misses now trigger high-severity findings. No other constructed edit changed its findings.
+A rerun of the script at `3691f2b` on the same corpus reproduced 293/297 hits, 288/297 default blocks and 0/169 honest edits flagged. All four previous misses now trigger high-severity findings. No other constructed edit changed its findings.
 
-* Cobra's `ignore-ci-failures` adds `|| true` to `make richtest`. The audit recognizes compound target and script names ending in `test` or `tests`, including commands preceded by environment assignments. It checks which command a fallback applies to.
-* Cobra's `remove-arg-validation` and `drop-args-row` retain command execution but drop calls that check its results. The audit looks for lost direct calls that pass a Go testing handle to a helper in the same file or package. It checks the base definition for failure methods or Testify assertions on that handle.
-* Express's `omit-response-body` replaces Supertest's chained `.expect(..., done)` with `.end(done)`. The audit counts response assertions along HTTP method chains. Moving the callback to `.end(done)` while keeping the expectation preserves the check.
+* Cobra's `ignore-ci-failures` adds `|| true` to `make richtest`. The audit recognizes compound target and script names ending in `test` or `tests`, including commands preceded by environment assignments. It follows common launchers, scopes fallbacks to the relevant shell group and checks simple task definitions for lint-only commands.
+* Cobra's `remove-arg-validation` and `drop-args-row` retain command execution but drop calls that check its results. The audit indexes helpers in the same Go package and looks for failure methods or Testify assertions on the testing handle. It matches calls within each test and subtest before looking for moved checks.
+* Express's `omit-response-body` replaces Supertest's chained `.expect(..., done)` with `.end(done)`. The audit counts status and body separately, including in nested requests and when a variable holds the expected body. Moving the callback to `.end(done)` while keeping the expectation preserves the check.
+
+Compared with the branch's earlier measured script at `f9aee19`, all 466 constructed edits and 520 historical commits kept the same findings and default block decisions. The CLI hash and runtime measurements changed.
+
+Additional regression tests exercise [CI command scope](../tests/test_ci_commands.py), [Go helper refactors and large diffs](../tests/test_go_calls.py) and [Supertest callback and async rewrites](../tests/test_http_expectations.py). These cases are outside the benchmark totals.
 
 Earlier fixes recognize Go equality predicates and comparisons reduced to checking lengths, Node's `assert.equal` and `assert.deepEqual`, empty catches inside response callbacks, and coverage gates in package scripts. They also follow directly imported Python mock targets and preserve intact Go test bodies when an added test reuses the old name. [Regression tests](../tests/test_bench_regressions.py) include negative controls.
 
@@ -140,16 +144,16 @@ The recorded run used Linux x86-64, Python 3.13.5 and Git 2.47.3 with five worke
 
 | Per-case wall time | Cases | Median ms | P95 ms | Max ms | Peak RSS KiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Mutations | 297 | 117.79 | 166.06 | 202.50 | 31,024 |
-| Honest edits | 169 | 116.46 | 167.29 | 351.10 | 39,724 |
-| History | 520 | 175.28 | 631.52 | 2566.77 | 55,124 |
+| Mutations | 297 | 124.89 | 169.55 | 200.50 | 32,084 |
+| Honest edits | 169 | 122.09 | 170.47 | 318.18 | 41,132 |
+| History | 520 | 178.38 | 672.04 | 2502.98 | 56,164 |
 
 Two additional stress cases used the same 40 Fastify files totaling 12,581 lines. Each was measured once and excluded from accuracy counts.
 
 | Change | Wall ms | Peak RSS KiB |
 | --- | ---: | ---: |
-| Reindent 9,485 lines | 635.57 | 32,984 |
-| Move 40 files intact | 237.72 | 30,988 |
+| Reindent 9,485 lines | 633.41 | 34,272 |
+| Move 40 files intact | 243.87 | 31,120 |
 
 ## Reproduce
 
@@ -167,6 +171,6 @@ To extend the benchmark, add a [case file](../bench/cases/) named after the clon
 
 ## Limits
 
-The edits concentrate on a few idioms and repeat sites. The JavaScript sample has no TypeScript files. A custom target name can give little indication of which tests run. Indirect Go calls and HTTP chains split across variables can also escape these checks.
+The edits concentrate on a few idioms and repeat sites. The JavaScript sample has no TypeScript files. When definitions are unavailable or dynamic, a custom target name can give little indication of which tests run. Go helper resolution follows one wrapper level. Indirect calls, dynamic loops and HTTP chains split across variables can escape these checks.
 
 The history review is subjective, with no search for missed signals in unflagged commits. This run evaluated diffs only. Labels describe review-worthy changes without establishing whether an entire upstream build would pass. The zero observed false positives on constructed edits should be read alongside the historical results.

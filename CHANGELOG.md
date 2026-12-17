@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- Audit flags ignored failures on custom test targets and scripts such as `make smoketest || true`. It distinguishes a fallback on a separate cleanup command.
-- Go tests now report dropped direct calls to same-package helpers that use a testing handle to fail the test or make a Testify assertion.
-- JS/TS audits recognize Supertest-style response checks in HTTP chains. Replacing `.expect(body, done)` with `.end(done)` loses a check. Combining status and body checks in one `.expect()` preserves both.
+- CI checks follow common launchers and custom test commands such as `time make smoketest || true`. They account for lint-only task definitions, separate shell groups and explicit `set -e`. Long lists of fallback commands are scanned once.
+- Go audit detects removed assertion helper calls and replacements that only log. It matches calls within tests and subtests and recognizes simple literal loops, splits into new tests and wrapper extraction. A shared package index avoids oversized Git arguments on large diffs.
+- JS/TS audit follows nested Supertest chains and counts status and body separately in `.expect(200, expected)`. It recognizes completion callbacks and equivalent explicit checks with Jest and Chai.
 
 ## 0.3.0 - 2026-12-15
 

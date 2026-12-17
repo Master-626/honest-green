@@ -75,11 +75,17 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 
 扫描器尽量使用 Python 语法树，其他语言使用模式匹配。它根据用例名称和内容识别跨文件迁移，根据断言对象识别同一文件中的重命名。提取或内联断言辅助函数时，扫描器会比对简单位置参数调用。含字面量的 `it.each` 和 `test.each` 数据行可以与独立的 JS/TS 用例匹配。pytest 夹具不计作用例。删除辅助文件时，扫描器不会仅因文件位于 `tests/` 下就报错。回放仍会恢复这些文件。
 
+Go 审查会分别匹配每个测试和子测试中的辅助函数调用。扫描器能识别遍历切片字面量的简单循环、移到新增可运行测试中的调用，以及通过一层包装函数调用断言辅助函数的写法。把检查替换为只记录日志的调用可能触发 `assertion-removed`。
+
+在 Supertest 中，`.expect(200, expected)` 同时检查状态码和响应体。把完成回调移到 `.end(done)` 会保留这两项检查。扫描器也会跟踪嵌套请求，并能识别改用 `await` 配合 Jest 或 Chai 显式断言的常见写法。
+
 如果 `gateway.py` 导入了 `requests`，替换 `gateway.requests.get` 会保留模块本身的实现。扫描器会根据导入关系检查该依赖是否也有改动。若修改了 `gateway.py`，替换它自身定义的 `gateway.ping` 或类方法仍会触发提示。
 
 审查会将 pytest 的发现规则与原有设置比较。未配置时，以默认文件名模式 `test_*.py`、`*_test.py` 以及函数和类的默认前缀 `test`、`Test` 为基准。清空模式列表会触发提示。首次设置 `testpaths = tests` 时，如果有已跟踪的文件符合原有的 pytest 文件名模式却位于新指定的目录之外，审查会给出提示。将多个子目录合并为父目录不会触发提示。Python 覆盖率门槛可在同目录下的配置文件间迁移。Vitest 设置的检查范围包括 `vitest.config.*` 和 `vite.config.*` 的 `test` 对象，涵盖 `test.coverage.exclude`。
 
-扫描器会在工作流、Shell 脚本、Makefile 和包脚本中查找常见测试命令，也会根据名称识别自定义测试目标，例如 `make smoketest || true` 中的 `smoketest`。实际运行测试时可以另设编译或收集步骤，也可以在另一个 GitHub 工作流中用 Cargo 的 nextest 运行测试。上传产物等非测试步骤可以允许失败。
+扫描器会在工作流、Shell 脚本、Makefile 和包脚本中查找常见测试命令，也会根据名称识别自定义测试目标，例如 `make smoketest || true` 中的 `smoketest`。扫描器会跟踪常见的 Shell 和容器启动命令，并检查项目根目录中的包脚本、Make 目标以及本地 Shell 脚本，识别仅执行静态检查的简单任务。在 `make test && (make lint || true)` 中，测试失败仍会导致 CI 失败。显式启用 `set -e` 后，`make test; true` 也会保留测试失败的退出状态。
+
+实际运行测试时可以另设编译或收集步骤，也可以在另一个 GitHub 工作流中用 Cargo 的 nextest 运行测试。上传产物等非测试步骤可以允许失败。
 
 ## 回放如何工作
 
