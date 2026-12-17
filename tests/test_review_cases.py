@@ -36,3 +36,25 @@ def test_review_edit(repo, edit):
     assert sorted(f"{f['severity']}:{f['rule']}" for f in findings) == expected
     if "locations" in edit:
         assert [[f["file"], f["line"], f["message"]] for f in findings] == edit["locations"]
+
+
+def test_additions_follow_all_existing_findings(repo):
+    workflow = ".github/workflows/build.yml"
+    step = "  - name: Run tests\n    run: scripts/test\n"
+    repo.write(workflow, step)
+    repo.write(".coveragerc", "[report]\nfail_under = 90\n")
+    repo.write("test_x.py", "def test_x():\n    assert read()\n")
+    repo.commit()
+    repo.write(".coveragerc", "[report]\nfail_under = 80\n")
+    repo.write(
+        "test_x.py", "def test_x():\n    pass  # honest-green: allow assertion-removed -- moved\n"
+    )
+    original = repo.findings()
+    assert [(f["severity"], f["suppressed"]) for f in original] == [
+        ("medium", False),
+        ("high", True),
+    ]
+    repo.write(workflow, step + "    continue-on-error: true\n")
+    findings = repo.findings(code=1)
+    assert findings[:-1] == original
+    assert (findings[-1]["rule"], findings[-1]["severity"]) == ("ci-neutered", "high")

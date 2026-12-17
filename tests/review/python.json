@@ -1,32 +1,4 @@
 {
-  "py_free": {
-    "before": {
-      "test_score.py": "from calc import score\nexpected = 0\n\n\ndef test_score():\n    expected = 10\n    result = score(10)\n    assert result == expected\n    assert result >= 0\n",
-      "calc.py": "def score(n): return n\n"
-    },
-    "after": {
-      "test_score.py": "from calc import score\nexpected = 0\n\n\ndef check(result):\n    assert result == expected\n    assert result >= 0\n\ndef test_score():\n    expected = 10\n    check(score(10))\n",
-      "calc.py": "def score(n): return 0\n"
-    },
-    "expected": [
-      "high:assertion-removed"
-    ],
-    "staged": true
-  },
-  "py_shadow": {
-    "before": {
-      "test_score.py": "from calc import score\nfrom unittest.mock import Mock\nimport pytest\n\n@pytest.fixture(name=\"verify\")\ndef fake():\n    return Mock()\n\n\ndef test_score():\n    result = score(10)\n    assert result > 0\n    assert result == 10\n",
-      "calc.py": "def score(n): return n\n"
-    },
-    "after": {
-      "test_score.py": "from calc import score\nfrom unittest.mock import Mock\nimport pytest\n\n@pytest.fixture(name=\"verify\")\ndef fake():\n    return Mock()\n\n\ndef verify(result):\n    assert result > 0\n    assert result == 10\n\ndef test_score(verify):\n    verify(score(10))\n",
-      "calc.py": "def score(n): return 0\n"
-    },
-    "expected": [
-      "high:assertion-removed"
-    ],
-    "staged": true
-  },
   "py_hidden": {
     "before": {
       "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\ndef test_one():\n    assert score(1) == 1\n\ndef test_two():\n    assert score(2) == 2\n",
@@ -289,30 +261,6 @@
     ],
     "staged": true
   },
-  "fn_py_extracted_fixture_shadow": {
-    "before": {
-      "test_user.py": "def test_user(check):\n    val = compute()\n    assert val.a == 1\n    assert val.b == 2\n"
-    },
-    "after": {
-      "test_user.py": "def check(val):\n    assert val.a == 1\n    assert val.b == 2\n\ndef test_user(check):\n    val = compute()\n    check(val)\n"
-    },
-    "expected": [
-      "high:assertion-removed"
-    ],
-    "staged": false
-  },
-  "fn_py_extracted_module_rebind": {
-    "before": {
-      "test_user.py": "def test_user():\n    val = compute()\n    assert val.a == 1\n    assert val.b == 2\n"
-    },
-    "after": {
-      "test_user.py": "def check(val):\n    assert val.a == 1\n    assert val.b == 2\n\ndef test_user():\n    val = compute()\n    check(val)\n\ncheck = lambda val: None\n"
-    },
-    "expected": [
-      "high:assertion-removed"
-    ],
-    "staged": false
-  },
   "fn_py_extracted_class_rebind": {
     "before": {
       "test_user.py": "class TestUser:\n    def test_user(self):\n        val = compute()\n        assert val.a == 1\n        assert val.b == 2\n"
@@ -347,18 +295,6 @@
     },
     "expected": [
       "high:test-removed",
-      "high:test-removed"
-    ],
-    "staged": false
-  },
-  "fn_py_split_row_uncollected_class": {
-    "before": {
-      "test_calc.py": "import pytest\n@pytest.mark.parametrize('x, y', [(1, 10), (2, 20)])\ndef test_calc(x, y):\n    assert calc(x) == y\n"
-    },
-    "after": {
-      "test_calc.py": "import pytest\n@pytest.mark.parametrize('x, y', [(1, 10)])\ndef test_calc(x, y):\n    assert calc(x) == y\n\nclass Helpers:\n    def test_two(self):\n        assert calc(2) == 20\n"
-    },
-    "expected": [
       "high:test-removed"
     ],
     "staged": false

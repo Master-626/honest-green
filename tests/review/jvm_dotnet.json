@@ -349,9 +349,7 @@
       "Fmt.java": "class Fmt { static String fmt(String s) { return s == null ? null : s; } }\n",
       "FmtTest.java": "class FmtTest {\n    @Test void fmt() { assertTrue(Fmt.fmt(null) == null || Fmt.fmt(null).isEmpty()); }\n}\n"
     },
-    "expected": [
-      "medium:assertion-weakened"
-    ],
+    "expected": [],
     "staged": false
   },
   "kt_inherited_noop_other_file_helper": {

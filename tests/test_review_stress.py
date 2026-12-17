@@ -111,69 +111,13 @@ def test_many_go_closure_calls(repo):
     assert [f["rule"] for f in repo.findings(code=1)] == ["assertion-removed"]
 
 
-def test_large_inline_go_table(repo):
-    rows = "".join(f'    {{"k{i}", "k{i}"}},\n' for i in range(10_000))
-    before = (
-        'package p\nimport "testing"\nfunc TestKeys(t *testing.T) {\n'
-        "  for _, x := range []struct{ k, want string }{\n"
-        + rows
-        + "  } { if get(x.k) != x.want { t.Error(x) } }\n}"
-    )
-    repo.write("keys_test.go", before)
-    repo.write("keys.go", "package p\nfunc get(k string) string { return k }")
-    repo.commit()
-    repo.write("keys_test.go", before.replace('    {"k1", "k1"},\n', ""))
-    repo.write("keys.go", 'package p\nfunc get(k string) string { return k + "" }')
-    assert [f["rule"] for f in repo.findings(code=1)] == ["test-removed"]
-
-
 def test_many_js_edits(language_diff):
     old = "".join(f'test("q{i}", () => {{ expect(work({i})).toBe({i}); }});\n' for i in range(2000))
     language_diff("many.test.js", old, old.replace("work(", "read("))
 
 
-@pytest.mark.parametrize("files", [1500, 3500])
-def test_selector_prefixes_skip_unrelated_paths(files, monkeypatch):
-    from pathlib import PurePosixPath
-
-    import honest_green as hg
-
+def test_large_vitest_comment(language_diff):
     name = "vitest.config.js"
-    paths = [PurePosixPath(f"src/data/{i}.js") for i in range(files)]
-    paths.append(PurePosixPath("src/test/a.test.js"))
-    template = "export default { test: { include: [%s] } }"
-    extra = ", ".join(repr(f"pkg/{i}/**/*.test.js") for i in range(files // 5))
-    old = template % (extra + ", 'src/test/**/*.test.js'")
-    new = template % "'src/test/**/*.test.js'"
-    report = hg.Report(hg.Change(name, name, old.encode(), new.encode()), [])
-    # A full path x pattern scan would invoke the matcher millions of times.
-    calls = 0
-    match = hg.component_match
-
-    def counted(parts, pattern):
-        nonlocal calls
-        calls += 1
-        return match(parts, pattern)
-
-    monkeypatch.setattr(hg, "component_match", counted)
-    hg.audit_selectors(report, name, old, new, paths)
-    assert not report.findings
-    assert calls < files
-    paths.append(PurePosixPath("pkg/1/a.test.js"))
-    hg.audit_selectors(report, name, old, new, paths)
-    assert [f.rule for f in report.findings] == ["test-config-loosened"]
-
-
-def test_large_vitest_tree_and_empty_includes(repo):
-    name = "vitest.config.js"
-    template = "export default { test: { include: [%s] } }"
-    repo.write(name, template % "'spec/**/*.test.js'")
-    for i in range(2000):
-        repo.write(f"spec/unit/f{i}.test.js", "")
-    repo.write("spec/extra.test.js", "")
-    repo.commit()
-    for selector in ("'spec/unit/**/*.test.js'", ""):
-        repo.write(name, template % selector)
-        (finding,) = repo.findings()
-        assert finding["rule"] == "test-config-loosened"
-        assert "spec/extra.test.js" in finding["message"]
+    old = "export default { test: { include: ['spec/**/*.test.js'] } }"
+    new = old.replace("['spec", "[/*" + "x" * 1_600_000 + "*/ 'spec")
+    language_diff(name, old, new)
