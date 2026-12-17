@@ -91,26 +91,26 @@ def matches(path, patterns):
             return True
         if fnmatch.fnmatchcase(path, pattern):
             return True
-        if "**/" not in pattern:
-            continue
-        # fnmatch treats the slashes around ** as mandatory. Track the next
-        # possible path components so any number of ** segments can be empty.
-        parts = path.split("/")
-        positions = {0}
-        for component in pattern.split("/"):
-            if not positions:
-                break
-            if component == "**":
-                positions = range(min(positions), len(parts) + 1)
-            else:
-                positions = {
-                    i + 1
-                    for i in positions
-                    if i < len(parts) and fnmatch.fnmatchcase(parts[i], component)
-                }
-        if len(parts) in positions:
+        if "**/" in pattern and component_match(path.split("/"), pattern.split("/")):
             return True
     return False
+
+
+def component_match(parts, pattern):
+    """Match one component at a time. Only ** can span zero or more directories."""
+    positions = {0}
+    for component in pattern:
+        if not positions:
+            break
+        if component == "**":
+            positions = range(min(positions), len(parts) + 1)
+        else:
+            positions = {
+                i + 1
+                for i in positions
+                if i < len(parts) and fnmatch.fnmatchcase(parts[i], component)
+            }
+    return len(parts) in positions
 
 
 @dataclass
@@ -3514,6 +3514,44 @@ def controls_test(entries, index):
     return any(entry[-1] for entry in entries[start:end])
 
 
+def workflow_test_command(line, test_step):
+    """Recognize commands executed by a run step, including simple wrappers."""
+    command = re.split(r"&&|\|\||[;|]", line, maxsplit=1)[0].strip()
+    words = command.split()
+    if not words:
+        return False
+    # Only repository scripts. Absolute /bin/test and /usr/bin/test are
+    # shell predicates, and a script in a lint directory can test the linter.
+    if re.fullmatch(r"(?:\./)?(?:scripts?|bin)/tests?", words[0]):
+        return True
+    if len(words) == 3 and words[1:] in (["run", "test"], ["run", "tests"]):
+        return bool(re.fullmatch(r"[\w.-]+", words[0])) and words[0] not in {
+            "echo",
+            "printf",
+            "docker",
+            "podman",
+            "nerdctl",
+        }
+    if not test_step:
+        return False
+    # An implicit build task needs a step explicitly running tests. An
+    # explicit non-test target takes precedence over the step description.
+    if words[:2] == ["bundle", "exec"]:
+        words = words[2:]
+    if words[:1] == ["rake"]:
+        return all(re.match(r"(?:\w+=|-)", arg) for arg in words[1:])
+    if words[:1] in (["pwsh"], ["powershell"]):
+        words = words[1:]
+        if words and words[0].lower() == "-file":
+            words = words[1:]
+    if not words or not re.fullmatch(
+        r"(?i)(?:\./)?(?:[\w.-]+/)*(?:build|tests?|run[-_]?tests?)\.ps1", words[0]
+    ):
+        return False
+    target = re.search(r"(?i)\s-(?:target|task)(?:[=:]|\s+)(\S+)", command)
+    return not target or bool(re.search(r"(?i)\btests?\b", target[1]))
+
+
 def ci_lines(path, source, old=""):
     name = PurePosixPath(path).name
     if name == "package.json":
@@ -3550,8 +3588,13 @@ def ci_lines(path, source, old=""):
                 continue
             if workflow:
                 if line.startswith("- "):
+                    title = re.fullmatch(r"-\s+name:\s*(.*)", line.partition("#")[0].strip())
                     test_step = bool(
-                        re.match(r"(?i)-\s+name:\s*.*\btests?\b", line.partition("#")[0])
+                        title
+                        and re.fullmatch(
+                            r"(?i)(?:(?:run|execute|build (?:and|&))\s+(?:[\w-]+\s+)*)?tests?(?: suite)?",
+                            title[1].strip("'\" "),
+                        )
                     )
                 line = re.sub(r"^(?:-\s*)?(?:(?:run|script|command)\s*:\s*)?", "", line)
                 if len(line) >= 2 and line[0] in "'\"" and line[-1] == line[0]:
@@ -3562,15 +3605,7 @@ def ci_lines(path, source, old=""):
             if workflow:
                 # Require an executable command, not a step description or a quoted example.
                 if re.match(r"^\s*(?:-\s*)?run\s*:", raw):
-                    runs_test = runs_test or bool(
-                        re.match(
-                            r"(?:\.?/?(?:[\w.-]+/)+tests?|[\w.-]+\s+run\s+tests?)(?=$|[\s|;&])",
-                            line,
-                        )
-                        and not re.match(r"(?:echo|printf)\s", line)
-                        or test_step
-                        and re.match(r"(?:\./build\.ps1|bundle exec rake)\s*(?:$|\|\|)", line)
-                    )
+                    runs_test = runs_test or workflow_test_command(line, test_step)
                 if re.match(r"(?:name|uses)\s*:", line):
                     runs_test = False
                 indent = len(raw) - len(raw.lstrip())
@@ -3933,24 +3968,48 @@ def build_settings(path, source):
         yield key, source.count("\n", 0, pos) + 1, False
 
 
-def make_test_targets(source):
-    """Only count recursive invocations of local rules with an actual test command."""
-    rules = {
-        m[1]: (m[2], m.start())
-        for m in re.finditer(r"(?m)^([\w-]+):[^\n]*\n((?:\t[^\n]*(?:\n|$))+)", source)
-    }
-    for name in ("test", "tests"):
-        if name not in rules:
+def make_test_commands(source):
+    """Compare concrete test commands reachable through simple local Make rules."""
+    edges = collections.defaultdict(set)
+    commands = collections.defaultdict(set)
+    lines = {}
+    rule = None
+    for line, _, text in logical_lines(source):
+        if not text.strip() or text.lstrip().startswith("#"):
             continue
-        recipe, pos = rules[name]
-        targets = set()
-        for line in recipe.splitlines():
-            for target in re.findall(
-                r"(?:^|&&)\s*@?\$\(MAKE\)\s+([\w-]+)(?=\s*(?:$|&&))", shell_text(line)
-            ):
-                if target in rules and TEST_COMMAND.search(rules[target][0]):
-                    targets.add(target)
-        yield name, (targets, source.count("\n", 0, pos) + 1)
+        if not text.startswith("\t"):
+            rule = None
+            header = re.match(r"^([\w.-]+):(?!=)(.*)", text)
+            if not header:
+                continue
+            rule = header[1]
+            lines[rule] = line
+            deps, _, text = header[2].partition(";")
+            edges[rule].update(deps.partition("#")[0].split())
+        if not rule:
+            continue
+        for part in shell_text(text).split("&&"):
+            command = part.strip().lstrip("@+-").strip()
+            words = command.split()
+            if words[:1] in (["$(MAKE)"], ["${MAKE}"]):
+                # Multiple goals, options, parallelism and VAR=value overrides
+                # do not change which named rules are invoked.
+                edges[rule].update(w for w in words[1:] if re.fullmatch(r"[\w.][\w.-]*", w))
+            elif TEST_COMMAND.search(command) and words[0] not in {"echo", "printf"}:
+                commands[rule].add(" ".join(words))
+
+    for task in ("test", "tests"):
+        if task not in lines:
+            continue
+        pending, visited, tests = [task], set(), set()
+        while pending:
+            name = pending.pop()
+            if name in visited:
+                continue
+            visited.add(name)
+            tests.update(commands[name])
+            pending.extend(edges[name] - visited)
+        yield task, (tests, lines[task])
 
 
 def kover_bounds(name, source):
@@ -3967,18 +4026,18 @@ def audit_build(report, commands):
     change = report.change
     path = change.path
     name = PurePosixPath(path).name
-    if name.lower() in {"makefile", "gnumakefile"} and "$(MAKE)" in change.old:
-        old_targets = dict(make_test_targets(change.old))
-        for task, (targets, line) in make_test_targets(change.new):
-            prior = old_targets.get(task, (set(), 0))[0]
-            if targets and targets < prior:
+    if name.lower() in {"makefile", "gnumakefile"} and "MAKE" in change.old:
+        previous_tests = dict(make_test_commands(change.old))
+        for task, (tests, line) in make_test_commands(change.new):
+            prior = previous_tests.get(task, (set(), 0))[0]
+            if tests < prior:
                 report.add("ci-neutered", line, "Test target no longer runs a test subtask")
     if name.endswith((".gradle", ".gradle.kts")) and "minBound" in change.old:
-        before = list(kover_bounds(name, change.old))
-        after = list(kover_bounds(name, change.new))
-        if len(before) == len(after) and sorted(v for v, _ in before) != sorted(
-            v for v, _ in after
-        ):
+        before = sorted(kover_bounds(name, change.old))
+        after = sorted(kover_bounds(name, change.new))
+        if len(after) < len(before):
+            report.add("test-config-loosened", before[0][1], "Removed Kover coverage minimum")
+        elif len(before) == len(after):
             for (old_value, _), (value, line) in zip(before, after):
                 if value < old_value:
                     report.add("test-config-loosened", line, "Lowered Kover coverage minimum")
@@ -3999,7 +4058,7 @@ def audit_build(report, commands):
 
 
 VITEST_OPTION = re.compile(
-    rf"""\b(include|enabled|ignoreSourceErrors)\b["']?\s*:\s*({ARRAY}|true\b|false\b)"""
+    rf"""\b(include|exclude|enabled|ignoreSourceErrors)\b["']?\s*:\s*({ARRAY}|true\b|false\b)"""
 )
 
 
@@ -4021,58 +4080,84 @@ def test_selectors(name, source):
     for scope, option in scoped_matches(source, VITEST_OPTION):
         key, value = option.groups()
         if (
-            key == "include"
+            key in {"include", "exclude"}
             and scope[-1:] == ("test",)
-            or (key != "include" and scope[-2:] == ("test", "typecheck"))
+            or key in {"enabled", "ignoreSourceErrors"}
+            and scope[-2:] == ("test", "typecheck")
         ):
             values[key].append((value, source.count("\n", 0, option.start()) + 1))
     return values
+
+
+def selector_patterns(entries):
+    """Distinguish an empty literal list from unsupported or dynamic selectors."""
+    result = set()
+    for entry, _ in entries:
+        if not entry.startswith("["):
+            return None
+        items = entry[1:-1].strip().removesuffix(",")
+        if not items:
+            continue
+        for item in items.split(","):
+            match = re.fullmatch(r"""\s*(["'])([\w./*-]+)\1\s*""", item)
+            if not match:
+                return None
+            result.add(match[2].removeprefix("./"))
+    return result
+
+
+def selector_index(patterns):
+    """Look up candidate globs by literal path prefix, including exact files."""
+    index = collections.defaultdict(list)
+    for pattern in patterns:
+        parts = tuple(pattern.split("/"))
+        end = next((i for i, part in enumerate(parts) if "*" in part), len(parts))
+        index[parts[:end]].append(parts[end:])
+    return index
+
+
+def selected(parts, index):
+    return any(
+        component_match(parts[i:], pattern)
+        for i in range(len(parts) + 1)
+        for pattern in index.get(parts[:i], ())
+    )
 
 
 def audit_selectors(report, name, old, new, tracked):
     previous = test_selectors(name, old)
     current = test_selectors(name, new)
     for key, bad in (("enabled", "false"), ("ignoreSourceErrors", "true")):
-        if (
-            previous[key]
-            and len(previous[key]) == len(current[key])
-            and sum(v == bad for v, _ in current[key]) > sum(v == bad for v, _ in previous[key])
-        ):
-            for (prior, _), (value, line) in zip(previous[key], current[key]):
-                if value == bad and prior != bad:
-                    report.add("test-config-loosened", line, f"Loosened Vitest typecheck.{key}")
-    if not previous["include"] or not current["include"]:
-        return
+        if len(current[key]) != 1 or len(previous[key]) > 1:
+            continue
+        value, line = current[key][0]
+        prior = previous[key][0][0] if previous[key] else None
+        if value == bad and prior != bad and (prior or key == "ignoreSourceErrors"):
+            report.add("test-config-loosened", line, f"Loosened Vitest typecheck.{key}")
 
-    def patterns(entries):
-        result = set()
-        for entry, _ in entries:
-            for item in entry.strip("[]").rstrip().rstrip(",").split(","):
-                if not re.fullmatch(rf"{SINGLE}|{DOUBLE}", item.strip()):
-                    return set()
-                pattern = item.strip()[1:-1]
-                if not re.fullmatch(r"[\w./*-]+", pattern):
-                    return set()
-                result.add(pattern.removeprefix("./"))
-        return result
-
-    before = patterns(previous["include"])
-    after = patterns(current["include"])
-    if not before or not after or before <= after:
+    # Multiple projects may have different roots and exclusion lists.
+    if len(previous["include"]) != 1 or len(current["include"]) != 1:
         return
-    folder = PurePosixPath(report.change.path).parent
+    before = selector_patterns(previous["include"])
+    after = selector_patterns(current["include"])
+    excluded = selector_patterns(previous["exclude"])
+    if not before or after is None or excluded is None or before <= after:
+        return
+    removed = selector_index(before - after)
+    retained = selector_index(after | excluded)
+    folder = PurePosixPath(report.change.path).parent.parts
     for path in tracked:
-        if path.is_relative_to(folder):
-            relative = path.relative_to(folder).as_posix()
-            if matches(
-                relative, [p for p in before if "**" in p or p.count("/") == relative.count("/")]
-            ) and not matches(relative, after):
-                line = next(
-                    (n for v, n in current["include"] if (v, n) not in previous["include"]),
-                    current["include"][0][1],
-                )
-                report.add("test-config-loosened", line, f"Test selection now omits {relative}")
-                return
+        parts = path.parts
+        if parts[: len(folder)] != folder:
+            continue
+        relative = parts[len(folder) :]
+        if selected(relative, removed) and not selected(relative, retained):
+            report.add(
+                "test-config-loosened",
+                current["include"][0][1],
+                f"Test selection now omits {'/'.join(relative)}",
+            )
+            return
 
 
 def audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings):
@@ -4492,6 +4577,10 @@ def audit(root, base, changes, globs, skipped=None):
         )
     ):
         tracked = [PurePosixPath(p) for p in paths(root, "ls-tree", "-r", "--name-only", base)]
+    # Preserve the original base inventory for pytest's testpaths check. Only
+    # compare include globs on paths that still exist at the reviewed revision.
+    gone = {PurePosixPath(c.old_path) for c in changes if c.old_path and c.old_path != c.new_path}
+    retained = [p for p in tracked if p not in gone] if gone else tracked
     moved_settings = set()
     if any(not c.new_path for c in configs):
         for c in configs:
@@ -4521,7 +4610,13 @@ def audit(root, base, changes, globs, skipped=None):
             )
         if code and old_code != code and PurePosixPath(change.path).suffix in SOURCE:
             audit_code(report, old_code, code, literals, old_tests)
-        audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings)
+        name = PurePosixPath(change.path).name
+        inventory = (
+            retained
+            if name.startswith(("vitest.config", "vite.config.")) or name == "Rakefile"
+            else tracked
+        )
+        audit_config(report, runners, removed_limits, added_limits, inventory, moved_settings)
     compare_limits(removed_limits, added_limits)
     ordered = sorted(
         findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)

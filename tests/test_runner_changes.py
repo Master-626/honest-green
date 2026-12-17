@@ -124,3 +124,23 @@ def test_tracked_test_discovery(repo, path, old, selection, keep, omit):
     (finding,) = repo.findings()
     assert finding["rule"] == "test-config-loosened"
     assert omit in finding["message"]
+
+
+def test_new_ignore_source_errors(language_diff):
+    old = "export default { test: { typecheck: { enabled: true } } }"
+    new = old.replace("enabled: true", "enabled: true, ignoreSourceErrors: true")
+    language_diff("vitest.config.ts", old, new, "test-config-loosened")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "$(MAKE) -j 2 unit slow RACE=-race",
+        "$(MAKE) unit && $(MAKE) RACE=-race -j4 slow",
+        "$(MAKE) unit && $(MAKE) all",
+        "go test ./unit && go test ./slow",
+    ],
+)
+def test_recursive_make_refactors(language_diff, command):
+    old = "test:\n\t$(MAKE) unit && $(MAKE) slow\nall: slow\nunit:\n\tgo test ./unit\nslow:\n\tgo test ./slow\n"
+    language_diff("Makefile", old, old.replace("$(MAKE) unit && $(MAKE) slow", command))
