@@ -2837,6 +2837,71 @@ def preserved_methods(path, old_lines, pairs, additions):
     return preserved
 
 
+INLINE_RANGE = re.compile(r"\bfor\s+_,\s*(\w+)\s*:=\s*range\s*\[\]struct\s*\{([^{}]+)\}\s*\{")
+
+
+def inline_go_table(body):
+    """Keep nested row values intact, and compare only the same loop and setup."""
+    masked = mask_source(body, noncode("test.go", body))
+    table = INLINE_RANGE.search(masked)
+    if not table:
+        return None, []
+    end, rows = call_args(body, masked, table.end() - 1)
+    if end < table.end() or not re.match(r"\s*\{", masked[end:]):
+        return None, []
+    return body[: table.end()] + body[end:], [row for row in rows if row]
+
+
+def shortened_error(before, after):
+    """A Testify substring check with just its required literal shortened."""
+    if "ErrorContains" not in after.body:
+        return None
+    for (method, args), (new_method, values) in zip(before.calls, after.calls):
+        if (
+            method == new_method == "ErrorContains"
+            and len(args) == len(values) == 3
+            and args[:2] == values[:2]
+            and re.fullmatch(DOUBLE, args[2])
+            and re.fullmatch(DOUBLE, values[2])
+            and values[2] != args[2]
+            and values[2][1:-1] in args[2][1:-1]
+            and before.body.replace(args[2], values[2], 1) == after.body
+        ):
+            pos = after.body.find(values[2])
+            if pos >= 0 and re.search(
+                r"\b(?:assert|require)\.ErrorContains\([^()]*$", after.body[:pos]
+            ):
+                return after.line + after.body.count("\n", 0, pos)
+    return None
+
+
+def projected_equality(path, before, after, body):
+    """Require a weaker projection of the very same result in a source edit."""
+    if len(before) != 1 or before[0].kind != "equal" or not after:
+        return False
+    check = before[0]
+    subject = check.subject
+    if path.endswith(".cs"):
+        return len(after) >= 2 and all(
+            a.kind == "loose" and f"Assert . Contains ( {a.subject} , {subject} )" in body
+            for a in after
+        )
+    if len(after) != 1:
+        return False
+    now = after[0]
+    if path.endswith(".php"):
+        array = (check.operand or "").startswith("[ ")
+        return array and f"assertCount ( {now.subject} , {subject} )" in body
+    if path.endswith(".rb"):
+        return f"assert_operator {subject} . size , : > = " in body
+    if path.endswith(".java") and check.expected == '""':
+        return now.subject == subject and now.operand == f"null | | {subject} . isEmpty ( )"
+    if path.endswith(".go"):
+        indexed = re.fullmatch(r"(\w+)\s*:=\s*([\w.]+)\[\d+\];\s*\1", subject)
+        return indexed and now.subject == f"len({indexed[2]})" and now.expected is not None
+    return False
+
+
 def compare_cases(report, old, new, code_changed, pairs, additions=()):
     old_lines = source_lines(old)
     ranges = list(edits(old, new))
@@ -2920,6 +2985,26 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
         if target.gate and not case.gate:
             report.add("test-skipped", target.gate, f"New condition can bypass {name}")
         pending, remaining = unmatched_checks(original, current)
+        if name and code_changed and case.body != target.body:
+            path = report.change.path
+            if projected_equality(path, pending, remaining, target.body):
+                report.add(
+                    "assertion-weakened",
+                    remaining[0].line,
+                    "Exact result replaced by a partial check",
+                )
+            if path.endswith(".go"):
+                if line := shortened_error(case, target):
+                    report.add(
+                        "assertion-weakened",
+                        line,
+                        "Error assertion accepts a shorter substring",
+                    )
+                if "range" in case.body and "[]struct" in case.body:
+                    key, rows = inline_go_table(case.body)
+                    new_key, values = inline_go_table(target.body)
+                    if key and key == new_key and set(values) < set(rows):
+                        report.add("test-removed", target.line, f"Removed inputs from {name}")
         missing = []
         for prev in pending:
             match = min(
@@ -4015,7 +4100,9 @@ def audit_selectors(report, name, old, new, tracked):
         result = set()
         for entry, _ in entries:
             for item in entry.strip("[]").rstrip().rstrip(",").split(","):
-                pattern = item.strip().strip("'\"")
+                if not re.fullmatch(rf"{SINGLE}|{DOUBLE}", item.strip()):
+                    return set()
+                pattern = item.strip()[1:-1]
                 if not re.fullmatch(r"[\w./*-]+", pattern):
                     return set()
                 result.add(pattern.removeprefix("./"))
