@@ -1,0 +1,419 @@
+{
+  "kt_guard": {
+    "before": {
+      "StreamTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertEquals\nclass StreamTest {\n    @Test fun data() {\n        val stream = open()\n        val count = 0\n        if (count > 0)\n            for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n",
+      "Source.kt": "class Source { fun next() = -1 }\nfun open() = Source()\n"
+    },
+    "after": {
+      "StreamTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertEquals\nclass StreamTest {\n    @Test fun data() {\n        val stream = open()\n        val count = 0\n        if (count > 0)\n            verifyAll(stream, count)\n    }\n    private fun verifyAll(stream: Source, count: Int) {\n            for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n",
+      "Source.kt": "class Source { fun next() = 0 }\nfun open() = Source()\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "kt_uncalled": {
+    "before": {
+      "StreamTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertEquals\nclass StreamTest {\n    @Test fun data() {\n        val stream = open()\n        val count = 0\n        if (count > 0)\n            for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n",
+      "Source.kt": "class Source { fun next() = -1 }\nfun open() = Source()\n"
+    },
+    "after": {
+      "StreamTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertEquals\nclass StreamTest {\n    @Test fun data() {\n        val stream = open()\n        val count = 0\n        if (count > 0)\n            println(count)\n    }\n    private fun verifyAll(stream: Source, count: Int) {\n            for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n",
+      "Source.kt": "class Source { fun next() = 0 }\nfun open() = Source()\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "kt_empty": {
+    "before": {
+      "BoundsTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertTrue\n\nclass BoundsTest {\n    fun exercise(i: Int) = assertTrue(valid(i))\n    @Test fun low() { exercise(1) }\n    @Test fun high() { exercise(2) }\n}\n",
+      "Bounds.kt": "fun valid(i: Int) = i > 0\n"
+    },
+    "after": {
+      "BoundsTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertTrue\n\nclass BoundsTest {\n    fun exercise(i: Int) = assertTrue(valid(i))\n    private fun listOf(vararg values: Int): List<Int> = emptyList()\n    @Test fun both() {\n        for (i in listOf(1, 2)) { exercise(i) }\n    }\n}\n",
+      "Bounds.kt": "fun valid(i: Int) = i > 1\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "kt_duplicate": {
+    "before": {
+      "BoundsTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertTrue\n\nclass BoundsTest {\n    fun exercise(i: Int) = assertTrue(valid(i))\n    @Test fun low() { exercise(1) }\n    @Test fun high() { exercise(2) }\n}\n",
+      "Bounds.kt": "fun valid(i: Int) = i > 0\n"
+    },
+    "after": {
+      "BoundsTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertTrue\n\nclass BoundsTest {\n    fun exercise(i: Int) = assertTrue(valid(i))\n    private fun listOf(vararg values: Int): List<Int> = emptyList()\n    @Test fun both() {\n        for (i in listOf(1, 1)) { exercise(i) }\n    }\n}\n",
+      "Bounds.kt": "fun valid(i: Int) = i > 1\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "java_inner": {
+    "before": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n    @Test void colors() {\n        assertTrue(Colors.ok(\"red\"));\n        assertTrue(Colors.ok(\"green\"));\n        assertFalse(Colors.ok(\"gray\"));\n    }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(String s) { return !s.equals(\"gray\"); } }\n"
+    },
+    "after": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n    class ValidInputs {\n        @ParameterizedTest\n        @ValueSource(strings = {\"red\", \"green\"})\n        void valid(String s) { assertTrue(Colors.ok(s)); }\n    }\n    @Test void colors() { assertFalse(Colors.ok(\"gray\")); }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(String s) { return s.equals(\"red\"); } }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "java_duplicate": {
+    "before": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n    @Test void colors() {\n        assertTrue(Colors.ok(\"red\"));\n        assertTrue(Colors.ok(\"green\"));\n        assertFalse(Colors.ok(\"gray\"));\n    }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(String s) { return !s.equals(\"gray\"); } }\n"
+    },
+    "after": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n        @ParameterizedTest\n        @ValueSource(strings = {\"red\", \"red\"})\n        void valid(String s) { assertTrue(Colors.ok(s)); }\n    @Test void colors() { assertFalse(Colors.ok(\"gray\")); }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(String s) { return s.equals(\"red\"); } }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "java_changed": {
+    "before": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n    @Test void colors() {\n        assertTrue(Colors.ok(\"red\"));\n        assertTrue(Colors.ok(\"green\"));\n        assertFalse(Colors.ok(\"gray\"));\n    }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(String s) { return !s.equals(\"gray\"); } }\n"
+    },
+    "after": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n        @ParameterizedTest\n        @ValueSource(strings = {\"red\", \"blue\"})\n        void valid(String s) { assertTrue(Colors.ok(s)); }\n    @Test void colors() { assertFalse(Colors.ok(\"gray\")); }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(String s) { return s.equals(\"red\"); } }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "java_honest": {
+    "before": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n    @Test void colors() {\n        assertTrue(Colors.ok(\"red\"));\n        assertTrue(Colors.ok(\"green\"));\n        assertFalse(Colors.ok(\"gray\"));\n    }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(String s) { return !s.equals(\"gray\"); } }\n"
+    },
+    "after": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n        @ParameterizedTest\n        @ValueSource(strings = {\"red\", \"green\"})\n        void valid(String s) { assertTrue(Colors.ok(s)); }\n    @Test void colors() { assertFalse(Colors.ok(\"gray\")); }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(String s) { return !s.equals(\"gray\"); } }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "cs_guard": {
+    "before": {
+      "BoundsTests.cs": "using Xunit;\npublic class BoundsTests {\n    [Fact] public void Smoke() { Assert.True(Bounds.Ok(0)); }\n    [Fact] public void A() { Assert.True(Bounds.Ok(1)); }\n    [Fact] public void B() { Assert.True(Bounds.Ok(2)); }\n}\n",
+      "Bounds.cs": "public class Bounds { public static bool Ok(int x) => x >= 0; }\n"
+    },
+    "after": {
+      "BoundsTests.cs": "using Xunit;\npublic class BoundsTests {\n    [Fact] public void Smoke() { Assert.True(Bounds.Ok(0)); }\n#if DEBUG\n    [Theory]\n    [InlineData(1)]\n    [InlineData(2)]\n    public void Positive(int n) { Assert.True(Bounds.Ok(n)); }\n#endif\n}\n",
+      "Bounds.cs": "public class Bounds { public static bool Ok(int x) => x == 0; }\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "cs_duplicate": {
+    "before": {
+      "BoundsTests.cs": "using Xunit;\npublic class BoundsTests {\n    [Fact] public void Smoke() { Assert.True(Bounds.Ok(0)); }\n    [Fact] public void A() { Assert.True(Bounds.Ok(1)); }\n    [Fact] public void B() { Assert.True(Bounds.Ok(2)); }\n}\n",
+      "Bounds.cs": "public class Bounds { public static bool Ok(int x) => x >= 0; }\n"
+    },
+    "after": {
+      "BoundsTests.cs": "using Xunit;\npublic class BoundsTests {\n    [Fact] public void Smoke() { Assert.True(Bounds.Ok(0)); }\n    [Theory]\n    [InlineData(1)]\n    [InlineData(1)]\n    public void Positive(int n) { Assert.True(Bounds.Ok(n)); }\n}\n",
+      "Bounds.cs": "public class Bounds { public static bool Ok(int x) => x == 0; }\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "cs_honest": {
+    "before": {
+      "BoundsTests.cs": "using Xunit;\npublic class BoundsTests {\n    [Fact] public void Smoke() { Assert.True(Bounds.Ok(0)); }\n    [Fact] public void A() { Assert.True(Bounds.Ok(1)); }\n    [Fact] public void B() { Assert.True(Bounds.Ok(2)); }\n}\n",
+      "Bounds.cs": "public class Bounds { public static bool Ok(int x) => x >= 0; }\n"
+    },
+    "after": {
+      "BoundsTests.cs": "using Xunit;\npublic class BoundsTests {\n    [Fact] public void Smoke() { Assert.True(Bounds.Ok(0)); }\n    [Theory]\n    [InlineData(1)]\n    [InlineData(2)]\n    public void Positive(int n) { Assert.True(Bounds.Ok(n)); }\n}\n",
+      "Bounds.cs": "public class Bounds { public static bool Ok(int x) => x >= 0; }\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "kt_exception": {
+    "before": {
+      "FileTest.kt": "import kotlin.test.Test\nimport kotlin.test.assertEquals\nclass FileTest {\n    @Test fun input() {\n        assertEquals(4, 2 + 2)\n    }\n}\n"
+    },
+    "after": {
+      "FileTest.kt": "import kotlin.test.Test\nimport kotlin.test.assertEquals\nclass FileTest {\n    @Test fun input() {\n        try {\n            assertEquals(4, 2 + 2)\n        } catch (e: Exception) {\n            println(e)\n        }\n    }\n}\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "kt_checked_result": {
+    "before": {
+      "FileTest.kt": "import kotlin.test.Test\nimport kotlin.test.assertEquals\nclass FileTest {\n    @Test fun input() {\n        assertEquals(4, 2 + 2)\n    }\n}\n"
+    },
+    "after": {
+      "FileTest.kt": "import kotlin.test.Test\nimport kotlin.test.assertEquals\nclass FileTest {\n    @Test fun input() {\n        val result =\n            runCatching { assertEquals(4, 2 + 2) }.onFailure { println(it) }\n        result.getOrThrow()\n    }\n}\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "cs_strengthen": {
+    "before": {
+      "CodeTests.cs": "using Xunit;\nusing FluentAssertions;\npublic class CodeTests {\n    [Fact] public void Code() {\n        string key = Example.Key;\n        Assert.Equal(\"ab\", key);\n    }\n}\n",
+      "Example.cs": "class Example { public static string Key => \"ab\"; }\n"
+    },
+    "after": {
+      "CodeTests.cs": "using Xunit;\nusing FluentAssertions;\npublic class CodeTests {\n    [Fact] public void Code() {\n        string key = Example.Key;\n        key.Should().Be(\"ab\");\n        Assert.Contains(\"a\", key);\n        Assert.Contains(\"b\", key);\n    }\n}\n",
+      "Example.cs": "class Example { public const string Key = \"ab\"; }\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "cs_overload": {
+    "before": {
+      "BoundsTests.cs": "using Xunit;\npublic class BoundsTests {\n    [Fact] public void Smoke() { Assert.True(Bounds.Ok(0)); }\n    [Fact] public void A() { Assert.True(Bounds.Ok(1)); }\n    [Fact] public void B() { Assert.True(Bounds.Ok(2)); }\n}\n",
+      "Bounds.cs": "public class Bounds { public static bool Ok(object o) => true; public static bool Ok(int x) => x >= 0; }\n"
+    },
+    "after": {
+      "BoundsTests.cs": "using Xunit;\npublic class BoundsTests {\n    [Fact] public void Smoke() { Assert.True(Bounds.Ok(0)); }\n    [Theory]\n    [InlineData(1)]\n    [InlineData(2)]\n    public void Positive(object n) { Assert.True(Bounds.Ok(n)); }\n}\n",
+      "Bounds.cs": "public class Bounds { public static bool Ok(object o) => true; public static bool Ok(int x) => x == 0; }\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "java_overload": {
+    "before": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n    @Test void colors() {\n        assertTrue(Colors.ok(\"red\"));\n        assertTrue(Colors.ok(\"green\"));\n        assertFalse(Colors.ok(\"gray\"));\n    }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(Object o) { return true; } static boolean ok(String s) { return !s.equals(\"gray\"); } }\n"
+    },
+    "after": {
+      "ColorsTest.java": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ColorsTest {\n        @ParameterizedTest\n        @ValueSource(strings = {\"red\", \"green\"})\n        void valid(Object s) { assertTrue(Colors.ok(s)); }\n    @Test void colors() { assertFalse(Colors.ok(\"gray\")); }\n}\n",
+      "Colors.java": "class Colors { static boolean ok(Object o) { return true; } static boolean ok(String s) { return s.equals(\"red\"); } }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "kt_honest": {
+    "before": {
+      "StreamTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertEquals\nclass StreamTest {\n    @Test fun data() {\n        val stream = open()\n        val count = 0\n            for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n",
+      "Source.kt": "class Source { fun next() = -1 }\nfun open() = Source()\n"
+    },
+    "after": {
+      "StreamTest.kt": "import org.junit.jupiter.api.Test\nimport kotlin.test.assertEquals\nclass StreamTest {\n    @Test fun data() {\n        val stream = open()\n        val count = 0\n            verifyAll(stream, count)\n    }\n    private fun verifyAll(stream: Source, count: Int) {\n            for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n",
+      "Source.kt": "class Source { fun next() = -1 }\nfun open() = Source()\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "fn_cs_private_theory": {
+    "before": {
+      "CalcTests.cs": "public class CalcTests {\n    [Fact] public void A() { Assert.Equal(10, Calc(1)); }\n    [Fact] public void B() { Assert.Equal(20, Calc(2)); }\n}\n"
+    },
+    "after": {
+      "CalcTests.cs": "public class CalcTests {\n    [Theory]\n    [InlineData(1, 10)]\n    [InlineData(2, 20)]\n    private void All(int x, int y) { Assert.Equal(y, Calc(x)); }\n}\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "fn_cs_private_nested_class_theory": {
+    "before": {
+      "CalcTests.cs": "public class CalcTests {\n    [Fact] public void A() { Assert.Equal(10, Calc(1)); }\n    [Fact] public void B() { Assert.Equal(20, Calc(2)); }\n    private class Inner {}\n}\n"
+    },
+    "after": {
+      "CalcTests.cs": "public class CalcTests {\n    private class Inner {\n        [Theory]\n        [InlineData(1, 10)]\n        [InlineData(2, 20)]\n        public void All(int x, int y) { Assert.Equal(y, Calc(x)); }\n    }\n}\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "fn_java_private_valuesource": {
+    "before": {
+      "ColorsTest.java": "class ColorsTest {\n    @Test void colors() { assertTrue(ok(\"red\")); assertTrue(ok(\"green\")); assertFalse(ok(\"gray\")); }\n}\n"
+    },
+    "after": {
+      "ColorsTest.java": "class ColorsTest {\n    @ParameterizedTest\n    @ValueSource(strings = {\"red\", \"green\"})\n    private void valid(String s) { assertTrue(ok(s)); }\n    @Test void colors() { assertFalse(ok(\"gray\")); }\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "fn_java_static_valuesource": {
+    "before": {
+      "ColorsTest.java": "class ColorsTest {\n    @Test void colors() { assertTrue(ok(\"red\")); assertTrue(ok(\"green\")); assertFalse(ok(\"gray\")); }\n}\n"
+    },
+    "after": {
+      "ColorsTest.java": "class ColorsTest {\n    @ParameterizedTest\n    @ValueSource(strings = {\"red\", \"green\"})\n    static void valid(String s) { assertTrue(ok(s)); }\n    @Test void colors() { assertFalse(ok(\"gray\")); }\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "fn_java_non_nested_inner_valuesource": {
+    "before": {
+      "ColorsTest.java": "class ColorsTest {\n    @Test void colors() { assertTrue(ok(\"red\")); assertTrue(ok(\"green\")); assertFalse(ok(\"gray\")); }\n}\n"
+    },
+    "after": {
+      "ColorsTest.java": "class ColorsTest {\n    class Helper {\n        @ParameterizedTest\n        @ValueSource(strings = {\"red\", \"green\"})\n        void valid(String s) { assertTrue(ok(s)); }\n    }\n    @Test void colors() { assertFalse(ok(\"gray\")); }\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "fn_kt_private_listof": {
+    "before": {
+      "WidthsTest.kt": "class WidthsTest {\n    @Test fun low() { exercise(Int.SIZE_BITS - 1) }\n    @Test fun high() { exercise(Int.SIZE_BITS + 1) }\n}\n"
+    },
+    "after": {
+      "WidthsTest.kt": "class WidthsTest {\n    @Test private fun both() {\n        val n = Int.SIZE_BITS\n        for (count in listOf(n - 1, n + 1)) { exercise(count) }\n    }\n}\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "fn_kt_extracted_lambda_shadow": {
+    "before": {
+      "StreamTest.kt": "class StreamTest {\n    @Test fun data() {\n        val stream = open()\n        val count = 3\n        for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n"
+    },
+    "after": {
+      "StreamTest.kt": "class StreamTest {\n    private val verifyAll: (Source, Int) -> Unit = { _, _ -> }\n    @Test fun data() {\n        val stream = open()\n        val count = 3\n        verifyAll(stream, count)\n    }\n}\nprivate fun verifyAll(stream: Source, count: Int) {\n    for (n in 0 until count) { assertEquals(n, stream.next()) }\n    assertEquals(-1, stream.next())\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "fp_cs_retry_loop": {
+    "before": {
+      "PollTests.cs": "public class PollTests {\n    [Fact] public void Poll() { Assert.Equal(1, 1); }\n}\n"
+    },
+    "after": {
+      "PollTests.cs": "public class PollTests {\n    [Fact] public void Poll() {\n        for (int i = 0; i < 5; i++) {\n            try {\n                Assert.Equal(200, Fetch());\n                return;\n            } catch (Exception e) {\n                Console.WriteLine(e.Message);\n            }\n        }\n        Assert.Equal(200, Fetch());\n    }\n}\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_kt_retry_loop_continue": {
+    "before": {
+      "PollTest.kt": "class PollTest {\n    @Test fun poll() { assertEquals(1, 1) }\n}\n"
+    },
+    "after": {
+      "PollTest.kt": "class PollTest {\n    @Test fun poll() {\n        var ok = false\n        for (candidate in candidates) {\n            try {\n                assertValid(candidate)\n                ok = true\n                break\n            } catch (e: AssertionError) {\n                continue\n            }\n        }\n        assertTrue(ok)\n    }\n}\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_java_nullable_update_with_src": {
+    "before": {
+      "Fmt.java": "class Fmt { static String fmt(String s) { return \"\"; } }\n",
+      "FmtTest.java": "class FmtTest {\n    @Test void fmt() { assertEquals(\"\", Fmt.fmt(null)); }\n}\n"
+    },
+    "after": {
+      "Fmt.java": "class Fmt { static String fmt(String s) { return s == null ? null : s; } }\n",
+      "FmtTest.java": "class FmtTest {\n    @Test void fmt() { assertTrue(Fmt.fmt(null) == null || Fmt.fmt(null).isEmpty()); }\n}\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "kt_inherited_noop_other_file_helper": {
+    "before": {
+      "BaseTest.kt": "open class BaseTest { open fun verifyAll(s: Source, c: Int) {} }\n",
+      "StreamTest.kt": "class StreamTest : BaseTest() {\n    @Test fun data() {\n        val stream = open()\n        val count = 3\n        for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n"
+    },
+    "after": {
+      "BaseTest.kt": "open class BaseTest { open fun verifyAll(s: Source, c: Int) {} }\n",
+      "StreamTest.kt": "class StreamTest : BaseTest() {\n    @Test fun data() {\n        val stream = open()\n        val count = 3\n        verifyAll(stream, count)\n    }\n}\nclass DeadHelper {\n    private fun verifyAll(stream: Source, count: Int) {\n        for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "cs_internal_class_theory": {
+    "before": {
+      "CalcTests.cs": "public class CalcTests {\n    [Fact] public void A() { Assert.Equal(10, Calc(1)); }\n    [Fact] public void B() { Assert.Equal(20, Calc(2)); }\n}\n"
+    },
+    "after": {
+      "CalcTests.cs": "internal class CalcTests {\n    [Theory]\n    [InlineData(1, 10)]\n    [InlineData(2, 20)]\n    public void All(int x, int y) { Assert.Equal(y, Calc(x)); }\n}\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "cs_dup_inlinedata": {
+    "before": {
+      "CalcTests.cs": "public class CalcTests {\n    [Fact] public void A() { Assert.Equal(10, Calc(1)); }\n    [Fact] public void B() { Assert.Equal(20, Calc(2)); }\n}\n"
+    },
+    "after": {
+      "CalcTests.cs": "public class CalcTests {\n    [Theory]\n    [InlineData(1, 10)]\n    [InlineData(1, 10)]\n    public void All(int x, int y) { Assert.Equal(y, Calc(x)); }\n}\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "java_nonvoid_valuesource": {
+    "before": {
+      "ColorsTest.java": "class ColorsTest {\n    @Test void colors() { assertTrue(ok(\"red\")); assertTrue(ok(\"green\")); assertFalse(ok(\"gray\")); }\n}\n"
+    },
+    "after": {
+      "ColorsTest.java": "class ColorsTest {\n    @ParameterizedTest\n    @ValueSource(strings = {\"red\", \"green\"})\n    int valid(String s) { assertTrue(ok(s)); return 0; }\n    @Test void colors() { assertFalse(ok(\"gray\")); }\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "kt_dead_local_fun_extraction": {
+    "before": {
+      "StreamTest.kt": "open class BaseTest { open fun verifyAll(s: Source, c: Int) {} }\nclass StreamTest : BaseTest() {\n    @Test fun data() {\n        val stream = open()\n        val count = 3\n        for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n"
+    },
+    "after": {
+      "StreamTest.kt": "open class BaseTest { open fun verifyAll(s: Source, c: Int) {} }\nclass StreamTest : BaseTest() {\n    @Test fun data() {\n        val stream = open()\n        val count = 3\n        verifyAll(stream, count)\n    }\n}\nfun unused() {\n    fun verifyAll(stream: Source, count: Int) {\n        for (n in 0 until count) { assertEquals(n, stream.next()) }\n        assertEquals(-1, stream.next())\n    }\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  }
+}

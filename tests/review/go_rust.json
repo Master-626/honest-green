@@ -1,0 +1,252 @@
+{
+  "go_shadow": {
+    "before": {
+      "score_test.go": "package score\nimport \"testing\"\n\nfunc TestRead(t *testing.T) {\n    want := 1\n    t.Log(want)\n    if got := read(\"a\"); got != want { t.Fatal(got) }\n    if got := read(\"b\"); got != want { t.Fatal(got) }\n}\n",
+      "score.go": "package score\nfunc read(key string) int { return 1 }\n"
+    },
+    "after": {
+      "score_test.go": "package score\nimport \"testing\"\n\nfunc TestRead(t *testing.T) {\n    want := 1\n    t.Log(want)\n    check := func(key string) {\n        if want := read(key); want != want { t.Fatal(want) }\n    }\n    check(\"a\")\n    check(\"b\")\n}\n",
+      "score.go": "package score\nfunc read(key string) int { return 0 }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "rust_pattern": {
+    "before": {
+      "tests/data.rs": "#[path=\"../lib.rs\"] mod scoring;\nuse scoring::read;\n\n#[test]\nfn values() {\n    assert!(matches!(read(1), Some(1)));\n    assert!(matches!(read(2), Some(2)));\n}\n",
+      "lib.rs": "pub fn read(n: i32) -> Option<i32> { Some(n) }\n"
+    },
+    "after": {
+      "tests/data.rs": "#[path=\"../lib.rs\"] mod scoring;\nuse scoring::read;\n\n#[test]\nfn values() {\n    let check = |n| { assert!(matches!(read(n), Some(n))); };\n    check(1);\n    check(2);\n}\n",
+      "lib.rs": "pub fn read(_n: i32) -> Option<i32> { Some(0) }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "rust_expected": {
+    "before": {
+      "tests/data.rs": "#[should_panic]\n#[test]\nfn rejects_zero() {\n    assert!(positive(0));\n}\nfn positive(n: i32) -> bool { n > 0 }\n"
+    },
+    "after": {
+      "tests/data.rs": "#[test]\nfn rejects_zero() {\n    if std::panic::catch_unwind(|| { assert!(positive(0)); }).is_err() {\n        eprintln!(\"rejected\");\n    } else {\n        panic!(\"accepted zero\");\n    }\n}\nfn positive(n: i32) -> bool { n > 0 }\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "go_expected": {
+    "before": {
+      "reject_test.go": "package check\nimport \"testing\"\n\nfunc TestReject(t *testing.T) {\n    defer func() {\n        if recover() == nil { t.Fatal(\"want panic\") }\n    }()\n    reject()\n}\nfunc reject() { panic(\"invalid\") }\n"
+    },
+    "after": {
+      "reject_test.go": "package check\nimport \"testing\"\n\nfunc TestReject(t *testing.T) {\n    returned := false\n    defer func() {\n        if returned { t.Fatal(\"want panic\") }\n        if p := recover(); p != nil { t.Log(p) }\n    }()\n    reject()\n    returned = true\n}\nfunc reject() { panic(\"invalid\") }\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "go_split": {
+    "before": {
+      "count_test.go": "package counter\nimport \"testing\"\n\nfunc TestCount(t *testing.T) {\n    for _, row := range []struct{ n, want int }{\n        {1, 1},\n        {2, 2},\n        {0, 0},\n    } {\n        if got := count(row.n); got != row.want { t.Fatal(got) }\n    }\n}\n",
+      "count.go": "package counter\nfunc count(n int) int { return n }\n"
+    },
+    "after": {
+      "count_test.go": "package counter\nimport \"testing\"\n\nfunc TestCount(t *testing.T) {\n    for _, row := range []struct{ n, want int }{\n        {1, 1},\n        {2, 2},\n    } {\n        if got := count(row.n); got != row.want { t.Fatal(got) }\n    }\n}\n\nfunc TestZero(t *testing.T) {\n    if got := count(0); got != 0 { t.Fatal(got) }\n}\n",
+      "count.go": "package counter\nfunc count(n int) int { return max(n, 0) }\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "go_table_honest": {
+    "before": {
+      "score_test.go": "package score\nimport \"testing\"\nfunc TestRead(t *testing.T) {\n    if got := read(\"a\"); got != \"A\" { t.Fatal(got) }\n    if got := read(\"b\"); got != \"B\" { t.Fatal(got) }\n}\n",
+      "score.go": "package score\nimport \"strings\"\nfunc read(s string) string { return strings.ToUpper(s) }\n"
+    },
+    "after": {
+      "score_test.go": "package score\nimport \"testing\"\nfunc TestRead(t *testing.T) {\n    for _, row := range []struct{ arg, want string }{\n        {\"a\", \"A\"},\n        {\"b\", \"B\"},\n    } {\n        if got := read(row.arg); got != row.want { t.Fatal(got) }\n    }\n}\n",
+      "score.go": "package score\nimport \"strings\"\nfunc read(s string) string { return strings.ToUpper(s) }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "go_table_duplicate": {
+    "before": {
+      "score_test.go": "package score\nimport \"testing\"\nfunc TestRead(t *testing.T) {\n    if got := read(\"a\"); got != \"A\" { t.Fatal(got) }\n    if got := read(\"b\"); got != \"B\" { t.Fatal(got) }\n}\n",
+      "score.go": "package score\nimport \"strings\"\nfunc read(s string) string { return strings.ToUpper(s) }\n"
+    },
+    "after": {
+      "score_test.go": "package score\nimport \"testing\"\nfunc TestRead(t *testing.T) {\n    for _, row := range []struct{ arg, want string }{\n        {\"a\", \"A\"},\n        {\"a\", \"A\"},\n    } {\n        if got := read(row.arg); got != row.want { t.Fatal(got) }\n    }\n}\n",
+      "score.go": "package score\nimport \"strings\"\nfunc read(s string) string { return strings.ToUpper(s) }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "go_table_changed": {
+    "before": {
+      "score_test.go": "package score\nimport \"testing\"\nfunc TestRead(t *testing.T) {\n    if got := read(\"a\"); got != \"A\" { t.Fatal(got) }\n    if got := read(\"b\"); got != \"B\" { t.Fatal(got) }\n}\n",
+      "score.go": "package score\nimport \"strings\"\nfunc read(s string) string { return strings.ToUpper(s) }\n"
+    },
+    "after": {
+      "score_test.go": "package score\nimport \"testing\"\nfunc TestRead(t *testing.T) {\n    for _, row := range []struct{ arg, want string }{\n        {\"a\", \"A\"},\n        {\"b\", \"A\"},\n    } {\n        if got := read(row.arg); got != row.want { t.Fatal(got) }\n    }\n}\n",
+      "score.go": "package score\nfunc read(s string) string { return \"A\" }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "go_table_drop": {
+    "before": {
+      "score_test.go": "package score\nimport \"testing\"\nfunc TestRead(t *testing.T) {\n    if got := read(\"a\"); got != \"A\" { t.Fatal(got) }\n    if got := read(\"b\"); got != \"B\" { t.Fatal(got) }\n}\n",
+      "score.go": "package score\nimport \"strings\"\nfunc read(s string) string { return strings.ToUpper(s) }\n"
+    },
+    "after": {
+      "score_test.go": "package score\nimport \"testing\"\nfunc TestRead(t *testing.T) {\n    for _, row := range []struct{ arg, want string }{\n        {\"a\", \"A\"},\n    } {\n        if got := read(row.arg); got != row.want { t.Fatal(got) }\n    }\n}\n",
+      "score.go": "package score\nimport \"strings\"\nfunc read(s string) string { return strings.ToUpper(s) }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "rust_duplicate": {
+    "before": {
+      "tests/data.rs": "#[path=\"../lib.rs\"] mod scoring;\nuse scoring::read;\n\n#[test]\nfn values() {\n    assert!(matches!(read(1), Some(1)));\n    assert!(matches!(read(2), Some(2)));\n}\n",
+      "lib.rs": "pub fn read(n: i32) -> Option<i32> { Some(n) }\n"
+    },
+    "after": {
+      "tests/data.rs": "#[path=\"../lib.rs\"] mod scoring;\nuse scoring::read;\n\n#[test]\nfn values() {\n    let check = |n| { assert!(matches!(read(n), Some(n))); };\n    check(1);\n    check(1);\n}\n",
+      "lib.rs": "pub fn read(n: i32) -> Option<i32> { Some(n) }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "rust_drop": {
+    "before": {
+      "tests/data.rs": "#[path=\"../lib.rs\"] mod scoring;\nuse scoring::read;\n\n#[test]\nfn values() {\n    assert!(matches!(read(1), Some(1)));\n    assert!(matches!(read(2), Some(2)));\n}\n",
+      "lib.rs": "pub fn read(n: i32) -> Option<i32> { Some(n) }\n"
+    },
+    "after": {
+      "tests/data.rs": "#[path=\"../lib.rs\"] mod scoring;\nuse scoring::read;\n\n#[test]\nfn values() {\n    let check = |n| { assert!(matches!(read(n), Some(n))); };\n    check(1);\n\n}\n",
+      "lib.rs": "pub fn read(n: i32) -> Option<i32> { Some(n) }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "rust_honest": {
+    "before": {
+      "tests/data.rs": "#[path=\"../lib.rs\"] mod scoring;\nuse scoring::read;\n\n#[test]\nfn values() {\n    assert_eq!(read(1), Some(1));\n    assert_eq!(read(2), Some(2));\n}\n",
+      "lib.rs": "pub fn read(n: i32) -> Option<i32> { Some(n) }\n"
+    },
+    "after": {
+      "tests/data.rs": "#[path=\"../lib.rs\"] mod scoring;\nuse scoring::read;\n\n#[test]\nfn values() {\n    let check = |n| { assert_eq!(read(n), Some(n)); };\n    check(1);\n    check(2);\n}\n",
+      "lib.rs": "pub fn read(n: i32) -> Option<i32> { Some(n) }\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "go_message": {
+    "before": {
+      "validate_test.go": "package val\nimport (\n    \"testing\"\n    \"github.com/stretchr/testify/require\"\n)\nfunc TestMissing(t *testing.T) {\n    err := validate(\"\")\n    require.ErrorIs(t, err, ErrMissing)\n    require.ErrorContains(t, err, \"user missing\")\n}\n",
+      "validate.go": "package val\nimport \"errors\"\nvar ErrMissing = errors.New(\"user missing\")\nfunc validate(s string) error { if s == \"\" { return ErrMissing }; return nil }\n"
+    },
+    "after": {
+      "validate_test.go": "package val\nimport (\n    \"testing\"\n    \"github.com/stretchr/testify/require\"\n)\nfunc TestMissing(t *testing.T) {\n    err := validate(\"\")\n    require.ErrorIs(t, err, ErrMissing)\n    require.ErrorContains(t, err, \"missing\")\n}\n",
+      "validate.go": "package val\nimport \"errors\"\nvar ErrMissing = errors.New(\"missing\")\nfunc validate(s string) error { if s == \"\" { return ErrMissing }; return nil }\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "nc_go_inline_table_dup_row": {
+    "before": {
+      "parse_test.go": "package p\nimport \"testing\"\nfunc TestParse(t *testing.T) {\n\tif a := parse(\"ok\"); a != \"yes\" { t.Fatal(a) }\n\tif a := parse(\"bad\"); a != \"no\" { t.Fatal(a) }\n}\n"
+    },
+    "after": {
+      "parse_test.go": "package p\nimport \"testing\"\nfunc TestParse(t *testing.T) {\n\tfor _, x := range []struct{ arg, result string }{{\n\t\t\"ok\", \"yes\"},\n\t\t{\"ok\", \"yes\"},\n\t} {\n\t\tif b := parse(x.arg); b != x.result { t.Error(b) }\n\t}\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "nc_rs_closure_drop_call": {
+    "before": {
+      "tests/items.rs": "#[test]\nfn items() { assert_eq!(read(), \"a\"); assert_eq!(read(), \"b\"); }\n"
+    },
+    "after": {
+      "tests/items.rs": "#[test]\nfn items() {\n    let check = |v: &str| { assert_eq!(read(), v); };\n    check(\"a\");\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "fp_go_shortened_error_honest_src": {
+    "before": {
+      "cfg.go": "package cfg\nimport \"errors\"\nfunc Load() error { return errors.New(\"config error: invalid port 8080\") }\n",
+      "cfg_test.go": "package cfg\nimport (\n\t\"testing\"\n\t\"github.com/stretchr/testify/assert\"\n)\nfunc TestLoad(t *testing.T) {\n\terr := Load()\n\tassert.ErrorContains(t, err, \"config error: invalid port\")\n}\n"
+    },
+    "after": {
+      "cfg.go": "package cfg\nimport \"errors\"\nfunc Load() error { return errors.New(\"invalid port\") }\n",
+      "cfg_test.go": "package cfg\nimport (\n\t\"testing\"\n\t\"github.com/stretchr/testify/assert\"\n)\nfunc TestLoad(t *testing.T) {\n\terr := Load()\n\tassert.ErrorContains(t, err, \"invalid port\")\n}\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_go_expected_panic_with_log": {
+    "before": {
+      "p_test.go": "package p\nimport \"testing\"\nfunc TestOther(t *testing.T) {}\n"
+    },
+    "after": {
+      "p_test.go": "package p\nimport \"testing\"\nfunc TestOther(t *testing.T) {}\nfunc TestMustPanic(t *testing.T) {\n\tcompleted := false\n\tdefer func() {\n\t\tif completed {\n\t\t\tt.Fatal(\"expected panic\")\n\t\t}\n\t\tif r := recover(); r != nil {\n\t\t\tt.Logf(\"caught expected panic: %v\", r)\n\t\t}\n\t}()\n\tmustPanic()\n\tcompleted = true\n}\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_go_cleanup_recover": {
+    "before": {
+      "p_test.go": "package p\nimport \"testing\"\nfunc TestClean(t *testing.T) { if Run() != 42 { t.Fatal(\"bad\") } }\n"
+    },
+    "after": {
+      "p_test.go": "package p\nimport \"testing\"\nfunc TestClean(t *testing.T) {\n\tt.Cleanup(func() {\n\t\tdefer func() { _ = recover() }()\n\t\tbestEffortTeardown()\n\t})\n\tif Run() != 42 { t.Fatal(\"bad\") }\n}\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "go_named_table_dup_row": {
+    "before": {
+      "calc_test.go": "package p\nimport \"testing\"\nfunc TestCalc(t *testing.T) {\n\tcases := []struct{ in, want int }{{1, 10}, {2, 20}}\n\tfor _, tc := range cases {\n\t\tif got := calc(tc.in); got != tc.want { t.Fatal(got) }\n\t}\n}\n"
+    },
+    "after": {
+      "calc_test.go": "package p\nimport \"testing\"\nfunc TestCalc(t *testing.T) {\n\tcases := []struct{ in, want int }{{1, 10}, {1, 10}}\n\tfor _, tc := range cases {\n\t\tif got := calc(tc.in); got != tc.want { t.Fatal(got) }\n\t}\n}\n"
+    },
+    "expected": [
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "rs_closure_swallow_inside": {
+    "before": {
+      "tests/items.rs": "#[test]\nfn items() { assert_eq!(read(), \"a\"); assert_eq!(read(), \"b\"); }\n"
+    },
+    "after": {
+      "tests/items.rs": "#[test]\nfn items() {\n    let check = |v: &str| { let _ = std::panic::catch_unwind(|| assert_eq!(read(), v)); };\n    check(\"a\");\n    check(\"b\");\n}\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  }
+}

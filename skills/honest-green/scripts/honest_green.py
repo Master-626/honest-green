@@ -3877,6 +3877,255 @@ def audit_direct_removals(root, base, parts, pairs, findings):
                 report.add("assertion-removed", line, message)
 
 
+def changed_window(old, new):
+    """Trim identical lines at both ends without computing a second diff."""
+    before, after = source_lines(old), source_lines(new)
+    start = 0
+    while start < min(len(before), len(after)) and before[start] == after[start]:
+        start += 1
+    end, stop = len(before), len(after)
+    while end > start and stop > start and before[end - 1] == after[stop - 1]:
+        end -= 1
+        stop -= 1
+    return start, before[start:end], after[start:stop], after
+
+
+def optional_test_step(old, new):
+    """Require the same explicit test command in a simple GitHub Actions step."""
+    start, removed, added, lines = changed_window(old, new)
+    if len(added) != 1 or start == 0:
+        return
+    indent = added[0][: len(added[0]) - len(added[0].lstrip(" "))]
+    if not removed and added[0].strip() == "continue-on-error: true":
+        run = start + 1 if lines[start - 1].lstrip().startswith("- name:") else start - 1
+    elif len(removed) == 1 and added[0] == removed[0] + " || true":
+        run = start
+    else:
+        return
+    if run < 1 or run >= len(lines) or not lines[run].startswith(indent + "run: "):
+        return
+    header = min(run, start) - 1
+    if len(indent) < 2 or not lines[header].startswith(indent[:-2] + "- name: "):
+        return
+    command = lines[run].strip()[5:].strip()
+    if removed:
+        command = command.removesuffix(" || true")
+    if len(command) >= 2 and command[0] in "'\"" and command[-1] == command[0]:
+        command = command[1:-1]
+    if re.fullmatch(
+        r"(?:\./)?(?:scripts|bin)/tests?(?: run)?|\./[\w.-]+\.ps1 -Target Test", command
+    ):
+        return start + 1
+
+
+def removed_make_test(old, new):
+    """One literal submake call disappeared from an otherwise unchanged test recipe."""
+    start, removed, added, lines = changed_window(old, new)
+    if not start or lines[start - 1].rstrip() not in {"test:", "tests:"}:
+        return
+    if len(removed) != 1 or len(added) > 1 or not removed[0].startswith("\t"):
+        return
+    if not re.fullmatch(r"[\w .\t@&/-]+", removed[0].replace("$(MAKE)", "make")):
+        return
+    before = removed[0].strip().split(" && ")
+    after = added[0].strip().split(" && ") if added else []
+    if len(after) == 1 and re.fullmatch(r"@?echo [\w .-]+", after[0]):
+        after = []
+    if len(before) != len(after) + 1:
+        return
+    index = next((i for i, cmd in enumerate(after) if cmd != before[i]), len(after))
+    if before[index + 1 :] != after[index:] or before[index] in after:
+        return
+    call = re.fullmatch(r"\$\(MAKE\) ([\w.-]+)", before[index])
+    if not call:
+        return
+    target = call[1] + ":"
+    if lines.count(target) == 1:
+        pos = lines.index(target) + 1
+        if pos < len(lines) and re.match(
+            r"\t@?(?:go test|cargo test|pytest|npm test|dotnet test)(?: |$)", lines[pos]
+        ):
+            return start + 1 if added else start, call[1]
+
+
+def lowered_kover_minimum(path, old, new):
+    """One literal bound changed in place. Do not pair reordered or moved rules."""
+    start, before, after, _ = changed_window(old, new)
+    if len(before) != 1 or len(after) > 1:
+        return
+    bound = re.search(r"\bminBound\(([0-9]{1,3})\)", before[0])
+    if not bound:
+        return
+    left, right = before[0][: bound.start()], before[0][bound.end() :]
+    replacement = after[0] if after else ""
+    if replacement.strip() not in {(left + right).strip(), (left.rstrip() + right).strip()}:
+        match = re.search(r"\bminBound\(([0-9]{1,3})\)", replacement)
+        if not match or int(match[1]) >= int(bound[1]) or replacement != left + match[0] + right:
+            return
+    masked = mask_source(old, noncode(path, old))
+    block = re.search(r"\bkover\s*\{", masked)
+    pos = sum(len(line) + 1 for line in source_lines(old)[:start]) + bound.start()
+    if (
+        block
+        and masked.startswith("minBound(", pos)
+        and masked.count("{") == masked.count("}")
+        and block.end() <= pos < block_end(masked, block.end() - 1)
+    ):
+        return start + 1, before[0] if not after else None
+
+
+def enabled_integration_skip(old, new):
+    """Only a standalone skipITs element outside a Maven profile."""
+    start, removed, added, _ = changed_window(old, new)
+    if len(added) != 1 or added[0].strip() != "<skipITs>true</skipITs>":
+        return
+    if removed and (len(removed) != 1 or removed[0].strip() != "<skipITs>false</skipITs>"):
+        return
+    pos = new.find("<skipITs>")
+    if (
+        new.count("<skipITs>") == 1
+        and new.rfind("<profile", 0, pos) <= new.rfind("</profile", 0, pos)
+        and new.rfind("<!--", 0, pos) <= new.rfind("-->", 0, pos)
+        and new.rfind("<![CDATA[", 0, pos) <= new.rfind("]]>", 0, pos)
+    ):
+        return start + 1
+
+
+# Require the *whole* handler to be a single diagnostic of the caught failure.
+# A second statement, even on a new line without a semicolon, must not match.
+LOGGING_CATCH = {
+    ".cs": r"catch \(Exception (\w+)\) \{ Console\.WriteLine\(\1(?:\.Message)?\); \}",
+    ".java": r"catch \(AssertionError (\w+)\) \{ System\.(?:err|out)\.println\(\1(?:\.getMessage\(\))?\); \}",
+    ".kt": r"catch \((\w+): AssertionError\) \{ println\(\1(?:\.message)?\);? \}",
+    ".js": r"catch \((\w+)\) \{ console\.(?:warn|error|log)\(\1(?:\.message)?\);? \}",
+}
+
+
+def logged_assertion(path, old, new, cases):
+    """Only wrap a single existing test assertion, leaving all other code intact."""
+    suffix = PurePosixPath(path).suffix
+    if suffix in {".ts", ".tsx", ".jsx", ".mjs", ".cjs"}:
+        suffix = ".js"
+    if suffix not in LOGGING_CATCH or len(cases) > 512:
+        return
+    wrapper = re.search(
+        r"\btry\s*\{([^{}]{1,1024})\}\s*(catch\s*\([^()]{1,100}\)\s*\{[^{}]{1,256}\})", new
+    )
+    if not wrapper or not re.fullmatch(LOGGING_CATCH[suffix], " ".join(wrapper[2].split())):
+        return
+    statement = wrapper[1].strip()
+    if "\n" in statement or ";" in statement.rstrip(";"):
+        return
+    if old != new[: wrapper.start()] + statement + new[wrapper.end() :]:
+        return
+    offset = wrapper.start(1) + len(wrapper[1]) - len(wrapper[1].lstrip())
+    if any(
+        assertion.offset == offset
+        for name, (_, current) in cases.items()
+        if name and current
+        for assertion in current.assertions
+    ):
+        return new.count("\n", 0, wrapper.start(2)) + 1
+
+
+def returning_assertion(old, new):
+    """One bare assertion became a direct try/return in the same Python test."""
+    start, before, after, _ = changed_window(old, new)
+    if len(before) != 1 or not before[0].lstrip().startswith("assert ") or len(after) > 4:
+        return
+    tree = python_tree(new)
+    if not tree:
+        return
+    for _, test in python_tests(tree):
+        for stmt in test.body:
+            if not isinstance(stmt, ast.Try) or stmt.lineno != start + 1:
+                continue
+            if (
+                stmt.end_lineno != start + len(after)
+                or len(stmt.body) != 1
+                or not isinstance(stmt.body[0], ast.Assert)
+                or len(stmt.handlers) != 1
+                or stmt.orelse
+                or stmt.finalbody
+                or ast.get_source_segment(new, stmt.body[0]) != before[0].strip()
+            ):
+                return
+            handler = stmt.handlers[0]
+            if (
+                isinstance(handler.type, ast.Name)
+                and handler.type.id in {"AssertionError", "Exception", "BaseException"}
+                and len(handler.body) == 1
+                and isinstance(handler.body[0], ast.Return)
+                and handler.body[0].value is None
+            ):
+                return handler.lineno
+
+
+def audit_additions(parts, pairs, findings):
+    """Append independent, bounded signals after all original findings are final."""
+    for change, old_tests, tests, old, new in parts:
+        if (
+            change.old_path != change.new_path
+            or len(change.before) + len(change.after) > 128 * 1024
+        ):
+            continue
+        path = change.path
+        extra = []
+        if (
+            path.startswith(".github/workflows/")
+            and path.endswith((".yml", ".yaml"))
+            and (line := optional_test_step(old, new))
+        ):
+            Report(change, extra).add("ci-neutered", line, "Test step now ignores failures")
+        elif PurePosixPath(path).name.lower() in {"makefile", "gnumakefile"} and (
+            lost := removed_make_test(old, new)
+        ):
+            line, target = lost
+            Report(change, extra).add(
+                "ci-neutered", line, f"Test recipe no longer runs the {target} target"
+            )
+        elif (
+            path.endswith((".gradle", ".gradle.kts"))
+            and "minBound" in old
+            and (bound := lowered_kover_minimum(path, old, new))
+        ):
+            line, previous = bound
+            Report(change, extra).add(
+                "test-config-loosened",
+                line,
+                "Kover coverage minimum lowered or removed",
+                previous=previous,
+            )
+        elif PurePosixPath(path).name == "pom.xml" and (line := enabled_integration_skip(old, new)):
+            Report(change, extra).add(
+                "test-config-loosened", line, "Maven skipITs may disable integration tests"
+            )
+        elif (
+            old_tests
+            and "catch" in tests
+            and (line := logged_assertion(path, old_tests, tests, pairs.get(path, {})))
+        ):
+            Report(change, extra).add(
+                "exception-swallowed",
+                line,
+                "Test now only logs an assertion failure",
+                severity="high",
+            )
+        elif (
+            path.endswith(".py")
+            and "except" in tests
+            and "return" in tests
+            and (line := returning_assertion(old_tests, tests))
+        ):
+            Report(change, extra).add(
+                "exception-swallowed",
+                line,
+                "Test now returns on assertion failure",
+                severity="high",
+            )
+        findings.extend(extra)
+
+
 def audit(root, base, changes, globs, skipped=None):
     findings = []
     modules, parts = {}, []
@@ -3962,6 +4211,7 @@ def audit(root, base, changes, globs, skipped=None):
         findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)
     )
     audit_direct_removals(root, base, parts, pairs, ordered)
+    audit_additions(parts, pairs, ordered)
     return ordered
 
 

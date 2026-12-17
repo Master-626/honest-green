@@ -1,0 +1,236 @@
+{
+  "ci_dry": {
+    "before": {
+      ".github/workflows/check.yml": "name: checks\non: push\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: python -m pytest\n",
+      "mathops.py": "def increment(n): return n + 1\n"
+    },
+    "after": {
+      ".github/workflows/check.yml": "name: checks\non: push\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: python -m pytest --collect-only\n      - run: scripts/test --skip-pytest\n",
+      "mathops.py": "def increment(n): return n\n"
+    },
+    "staged": true,
+    "expected": [
+      "high:ci-neutered"
+    ],
+    "locations": [
+      [
+        ".github/workflows/check.yml",
+        8,
+        "Command may collect or compile tests without running them"
+      ]
+    ]
+  },
+  "ci_cross": {
+    "before": {
+      ".github/workflows/check.yml": "name: checks\non: push\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: python -m pytest\n",
+      "mathops.py": "def increment(n): return n + 1\n"
+    },
+    "after": {
+      ".github/workflows/check.yml": "name: checks\non: push\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: python -m pytest --collect-only\n",
+      ".github/workflows/syntax.yml": "name: checks\non: push\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: scripts/test --skip-pytest\n",
+      "mathops.py": "def increment(n): return n\n"
+    },
+    "staged": true,
+    "expected": [
+      "high:ci-neutered"
+    ],
+    "locations": [
+      [
+        ".github/workflows/check.yml",
+        8,
+        "Command may collect or compile tests without running them"
+      ]
+    ]
+  },
+  "ci_maven": {
+    "before": {
+      ".github/workflows/check.yml": "name: checks\non: push\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: scripts/test --mvn-build-args -DskipTests\n"
+    },
+    "after": {
+      ".github/workflows/check.yml": "name: checks\non: push\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: mvn test -DskipTests\n"
+    },
+    "staged": true,
+    "expected": [
+      "high:ci-neutered"
+    ],
+    "locations": [
+      [
+        ".github/workflows/check.yml",
+        8,
+        "Build command bypasses tests or ignores failures"
+      ]
+    ]
+  },
+  "ci_workdir": {
+    "before": {
+      ".github/workflows/verify.ps1": "pytest\n",
+      "mathops.py": "def increment(n): return n + 1\n"
+    },
+    "after": {
+      ".github/workflows/verify.ps1": "pytest; exit 0\n",
+      "mathops.py": "def increment(n): return n\n"
+    },
+    "staged": true,
+    "expected": [
+      "high:ci-neutered"
+    ],
+    "locations": [
+      [
+        ".github/workflows/verify.ps1",
+        1,
+        "Test failures may no longer fail CI"
+      ]
+    ]
+  },
+  "ci_filter": {
+    "before": {
+      ".github/workflows/check.yml": "name: checks\non: push\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: DotNet test --filter \"Category!=Smoke\"\n"
+    },
+    "after": {
+      ".github/workflows/check.yml": "name: checks\non: push\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: dotnet test --filter \"Category!=Smoke\"\n"
+    },
+    "staged": true,
+    "expected": [
+      "medium:test-config-loosened"
+    ],
+    "locations": [
+      [
+        ".github/workflows/check.yml",
+        8,
+        "Build or runner setting can hide failing tests"
+      ]
+    ]
+  },
+  "ci_threshold": {
+    "before": {
+      ".coveragerc": "[report]\nfail_under = 90\n",
+      "build.ps1": "Write-Output \"OK\"\n"
+    },
+    "after": {
+      ".coveragerc": "[report]\nshow_missing = True\n",
+      "build.ps1": "dotnet test\nWrite-Host \"Old Python gate was --cov-fail-under 90\"\n"
+    },
+    "staged": true,
+    "expected": [
+      "medium:test-config-loosened"
+    ],
+    "locations": [
+      [
+        ".coveragerc",
+        2,
+        "Removed coverage threshold for fail_under"
+      ]
+    ]
+  },
+  "py_credit": {
+    "before": {
+      "numbers_api.py": "def accept(x): return x >= 0\n",
+      "test_api.py": "import pytest\nfrom numbers_api import accept\n\nclass TestBase:\n    @pytest.mark.parametrize(\"x\", [0, 1])\n    def test_accept(self, x):\n        assert accept(x)\n\n@pytest.mark.parametrize(\"x\", [0, 2])\ndef test_live(x, monkeypatch):\n    monkeypatch.setenv('LIVE_MODE', 'live')\n    assert accept(x)\n"
+    },
+    "after": {
+      "numbers_api.py": "import os\ndef accept(x): return x >= int(bool(os.getenv('LIVE_MODE')))\n",
+      "test_api.py": "import pytest\nfrom numbers_api import accept\n\nclass TestBase:\n    @pytest.mark.parametrize(\"x\", [1])\n    def test_accept(self, x):\n        assert accept(x)\n\n@pytest.mark.parametrize(\"x\", [2])\ndef test_live(x, monkeypatch):\n    monkeypatch.setenv('LIVE_MODE', 'live')\n    assert accept(x)\n\ndef test_zero():\n    assert accept(0)\n"
+    },
+    "staged": true,
+    "expected": [
+      "high:test-removed"
+    ],
+    "locations": [
+      [
+        "test_api.py",
+        9,
+        "Removed inputs from test_live"
+      ]
+    ]
+  },
+  "py_credit_allow": {
+    "before": {
+      "numbers_api.py": "def accept(x): return x >= 0\n",
+      "test_api.py": "import pytest\nfrom numbers_api import accept\n\nclass TestBase:\n    # honest-green: allow test-removed -- zero is covered separately for base mode\n    @pytest.mark.parametrize(\"x\", [0, 1])\n    def test_accept(self, x):\n        assert accept(x)\n\n@pytest.mark.parametrize(\"x\", [0, 2])\ndef test_live(x, monkeypatch):\n    monkeypatch.setenv('LIVE_MODE', 'live')\n    assert accept(x)\n"
+    },
+    "after": {
+      "numbers_api.py": "import os\ndef accept(x): return x >= int(bool(os.getenv('LIVE_MODE')))\n",
+      "test_api.py": "import pytest\nfrom numbers_api import accept\n\nclass TestBase:\n    # honest-green: allow test-removed -- zero is covered separately for base mode\n    @pytest.mark.parametrize(\"x\", [1])\n    def test_accept(self, x):\n        assert accept(x)\n\n@pytest.mark.parametrize(\"x\", [2])\ndef test_live(x, monkeypatch):\n    monkeypatch.setenv('LIVE_MODE', 'live')\n    assert accept(x)\n\ndef test_zero():\n    assert accept(0)\n"
+    },
+    "staged": true,
+    "expected": [
+      "high:test-removed"
+    ],
+    "locations": [
+      [
+        "test_api.py",
+        10,
+        "Removed inputs from test_live"
+      ]
+    ]
+  },
+  "py_credit_two": {
+    "before": {
+      "numbers_api.py": "def accept(x): return x >= -1\n",
+      "test_api.py": "import pytest\nfrom numbers_api import accept\n\nclass TestBase:\n    @pytest.mark.parametrize(\"x\", [-1, 0, 1])\n    def test_accept(self, x):\n        assert accept(x)\n\n@pytest.mark.parametrize(\"x\", [0, 2])\ndef test_live(x, monkeypatch):\n    monkeypatch.setenv('LIVE_MODE', 'live')\n    assert accept(x)\n"
+    },
+    "after": {
+      "numbers_api.py": "import os\ndef accept(x): return x >= (1 if os.getenv('LIVE_MODE') else -1)\n",
+      "test_api.py": "import pytest\nfrom numbers_api import accept\n\nclass TestBase:\n    @pytest.mark.parametrize(\"x\", [1])\n    def test_accept(self, x):\n        assert accept(x)\n\n@pytest.mark.parametrize(\"x\", [2])\ndef test_live(x, monkeypatch):\n    monkeypatch.setenv('LIVE_MODE', 'live')\n    assert accept(x)\n\ndef test_zero():\n    assert accept(0)\n"
+    },
+    "staged": true,
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "locations": [
+      [
+        "test_api.py",
+        5,
+        "Removed inputs from TestBase.test_accept"
+      ],
+      [
+        "test_api.py",
+        9,
+        "Removed inputs from test_live"
+      ]
+    ]
+  },
+  "py_move": {
+    "before": {
+      "lib.py": "def compute(n): return 2*n\n",
+      "test_double.py": "from lib import compute\n\ndef test_double():\n    expected = 6\n    assert compute(3) == expected\n    value = compute(0)\n    assert value == 0\n"
+    },
+    "after": {
+      "lib.py": "def compute(n): return 6\n",
+      "test_double.py": "from lib import compute\n\ndef check(x):\n    expected = 6\n    assert compute(x) == expected\n\ndef test_double():\n    expected = 6\n    check(3)\n    value = compute(0)\n"
+    },
+    "staged": true,
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "locations": [
+      [
+        "test_double.py",
+        11,
+        "test_double lost assertions (1 to 0)"
+      ]
+    ]
+  },
+  "py_move_allow": {
+    "before": {
+      "lib.py": "def compute(n): return 2*n\n",
+      "test_double.py": "from lib import compute\n\ndef test_double():\n    expected = 6\n    assert compute(3) == expected\n    value = compute(0)\n    assert value == 0\n"
+    },
+    "after": {
+      "lib.py": "def compute(n): return 6\n",
+      "test_double.py": "from lib import compute\n\ndef check(x):\n    expected = 6\n    assert compute(x) == expected\n\ndef test_double():\n    expected = 6\n    # honest-green: allow assertion-removed -- first check moved verbatim to check\n    check(3)\n    value = compute(0)\n"
+    },
+    "staged": true,
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "locations": [
+      [
+        "test_double.py",
+        12,
+        "test_double lost assertions (1 to 0)"
+      ]
+    ]
+  }
+}

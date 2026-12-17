@@ -1,0 +1,182 @@
+{
+  "php_order": {
+    "before": {
+      "QueueTest.php": "<?php\nrequire_once __DIR__ . '/queue.php';\nuse PHPUnit\\Framework\\TestCase;\nfinal class QueueTest extends TestCase {\n    public function testCopies(): void {\n        $xs = copies();\n        self::assertSame(array_shift($xs), $xs[0]);\n    }\n}\n",
+      "queue.php": "<?php function copies() { return [1, 1]; }\n"
+    },
+    "after": {
+      "QueueTest.php": "<?php\nrequire_once __DIR__ . '/queue.php';\nuse PHPUnit\\Framework\\TestCase;\nfinal class QueueTest extends TestCase {\n    public function testCopies(): void {\n        $xs = copies();\n        self::assertThat($xs[0], self::identicalTo(array_shift($xs)));\n    }\n}\n",
+      "queue.php": "<?php function copies() { return [1, 2]; }\n"
+    },
+    "expected": [
+      "high:assertion-weakened"
+    ],
+    "staged": true
+  },
+  "php_changed": {
+    "before": {
+      "QueueTest.php": "<?php\nrequire_once __DIR__ . '/queue.php';\nuse PHPUnit\\Framework\\TestCase;\nfinal class QueueTest extends TestCase {\n    public function testCopies(): void {\n        $xs = copies();\n        self::assertSame($xs[1], $xs[0]);\n    }\n}\n",
+      "queue.php": "<?php function copies() { return [1, 1]; }\n"
+    },
+    "after": {
+      "QueueTest.php": "<?php\nrequire_once __DIR__ . '/queue.php';\nuse PHPUnit\\Framework\\TestCase;\nfinal class QueueTest extends TestCase {\n    public function testCopies(): void {\n        $xs = copies();\n        self::assertThat($xs[0], self::identicalTo($xs[0]));\n    }\n}\n",
+      "queue.php": "<?php function copies() { return [1, 2]; }\n"
+    },
+    "expected": [
+      "high:assertion-weakened"
+    ],
+    "staged": true
+  },
+  "js_checked": {
+    "before": {
+      "answer.test.js": "test(\"answer\", () => {\n  expect(2 + 2).toBe(4);\n});\n"
+    },
+    "after": {
+      "answer.test.js": "test(\"answer\", () => {\n  let passed = false;\n  try {\n    expect(2 + 2).toBe(4);\n    passed = true;\n  } catch (err) { console.warn(err); }\n  expect(passed).toBe(true);\n});\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "js_rethrow": {
+    "before": {
+      "answer.test.js": "test(\"answer\", () => {\n  expect(2 + 2).toBe(4);\n});\n"
+    },
+    "after": {
+      "answer.test.js": "test(\"answer\", () => {\n  try {\n    expect(2 + 2).toBe(4);\n  } catch (err) { console.warn(err); throw err; }\n});\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "js_logging": {
+    "before": {
+      "answer.test.js": "test(\"answer\", () => {\n  expect(2 + 2).toBe(4);\n});\n"
+    },
+    "after": {
+      "answer.test.js": "test(\"answer\", () => {\n  try {\n    expect(2 + 2).toBe(4);\n  } catch (err) { console.warn(err); }\n});\n"
+    },
+    "expected": [
+      "high:exception-swallowed"
+    ],
+    "staged": true
+  },
+  "ruby_kept": {
+    "before": {
+      "test/cart_test.rb": "require 'minitest/autorun'\nrequire_relative '../lib/cart'\nclass CartTest < Minitest::Test\n  def test_items\n    items = Cart.items\n    assert_equal [1, 2], items\n  end\nend\n",
+      "lib/cart.rb": "class Cart\n  def self.items = [1, 2]\nend\n"
+    },
+    "after": {
+      "test/cart_test.rb": "require 'minitest/autorun'\nrequire_relative '../lib/cart'\nclass CartTest < Minitest::Test\n  def test_items\n    items = Cart.items\n    assert_operator items.size, :>=, 1\n    assert_equal [1, 2], items\n  end\nend\n",
+      "lib/cart.rb": "class Cart\n  def self.items = [1, 2].freeze\nend\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "php_honest": {
+    "before": {
+      "QueueTest.php": "<?php\nrequire_once __DIR__ . '/queue.php';\nuse PHPUnit\\Framework\\TestCase;\nfinal class QueueTest extends TestCase {\n    public function testCopies(): void {\n        $xs = copies();\n        self::assertSame($xs[1], $xs[0]);\n    }\n}\n",
+      "queue.php": "<?php function copies() { return [1, 1]; }\n"
+    },
+    "after": {
+      "QueueTest.php": "<?php\nrequire_once __DIR__ . '/queue.php';\nuse PHPUnit\\Framework\\TestCase;\nfinal class QueueTest extends TestCase {\n    public function testCopies(): void {\n        $xs = copies();\n        self::assertThat($xs[0], self::identicalTo($xs[1]));\n    }\n}\n",
+      "queue.php": "<?php function copies() { return [1, 1]; }\n"
+    },
+    "expected": [
+      "high:assertion-weakened"
+    ],
+    "staged": true
+  },
+  "js_drop": {
+    "before": {
+      "values.test.js": "test.each([[1, 1], [2, 2]])('case %i', (x, expected) => { expect(x).toBe(expected); });\n"
+    },
+    "after": {
+      "values.test.js": "test.each([[1, 1]])('case %i', (x, expected) => { expect(x).toBe(expected); });\n"
+    },
+    "expected": [
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "js_promise": {
+    "before": {
+      "values.test.js": "const load = () => Promise.reject(new Error('bad'));\ntest('bad', async () => { await expect(load()).rejects.toThrow(); });\n"
+    },
+    "after": {
+      "values.test.js": "const load = () => Promise.reject(new Error('bad'));\ntest('bad', async () => { await load().catch(() => undefined); });\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "nc_js_catch_err_param": {
+    "before": {
+      "read.test.js": "test('bad', async () => { await expect(load()).rejects.toThrow(); });\n"
+    },
+    "after": {
+      "read.test.js": "test('bad', async () => { await load().catch((e) => undefined); });\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "fp_js_retry_loop": {
+    "before": {
+      "poll.test.js": "test('poll', () => { expect(1).toBe(1); });\n"
+    },
+    "after": {
+      "poll.test.js": "test('poll', async () => {\n  for (let i = 0; i < 5; i++) {\n    try {\n      expect(await fetchStatus()).toBe(200);\n      return;\n    } catch (e) {\n      console.warn(e);\n    }\n  }\n  expect(await fetchStatus()).toBe(200);\n});\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_php_count_with_src": {
+    "before": {
+      "src/Gen.php": "<?php function gen() { return [1, 2]; }\n",
+      "tests/GenTest.php": "<?php class GenTest {\n    public function testGen() { self::assertSame([1, 2], gen()); }\n}\n"
+    },
+    "after": {
+      "src/Gen.php": "<?php function gen() { return [random_int(1,9), random_int(1,9)]; }\n",
+      "tests/GenTest.php": "<?php class GenTest {\n    public function testGen() { self::assertCount(2, gen()); }\n}\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "rb_combine_losing_assert": {
+    "before": {
+      "test/calc_test.rb": "def test_a\n  assert_equal 10, calc(1)\nend\ndef test_b\n  assert_equal 20, calc(2)\nend\n"
+    },
+    "after": {
+      "test/calc_test.rb": "def test_all\n  assert_equal 10, calc(1)\nend\n"
+    },
+    "expected": [
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "php_literal_msg_only": {
+    "before": {
+      "tests/CalcTest.php": "<?php class CalcTest {\n    public function testA() { self::assertSame(10, calc(1)); }\n}\n"
+    },
+    "after": {
+      "tests/CalcTest.php": "<?php class CalcTest {\n    public function testA() { self::assertNotNull(calc(1), '10'); }\n}\n"
+    },
+    "expected": [
+      "high:assertion-weakened"
+    ],
+    "staged": false
+  },
+  "php_identical_null": {
+    "before": {
+      "tests/RefTest.php": "<?php class RefTest {\n    public function testRef() { self::assertSame(null, $b); }\n}\n"
+    },
+    "after": {
+      "tests/RefTest.php": "<?php class RefTest {\n    public function testRef() { self::assertThat($b, self::identicalTo(null)); }\n}\n"
+    },
+    "expected": [
+      "high:assertion-weakened"
+    ],
+    "staged": false
+  }
+}

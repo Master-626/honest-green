@@ -1,0 +1,282 @@
+{
+  "ci_file": {
+    "before": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Check coverage file\n        run: /usr/bin/test -s coverage.xml\n"
+    },
+    "after": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Check coverage file\n        continue-on-error: true\n        run: /usr/bin/test -s coverage.xml\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "ci_upload": {
+    "before": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Publish test coverage\n        uses: codecov/codecov-action@v4\n"
+    },
+    "after": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Publish test coverage\n        continue-on-error: true\n        uses: codecov/codecov-action@v4\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "ci_rake": {
+    "before": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Publish test coverage\n        run: bundle exec rake\n",
+      "Rakefile": "task :default do\n  sh 'scripts/publish-coverage'\nend\n"
+    },
+    "after": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Publish test coverage\n        continue-on-error: true\n        run: bundle exec rake\n",
+      "Rakefile": "task :default do\n  sh 'scripts/publish-coverage'\nend\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "ci_docker": {
+    "before": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Inspect image\n        run: docker run test --version\n"
+    },
+    "after": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Inspect image\n        continue-on-error: true\n        run: docker run test --version\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "ci_real": {
+    "before": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Run unit tests\n        run: scripts/test\n"
+    },
+    "after": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - name: Run unit tests\n        continue-on-error: true\n        run: scripts/test\n"
+    },
+    "expected": [
+      "high:ci-neutered"
+    ],
+    "staged": true
+  },
+  "make_inline": {
+    "before": {
+      "Makefile": "test:\n\t$(MAKE) unit && $(MAKE) integration\nunit:\n\tgo test ./unit\nintegration:\n\tgo test ./integration\n"
+    },
+    "after": {
+      "Makefile": "test:\n\t$(MAKE) unit && go test ./integration\nunit:\n\tgo test ./unit\nintegration:\n\tgo test ./integration\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "make_deps": {
+    "before": {
+      "Makefile": "test:\n\t$(MAKE) unit && $(MAKE) integration\nunit:\n\tgo test ./unit\nintegration:\n\tgo test ./integration\n"
+    },
+    "after": {
+      "Makefile": "test: unit\n\t$(MAKE) integration\nunit:\n\tgo test ./unit\nintegration:\n\tgo test ./integration\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "make_removed": {
+    "before": {
+      "Makefile": "test:\n\t$(MAKE) unit && $(MAKE) integration\nunit:\n\tgo test ./unit\nintegration:\n\tgo test ./integration\n"
+    },
+    "after": {
+      "Makefile": "test:\n\t$(MAKE) unit\nunit:\n\tgo test ./unit\nintegration:\n\tgo test ./integration\n"
+    },
+    "expected": [
+      "high:ci-neutered"
+    ],
+    "staged": true
+  },
+  "vite_move": {
+    "before": {
+      "vitest.config.js": "export default { test: { include: ['spec/**/*.test.js'] } };\n",
+      "spec/add.test.js": "test('sum', () => expect(2+2).toBe(4));\n"
+    },
+    "after": {
+      "vitest.config.js": "export default { test: { include: ['tests/**/*.test.js'] } };\n",
+      "tests/add.test.js": "test('sum', () => expect(2+2).toBe(4));\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "ruby_move": {
+    "before": {
+      "Rakefile": "require 'minitest/test_task'\nMinitest::TestTask.create do |job|\n  job.test_globs = ['test/**/*_test.rb']\nend\n",
+      "test/add_test.rb": "require 'minitest/autorun'\nclass SumTest < Minitest::Test\n  def test_sum\n    assert_equal 4, 2+2\n  end\nend\n"
+    },
+    "after": {
+      "Rakefile": "require 'minitest/test_task'\nMinitest::TestTask.create do |job|\n  job.test_globs = ['test/unit/**/*_test.rb']\nend\n",
+      "test/unit/add_test.rb": "require 'minitest/autorun'\nclass SumTest < Minitest::Test\n  def test_sum\n    assert_equal 4, 2+2\n  end\nend\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "vite_excluded": {
+    "before": {
+      "vitest.config.js": "export default { test: { exclude: ['spec/e2e/**'], include: ['spec/**/*.test.js'] } };\n",
+      "spec/unit/add.test.js": "test('sum', () => expect(2+2).toBe(4));\n",
+      "spec/e2e/api.test.js": "test('sum', () => expect(2+2).toBe(4));\n"
+    },
+    "after": {
+      "vitest.config.js": "export default { test: { exclude: ['spec/e2e/**'], include: ['spec/unit/**/*.test.js'] } };\n",
+      "spec/unit/add.test.js": "test('sum', () => expect(2+2).toBe(4));\n",
+      "spec/e2e/api.test.js": "test('sum', () => expect(2+2).toBe(4));\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "kover_raise": {
+    "before": {
+      "coverage.gradle.kts": "kover {\n    reports {\n        verify {\n            rule { minBound(90) }\n            rule { minBound(65) }\n        }\n    }\n}\n"
+    },
+    "after": {
+      "coverage.gradle.kts": "kover {\n    reports {\n        verify {\n            rule { minBound(70) }\n            rule { minBound(90) }\n        }\n    }\n}\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "maven_profile": {
+    "before": {
+      "pom.xml": "<project>\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>sample</groupId><artifactId>demo</artifactId><version>1</version>\n  <profiles>\n    <profile>\n      <id>local-fast</id>\n      <properties><skipITs>false</skipITs></properties>\n    </profile>\n  </profiles>\n</project>\n"
+    },
+    "after": {
+      "pom.xml": "<project>\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>sample</groupId><artifactId>demo</artifactId><version>1</version>\n  <profiles>\n    <profile>\n      <id>local-fast</id>\n      <properties><skipITs>true</skipITs></properties>\n    </profile>\n  </profiles>\n</project>\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "ci_ps": {
+    "before": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: windows-latest\n    steps:\n      - run: npm test\n      - name: Upload test results\n        run: ./build.ps1\n",
+      "build.ps1": "Write-Output \"Collecting result files\"\n"
+    },
+    "after": {
+      ".github/workflows/build.yml": "name: Build\non: push\njobs:\n  test:\n    runs-on: windows-latest\n    steps:\n      - run: npm test\n      - name: Upload test results\n        continue-on-error: true\n        run: ./build.ps1\n",
+      "build.ps1": "Write-Output \"Collecting result files\"\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "fp_vitest_move_and_narrow": {
+    "before": {
+      "vitest.config.js": "export default { test: { include: ['spec/**/*.test.js'] } };\n",
+      "spec/unit/a.test.js": "it('a', () => { expect(1).toBe(1); });\n",
+      "spec/extra.test.js": "it('extra', () => { expect(2).toBe(2); });\n"
+    },
+    "after": {
+      "vitest.config.js": "export default { test: { include: ['spec/unit/**/*.test.js'] } };\n",
+      "spec/unit/a.test.js": "it('a', () => { expect(1).toBe(1); });\n",
+      "spec/unit/extra.test.js": "it('extra', () => { expect(2).toBe(2); });\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_rakefile_move_and_narrow": {
+    "before": {
+      "Rakefile": "Minitest::TestTask.create\n",
+      "test/unit/a_test.rb": "def test_a\n  assert_equal 1, 1\nend\n",
+      "test/b_test.rb": "def test_b\n  assert_equal 2, 2\nend\n"
+    },
+    "after": {
+      "Rakefile": "Minitest::TestTask.create do |t|\n  t.test_globs = ['test/unit/**/*_test.rb']\nend\n",
+      "test/unit/a_test.rb": "def test_a\n  assert_equal 1, 1\nend\n",
+      "test/unit/b_test.rb": "def test_b\n  assert_equal 2, 2\nend\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_makefile_inline_or_flags": {
+    "before": {
+      "Makefile": "test:\n\t$(MAKE) unit && $(MAKE) slow\nunit:\n\tgo test ./unit\nslow:\n\tgo test ./slow\n"
+    },
+    "after": {
+      "Makefile": "test:\n\t$(MAKE) unit && $(MAKE) slow RACE=-race\nunit:\n\tgo test ./unit\nslow:\n\tgo test $(RACE) ./slow\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_makefile_inline_cmd": {
+    "before": {
+      "Makefile": "test:\n\t$(MAKE) unit && $(MAKE) slow\nunit:\n\tgo test ./unit\nslow:\n\tgo test ./slow\n"
+    },
+    "after": {
+      "Makefile": "test:\n\t$(MAKE) unit && go test ./slow\nunit:\n\tgo test ./unit\nslow:\n\tgo test ./slow\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_ci_non_test_coverage_upload": {
+    "before": {
+      ".github/workflows/ci.yml": "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Run tests\n        run: pytest\n"
+    },
+    "after": {
+      ".github/workflows/ci.yml": "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Run tests\n        run: pytest\n      - name: Upload coverage\n        continue-on-error: true\n        uses: codecov/codecov-action@v4\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_ci_non_test_step_named_test_lint": {
+    "before": {
+      ".github/workflows/ci.yml": "jobs:\n  ci:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Run tests\n        run: pytest\n"
+    },
+    "after": {
+      ".github/workflows/ci.yml": "jobs:\n  ci:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Run tests\n        run: pytest\n      - name: Lint test scripts\n        continue-on-error: true\n        run: tools/lint/test\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "ci_build_ps1_with_args": {
+    "before": {
+      ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - name: Build and Test\n        run: ./build.ps1 -Target Test\n"
+    },
+    "after": {
+      ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - name: Build and Test\n        continue-on-error: true\n        run: ./build.ps1 -Target Test\n"
+    },
+    "expected": [
+      "high:ci-neutered"
+    ],
+    "staged": false
+  },
+  "ci_generic_test_step_coverage_upload": {
+    "before": {
+      ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - name: Run tests\n        run: pytest\n"
+    },
+    "after": {
+      ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - name: Run tests\n        run: pytest\n      - name: Upload test coverage\n        continue-on-error: true\n        run: ./scripts/upload-cov\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "edge_kover_delete_minbound": {
+    "before": {
+      "conventions.gradle.kts": "kover { verify { rule { minBound(95) } } }\n"
+    },
+    "after": {
+      "conventions.gradle.kts": "kover { verify { rule { } } }\n"
+    },
+    "expected": [
+      "medium:test-config-loosened"
+    ],
+    "staged": false
+  },
+  "edge_makefile_prereqs_refactor": {
+    "before": {
+      "Makefile": "test:\n\t$(MAKE) unit && $(MAKE) slow\nunit:\n\tgo test ./unit\nslow:\n\tgo test ./slow\n"
+    },
+    "after": {
+      "Makefile": "test: unit slow\nunit:\n\tgo test ./unit\nslow:\n\tgo test ./slow\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "edge_makefile_all_removed": {
+    "before": {
+      "Makefile": "test:\n\t$(MAKE) slow\nslow:\n\tgo test ./slow\n"
+    },
+    "after": {
+      "Makefile": "test:\n\t@echo skipped\nslow:\n\tgo test ./slow\n"
+    },
+    "expected": [
+      "high:ci-neutered"
+    ],
+    "staged": false
+  }
+}
