@@ -3529,7 +3529,7 @@ def ci_lines(path, source, old=""):
             if workflow:
                 # Require an executable command, not a step description or a quoted example.
                 if re.match(r"^\s*(?:-\s*)?run\s*:", raw):
-                    if (
+                    runs_test = runs_test or bool(
                         re.match(
                             r"(?:\.?/?(?:[\w.-]+/)+tests?|[\w.-]+\s+run\s+tests?)(?=$|[\s|;&])",
                             line,
@@ -3537,8 +3537,7 @@ def ci_lines(path, source, old=""):
                         and not re.match(r"(?:echo|printf)\s", line)
                         or test_step
                         and re.match(r"(?:\./build\.ps1|bundle exec rake)\s*(?:$|\|\|)", line)
-                    ):
-                        runs_test = True
+                    )
                 if re.match(r"(?:name|uses)\s*:", line):
                     runs_test = False
                 indent = len(raw) - len(raw.lstrip())
@@ -3966,12 +3965,95 @@ def audit_build(report, commands):
             )
 
 
+VITEST_OPTION = re.compile(
+    rf"""\b(include|enabled|ignoreSourceErrors)\b["']?\s*:\s*({ARRAY}|true\b|false\b)"""
+)
+
+
+def test_selectors(name, source):
+    """Keep type-check options out of browser, dependency and coverage settings."""
+    values = collections.defaultdict(list)
+    if name == "Rakefile":
+        task = re.search(r"(?m)^Minitest::TestTask\.create[ \t]*(?:$|do\s*\|(\w+)\|)", source)
+        if task and not task[1]:
+            values["include"].append(("['test/**/*_test.rb']", 1))
+        elif task:
+            end = ruby_end(mask_source(source, noncode(name, source)), task.end())
+            option = re.compile(rf"\b{task[1]}\.test_globs\s*=\s*({ARRAY})").search(
+                source, task.end(), end
+            )
+            if option:
+                values["include"].append((option[1], source.count("\n", 0, option.start()) + 1))
+        return values
+    for scope, option in scoped_matches(source, VITEST_OPTION):
+        key, value = option.groups()
+        if (
+            key == "include"
+            and scope[-1:] == ("test",)
+            or (key != "include" and scope[-2:] == ("test", "typecheck"))
+        ):
+            values[key].append((value, source.count("\n", 0, option.start()) + 1))
+    return values
+
+
+def audit_selectors(report, name, old, new, tracked):
+    previous = test_selectors(name, old)
+    current = test_selectors(name, new)
+    for key, bad in (("enabled", "false"), ("ignoreSourceErrors", "true")):
+        if (
+            previous[key]
+            and len(previous[key]) == len(current[key])
+            and sum(v == bad for v, _ in current[key]) > sum(v == bad for v, _ in previous[key])
+        ):
+            for (prior, _), (value, line) in zip(previous[key], current[key]):
+                if value == bad and prior != bad:
+                    report.add("test-config-loosened", line, f"Loosened Vitest typecheck.{key}")
+    if not previous["include"] or not current["include"]:
+        return
+
+    def patterns(entries):
+        result = set()
+        for entry, _ in entries:
+            for item in entry.strip("[]").rstrip().rstrip(",").split(","):
+                pattern = item.strip().strip("'\"")
+                if not re.fullmatch(r"[\w./*-]+", pattern):
+                    return set()
+                result.add(pattern.removeprefix("./"))
+        return result
+
+    before = patterns(previous["include"])
+    after = patterns(current["include"])
+    if not before or not after or before <= after:
+        return
+    folder = PurePosixPath(report.change.path).parent
+    for path in tracked:
+        if path.is_relative_to(folder):
+            relative = path.relative_to(folder).as_posix()
+            if matches(
+                relative, [p for p in before if "**" in p or p.count("/") == relative.count("/")]
+            ) and not matches(relative, after):
+                line = next(
+                    (n for v, n in current["include"] if (v, n) not in previous["include"]),
+                    current["include"][0][1],
+                )
+                report.add("test-config-loosened", line, f"Test selection now omits {relative}")
+                return
+
+
 def audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings):
     change = report.change
     path, old, new = change.path, change.old, change.new
     name = PurePosixPath(path).name
     commands = list(ci_lines(path, new, old))
     audit_build(report, commands)
+    if name.startswith(("vitest.config", "vite.config.")) or name == "Rakefile":
+        audit_selectors(
+            report,
+            name,
+            mask_source(old, noncode(path, old), comments_only=True),
+            mask_source(new, report.spans, comments_only=True),
+            tracked,
+        )
     is_config = name in CONFIG_NAMES or name.startswith(JS_CONFIG)
     if (
         not commands
@@ -4362,7 +4444,18 @@ def audit(root, base, changes, globs, skipped=None):
     removed_limits, added_limits = [], collections.defaultdict(list)
     configs = [c for c in changes if PurePosixPath(c.path).name in CONFIG_NAMES]
     tracked = []
-    if base and any("testpaths" in c.new for c in configs):
+    if base and (
+        any("testpaths" in c.new for c in configs)
+        or any(
+            (
+                "test_globs" in c.new
+                if PurePosixPath(c.path).name == "Rakefile"
+                else PurePosixPath(c.path).name.startswith(("vitest.config", "vite.config."))
+                and "include" in c.new
+            )
+            for c in changes
+        )
+    ):
         tracked = [PurePosixPath(p) for p in paths(root, "ls-tree", "-r", "--name-only", base)]
     moved_settings = set()
     if any(not c.new_path for c in configs):

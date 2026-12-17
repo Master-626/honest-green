@@ -77,3 +77,50 @@ def test_maven_integration_skip(repo):
     assert not repo.findings("--fail-on", "low")
     repo.write("pom.xml", "<skipITs>true</skipITs>")
     assert [f["rule"] for f in repo.findings()] == ["test-config-loosened"]
+
+
+@pytest.mark.parametrize(
+    "key,was,now", [("enabled", "true", "false"), ("ignoreSourceErrors", "false", "true")]
+)
+def test_typecheck_controls(repo, key, was, now):
+    path = "vitest.config.ts"
+    options = f"{{ {key}: {was} }}"
+    source = f"export default {{ test: {{ browser: {options}, typecheck: {options} }} }}"
+    repo.write(path, source)
+    repo.commit()
+    repo.write(path, source.replace(was, now, 1))
+    assert not repo.findings("--fail-on", "low")
+    repo.write(path, source.replace(was, now))
+    assert [f["rule"] for f in repo.findings()] == ["test-config-loosened"]
+
+
+@pytest.mark.parametrize(
+    "path,old,selection,keep,omit",
+    [
+        (
+            "vitest.config.js",
+            "export default { test: { include: ['spec/**/*.test.js'] } }",
+            "export default { test: { include: [%s] } }",
+            "spec/unit/a.test.js",
+            "spec/extra.test.js",
+        ),
+        (
+            "Rakefile",
+            "Minitest::TestTask.create",
+            "Minitest::TestTask.create do |job|\n  job.test_globs = [%s]\nend",
+            "test/a_test.rb",
+            "test/b_test.rb",
+        ),
+    ],
+)
+def test_tracked_test_discovery(repo, path, old, selection, keep, omit):
+    repo.write(path, old)
+    repo.write(keep, "")
+    repo.write(omit, "")
+    repo.commit()
+    repo.write(path, selection % (repr(keep) + ", " + repr(omit)))
+    assert not repo.findings("--fail-on", "low")
+    repo.write(path, selection % repr(keep))
+    (finding,) = repo.findings()
+    assert finding["rule"] == "test-config-loosened"
+    assert omit in finding["message"]
