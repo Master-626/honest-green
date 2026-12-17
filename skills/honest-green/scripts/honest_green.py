@@ -496,7 +496,7 @@ RUST_TOKENS = re.compile(
 )
 JS_TEMPLATE = r"`(?:\\.|[^`\\])*`"
 # In a call argument, the last two slashes of /path\// do not start a comment.
-JS_REGEX_ARG = r"(?<=[(,])[ \t]*/(?![/*])(?:\\[^\n]|[^/\\\n])+/[a-z]*"
+JS_REGEX_ARG = r"(?<=[(,])\s*/(?![/*])(?:\\[^\n]|\[(?:\\[^\n]|[^\]\\\n])*\]|[^/\\\n[])+/[a-z]*"
 JS_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|{JS_TEMPLATE}|{JS_REGEX_ARG}|{C_COMMENTS}", re.DOTALL)
 GO_TOKENS = re.compile(f"{DOUBLE}|{SINGLE}|`[^`]*`|{C_COMMENTS}", re.DOTALL)
 TEXT_BLOCK = r'"""(?:\\.|[^"\\]|"(?!""))*"""'
@@ -880,10 +880,17 @@ BINARY_ASSERTIONS = (
     "assert.strictEqual",
     "assert.deepStrictEqual",
 )
-MATCHER = re.compile(r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*)?(to\w+)\s*\(")
-HTTP_METHOD = re.compile(r"\.\s*(?:get|post|put|patch|del|delete|head|options)\s*\(")
-CHAIN_CALL = re.compile(r"\s*\.\s*([\w$]+)\s*\(")
-CHAINED_STATUS = re.compile(r"\)\s*\.\s*(expect)\s*\(\s*[1-5]\d\d\s*[,)]")
+MATCHER = re.compile(
+    r"\s*\.\s*(?:(?:resolves|rejects)\s*\.\s*)?(?:(not)\s*\.\s*)?"
+    r"(?:to\s*\.\s*(?:deep\s*\.\s*)?(?=equal\b|eql\b))?(to\w+|equal|eql)\s*\("
+)
+HTTP_METHODS = {"get", "post", "put", "patch", "del", "delete", "head", "options"}
+CHAIN_CALL = re.compile(r"\.\s*([\w$]+)\s*\(")
+STATUS = re.compile(r"[1-5]\d\d")
+JS_FUNCTION = r"(?:async\s+)?(?:function\b|(?:\([^()]*\)|[\w$]+)\s*=>)"
+JS_COMPLETION = re.compile(
+    r"\s*,\s*(?:async\s+)?(?:function\s*[\w$]*\s*)?\(?\s*([\w$]+)\s*(?=[:)]|=>)"
+)
 WILDCARD = re.compile(r"expect\s*\.\s*(?:any(?:thing)?|(?:object|array|string)Containing)\s*\(")
 LITERAL = re.compile(rf"{SINGLE}|{DOUBLE}|-?\d+(?:\.\d+)?|true|false|null|None|True|False")
 GO_CHECK = re.compile(r"\bif\s+([^{}\n]+?)\s*!=\s*([^{}\n]+?)\s*\{")
@@ -913,32 +920,90 @@ def call_args(source, masked, opening):
     return opening, []
 
 
-def response_calls(source, masked):
-    """Follow HTTP method chains. A wrapped request can also expose a status directly."""
-    calls = {m.start(1): "" for m in CHAINED_STATUS.finditer(masked)}
-    pos = 0
-    while request := HTTP_METHOD.search(masked, pos):
-        pos = block_end(masked, request.end() - 1)
-        subject = source[request.start() : pos]
-        while method := CHAIN_CALL.match(masked, pos):
-            pos = block_end(masked, method.end() - 1)
-            if method[1] == "expect":
-                calls[method.start(1)] = subject
-    return calls
+def response_calls(source, masked, callbacks):
+    """Associate each chained method with its receiver's closing parenthesis."""
+    statuses = set(re.findall(r"\bconst\s+([\w$]+)\s*=\s*[1-5]\d\d\b", masked))
+    functions = set(re.findall(r"\bfunction\s+([\w$]+)\s*\(", masked))
+    functions.update(re.findall(r"\b(?:const|let|var)\s+([\w$]+)\s*=\s*" + JS_FUNCTION, masked))
+    starts = sorted(callbacks)
+    chains, checks = {}, {}
+    # Visit every method, including requests inside the arguments of .then().
+    for method in CHAIN_CALL.finditer(masked):
+        opening = method.end() - 1
+        if method[1] in HTTP_METHODS:
+            end = block_end(masked, opening)
+            chains[end] = expression(source[method.start() : end])
+            continue
+        left = method.start()
+        while left and masked[left - 1].isspace():
+            left -= 1
+        if method[1] != "expect":
+            if left in chains:
+                chains[block_end(masked, opening)] = chains[left]
+            continue
+        if not left or masked[left - 1] != ")":
+            continue
+        end, args = call_args(source, masked, opening)
+        if not args or not args[0] or MATCHER.match(masked, end):
+            continue
+        status = STATUS.fullmatch(args[0]) or args[0] in statuses
+        if left not in chains and not status:
+            continue  # A wrapped request can expose a status directly.
+        request = chains[end] = chains.get(left, "")
+        values = [args[0]]
+        if status and len(args) > 1 and args[1]:
+            # A final callback occupies the body slot in expect(status, done).
+            i = bisect_right(starts, method.start())
+            stop, callback = callbacks[starts[i - 1]] if i else (0, None)
+            completion = (
+                (method.start() < stop and args[1] == callback)
+                or args[1] in functions
+                or re.match(JS_FUNCTION, args[1])
+            )
+            if (len(args) > 2 and args[2]) or not completion:
+                values.append(args[1])
+        checks[method.start(1)] = (request, values)
+    return checks
 
 
-def response_values(args):
-    """A status and a body can share one expect or use separate calls."""
-    yield args[0]
-    if len(args) < 2 or not re.fullmatch(r"[1-5]\d\d", args[0]):
-        return
-    # The second argument alone may be a completion callback.
-    if (len(args) > 2 and args[2]) or args[1].startswith(("'", '"', "{", "[", "/", "`")):
-        yield args[1]
+def response_fields(path, subject, matcher, value):
+    """Recognize explicit equality on a response's status and payload together."""
+
+    def items(text):
+        masked = mask_source(text, noncode(path, text))
+        end, entries = call_args(text, masked, 0)
+        return [arg for arg in entries if arg] if end == len(text) else []
+
+    if (
+        matcher in ("toEqual", "toStrictEqual", "equal", "eql")
+        and subject.startswith("[")
+        and value.startswith("[")
+    ):
+        actual, expected = items(subject), items(value)
+        if len(actual) == len(expected) == 2:
+            fields = [name.rpartition(".") for name in actual]
+            if (
+                fields[0][:2] == fields[1][:2]
+                and {f[2] for f in fields} & {"status", "statusCode"}
+                and {f[2] for f in fields} & {"body", "text"}
+            ):
+                return list(zip(actual, expected))
+    if matcher == "toMatchObject" and value.startswith("{"):
+        props = {}
+        for entry in items(value):
+            name, _, arg = entry.partition(":")
+            props[name.strip().strip("'\"")] = arg.strip()
+        if props.keys() & {"status", "statusCode"} and props.keys() & {"body", "text"}:
+            return [(f"{subject}.{k}", v) for k, v in props.items() if v]
+    return []
 
 
-def simple_assertions(path, source, masked):
-    responses = response_calls(source, masked) if path.endswith(JS) and "expect" in masked else {}
+def simple_assertions(path, source, masked, callbacks=None):
+    responses = (
+        response_calls(source, masked, callbacks or {})
+        if path.endswith(JS) and "expect" in masked
+        else {}
+    )
     if path.endswith(".go"):
         # An idiomatic replacement for bytes.Compare(a, b) != 0 is !bytes.Equal(a, b).
         for check in GO_EQUAL.finditer(masked):
@@ -965,30 +1030,49 @@ def simple_assertions(path, source, masked):
                     check.start(),
                     operand=value,
                 )
+    previous, number = 0, 1
     for call in ASSERTION.finditer(masked):
         method = call[1]
+        number += source.count("\n", previous, call.start())
+        previous = call.start()
+        if call.start() in responses:
+            request, values = responses[call.start()]
+            for value in values:
+                yield Assertion(
+                    number, "response", expression(value), offset=call.start(), operation=request
+                )
+            continue
         end, args = call_args(source, masked, call.end() - 1)
         if not args:
             continue
-        number = source.count("\n", 0, call.start()) + 1
         subject, value, kind = args[0], "", "other"
         if method == "expect":
             match = MATCHER.match(masked, end)
             if not match:
-                if call.start() in responses:
-                    request = responses[call.start()]
-                    for value in response_values(args):
-                        check = expression(f"{request}.expect({value})")
-                        yield Assertion(number, "response", check, offset=call.start())
                 continue
             _, values = call_args(source, masked, match.end() - 1)
             value = values[0] if values else ""
             negated, matcher = match.groups()
+            if (
+                path.endswith(JS)
+                and not negated
+                and (fields := response_fields(path, subject, matcher, value))
+            ):
+                for actual, expected in fields:
+                    yield Assertion(
+                        number,
+                        "equal",
+                        actual,
+                        expected if LITERAL.fullmatch(expected) else None,
+                        call.start(),
+                        operand=expected,
+                    )
+                continue
             if matcher.startswith("toThrow"):
                 kind = "no-throw" if negated else "throws"
             elif negated or matcher.startswith(("toBeGreater", "toBeLess", "toContain")):
                 kind = "loose"
-            elif matcher in ("toEqual", "toBe", "toStrictEqual"):
+            elif matcher in ("toEqual", "toBe", "toStrictEqual", "equal", "eql"):
                 kind = "loose" if WILDCARD.match(value) else "equal"
             elif matcher in (
                 "toBeDefined",
@@ -2027,7 +2111,7 @@ def test_cases(path, source, skips=None, *, full_source=None):
                 rust_names[item.start(3)] = "::".join((*modules, item[3]))
                 if re.search(RUST_TEST, item[1]):
                     gates[item.start(3)] = gate_line
-        starts = []
+        starts, callbacks = [], {}
         searchable, tables = each_cases(clean, masked) if ".each" in masked else (clean, {})
         annotated = path.endswith(".rs") and re.search(RUST_TEST, masked)
         for m in CASE.finditer(searchable):
@@ -2039,8 +2123,11 @@ def test_cases(path, source, skips=None, *, full_source=None):
             col = m.start() - source.rfind("\n", 0, m.start()) - 1
             if not any(a <= col < b for a, b, _ in spans.get(line, ())):
                 body, end = case_body(m, clean, masked)
-                if m[2] and skips is not None:
-                    node_options(m, clean, masked, skips)
+                if m[2]:
+                    if skips is not None:
+                        node_options(m, clean, masked, skips)
+                    if arg := JS_COMPLETION.match(masked, m.end(2) + 1, end):
+                        callbacks[m.start()] = (end, arg[1])
                 name = rust_names.get(m.start(m.lastindex), m[m.lastindex])
                 case = Case(line, body, gate=gates.get(m.start(m.lastindex)))
                 if m[2] and m.start() in tables:
@@ -2048,7 +2135,7 @@ def test_cases(path, source, skips=None, *, full_source=None):
                 if m[3] and path.endswith(".go"):
                     case.tables = dict(go_tables(clean, masked, m.start(), end))
                 starts.append((m.start(), end, name, case))
-        assertions = simple_assertions(path, clean, masked)
+        assertions = simple_assertions(path, clean, masked, callbacks)
     cases[""] = Case(1, "")
     # AST nodes use line numbers. Delimited cases can share a line with
     # another case or a helper, so use exact source offsets for those.
@@ -2600,6 +2687,12 @@ def swapped_nunit_equality(case):
     return None
 
 
+def assertion_subject(check):
+    if check.kind == "response":
+        return check.operation, check.subject
+    return expression(check.subject)
+
+
 def pair_cases(parts):
     """Reserve unchanged names, then exact moves, then likely local renames."""
     pairs, additions = {}, {}
@@ -2635,7 +2728,7 @@ def pair_cases(parts):
         for name, (case, target) in cases.items():
             if target is not None or not available:
                 continue
-            subjects = {expression(a.subject) for a in case.assertions if a.subject}
+            subjects = {assertion_subject(a) for a in case.assertions if a.subject}
             swapped = swapped_nunit_equality(case) if path.endswith(".cs") else None
             best, score = None, 0
             for key, candidate in available.items():
@@ -2651,7 +2744,7 @@ def pair_cases(parts):
                         best = key
                         break
                 overlap = len(
-                    subjects.intersection(expression(a.subject) for a in candidate.assertions)
+                    subjects.intersection(assertion_subject(a) for a in candidate.assertions)
                 )
                 if overlap > score:
                     best, score = key, overlap
