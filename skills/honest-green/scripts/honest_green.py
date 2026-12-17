@@ -3991,7 +3991,44 @@ def enabled_integration_skip(old, new):
         return start + 1
 
 
-def audit_additions(parts, findings):
+# Require the *whole* handler to be a single diagnostic of the caught failure.
+# A second statement, even on a new line without a semicolon, must not match.
+LOGGING_CATCH = {
+    ".cs": r"catch \(Exception (\w+)\) \{ Console\.WriteLine\(\1(?:\.Message)?\); \}",
+    ".java": r"catch \(AssertionError (\w+)\) \{ System\.(?:err|out)\.println\(\1(?:\.getMessage\(\))?\); \}",
+    ".kt": r"catch \((\w+): AssertionError\) \{ println\(\1(?:\.message)?\);? \}",
+    ".js": r"catch \((\w+)\) \{ console\.(?:warn|error|log)\(\1(?:\.message)?\);? \}",
+}
+
+
+def logged_assertion(path, old, new, cases):
+    """Only wrap a single existing test assertion, leaving all other code intact."""
+    suffix = PurePosixPath(path).suffix
+    if suffix in {".ts", ".tsx", ".jsx", ".mjs", ".cjs"}:
+        suffix = ".js"
+    if suffix not in LOGGING_CATCH or len(cases) > 512:
+        return
+    wrapper = re.search(
+        r"\btry\s*\{([^{}]{1,1024})\}\s*(catch\s*\([^()]{1,100}\)\s*\{[^{}]{1,256}\})", new
+    )
+    if not wrapper or not re.fullmatch(LOGGING_CATCH[suffix], " ".join(wrapper[2].split())):
+        return
+    statement = wrapper[1].strip()
+    if "\n" in statement or ";" in statement.rstrip(";"):
+        return
+    if old != new[: wrapper.start()] + statement + new[wrapper.end() :]:
+        return
+    offset = wrapper.start(1) + len(wrapper[1]) - len(wrapper[1].lstrip())
+    if any(
+        assertion.offset == offset
+        for name, (_, current) in cases.items()
+        if name and current
+        for assertion in current.assertions
+    ):
+        return new.count("\n", 0, wrapper.start(2)) + 1
+
+
+def audit_additions(parts, pairs, findings):
     """Append independent, bounded signals after all original findings are final."""
     for change, old_tests, tests, old, new in parts:
         if (
@@ -4029,6 +4066,17 @@ def audit_additions(parts, findings):
         elif PurePosixPath(path).name == "pom.xml" and (line := enabled_integration_skip(old, new)):
             Report(change, extra).add(
                 "test-config-loosened", line, "Maven skipITs may disable integration tests"
+            )
+        elif (
+            old_tests
+            and "catch" in tests
+            and (line := logged_assertion(path, old_tests, tests, pairs.get(path, {})))
+        ):
+            Report(change, extra).add(
+                "exception-swallowed",
+                line,
+                "Test now only logs an assertion failure",
+                severity="high",
             )
         findings.extend(extra)
 
@@ -4118,7 +4166,7 @@ def audit(root, base, changes, globs, skipped=None):
         findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)
     )
     audit_direct_removals(root, base, parts, pairs, ordered)
-    audit_additions(parts, ordered)
+    audit_additions(parts, pairs, ordered)
     return ordered
 
 

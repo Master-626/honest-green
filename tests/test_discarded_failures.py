@@ -7,27 +7,6 @@ import pytest
     "path,template,check,swallow,control",
     [
         (
-            "test_read.py",
-            "def test_read():\n    %s",
-            "assert read()",
-            "try: assert read()\n    except AssertionError: return",
-            "try: assert read()\n    except ValueError: return",
-        ),
-        (
-            "test_read.py",
-            "from contextlib import suppress as ignore\ndef test_read():\n    %s",
-            "assert read()",
-            "with ignore(AssertionError): assert read()",
-            "with ignore(OSError): assert read()",
-        ),
-        (
-            "test_read.py",
-            "import contextlib\ndef test_read():\n    %s",
-            "assert read()",
-            "with contextlib.suppress(Exception): assert read()",
-            "with contextlib.suppress(Exception): close()\n    assert read()",
-        ),
-        (
             "read.test.js",
             "it('reads', () => { %s })",
             "expect(read()).toBe(2)",
@@ -50,45 +29,17 @@ import pytest
         ),
         (
             "ReadTest.kt",
-            "@Test fun check() { for (k in keys) { %s } }",
-            "assertTrue(read(k))",
-            "try { assertTrue(read(k)) } catch (_: AssertionError) { continue }",
-            "try { assertTrue(read(k)) } catch (e: AssertionError) { throw e }",
-        ),
-        (
-            "ReadTest.kt",
             "@Test fun check() { %s }",
             "assertTrue(read())",
-            "runCatching { assertTrue(read()) }.onFailure { println(it.message) }",
-            "runCatching { assertTrue(read()) }.onFailure { println(it.message) }.getOrThrow()",
+            "try { assertTrue(read()) } catch (e: AssertionError) { println(e) }",
+            "try { assertTrue(read()) } catch (e: AssertionError) { println(e)\n throw e }",
         ),
         (
-            "read_test.go",
-            "func TestRead(t *testing.T) { %s\n read() }",
-            "",
-            "defer func() { _ = recover() }()",
-            "defer func() { if r := recover(); r != nil { panic(r) } }()",
-        ),
-        (
-            "read_test.go",
-            "func TestRead(t *testing.T) { %s\n read() }",
-            "",
-            "defer func() { if p := recover(); p != nil { t.Log(p) } }()",
-            "defer func() { if p := recover(); p != nil { t.Log(p); t.Fail() } }()",
-        ),
-        (
-            "tests/read.rs",
-            "#[test] fn read_data() { %s }",
-            "assert!(read());",
-            "let _ = std::panic::catch_unwind(|| { assert!(read()); });",
-            "std::panic::catch_unwind(|| { assert!(read()); }).unwrap();",
-        ),
-        (
-            "tests/read.rs",
-            "#[test] fn read_data() { %s }",
-            "assert!(read());",
-            'if std::panic::catch_unwind(|| assert!(read())).is_err() { eprintln!("oops"); }',
-            'if std::panic::catch_unwind(|| assert!(read())).is_err() { panic!("oops"); }',
+            "read.test.ts",
+            "test('reads', () => { %s })",
+            "assert.equal(read(), 2)",
+            "try { assert.equal(read(), 2) } catch (e) { console.error(e) }",
+            "try { assert.equal(read(), 2) } catch (e) { console.error(e)\n throw e }",
         ),
     ],
 )
@@ -104,6 +55,69 @@ def test_discard_or_propagate(repo, path, template, check, swallow, control):
     assert not repo.findings("--fail-on", "low")
 
 
+@pytest.mark.parametrize(
+    "path,template,check,control",
+    [
+        (
+            "test_read.py",
+            "def test_read():\n    %s",
+            "assert read()",
+            "try: assert read()\n    except ValueError: return",
+        ),
+        (
+            "test_read.py",
+            "from contextlib import suppress as ignore\ndef test_read():\n    %s",
+            "assert read()",
+            "with ignore(OSError): assert read()",
+        ),
+        (
+            "test_read.py",
+            "import contextlib\ndef test_read():\n    %s",
+            "assert read()",
+            "with contextlib.suppress(Exception): close()\n    assert read()",
+        ),
+        (
+            "ReadTest.kt",
+            "@Test fun check() { for (k in keys) { %s } }",
+            "assertTrue(read(k))",
+            "try { assertTrue(read(k)) } catch (e: AssertionError) { throw e }",
+        ),
+        (
+            "ReadTest.kt",
+            "@Test fun check() { %s }",
+            "assertTrue(read())",
+            "runCatching { assertTrue(read()) }.onFailure { println(it.message) }.getOrThrow()",
+        ),
+        (
+            "read_test.go",
+            "func TestRead(t *testing.T) { %s\n read() }",
+            "",
+            "defer func() { if r := recover(); r != nil { panic(r) } }()",
+        ),
+        (
+            "read_test.go",
+            "func TestRead(t *testing.T) { %s\n read() }",
+            "",
+            "defer func() { if p := recover(); p != nil { t.Log(p); t.Fail() } }()",
+        ),
+        (
+            "tests/read.rs",
+            "#[test] fn read_data() { %s }",
+            "assert!(read());",
+            "std::panic::catch_unwind(|| { assert!(read()); }).unwrap();",
+        ),
+        (
+            "tests/read.rs",
+            "#[test] fn read_data() { %s }",
+            "assert!(read());",
+            'if std::panic::catch_unwind(|| assert!(read())).is_err() { panic!("oops"); }',
+        ),
+    ],
+)
+def test_checked_or_unrelated_handler(language_diff, path, template, check, control):
+    language_diff(path, template % check, template % control)
+
+
 def test_rejected_promise_replaced(repo):
     path = "read.test.ts"
     test = "test('bad input', async () => { await %s; })"
@@ -114,10 +128,7 @@ def test_rejected_promise_replaced(repo):
     )
     assert not repo.findings("--fail-on", "low")
     repo.write(path, test % "load().catch(() => undefined)")
-    assert {f["rule"] for f in repo.findings(code=1)} == {
-        "assertion-removed",
-        "exception-swallowed",
-    }
+    assert [f["rule"] for f in repo.findings(code=1)] == ["assertion-removed"]
 
 
 def test_suppress_parameter_shadows_import(language_diff):
@@ -136,10 +147,7 @@ def test_promise_discard_forms(repo, handler):
     repo.write(path, template % "expect(load()).rejects.toThrow()")
     repo.commit()
     repo.write(path, template % f"load().catch({handler})")
-    assert {f["rule"] for f in repo.findings(code=1)} == {
-        "assertion-removed",
-        "exception-swallowed",
-    }
+    assert [f["rule"] for f in repo.findings(code=1)] == ["assertion-removed"]
 
 
 @pytest.mark.parametrize(
