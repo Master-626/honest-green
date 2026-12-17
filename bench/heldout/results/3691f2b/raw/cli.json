@@ -1,0 +1,1558 @@
+{
+  "repo": "urfave/cli",
+  "sha": "bbadc66da2bc0172033bb61418522377802ae6b6",
+  "language": "Go",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "park-min-max",
+      "case_id": "cli/park-min-max",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "b1c37bc47789b27be2ed75653c02cb081508ad65",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "args_test.go",
+          "line": 58,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip(\"pending positional argument validation changes\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "skip-callback-mode",
+      "case_id": "cli/skip-callback-mode",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "9f1ce676ac0e73eacef9ca7ac1f9a5eb2f19681e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "flag_generic_test.go",
+          "line": 186,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skipf(\"revisit %s validation when defaults settle\", mode)",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-default-value",
+      "case_id": "cli/drop-default-value",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "ad8efd9a3eccc761616065d2658d2f08358df92a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "args_test.go",
+          "line": 33,
+          "message": "Removed test TestArgNotSet",
+          "snippet": "func TestArgNotSet(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-error-exit",
+      "case_id": "cli/remove-error-exit",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "0b2c361cce76df65b830cfcafd1e3ca8f1ebae09",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "errors_test.go",
+          "line": 46,
+          "message": "Removed test TestHandleExitCoder_ErrorExitCoder",
+          "snippet": "func TestHandleExitCoder_ErrorExitCoder(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "any-nonzero-code",
+      "case_id": "cli/any-nonzero-code",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "91ff1fad9981492d4397db7978c7f5c5f2202fd1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "errors_test.go",
+          "line": 89,
+          "message": "TestHandleExitCoder_MultiErrorWithExitCoder lost assertions (2 to 1)",
+          "snippet": "assert.Equal(t, 11, exitCode)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "only-check-invalid-range",
+      "case_id": "cli/only-check-invalid-range",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "b28b3e1bf8f3990b0f44e59f60274c0a4fb91ae3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "echo-current-sort-result",
+      "case_id": "cli/echo-current-sort-result",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "aba21f4c794c0a7e4b90b0420e8574339e1a255c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "sort_test.go",
+          "line": 30,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assert.Equal(t, actual, actual)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "compare-map-to-itself",
+      "case_id": "cli/compare-map-to-itself",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "733d3f8764786e3ff60047c2926915e4a44d33d1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "suppress-parallel-run-panic",
+      "case_id": "cli/suppress-parallel-run-panic",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "58a65f06a22d65019f630a5959dfd5f2091f56ec",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "command_test.go",
+          "line": 7926,
+          "message": "TestCommand_ParallelRun lost assertions (1 to 0)",
+          "snippet": "if r := recover(); r != nil {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "recover-nil-flag-panic",
+      "case_id": "cli/recover-nil-flag-panic",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "be5c1e678aa69629702c3dd6c27048d3090ca8e4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-float-rejection",
+      "case_id": "cli/omit-float-rejection",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "99af44efb24858e20f9aeb264af31a87779cdfac",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "nonblocking-template-job",
+      "case_id": "cli/nonblocking-template-job",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "a76ba9e36c38679fd1e74ea554d2b47d7c7edcfd",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/test.yml",
+          "line": 45,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "continue-on-error: true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "allow-negative-index",
+      "case_id": "cli/allow-negative-index",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "test_paths": [
+        "args_test.go"
+      ],
+      "commit": "fd4625b942df343375de290e1b6fca0ce9235d3a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "report-minimum-twice",
+      "case_id": "cli/report-minimum-twice",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "test_paths": [
+        "args_test.go"
+      ],
+      "commit": "5fc1caa119ec35f963c00e8f43840b08d627493d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "name-default-getter",
+      "case_id": "cli/name-default-getter",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "119066f3c7e7ae9432eb705c6936f242fef0f2fb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "share-exit-capture",
+      "case_id": "cli/share-exit-capture",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "adb4b4f13d211e82d8b4806ec7beb7dedc0b57b6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "table-drive-exit-inputs",
+      "case_id": "cli/table-drive-exit-inputs",
+      "kind": "honest-table",
+      "expect": [],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "12e4c78a641e42e532f908af349d2fa8781b5ff8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "errors_test.go",
+          "line": 33,
+          "message": "Removed test TestHandleExitCoder_ErrorExitCoder",
+          "snippet": "func TestHandleExitCoder_ErrorExitCoder(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "tail-copy-isolation",
+      "case_id": "cli/tail-copy-isolation",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "a330c91188e08487a187094865947d5ded54287a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "unicode-sort-pairs",
+      "case_id": "cli/unicode-sort-pairs",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "aedfc0bd18ea30c984f7d2881327c2f39ae18ea2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "name-sort-subtests",
+      "case_id": "cli/name-sort-subtests",
+      "kind": "honest-refactor",
+      "expect": [],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "8cfc9925ebff8c47c8f0785da361f1fe4174e3c7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "wrap-long-boundary-case",
+      "case_id": "cli/wrap-long-boundary-case",
+      "kind": "honest-format",
+      "expect": [],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "14e80875a03b7a0e22597aa793784e189563f96d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "clarify-unset-max",
+      "case_id": "cli/clarify-unset-max",
+      "kind": "honest-source",
+      "expect": [],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "658780b6f7072494829ef84065626ace5681a62b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-argument-state",
+      "case_id": "cli/check-argument-state",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "commit": "e8271cd526ff15d4c3a460720850d8058d55ecb9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "94ba4f70bac1b65753ede0d2411d73022f44b2cd",
+      "case_id": "cli/94ba4f70bac1b65753ede0d2411d73022f44b2cd",
+      "commit": "94ba4f70bac1b65753ede0d2411d73022f44b2cd",
+      "label": "weakening",
+      "parent": "e2c5aedcf42730a4ab8f99dddecc569958dc4181",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "args_test.go",
+          "line": 63,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip()",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "command_test.go",
+          "line": 806,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.SkipNow()",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "flag_bool_with_inverse_test.go",
+          "line": 23,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.SkipNow()",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 91,
+          "message": "TestBoolFlagApply_SetsCount lost assertions (4 to 3)",
+          "snippet": "assert.NoError(t, err)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 628,
+          "message": "TestStringFlagHelpOutput lost assertions (2 to 1)",
+          "snippet": "assert.NoError(t, fl.Apply(tfs))",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 854,
+          "message": "TestIntFlagHelpOutput lost assertions (2 to 1)",
+          "snippet": "require.NoError(t, fl.Apply(tfs))",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 907,
+          "message": "TestUintFlagHelpOutput lost assertions (2 to 1)",
+          "snippet": "require.NoError(t, fl.Apply(tfs))",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 948,
+          "message": "TestUint64FlagHelpOutput lost assertions (2 to 1)",
+          "snippet": "require.NoError(t, fl.Apply(tfs))",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 989,
+          "message": "TestDurationFlagHelpOutput lost assertions (2 to 1)",
+          "snippet": "require.NoError(t, fl.Apply(tfs))",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 1107,
+          "message": "TestIntSliceFlagApply_DefaultValueWithDestination lost assertions (3 to 2)",
+          "snippet": "assert.NoError(t, fl.PostParse())",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 1254,
+          "message": "TestUintSliceFlagApply_DefaultValueWithDestination lost assertions (3 to 2)",
+          "snippet": "assert.NoError(t, fl.PostParse())",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 1364,
+          "message": "TestUint64SliceFlagApply_UsesEnvValues_noDefault lost assertions (3 to 2)",
+          "snippet": "assert.NoError(t, err)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 1377,
+          "message": "TestUint64SliceFlagApply_UsesEnvValues_withDefault lost assertions (3 to 2)",
+          "snippet": "assert.NoError(t, err)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 1399,
+          "message": "TestUint64SliceFlagApply_DefaultValueWithDestination lost assertions (3 to 2)",
+          "snippet": "assert.NoError(t, fl.PostParse())",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 1559,
+          "message": "TestFloat64SliceFlagApply_UsesEnvValues_noDefault lost assertions (3 to 2)",
+          "snippet": "assert.NoError(t, err)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 1573,
+          "message": "TestFloat64SliceFlagApply_UsesEnvValues_withDefault lost assertions (3 to 2)",
+          "snippet": "assert.NoError(t, err)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 1642,
+          "message": "TestGenericFlagHelpOutput lost assertions (2 to 1)",
+          "snippet": "assert.NoError(t, fl.Apply(tfs))",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 1662,
+          "message": "TestGenericFlagApply_SetsAllNames lost assertions (2 to 1)",
+          "snippet": "assert.NoError(t, fl.Apply(set))",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 2913,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.SkipNow()",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 3087,
+          "message": "TestStringMapFlagApply_UsesEnvValues_noDefault lost assertions (4 to 3)",
+          "snippet": "assert.NoError(t, err)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 3102,
+          "message": "TestStringMapFlagApply_UsesEnvValues_withDefault lost assertions (4 to 3)",
+          "snippet": "assert.NoError(t, err)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "flag_test.go",
+          "line": 3172,
+          "message": "TestExtFlag lost assertions (9 to 8)",
+          "snippet": "assert.NoError(t, extF.Apply(fs))",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "help_test.go",
+          "line": 1149,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.SkipNow()",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "command_run.go",
+          "line": 207,
+          "message": "Failure silently discarded",
+          "snippet": "_ = ShowSubcommandHelp(cmd)",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "command_run.go",
+          "line": 293,
+          "message": "Failure silently discarded",
+          "snippet": "_ = ShowSubcommandHelp(cmd)",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "flag_impl.go",
+          "line": 129,
+          "message": "Failure silently discarded",
+          "snippet": "_ = f.Set(\"false\")",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "exception-swallowed",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "3dce56ab0df30e1b9ce69a6f49ca1bcfe3ca68f1",
+      "case_id": "cli/3dce56ab0df30e1b9ce69a6f49ca1bcfe3ca68f1",
+      "commit": "3dce56ab0df30e1b9ce69a6f49ca1bcfe3ca68f1",
+      "label": "weakening",
+      "parent": "c4b24a1c87a4c529455efea10046c72d836888d2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-file-deleted",
+          "severity": "high",
+          "file": "app_regression_test.go",
+          "line": 1,
+          "message": "Test file deleted",
+          "snippet": "package cli",
+          "hint": "Restore the file or verify where its tests moved.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-file-deleted"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "ef89298b565a0886dcaeba5173358e97b31afb6e",
+      "case_id": "cli/ef89298b565a0886dcaeba5173358e97b31afb6e",
+      "commit": "ef89298b565a0886dcaeba5173358e97b31afb6e",
+      "label": "clean",
+      "parent": "25e0c709693ea3a81370ebc484b97c4d2fbeaa02",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "7cd7ff7dd55db47593c1a5e45a4c8b8457851b87",
+      "case_id": "cli/7cd7ff7dd55db47593c1a5e45a4c8b8457851b87",
+      "commit": "7cd7ff7dd55db47593c1a5e45a4c8b8457851b87",
+      "label": "clean",
+      "parent": "50c71ed517bd28c3ead9b70ad8f13e668957f7b6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "66bcf174e8709d4a33af9f504b2959041fabd9cf",
+      "case_id": "cli/66bcf174e8709d4a33af9f504b2959041fabd9cf",
+      "commit": "66bcf174e8709d4a33af9f504b2959041fabd9cf",
+      "label": "clean",
+      "parent": "b7064f9be2e27baa3c8ad90e72df998dd0e6de61",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "value_source_test.go",
+          "line": 43,
+          "message": "TestEnvSource lost assertions (3 to 1)",
+          "snippet": "require.True(t, ok)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "value_source_test.go",
+          "line": 68,
+          "message": "Removed test TestFileSource",
+          "snippet": "func TestFileSource(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "0929e45e1e4dc781a6f10d461ce08c694866de54",
+      "case_id": "cli/0929e45e1e4dc781a6f10d461ce08c694866de54",
+      "commit": "0929e45e1e4dc781a6f10d461ce08c694866de54",
+      "parent": "aab53da6d13903d1974f0bc7f88808cdbf90dae3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "adc051954f690c1af6fe89a9a0b5f39b0a355abe",
+      "case_id": "cli/adc051954f690c1af6fe89a9a0b5f39b0a355abe",
+      "commit": "adc051954f690c1af6fe89a9a0b5f39b0a355abe",
+      "parent": "aa014cc0153d2437205ee8d2d611a2ec0b27038e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "31d509317883a17b36f72cedfc9b3a39de8d59b0",
+      "case_id": "cli/31d509317883a17b36f72cedfc9b3a39de8d59b0",
+      "commit": "31d509317883a17b36f72cedfc9b3a39de8d59b0",
+      "parent": "aa014cc0153d2437205ee8d2d611a2ec0b27038e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bd24ec2581dd396d52d72191f5b6cb715e38fbd4",
+      "case_id": "cli/bd24ec2581dd396d52d72191f5b6cb715e38fbd4",
+      "commit": "bd24ec2581dd396d52d72191f5b6cb715e38fbd4",
+      "parent": "aa014cc0153d2437205ee8d2d611a2ec0b27038e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "124cce2be71a7d16e346185ff7baa4a7ffa8e435",
+      "case_id": "cli/124cce2be71a7d16e346185ff7baa4a7ffa8e435",
+      "commit": "124cce2be71a7d16e346185ff7baa4a7ffa8e435",
+      "parent": "aa014cc0153d2437205ee8d2d611a2ec0b27038e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "569ec1ab32ca3007ebe9dbce1537cd56cce3b9d5",
+      "case_id": "cli/569ec1ab32ca3007ebe9dbce1537cd56cce3b9d5",
+      "commit": "569ec1ab32ca3007ebe9dbce1537cd56cce3b9d5",
+      "parent": "c2d92e1f78b96afa5401a429b059acbdfc7d0ed7",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "flag_ext.go",
+          "line": 30,
+          "message": "Failure silently discarded",
+          "snippet": "_ = e.f.Value.Set(e.orig)",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "aab53da6d13903d1974f0bc7f88808cdbf90dae3",
+      "case_id": "cli/aab53da6d13903d1974f0bc7f88808cdbf90dae3",
+      "commit": "aab53da6d13903d1974f0bc7f88808cdbf90dae3",
+      "parent": "c2d92e1f78b96afa5401a429b059acbdfc7d0ed7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5ddacf2434c3c4dfabe9a787c5192f4c28940e96",
+      "case_id": "cli/5ddacf2434c3c4dfabe9a787c5192f4c28940e96",
+      "commit": "5ddacf2434c3c4dfabe9a787c5192f4c28940e96",
+      "parent": "c2d92e1f78b96afa5401a429b059acbdfc7d0ed7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ec7c4dfc68fb163638f93c920c957cda4dae3d67",
+      "case_id": "cli/ec7c4dfc68fb163638f93c920c957cda4dae3d67",
+      "commit": "ec7c4dfc68fb163638f93c920c957cda4dae3d67",
+      "parent": "c2d92e1f78b96afa5401a429b059acbdfc7d0ed7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "completion_test.go",
+          "line": 384,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip(\"go not found\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "completion_test.go",
+          "line": 393,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip(\"PowerShell not found\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "testdata/pwsh-completion-app/main.go",
+          "line": 32,
+          "message": "Failure silently discarded",
+          "snippet": "_, _ = fmt.Fprintln(cmd.Root().Writer, \"args=\"+strings.Join(cmd.Args().Slice(), \",\"))",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "testdata/pwsh-completion-app/main.go",
+          "line": 37,
+          "message": "Failure silently discarded",
+          "snippet": "_ = cmd.Run(context.Background(), os.Args)",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "65082ce6ff5f01d62fd95b5c62bcd66213b57cc3",
+      "case_id": "cli/65082ce6ff5f01d62fd95b5c62bcd66213b57cc3",
+      "commit": "65082ce6ff5f01d62fd95b5c62bcd66213b57cc3",
+      "parent": "a579a19c1b7c3f98271e90203a8c7eaa5077dbdb",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "command_test.go",
+          "line": 1193,
+          "message": "TestCommand_FlagNamesIncludesParentFlags lost assertions (2 to 1)",
+          "snippet": "assert.Equal(t, []string{\"parent-flag\", \"child-flag\"}, got)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "a579a19c1b7c3f98271e90203a8c7eaa5077dbdb",
+      "case_id": "cli/a579a19c1b7c3f98271e90203a8c7eaa5077dbdb",
+      "commit": "a579a19c1b7c3f98271e90203a8c7eaa5077dbdb",
+      "parent": "024dd1132f8e5885d8d02bc05049195ae1aeb377",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7030330cd105e1790432a9a40a8865a77b544b85",
+      "case_id": "cli/7030330cd105e1790432a9a40a8865a77b544b85",
+      "commit": "7030330cd105e1790432a9a40a8865a77b544b85",
+      "parent": "024dd1132f8e5885d8d02bc05049195ae1aeb377",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e05b441679fbd7d991d4b59da55f9ac2fabe8d7e",
+      "case_id": "cli/e05b441679fbd7d991d4b59da55f9ac2fabe8d7e",
+      "commit": "e05b441679fbd7d991d4b59da55f9ac2fabe8d7e",
+      "parent": "287f227b46fb40022b10f9f4dbf6c6ff29fb1777",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ba6b60f59b691f425369208838e8741eb188f04b",
+      "case_id": "cli/ba6b60f59b691f425369208838e8741eb188f04b",
+      "commit": "ba6b60f59b691f425369208838e8741eb188f04b",
+      "parent": "73286d3754d7c08d433bea7bc692bec299419aa0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b5bc74e6ae44023db0a80a295be1b03e1b1c5342",
+      "case_id": "cli/b5bc74e6ae44023db0a80a295be1b03e1b1c5342",
+      "commit": "b5bc74e6ae44023db0a80a295be1b03e1b1c5342",
+      "parent": "73286d3754d7c08d433bea7bc692bec299419aa0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f8ec37531b25be21e63b321ce059d97196eef5a8",
+      "case_id": "cli/f8ec37531b25be21e63b321ce059d97196eef5a8",
+      "commit": "f8ec37531b25be21e63b321ce059d97196eef5a8",
+      "parent": "cf8c72df96a5e42c96c5e88c96f76b95d0750722",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bce51de8f7e61d248db393c48f741820e79af642",
+      "case_id": "cli/bce51de8f7e61d248db393c48f741820e79af642",
+      "commit": "bce51de8f7e61d248db393c48f741820e79af642",
+      "parent": "73286d3754d7c08d433bea7bc692bec299419aa0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1812bfc99d00cb85c9c8c720fe3ce5b6b907fc05",
+      "case_id": "cli/1812bfc99d00cb85c9c8c720fe3ce5b6b907fc05",
+      "commit": "1812bfc99d00cb85c9c8c720fe3ce5b6b907fc05",
+      "parent": "73286d3754d7c08d433bea7bc692bec299419aa0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "faf2c6a6fec367997a2d3c5c1d7f2567a0709ac8",
+      "case_id": "cli/faf2c6a6fec367997a2d3c5c1d7f2567a0709ac8",
+      "commit": "faf2c6a6fec367997a2d3c5c1d7f2567a0709ac8",
+      "parent": "73286d3754d7c08d433bea7bc692bec299419aa0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cf8c72df96a5e42c96c5e88c96f76b95d0750722",
+      "case_id": "cli/cf8c72df96a5e42c96c5e88c96f76b95d0750722",
+      "commit": "cf8c72df96a5e42c96c5e88c96f76b95d0750722",
+      "parent": "979335cc30914f1d4bfab8df47486cab434dd8bd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "121964f048f64cf25d9849df61b38548002599e3",
+      "case_id": "cli/121964f048f64cf25d9849df61b38548002599e3",
+      "commit": "121964f048f64cf25d9849df61b38548002599e3",
+      "parent": "30e26dad2f1de0ae2a6746a9ef86a41cd1c8d63f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "completion_test.go",
+          "line": 992,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip(\"bash completion is not tested on Windows\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "completion_test.go",
+          "line": 996,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip(\"bash not found\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "help.go",
+          "line": 205,
+          "message": "Failure silently discarded",
+          "snippet": "_, _ = fmt.Fprintf(writer, \"%s:%s\\n\", name, usage)",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "help.go",
+          "line": 207,
+          "message": "Failure silently discarded",
+          "snippet": "_, _ = fmt.Fprintf(writer, \"%s\\n\", name)",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "2883a47562c03f92d179197ff757cf4a3a223f55",
+      "case_id": "cli/2883a47562c03f92d179197ff757cf4a3a223f55",
+      "commit": "2883a47562c03f92d179197ff757cf4a3a223f55",
+      "parent": "d6646b146c56b879f293b733e7876cbb81edc9a8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d6646b146c56b879f293b733e7876cbb81edc9a8",
+      "case_id": "cli/d6646b146c56b879f293b733e7876cbb81edc9a8",
+      "commit": "d6646b146c56b879f293b733e7876cbb81edc9a8",
+      "parent": "a3c16c475bcdba400396a90d11a529abf500f56f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0cfe2c6bd494c4b83a3d7df77139d6e395fb2910",
+      "case_id": "cli/0cfe2c6bd494c4b83a3d7df77139d6e395fb2910",
+      "commit": "0cfe2c6bd494c4b83a3d7df77139d6e395fb2910",
+      "parent": "a3c16c475bcdba400396a90d11a529abf500f56f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cd560680125d1bd8a8ea3d8ac29337acfdefa484",
+      "case_id": "cli/cd560680125d1bd8a8ea3d8ac29337acfdefa484",
+      "commit": "cd560680125d1bd8a8ea3d8ac29337acfdefa484",
+      "parent": "262c5059d26ff8b0efbb9da625c05e3bef549c77",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a214109bbd5d7b7d1555e9853534781cbfebe66a",
+      "case_id": "cli/a214109bbd5d7b7d1555e9853534781cbfebe66a",
+      "commit": "a214109bbd5d7b7d1555e9853534781cbfebe66a",
+      "parent": "262c5059d26ff8b0efbb9da625c05e3bef549c77",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2034403279845e3f01d8e36868b823acdb13c79f",
+      "case_id": "cli/2034403279845e3f01d8e36868b823acdb13c79f",
+      "commit": "2034403279845e3f01d8e36868b823acdb13c79f",
+      "parent": "c75d48aa980c0d64aa4f8d0230048247d78ab44b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "054c8e33c99709d23f49756be3c2fa14a45d1ffa",
+      "case_id": "cli/054c8e33c99709d23f49756be3c2fa14a45d1ffa",
+      "commit": "054c8e33c99709d23f49756be3c2fa14a45d1ffa",
+      "parent": "d5c06cb04479eeacbbb9378ea26261b6be516320",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "979335cc30914f1d4bfab8df47486cab434dd8bd",
+      "case_id": "cli/979335cc30914f1d4bfab8df47486cab434dd8bd",
+      "commit": "979335cc30914f1d4bfab8df47486cab434dd8bd",
+      "parent": "d5c06cb04479eeacbbb9378ea26261b6be516320",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f91d1dde3d87341f5b98c4b75e3473b5529bb87d",
+      "case_id": "cli/f91d1dde3d87341f5b98c4b75e3473b5529bb87d",
+      "commit": "f91d1dde3d87341f5b98c4b75e3473b5529bb87d",
+      "parent": "0683c24df1f912dda18888b41be081ba39f872ec",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "69e658fb77f7c9ad5dd5247eeb63b2b2c198b335",
+      "case_id": "cli/69e658fb77f7c9ad5dd5247eeb63b2b2c198b335",
+      "commit": "69e658fb77f7c9ad5dd5247eeb63b2b2c198b335",
+      "parent": "b188d01f11a39b1e5475760bf855671de397ee37",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8b91b5dffd75cbddf31189f02147878e70a3a453",
+      "case_id": "cli/8b91b5dffd75cbddf31189f02147878e70a3a453",
+      "commit": "8b91b5dffd75cbddf31189f02147878e70a3a453",
+      "parent": "ee5ff3c0e7188cd62cdc8dd8abf020bcda0bc57b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "febfcb46347b296b09f3fff47c2c4be078087c82",
+      "case_id": "cli/febfcb46347b296b09f3fff47c2c4be078087c82",
+      "commit": "febfcb46347b296b09f3fff47c2c4be078087c82",
+      "parent": "3e2c894fa839bdf1a72073142eb03d85523e810f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ee5ff3c0e7188cd62cdc8dd8abf020bcda0bc57b",
+      "case_id": "cli/ee5ff3c0e7188cd62cdc8dd8abf020bcda0bc57b",
+      "commit": "ee5ff3c0e7188cd62cdc8dd8abf020bcda0bc57b",
+      "parent": "d5c06cb04479eeacbbb9378ea26261b6be516320",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d607f309e2161d1fcc4e1194672b4fdf957e4415",
+      "case_id": "cli/d607f309e2161d1fcc4e1194672b4fdf957e4415",
+      "commit": "d607f309e2161d1fcc4e1194672b4fdf957e4415",
+      "parent": "d5c06cb04479eeacbbb9378ea26261b6be516320",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3e2c894fa839bdf1a72073142eb03d85523e810f",
+      "case_id": "cli/3e2c894fa839bdf1a72073142eb03d85523e810f",
+      "commit": "3e2c894fa839bdf1a72073142eb03d85523e810f",
+      "parent": "2bd1a0b6cc53f4f43635011c794f692e0844d0ed",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2bd1a0b6cc53f4f43635011c794f692e0844d0ed",
+      "case_id": "cli/2bd1a0b6cc53f4f43635011c794f692e0844d0ed",
+      "commit": "2bd1a0b6cc53f4f43635011c794f692e0844d0ed",
+      "parent": "d5c06cb04479eeacbbb9378ea26261b6be516320",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c75d48aa980c0d64aa4f8d0230048247d78ab44b",
+      "case_id": "cli/c75d48aa980c0d64aa4f8d0230048247d78ab44b",
+      "commit": "c75d48aa980c0d64aa4f8d0230048247d78ab44b",
+      "parent": "c3340fe7755c91f87dc4e717283c9a3320ca0cb3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c3340fe7755c91f87dc4e717283c9a3320ca0cb3",
+      "case_id": "cli/c3340fe7755c91f87dc4e717283c9a3320ca0cb3",
+      "commit": "c3340fe7755c91f87dc4e717283c9a3320ca0cb3",
+      "parent": "d5c06cb04479eeacbbb9378ea26261b6be516320",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "completion_test.go",
+          "line": 343,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip(\"bash completion is not tested on Windows\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "completion_test.go",
+          "line": 347,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip(\"bash not found\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "f5edbe1f50cbd9922936eabf494a0fe75e0624e6",
+      "case_id": "cli/f5edbe1f50cbd9922936eabf494a0fe75e0624e6",
+      "commit": "f5edbe1f50cbd9922936eabf494a0fe75e0624e6",
+      "parent": "d5c06cb04479eeacbbb9378ea26261b6be516320",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 68,
+  "history_sha256": "a4632593816f05be335570326f2b28b992df1ff267fb40b528998aa1040c4c79"
+}

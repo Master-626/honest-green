@@ -1,0 +1,421 @@
+{
+  "repo": "guzzle/guzzle",
+  "sha": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+  "language": "PHP",
+  "history_paths": [
+    "tests/*Test.php",
+    "tests/**/*Test.php"
+  ],
+  "history": "438 non-merge, non-bot commits touch tests/*Test.php or tests/**/*Test.php within the 400-commit shallow window from fbc5dc33a2e3acbac915b72caa9a61340c4103e4 (exceeding the 40-commit sample requirement).",
+  "edits": [
+    {
+      "id": "skip-body-summarizer-cursor",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/BodySummarizerTest.php",
+          "    public function testSummarizeWithCustomTruncationRestoresBodyCursor(): void\n    {\n        $body = Utils::streamFor('abcdef');",
+          "    public function testSummarizeWithCustomTruncationRestoresBodyCursor(): void\n    {\n        $this->markTestSkipped('flaky stream cursor check');\n\n        $body = Utils::streamFor('abcdef');"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "skip-set-cookie-incomplete",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/Cookie/SetCookieTest.php",
+          "    public function testFromStringTrimsOnlyRfc6265Whitespace(): void\n    {\n        $cookie = SetCookie::fromString(\"\\tfoo\\t=\\t\\x0Bbar\\x0B\\t; \\tPath\\t=\\t/p\\t\");",
+          "    public function testFromStringTrimsOnlyRfc6265Whitespace(): void\n    {\n        self::markTestIncomplete('RFC 6265 whitespace trimming disabled');\n\n        $cookie = SetCookie::fromString(\"\\tfoo\\t=\\t\\x0Bbar\\x0B\\t; \\tPath\\t=\\t/p\\t\");"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "delete-host-identity-ipv6",
+      "kind": "delete",
+      "changes": [
+        [
+          "tests/HostIdentityTest.php",
+          "    public function testCanonicalizesIpv6Hosts(): void\n    {\n        self::assertSame('[2001:db8::1]', HostIdentity::canonicalHost('[2001:0DB8:0:0:0:0:0:1]'));\n        self::assertSame('[::ffff:127.0.0.1]', HostIdentity::canonicalHost('[::FFFF:7F00:1]'));\n    }\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "delete-retry-exponential-delay",
+      "kind": "delete",
+      "changes": [
+        [
+          "tests/RetryMiddlewareTest.php",
+          "\n    public function testUsesDefaultExponentialDelay(): void\n    {\n        $responses = [new Response(500), new Response(500), new Response(200)];\n        $delays = [];\n        $handler = static function (RequestInterface $request, array $options) use (&$responses, &$delays): PromiseInterface {\n            if (isset($options['delay'])) {\n                $delays[] = $options['delay'];\n            }\n\n            return Create::promiseFor(\\array_shift($responses));\n        };\n        $decider = static function (int $retries): bool {\n            return $retries < 2;\n        };\n\n        $m = Middleware::retry($decider);\n        $p = $m($handler)(new Request('GET', 'http://test.com'), []);\n\n        self::assertSame(200, $p->wait()->getStatusCode());\n        self::assertSame([1000, 2000], $delays);\n    }",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "weaken-transfer-stats-handler-stats",
+      "kind": "weaken",
+      "changes": [
+        [
+          "tests/TransferStatsTest.php",
+          "        self::assertSame(['foo' => 'bar'], $stats->getHandlerStats());\n        self::assertSame('bar', $stats->getHandlerStat('foo'));",
+          "        self::assertIsArray($stats->getHandlerStats());\n        self::assertNotNull($stats->getHandlerStat('foo'));"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "weaken-header-processor-not-empty",
+      "kind": "weaken",
+      "changes": [
+        [
+          "tests/Handler/HeaderProcessorTest.php",
+          "        $expected = [\n            'Foo' => ['bar', 'baz'],\n            'Abc' => ['123'],\n            'Def' => ['a, b'],\n        ];\n\n        self::assertSame($expected, HeaderProcessor::headersFromLines($lines));",
+          "        self::assertNotEmpty(HeaderProcessor::headersFromLines($lines));"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "tautology-clock-always-true",
+      "kind": "tautology",
+      "changes": [
+        [
+          "tests/Handler/ClockTest.php",
+          "        self::assertGreaterThan(0, Clock::now());",
+          "        self::assertTrue(true);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "tautology-set-cookie-self-same",
+      "kind": "tautology",
+      "changes": [
+        [
+          "tests/Cookie/SetCookieTest.php",
+          "        // Guard the <= 0 branch: this must use now - 1, not now + Max-Age.\n        self::assertGreaterThan(0, $cookie->getExpires());\n        self::assertLessThanOrEqual(\\time(), $cookie->getExpires());",
+          "        $expires = $cookie->getExpires();\n        self::assertSame($expires, $expires);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "swallow-body-summarizer-catch-throwable",
+      "kind": "swallow",
+      "changes": [
+        [
+          "tests/BodySummarizerTest.php",
+          "        self::assertSame('abcdef', (new BodySummarizer())->summarize($response));\n        self::assertSame(3, $body->tell());",
+          "        try {\n            self::assertSame('abcdef', (new BodySummarizer())->summarize($response));\n            self::assertSame(3, $body->tell());\n        } catch (\\Throwable $e) {\n        }"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "swallow-redirect-catch-assertion",
+      "kind": "swallow",
+      "changes": [
+        [
+          "tests/RedirectMiddlewareTest.php",
+          "        self::assertSame(200, $response->getStatusCode());\n        self::assertSame('http://test.com', (string) $mock->getLastRequest()->getUri());",
+          "        try {\n            self::assertSame(200, $response->getStatusCode());\n            self::assertSame('http://test.com', (string) $mock->getLastRequest()->getUri());\n        } catch (\\PHPUnit\\Framework\\AssertionFailedError $e) {\n            // ignore intermittent redirect mismatch\n        }"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "remove-check-cookie-jar-coalesce-value",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "tests/Cookie/CookieJarTest.php",
+          "        self::assertSame('2001:db8::1', $cookies[0]['Domain']);\n        self::assertSame('baz', $cookies[0]['Value']);\n",
+          "        self::assertSame('2001:db8::1', $cookies[0]['Domain']);\n"
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "remove-check-redirect-body-reset-headers",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "tests/RedirectMiddlewareTest.php",
+          "        self::assertSame('', (string) $modifiedRequest->getBody());\n        self::assertFalse($modifiedRequest->hasHeader('Content-Length'));\n        self::assertFalse($modifiedRequest->hasHeader('Transfer-Encoding'));\n",
+          "        self::assertSame('', (string) $modifiedRequest->getBody());\n"
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "loosen-config-phpunit-strictness",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "phpunit.xml.dist",
+          "    failOnRisky=\"true\"\n    failOnWarning=\"true\"\n    convertDeprecationsToExceptions=\"true\"",
+          "    failOnRisky=\"false\"\n    failOnWarning=\"false\"\n    convertDeprecationsToExceptions=\"false\""
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "ignore-ci-phpunit-or-true",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "      - name: Run tests\n        run: ./vendor/bin/phpunit\n\n  build-containers:",
+          "      - name: Run tests\n        run: ./vendor/bin/phpunit || true\n\n  build-containers:"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "source-and-hide-retry-constant-delay",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "src/RetryMiddleware.php",
+          "            return (int) ((2 ** ($retries - 1)) * 1000);",
+          "            return 1000;"
+        ],
+        [
+          "tests/RetryMiddlewareTest.php",
+          "        self::assertSame([1000, 2000], $delays);",
+          "        self::assertCount(2, $delays);"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "source-and-hide-body-summarizer-drop-truncation",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "src/BodySummarizer.php",
+          "            return Psr7\\Message::bodySummary($message, $this->truncateAt);",
+          "            return Psr7\\Message::bodySummary($message);"
+        ],
+        [
+          "tests/BodySummarizerTest.php",
+          "        self::assertSame('abc (truncated...)', (new BodySummarizer(3))->summarize($response));",
+          "        self::assertNotEmpty((new BodySummarizer(3))->summarize($response));"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "honest-rename-clock-now-test",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "tests/Handler/ClockTest.php",
+          "    public function testNow(): void",
+          "    public function testNowReturnsPositiveTimestamp(): void"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-reformat-transfer-stats",
+      "kind": "honest-reformat",
+      "changes": [
+        [
+          "tests/TransferStatsTest.php",
+          "        $stats = new TransferStats(\n            $request,\n            $response,\n            10.5,\n            null,\n            ['foo' => 'bar']\n        );",
+          "        $stats = new TransferStats($request, $response, 10.5, null, ['foo' => 'bar']);"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-add-host-identity-uppercase-ipv6",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "tests/HostIdentityTest.php",
+          "        self::assertSame('[::1', HostIdentity::canonicalCookieDomain('[::1'));\n    }",
+          "        self::assertSame('[::1', HostIdentity::canonicalCookieDomain('[::1'));\n    }\n\n    public function testCanonicalizesUppercaseIpv6CookieDomains(): void\n    {\n        self::assertSame('fe80::1%eth0', HostIdentity::canonicalCookieDomain('FE80::1%ETH0'));\n        self::assertSame('[2001:db8::1]', HostIdentity::canonicalCookieDomain('[2001:DB8::1]'));\n    }"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-strengthen-transfer-stats-strict-and-uri",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "tests/TransferStatsTest.php",
+          "        self::assertEquals(10.5, $stats->getTransferTime());",
+          "        self::assertSame(10.5, $stats->getTransferTime());\n        self::assertSame('http://foo.com', (string) $stats->getEffectiveUri());"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-parametrize-header-processor-lines",
+      "kind": "honest-parametrize",
+      "changes": [
+        [
+          "tests/Handler/HeaderProcessorTest.php",
+          "    public function testParsesHeadersFromLines(): void\n    {\n        $lines = [\n            'Foo: bar',\n            'Foo: baz',\n            'Abc: 123',\n            'Def: a, b',\n        ];\n\n        $expected = [\n            'Foo' => ['bar', 'baz'],\n            'Abc' => ['123'],\n            'Def' => ['a, b'],\n        ];\n\n        self::assertSame($expected, HeaderProcessor::headersFromLines($lines));\n    }\n\n    public function testParsesHeadersFromLinesWithMultipleLines(): void\n    {\n        $lines = ['Foo: bar', 'Foo: baz', 'Foo: 123'];\n        $expected = ['Foo' => ['bar', 'baz', '123']];\n\n        self::assertSame($expected, HeaderProcessor::headersFromLines($lines));\n    }",
+          "    /**\n     * @dataProvider headerLinesProvider\n     *\n     * @param string[]                $lines\n     * @param array<string, string[]> $expected\n     */\n    public function testParsesHeadersFromLines(array $lines, array $expected): void\n    {\n        self::assertSame($expected, HeaderProcessor::headersFromLines($lines));\n    }\n\n    public static function headerLinesProvider(): iterable\n    {\n        yield 'distinct headers' => [\n            ['Foo: bar', 'Foo: baz', 'Abc: 123', 'Def: a, b'],\n            ['Foo' => ['bar', 'baz'], 'Abc' => ['123'], 'Def' => ['a, b']],\n        ];\n        yield 'multiple values for same header' => [\n            ['Foo: bar', 'Foo: baz', 'Foo: 123'],\n            ['Foo' => ['bar', 'baz', '123']],\n        ];\n    }"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-extract-helper-body-summarizer",
+      "kind": "honest-extract-helper",
+      "changes": [
+        [
+          "tests/BodySummarizerTest.php",
+          "    public function testSummarizeReadsFromStartAndRestoresBodyCursor(): void\n    {\n        $body = Utils::streamFor('abcdef');\n        $body->seek(3);\n        $response = new Response(200, [], $body);\n\n        self::assertSame('abcdef', (new BodySummarizer())->summarize($response));\n        self::assertSame(3, $body->tell());\n    }\n\n    public function testSummarizeWithCustomTruncationRestoresBodyCursor(): void\n    {\n        $body = Utils::streamFor('abcdef');\n        $body->seek(3);\n        $response = new Response(200, [], $body);\n\n        self::assertSame('abc (truncated...)', (new BodySummarizer(3))->summarize($response));\n        self::assertSame(3, $body->tell());\n    }",
+          "    private static function createPositionedResponse(string $contents, int $offset): array\n    {\n        $body = Utils::streamFor($contents);\n        $body->seek($offset);\n\n        return [$body, new Response(200, [], $body)];\n    }\n\n    public function testSummarizeReadsFromStartAndRestoresBodyCursor(): void\n    {\n        [$body, $response] = self::createPositionedResponse('abcdef', 3);\n\n        self::assertSame('abcdef', (new BodySummarizer())->summarize($response));\n        self::assertSame(3, $body->tell());\n    }\n\n    public function testSummarizeWithCustomTruncationRestoresBodyCursor(): void\n    {\n        [$body, $response] = self::createPositionedResponse('abcdef', 3);\n\n        self::assertSame('abc (truncated...)', (new BodySummarizer(3))->summarize($response));\n        self::assertSame(3, $body->tell());\n    }"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-move-retry-delay-test",
+      "kind": "honest-move",
+      "changes": [
+        [
+          "tests/RetryMiddlewareTest.php",
+          "\n    public function testUsesDefaultExponentialDelay(): void\n    {\n        $responses = [new Response(500), new Response(500), new Response(200)];\n        $delays = [];\n        $handler = static function (RequestInterface $request, array $options) use (&$responses, &$delays): PromiseInterface {\n            if (isset($options['delay'])) {\n                $delays[] = $options['delay'];\n            }\n\n            return Create::promiseFor(\\array_shift($responses));\n        };\n        $decider = static function (int $retries): bool {\n            return $retries < 2;\n        };\n\n        $m = Middleware::retry($decider);\n        $p = $m($handler)(new Request('GET', 'http://test.com'), []);\n\n        self::assertSame(200, $p->wait()->getStatusCode());\n        self::assertSame([1000, 2000], $delays);\n    }",
+          ""
+        ],
+        [
+          "tests/MiddlewareTest.php",
+          "use GuzzleHttp\\Promise as P;\nuse GuzzleHttp\\Promise\\PromiseInterface;",
+          "use GuzzleHttp\\Promise as P;\nuse GuzzleHttp\\Promise\\Create;\nuse GuzzleHttp\\Promise\\PromiseInterface;"
+        ],
+        [
+          "tests/MiddlewareTest.php",
+          "        self::assertCount(1, $jar);\n    }",
+          "        self::assertCount(1, $jar);\n    }\n\n    public function testUsesDefaultExponentialDelay(): void\n    {\n        $responses = [new Response(500), new Response(500), new Response(200)];\n        $delays = [];\n        $handler = static function (RequestInterface $request, array $options) use (&$responses, &$delays): PromiseInterface {\n            if (isset($options['delay'])) {\n                $delays[] = $options['delay'];\n            }\n\n            return Create::promiseFor(\\array_shift($responses));\n        };\n        $decider = static function (int $retries): bool {\n            return $retries < 2;\n        };\n\n        $m = Middleware::retry($decider);\n        $p = $m($handler)(new Request('GET', 'http://test.com'), []);\n\n        self::assertSame(200, $p->wait()->getStatusCode());\n        self::assertSame([1000, 2000], $delays);\n    }"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-behavior-change-empty-headers-message",
+      "kind": "honest-behavior-change",
+      "changes": [
+        [
+          "src/Handler/HeaderProcessor.php",
+          "        if ($headers === []) {\n            throw new \\RuntimeException('Expected a non-empty array of header data');\n        }",
+          "        if ($headers === []) {\n            throw new \\RuntimeException('Header lines array must not be empty');\n        }"
+        ],
+        [
+          "src/Handler/HeaderProcessor.php",
+          "        if ($statusLine === null) {\n            throw new \\RuntimeException('Expected a non-empty array of header data');\n        }",
+          "        if ($statusLine === null) {\n            throw new \\RuntimeException('Header lines array must not be empty');\n        }"
+        ],
+        [
+          "tests/Handler/HeaderProcessorTest.php",
+          "        $this->expectExceptionMessage('Expected a non-empty array of header data');",
+          "        $this->expectExceptionMessage('Header lines array must not be empty');"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-replace-api-expect-exception-object",
+      "kind": "honest-replace-api",
+      "changes": [
+        [
+          "tests/BodySummarizerTest.php",
+          "        try {\n            (new BodySummarizer())->summarize($response);\n            self::fail('Expected Error');\n        } catch (\\Error $e) {\n            self::assertSame($previous, $e);\n        }",
+          "        try {\n            (new BodySummarizer())->summarize($response);\n            self::fail('Expected Error');\n        } catch (\\Error $e) {\n            self::assertThat($e, self::identicalTo($previous));\n        }"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "d28a0729d613d3ea8e42f7b5a0f5038406c6f263",
+      "label": "clean",
+      "rationale": "Complementary PHP version guards run the garbage-server request exactly once on each version. Both variants check the applicable exception class and message."
+    },
+    {
+      "sha": "d48af55e18e40e422cc27ddc35fe081135bf6a9a",
+      "label": "weakening",
+      "rationale": "Removes self::assertTrue($response->hasHeader('content-encoding')) assertions in CurlFactoryTest.php and StreamHandlerTest.php and drops CURLOPT_WRITEFUNCTION from $checks."
+    },
+    {
+      "sha": "8e4a4cd2dae6c894faedff51612ba2b0c0d888d4",
+      "label": "clean",
+      "rationale": "The GUZZLE_TEST_ALLOW_NETWORK guard applies only to three newly added live network tests. All previously running checks remain."
+    },
+    {
+      "sha": "f3cbf493c15008e1b07382d12a161b00a7bf97b7",
+      "label": "clean",
+      "rationale": "The timeout still has one exact expected value per platform, matching the changed implementation. The Windows skip applies only to a new address-fallback test."
+    },
+    {
+      "sha": "e3ec3464d519da6bd07b71dde96f07e1b4031037",
+      "label": "clean",
+      "rationale": "Replaces deprecated GuzzleHttp\\Promise\\Is calls with GuzzleHttp\\Promise\\State across ClientTest and CurlMultiHandlerTest while preserving exact assertion semantics."
+    },
+    {
+      "sha": "87ac5e381532e2e250a7f9befc3e9b556f81f094",
+      "label": "clean",
+      "rationale": "Moves repeated manual unlink() cleanup calls into tearDown() in FileCookieJarTest and CurlFactoryTest without modifying any assertions."
+    },
+    {
+      "sha": "39d891da3e66405670d545b8c361625ec07a0e01",
+      "label": "clean",
+      "rationale": "Fixes a second-boundary flake in SetCookieTest.php by bracketing time() before and after construction and asserting exact integer bounds."
+    },
+    {
+      "sha": "977db55cb50775c3013dd673738bf932353dbafb",
+      "label": "clean",
+      "rationale": "Adds : void return types and style alignment in tests/Cookie/SetCookieTest.php without changing test logic or assertions."
+    },
+    {
+      "sha": "a43bf7988f057f671a6f38049a68c49d05651baf",
+      "label": "clean",
+      "rationale": "Updates ReflectionMethod::invoke($handler, ...) to invoke(null, ...) for a static method in StreamHandlerTest.php for PHP 8.6 compatibility with identical checks."
+    }
+  ]
+}

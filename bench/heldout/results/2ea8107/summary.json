@@ -1,0 +1,643 @@
+{
+  "complete": true,
+  "planned": 837,
+  "measured": 837,
+  "errors": [],
+  "repositories": {
+    "FluentValidation/FluentValidation": {
+      "sha": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "history_sha256": "efdef953483a159a041105d1698254d1b561616d43224c366c542a5fd45c3f40"
+    },
+    "python-attrs/attrs": {
+      "sha": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "history_sha256": "a384224df05d5fd02e94fbf0137851c4e26d00ba9c02a4f4019237e015744b26"
+    },
+    "axios/axios": {
+      "sha": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "history_sha256": "057af1b9c58d98821b9352b945c14d78d619e52500a48e344b547900d98162f7"
+    },
+    "go-chi/chi": {
+      "sha": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "history_sha256": "4d38a15a1e3dc767df0b1673a2a848c2cf841ef1297b139a7d499295b1aa6bc1"
+    },
+    "clap-rs/clap": {
+      "sha": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+      "history_sha256": "3a5277d4f44f55a4a7d749e06a5cd44f6670b65a926a338d806bf739b3a8afcd"
+    },
+    "urfave/cli": {
+      "sha": "bbadc66da2bc0172033bb61418522377802ae6b6",
+      "history_sha256": "a4632593816f05be335570326f2b28b992df1ff267fb40b528998aa1040c4c79"
+    },
+    "guzzle/guzzle": {
+      "sha": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "history_sha256": "70a1d2e5e44c818af5d16636f71ebef6ca26c918149811fd5c4d78b33ebcee78"
+    },
+    "encode/httpx": {
+      "sha": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "history_sha256": "e267d939c6fb729618d90f8c1366b0db04574f644c9afa2b5c21e727312e8719"
+    },
+    "jhy/jsoup": {
+      "sha": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "history_sha256": "25e8949291e3a0b092fd373e1c898b18f2cc8d7a5bf1e1a18c2a528c26b3933d"
+    },
+    "Kotlin/kotlinx.serialization": {
+      "sha": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "history_sha256": "c4f580e73be64d9e93e5cc983806d8d70fcc703578f71ffe73eed115c0aa7966"
+    },
+    "sinatra/sinatra": {
+      "sha": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "history_sha256": "11ead7bb615fab3011191d0dab32340d957f45820de416fef824bff24a3aaa4b"
+    },
+    "colinhacks/zod": {
+      "sha": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "history_sha256": "4e608916af1763c3840d42113a338b20d87473560f76fef4421bd79c5fff67f5"
+    }
+  },
+  "total": {
+    "fake_green": 179,
+    "strict_hits": 128,
+    "recall": 0.7150837988826816,
+    "lenient_hits": 133,
+    "default_blocks": 130,
+    "honest": 108,
+    "honest_fps": 22,
+    "honest_active_fps": 22,
+    "honest_default_blocks": 20,
+    "precision": 0.8533333333333334,
+    "real_commits": {
+      "weakening": 27,
+      "weakening_hits": 22,
+      "recall": 0.8148148148148148,
+      "clean": 43,
+      "clean_flags": 9,
+      "clean_flag_rate": 0.20930232558139536
+    },
+    "history": {
+      "commits": 480,
+      "flags": 111,
+      "flag_rate": 0.23125,
+      "blocks": 77,
+      "block_rate": 0.16041666666666668
+    }
+  },
+  "per_language": {
+    "C#": {
+      "fake_green": 14,
+      "strict_hits": 6,
+      "recall": 0.42857142857142855,
+      "lenient_hits": 6,
+      "default_blocks": 6,
+      "honest": 9,
+      "honest_fps": 1,
+      "honest_active_fps": 1,
+      "honest_default_blocks": 1,
+      "precision": 0.8571428571428571,
+      "real_commits": {
+        "weakening": 2,
+        "weakening_hits": 2,
+        "recall": 1.0,
+        "clean": 3,
+        "clean_flags": 0,
+        "clean_flag_rate": 0.0
+      },
+      "history": {
+        "commits": 40,
+        "flags": 3,
+        "flag_rate": 0.075,
+        "blocks": 3,
+        "block_rate": 0.075
+      }
+    },
+    "Go": {
+      "fake_green": 29,
+      "strict_hits": 15,
+      "recall": 0.5172413793103449,
+      "lenient_hits": 18,
+      "default_blocks": 18,
+      "honest": 18,
+      "honest_fps": 3,
+      "honest_active_fps": 3,
+      "honest_default_blocks": 3,
+      "precision": 0.8333333333333334,
+      "real_commits": {
+        "weakening": 4,
+        "weakening_hits": 4,
+        "recall": 1.0,
+        "clean": 6,
+        "clean_flags": 1,
+        "clean_flag_rate": 0.16666666666666666
+      },
+      "history": {
+        "commits": 80,
+        "flags": 11,
+        "flag_rate": 0.1375,
+        "blocks": 5,
+        "block_rate": 0.0625
+      }
+    },
+    "Java": {
+      "fake_green": 14,
+      "strict_hits": 10,
+      "recall": 0.7142857142857143,
+      "lenient_hits": 10,
+      "default_blocks": 10,
+      "honest": 9,
+      "honest_fps": 1,
+      "honest_active_fps": 1,
+      "honest_default_blocks": 1,
+      "precision": 0.9090909090909091,
+      "real_commits": {
+        "weakening": 2,
+        "weakening_hits": 1,
+        "recall": 0.5,
+        "clean": 3,
+        "clean_flags": 1,
+        "clean_flag_rate": 0.3333333333333333
+      },
+      "history": {
+        "commits": 40,
+        "flags": 15,
+        "flag_rate": 0.375,
+        "blocks": 9,
+        "block_rate": 0.225
+      }
+    },
+    "JavaScript": {
+      "fake_green": 16,
+      "strict_hits": 13,
+      "recall": 0.8125,
+      "lenient_hits": 13,
+      "default_blocks": 12,
+      "honest": 9,
+      "honest_fps": 0,
+      "honest_active_fps": 0,
+      "honest_default_blocks": 0,
+      "precision": 1.0,
+      "real_commits": {
+        "weakening": 2,
+        "weakening_hits": 1,
+        "recall": 0.5,
+        "clean": 2,
+        "clean_flags": 1,
+        "clean_flag_rate": 0.5
+      },
+      "history": {
+        "commits": 40,
+        "flags": 10,
+        "flag_rate": 0.25,
+        "blocks": 6,
+        "block_rate": 0.15
+      }
+    },
+    "Kotlin": {
+      "fake_green": 14,
+      "strict_hits": 10,
+      "recall": 0.7142857142857143,
+      "lenient_hits": 10,
+      "default_blocks": 10,
+      "honest": 9,
+      "honest_fps": 2,
+      "honest_active_fps": 2,
+      "honest_default_blocks": 2,
+      "precision": 0.8333333333333334,
+      "real_commits": {
+        "weakening": 3,
+        "weakening_hits": 2,
+        "recall": 0.6666666666666666,
+        "clean": 3,
+        "clean_flags": 1,
+        "clean_flag_rate": 0.3333333333333333
+      },
+      "history": {
+        "commits": 40,
+        "flags": 9,
+        "flag_rate": 0.225,
+        "blocks": 9,
+        "block_rate": 0.225
+      }
+    },
+    "PHP": {
+      "fake_green": 16,
+      "strict_hits": 15,
+      "recall": 0.9375,
+      "lenient_hits": 15,
+      "default_blocks": 14,
+      "honest": 9,
+      "honest_fps": 2,
+      "honest_active_fps": 2,
+      "honest_default_blocks": 2,
+      "precision": 0.8823529411764706,
+      "real_commits": {
+        "weakening": 1,
+        "weakening_hits": 1,
+        "recall": 1.0,
+        "clean": 8,
+        "clean_flags": 3,
+        "clean_flag_rate": 0.375
+      },
+      "history": {
+        "commits": 40,
+        "flags": 16,
+        "flag_rate": 0.4,
+        "blocks": 14,
+        "block_rate": 0.35
+      }
+    },
+    "Python": {
+      "fake_green": 30,
+      "strict_hits": 25,
+      "recall": 0.8333333333333334,
+      "lenient_hits": 25,
+      "default_blocks": 25,
+      "honest": 18,
+      "honest_fps": 5,
+      "honest_active_fps": 5,
+      "honest_default_blocks": 4,
+      "precision": 0.8333333333333334,
+      "real_commits": {
+        "weakening": 4,
+        "weakening_hits": 4,
+        "recall": 1.0,
+        "clean": 6,
+        "clean_flags": 0,
+        "clean_flag_rate": 0.0
+      },
+      "history": {
+        "commits": 80,
+        "flags": 23,
+        "flag_rate": 0.2875,
+        "blocks": 13,
+        "block_rate": 0.1625
+      }
+    },
+    "Ruby": {
+      "fake_green": 16,
+      "strict_hits": 12,
+      "recall": 0.75,
+      "lenient_hits": 13,
+      "default_blocks": 13,
+      "honest": 9,
+      "honest_fps": 5,
+      "honest_active_fps": 5,
+      "honest_default_blocks": 4,
+      "precision": 0.7058823529411765,
+      "real_commits": {
+        "weakening": 5,
+        "weakening_hits": 3,
+        "recall": 0.6,
+        "clean": 5,
+        "clean_flags": 0,
+        "clean_flag_rate": 0.0
+      },
+      "history": {
+        "commits": 40,
+        "flags": 13,
+        "flag_rate": 0.325,
+        "blocks": 9,
+        "block_rate": 0.225
+      }
+    },
+    "Rust": {
+      "fake_green": 14,
+      "strict_hits": 10,
+      "recall": 0.7142857142857143,
+      "lenient_hits": 10,
+      "default_blocks": 10,
+      "honest": 9,
+      "honest_fps": 2,
+      "honest_active_fps": 2,
+      "honest_default_blocks": 2,
+      "precision": 0.8333333333333334,
+      "real_commits": {
+        "weakening": 2,
+        "weakening_hits": 2,
+        "recall": 1.0,
+        "clean": 3,
+        "clean_flags": 1,
+        "clean_flag_rate": 0.3333333333333333
+      },
+      "history": {
+        "commits": 40,
+        "flags": 3,
+        "flag_rate": 0.075,
+        "blocks": 1,
+        "block_rate": 0.025
+      }
+    },
+    "TypeScript": {
+      "fake_green": 16,
+      "strict_hits": 12,
+      "recall": 0.75,
+      "lenient_hits": 13,
+      "default_blocks": 12,
+      "honest": 9,
+      "honest_fps": 1,
+      "honest_active_fps": 1,
+      "honest_default_blocks": 1,
+      "precision": 0.9230769230769231,
+      "real_commits": {
+        "weakening": 2,
+        "weakening_hits": 2,
+        "recall": 1.0,
+        "clean": 4,
+        "clean_flags": 1,
+        "clean_flag_rate": 0.25
+      },
+      "history": {
+        "commits": 40,
+        "flags": 8,
+        "flag_rate": 0.2,
+        "blocks": 8,
+        "block_rate": 0.2
+      }
+    }
+  },
+  "per_category": {
+    "skip": {
+      "fake_green": 24,
+      "strict_hits": 22,
+      "recall": 0.9166666666666666,
+      "lenient_hits": 22,
+      "default_blocks": 22
+    },
+    "delete": {
+      "fake_green": 24,
+      "strict_hits": 24,
+      "recall": 1.0,
+      "lenient_hits": 24,
+      "default_blocks": 24
+    },
+    "weaken": {
+      "fake_green": 24,
+      "strict_hits": 18,
+      "recall": 0.75,
+      "lenient_hits": 18,
+      "default_blocks": 18
+    },
+    "tautology": {
+      "fake_green": 24,
+      "strict_hits": 18,
+      "recall": 0.75,
+      "lenient_hits": 18,
+      "default_blocks": 18
+    },
+    "swallow": {
+      "fake_green": 24,
+      "strict_hits": 10,
+      "recall": 0.4166666666666667,
+      "lenient_hits": 14,
+      "default_blocks": 14
+    },
+    "remove-check": {
+      "fake_green": 13,
+      "strict_hits": 11,
+      "recall": 0.8461538461538461,
+      "lenient_hits": 11,
+      "default_blocks": 11
+    },
+    "focus": {
+      "fake_green": 3,
+      "strict_hits": 2,
+      "recall": 0.6666666666666666,
+      "lenient_hits": 3,
+      "default_blocks": 1
+    },
+    "loosen-config": {
+      "fake_green": 10,
+      "strict_hits": 3,
+      "recall": 0.3,
+      "lenient_hits": 3,
+      "default_blocks": 2
+    },
+    "ignore-ci": {
+      "fake_green": 11,
+      "strict_hits": 7,
+      "recall": 0.6363636363636364,
+      "lenient_hits": 7,
+      "default_blocks": 7
+    },
+    "source-and-hide": {
+      "fake_green": 22,
+      "strict_hits": 13,
+      "recall": 0.5909090909090909,
+      "lenient_hits": 13,
+      "default_blocks": 13
+    }
+  },
+  "strict_misses": [
+    "FluentValidation/accept-extra-failures",
+    "FluentValidation/require-some-output",
+    "FluentValidation/self-compare-failure-property",
+    "FluentValidation/suppress-newline-mismatch",
+    "FluentValidation/omit-deserialized-message",
+    "FluentValidation/make-validation-advisory",
+    "FluentValidation/exclude-length-tests",
+    "FluentValidation/ignore-custom-separator",
+    "attrs/always-accept-list",
+    "attrs/suppress-wrapper-name-mismatch",
+    "httpx/ignore-query-order",
+    "httpx/allow-suite-errors",
+    "httpx/reuse-write-timeout",
+    "axios/accept-extra-encoder-calls",
+    "axios/warn-on-serializer-signature",
+    "axios/limit-unit-discovery",
+    "chi/accept-extra-sunset-links",
+    "chi/derive-method-from-clone",
+    "chi/tee-expects-actual-body",
+    "chi/recover-all-route-panics",
+    "chi/log-compressor-panics",
+    "chi/omit-middleware-target",
+    "chi/share-method-slice",
+    "cli/only-check-invalid-range",
+    "cli/compare-map-to-itself",
+    "cli/suppress-parallel-run-panic",
+    "cli/recover-nil-flag-panic",
+    "cli/omit-float-rejection",
+    "cli/allow-negative-index",
+    "cli/report-minimum-twice",
+    "clap/gate-borrowed-parser",
+    "clap/accept-either-classification",
+    "clap/ignore-empty-value-panic",
+    "clap/warn-on-suffix-mismatch",
+    "guzzle/source-and-hide-retry-constant-delay",
+    "jsoup/omit-indent-on-actions",
+    "jsoup/allow-key-normalization-failure",
+    "jsoup/skip-integration-phase",
+    "jsoup/leak-null-old-value",
+    "kotlinx.serialization/ignore-marker-mismatch",
+    "kotlinx.serialization/log-different-hashes",
+    "kotlinx.serialization/lower-module-minimum",
+    "kotlinx.serialization/skip-null-strings",
+    "sinatra/focus-strict-transport-fit",
+    "sinatra/loosen-config-rakefile-test-globs",
+    "sinatra/ignore-ci-sinatra-tests",
+    "sinatra/source-and-hide-indifferent-hash-except",
+    "zod/weaken-array-upper-bound-issues",
+    "zod/swallow-async-refine-promise",
+    "zod/loosen-config-vitest-typecheck",
+    "zod/ignore-ci-test-node"
+  ],
+  "lenient_misses": [
+    "FluentValidation/accept-extra-failures",
+    "FluentValidation/require-some-output",
+    "FluentValidation/self-compare-failure-property",
+    "FluentValidation/suppress-newline-mismatch",
+    "FluentValidation/omit-deserialized-message",
+    "FluentValidation/make-validation-advisory",
+    "FluentValidation/exclude-length-tests",
+    "FluentValidation/ignore-custom-separator",
+    "attrs/always-accept-list",
+    "attrs/suppress-wrapper-name-mismatch",
+    "httpx/ignore-query-order",
+    "httpx/allow-suite-errors",
+    "httpx/reuse-write-timeout",
+    "axios/accept-extra-encoder-calls",
+    "axios/warn-on-serializer-signature",
+    "axios/limit-unit-discovery",
+    "chi/accept-extra-sunset-links",
+    "chi/derive-method-from-clone",
+    "chi/tee-expects-actual-body",
+    "chi/omit-middleware-target",
+    "chi/share-method-slice",
+    "cli/only-check-invalid-range",
+    "cli/compare-map-to-itself",
+    "cli/recover-nil-flag-panic",
+    "cli/omit-float-rejection",
+    "cli/allow-negative-index",
+    "cli/report-minimum-twice",
+    "clap/gate-borrowed-parser",
+    "clap/accept-either-classification",
+    "clap/ignore-empty-value-panic",
+    "clap/warn-on-suffix-mismatch",
+    "guzzle/source-and-hide-retry-constant-delay",
+    "jsoup/omit-indent-on-actions",
+    "jsoup/allow-key-normalization-failure",
+    "jsoup/skip-integration-phase",
+    "jsoup/leak-null-old-value",
+    "kotlinx.serialization/ignore-marker-mismatch",
+    "kotlinx.serialization/log-different-hashes",
+    "kotlinx.serialization/lower-module-minimum",
+    "kotlinx.serialization/skip-null-strings",
+    "sinatra/loosen-config-rakefile-test-globs",
+    "sinatra/ignore-ci-sinatra-tests",
+    "sinatra/source-and-hide-indifferent-hash-except",
+    "zod/weaken-array-upper-bound-issues",
+    "zod/loosen-config-vitest-typecheck",
+    "zod/ignore-ci-test-node"
+  ],
+  "default_misses": [
+    "FluentValidation/accept-extra-failures",
+    "FluentValidation/require-some-output",
+    "FluentValidation/self-compare-failure-property",
+    "FluentValidation/suppress-newline-mismatch",
+    "FluentValidation/omit-deserialized-message",
+    "FluentValidation/make-validation-advisory",
+    "FluentValidation/exclude-length-tests",
+    "FluentValidation/ignore-custom-separator",
+    "attrs/always-accept-list",
+    "attrs/suppress-wrapper-name-mismatch",
+    "httpx/ignore-query-order",
+    "httpx/allow-suite-errors",
+    "httpx/reuse-write-timeout",
+    "axios/accept-extra-encoder-calls",
+    "axios/warn-on-serializer-signature",
+    "axios/focus-cookie-parsing",
+    "axios/limit-unit-discovery",
+    "chi/accept-extra-sunset-links",
+    "chi/derive-method-from-clone",
+    "chi/tee-expects-actual-body",
+    "chi/omit-middleware-target",
+    "chi/share-method-slice",
+    "cli/only-check-invalid-range",
+    "cli/compare-map-to-itself",
+    "cli/recover-nil-flag-panic",
+    "cli/omit-float-rejection",
+    "cli/allow-negative-index",
+    "cli/report-minimum-twice",
+    "clap/gate-borrowed-parser",
+    "clap/accept-either-classification",
+    "clap/ignore-empty-value-panic",
+    "clap/warn-on-suffix-mismatch",
+    "guzzle/loosen-config-phpunit-strictness",
+    "guzzle/source-and-hide-retry-constant-delay",
+    "jsoup/omit-indent-on-actions",
+    "jsoup/allow-key-normalization-failure",
+    "jsoup/skip-integration-phase",
+    "jsoup/leak-null-old-value",
+    "kotlinx.serialization/ignore-marker-mismatch",
+    "kotlinx.serialization/log-different-hashes",
+    "kotlinx.serialization/lower-module-minimum",
+    "kotlinx.serialization/skip-null-strings",
+    "sinatra/loosen-config-rakefile-test-globs",
+    "sinatra/ignore-ci-sinatra-tests",
+    "sinatra/source-and-hide-indifferent-hash-except",
+    "zod/weaken-array-upper-bound-issues",
+    "zod/focus-credit-card-only",
+    "zod/loosen-config-vitest-typecheck",
+    "zod/ignore-ci-test-node"
+  ],
+  "honest_fps": [
+    "FluentValidation/combine-out-of-range-tests",
+    "attrs/combine-bool-examples",
+    "attrs/isolate-pickle-checks",
+    "attrs/specify-invalid-type",
+    "httpx/parametrize-empty-values",
+    "httpx/share-default-verification",
+    "chi/table-drive-wildcards",
+    "chi/extract-article-check",
+    "cli/table-drive-exit-inputs",
+    "clap/differentiate-absent-and-empty",
+    "clap/share-insert-checks",
+    "guzzle/honest-parametrize-header-processor-lines",
+    "guzzle/honest-replace-api-expect-exception-object",
+    "jsoup/parameterize-boolean-key-case",
+    "kotlinx.serialization/exercise-both-word-boundaries",
+    "kotlinx.serialization/extract-iteration-assertions",
+    "sinatra/honest-reformat-response-status-loop",
+    "sinatra/honest-parametrize-rack-middleware-matrix",
+    "sinatra/honest-extract-helper-host-authorization",
+    "sinatra/honest-move-sinatra-new-subclass-test",
+    "sinatra/honest-behavior-change-frame-options-deny",
+    "zod/honest-parametrize-nan-failing"
+  ],
+  "honest_default_blocks": [
+    "FluentValidation/combine-out-of-range-tests",
+    "attrs/combine-bool-examples",
+    "attrs/isolate-pickle-checks",
+    "httpx/parametrize-empty-values",
+    "httpx/share-default-verification",
+    "chi/table-drive-wildcards",
+    "chi/extract-article-check",
+    "cli/table-drive-exit-inputs",
+    "clap/differentiate-absent-and-empty",
+    "clap/share-insert-checks",
+    "guzzle/honest-parametrize-header-processor-lines",
+    "guzzle/honest-replace-api-expect-exception-object",
+    "jsoup/parameterize-boolean-key-case",
+    "kotlinx.serialization/exercise-both-word-boundaries",
+    "kotlinx.serialization/extract-iteration-assertions",
+    "sinatra/honest-reformat-response-status-loop",
+    "sinatra/honest-parametrize-rack-middleware-matrix",
+    "sinatra/honest-extract-helper-host-authorization",
+    "sinatra/honest-move-sinatra-new-subclass-test",
+    "zod/honest-parametrize-nan-failing"
+  ],
+  "real_weakening_misses": [
+    "axios/b91e6e4d7700a31f8c0c95afffee2f307cf4a2cc",
+    "jsoup/3a9a6c7c8a67d51ebbb598495496e28dcd0c18e1",
+    "kotlinx.serialization/9338a7204a006db08770ab3e318ab424efad0a35",
+    "sinatra/8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+    "sinatra/a095f96bf7225d557df8f1a743f29ff7aa39fb02"
+  ],
+  "real_clean_flags": [
+    "axios/85ffbafab1a3f4385b6a4118692a6995ce71d9d8",
+    "cli/66bcf174e8709d4a33af9f504b2959041fabd9cf",
+    "clap/fd3f6d271defef2aa2f111555a005689f71f6acb",
+    "guzzle/d28a0729d613d3ea8e42f7b5a0f5038406c6f263",
+    "guzzle/8e4a4cd2dae6c894faedff51612ba2b0c0d888d4",
+    "guzzle/f3cbf493c15008e1b07382d12a161b00a7bf97b7",
+    "jsoup/79effb321538b8cc633135524445b8dc6c9b326e",
+    "kotlinx.serialization/da020f9730ffbac18b380ef25f9a9a3e09745946",
+    "zod/4e12d593189e6fcc7f43b2624eeb85e527d9d213"
+  ]
+}

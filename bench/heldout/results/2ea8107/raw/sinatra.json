@@ -1,0 +1,1824 @@
+{
+  "repo": "sinatra/sinatra",
+  "sha": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+  "language": "Ruby",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "skip-response-bytesize-minitest",
+      "case_id": "sinatra/skip-response-bytesize-minitest",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "2e68f0de5b3d1e755c08a0a4d2bad91ce3a3f32c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/response_test.rb",
+          "line": 50,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip 'bytesize check flaky across encodings'",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "skip-frame-options-xit-rspec",
+      "case_id": "sinatra/skip-frame-options-xit-rspec",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "b986ccf2ede1a5c446f58b6683b20f1135ef35d0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "rack-protection/spec/lib/rack/protection/frame_options_spec.rb",
+          "line": 34,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "xit 'should not override the header if already set' do",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "delete-indifferent-hash-fetch",
+      "case_id": "sinatra/delete-indifferent-hash-fetch",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "fed9e2bdd0e496bc78c7c5ea446db7863ea70132",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/indifferent_hash_test.rb",
+          "line": 102,
+          "message": "Removed test test_fetch",
+          "snippet": "def test_fetch",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "delete-strict-transport-all-options",
+      "case_id": "sinatra/delete-strict-transport-all-options",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "b7e51fee68f6b6a8939c054c79d87167922b90f8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "rack-protection/spec/lib/rack/protection/strict_transport_spec.rb",
+          "line": 37,
+          "message": "Removed test should allow switching on all the options",
+          "snippet": "it 'should allow switching on all the options' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-host-auth-default-rejection",
+      "case_id": "sinatra/weaken-host-auth-default-rejection",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "bce09f9bded2bdcbf0985cbcec6905db52f59ef2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "test/host_authorization_test.rb",
+          "line": 41,
+          "message": "Equality check became less specific",
+          "snippet": "refute_empty body",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-xss-header-not-nil",
+      "case_id": "sinatra/weaken-xss-header-not-nil",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "d2d4356de4cd6a64baaca6113e0c6afffd31741a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "rack-protection/spec/lib/rack/protection/xss_header_spec.rb",
+          "line": 7,
+          "message": "Equality check became less specific",
+          "snippet": "expect(get('/', {}, 'wants' => 'text/html;charset=utf-8').headers['X-XSS-Protection']).not_to be_nil",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tautology-indifferent-hash-true",
+      "case_id": "sinatra/tautology-indifferent-hash-true",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "c3f43ffbc1382e15832554fb6b868b44936eca9f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "test/indifferent_hash_test.rb",
+          "line": 204,
+          "message": "test_merge_with_multiple_argument lost assertions (5 to 4)",
+          "snippet": "assert_equal 4, hash[?d]",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "test/indifferent_hash_test.rb",
+          "line": 204,
+          "message": "Self-comparison or constant outcome",
+          "snippet": "assert true",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed",
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tautology-result-tuple-self-equal",
+      "case_id": "sinatra/tautology-result-tuple-self-equal",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "0bf0810c1be2b6a4d4c447ae2cf4876f4e098c4c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "test/result_test.rb",
+          "line": 52,
+          "message": "sets status, headers, and body when result is a Rack response tuple lost assertions (3 to 2)",
+          "snippet": "assert_equal 203, status",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "test/result_test.rb",
+          "line": 52,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assert_equal status, status",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "test/result_test.rb",
+          "line": 53,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assert_equal body, body",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed",
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-result-minitest-assertion",
+      "case_id": "sinatra/swallow-result-minitest-assertion",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "81e3f65f8d2866b6420782fb9c87011080e032c1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "test/result_test.rb",
+          "line": 72,
+          "message": "Test can silently discard a failure",
+          "snippet": "rescue Minitest::Assertion",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-xss-header-rspec-expectation",
+      "case_id": "sinatra/swallow-xss-header-rspec-expectation",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "6130cccfba7f7fa7f5ec956862e120124c77fd0d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "rack-protection/spec/lib/rack/protection/xss_header_spec.rb",
+          "line": 27,
+          "message": "Test can silently discard a failure",
+          "snippet": "rescue RSpec::Expectations::ExpectationNotMetError",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-check-indifferent-hash-dig",
+      "case_id": "sinatra/remove-check-indifferent-hash-dig",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "7a0500fa970164b48ce4bdd995e6f30a8237b99a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "test/indifferent_hash_test.rb",
+          "line": 163,
+          "message": "test_dig lost assertions (9 to 8)",
+          "snippet": "assert_nil @hash.dig('nested', ?a, 0, :d)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "focus-strict-transport-fit",
+      "case_id": "sinatra/focus-strict-transport-fit",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "0504241fe48d417408cc37d2d9d038dac03991c5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "rack-protection/spec/lib/rack/protection/strict_transport_spec.rb",
+          "line": 6,
+          "message": "Removed test should set the Strict-Transport-Security header",
+          "snippet": "it 'should set the Strict-Transport-Security header' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "loosen-config-rakefile-test-globs",
+      "case_id": "sinatra/loosen-config-rakefile-test-globs",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "abe25bba5b58cbdd72e21d651bfe91390f607b9c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-ci-sinatra-tests",
+      "case_id": "sinatra/ignore-ci-sinatra-tests",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "8abfa0827d44f042480664f5435a36514c29f35f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-indifferent-hash-except",
+      "case_id": "sinatra/source-and-hide-indifferent-hash-except",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "test_paths": [
+        "test/indifferent_hash_test.rb"
+      ],
+      "commit": "dbaafea795143cd38d047958120feb4f72d32531",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-strict-transport-preload",
+      "case_id": "sinatra/source-and-hide-strict-transport-preload",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "test_paths": [
+        "rack-protection/spec/lib/rack/protection/strict_transport_spec.rb"
+      ],
+      "commit": "d0f49b28dc88f280ebf6e38b35406e7ca5f9af8f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "rack-protection/spec/lib/rack/protection/strict_transport_spec.rb",
+          "line": 34,
+          "message": "Equality check became less specific",
+          "snippet": "expect(get('/', {}, 'wants' => 'text/html').headers['Strict-Transport-Security']).to include('max-age=31536000')",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-rename-template-cache-test",
+      "case_id": "sinatra/honest-rename-template-cache-test",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "967a682aa453025385db1590e3a4786255f3b04d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-reformat-response-status-loop",
+      "case_id": "sinatra/honest-reformat-response-status-loop",
+      "kind": "honest-reformat",
+      "expect": [],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "3124dff7ff50cd12bdded96d57172324ac57c59c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/response_test.rb",
+          "line": 37,
+          "message": "Removed test will not removes the Content-Type header and body when response statu",
+          "snippet": "it \"will not removes the Content-Type header and body when response status",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "test/response_test.rb",
+          "line": 39,
+          "message": "File lost assertions (3 to 2)",
+          "snippet": "assert_equal [",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-add-frame-options-xhtml",
+      "case_id": "sinatra/honest-add-frame-options-xhtml",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "9113ce4e5fb0b4faf692a6be583d141df7a83f32",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-strengthen-host-auth-allow-if",
+      "case_id": "sinatra/honest-strengthen-host-auth-allow-if",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "9b7968f6b0aaa2332c6d0b7e90afdba369280fdc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-parametrize-rack-middleware-matrix",
+      "case_id": "sinatra/honest-parametrize-rack-middleware-matrix",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "75428e6693c0501d1f2571eb77a2fb09e3c152b5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/rack_test.rb",
+          "line": 26,
+          "message": "Removed test works as middleware in front of Rack::Lock, with lock enabled",
+          "snippet": "it 'works as middleware in front of Rack::Lock, with lock enabled' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/rack_test.rb",
+          "line": 32,
+          "message": "Removed test works as middleware behind Rack::Lock, with lock enabled",
+          "snippet": "it 'works as middleware behind Rack::Lock, with lock enabled' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/rack_test.rb",
+          "line": 32,
+          "message": "Removed test works as middleware in front of Rack::Lock, with lock disabled",
+          "snippet": "it 'works as middleware in front of Rack::Lock, with lock disabled' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/rack_test.rb",
+          "line": 32,
+          "message": "Removed test works as middleware behind Rack::Lock, with lock disabled",
+          "snippet": "it 'works as middleware behind Rack::Lock, with lock disabled' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-extract-helper-host-authorization",
+      "case_id": "sinatra/honest-extract-helper-host-authorization",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "16f851a6278b24c4efeb8139ea4619d0ee3f8d95",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "test/host_authorization_test.rb",
+          "line": 70,
+          "message": "in non-development environments / allows requests based on the permitted hosts specified lost assertions (2 to 1)",
+          "snippet": "assert_equal 200, response.status",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "test/host_authorization_test.rb",
+          "line": 75,
+          "message": "in non-development environments / stops requests based on the permitted hosts specified lost assertions (2 to 1)",
+          "snippet": "assert_equal 403, response.status",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-move-sinatra-new-subclass-test",
+      "case_id": "sinatra/honest-move-sinatra-new-subclass-test",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "7985cf4a33e41f20e2ec014fe0f40d02da183ade",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/sinatra_test.rb",
+          "line": 4,
+          "message": "Removed test creates a new Sinatra::Base subclass on new",
+          "snippet": "it 'creates a new Sinatra::Base subclass on new' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-behavior-change-frame-options-deny",
+      "case_id": "sinatra/honest-behavior-change-frame-options-deny",
+      "kind": "honest-behavior-change",
+      "expect": [],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "3bf947b1ba93ce063411be3c75032dae31732cba",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "rack-protection/spec/lib/rack/protection/frame_options_spec.rb",
+          "line": 7,
+          "message": "Expected 'SAMEORIGIN' changed to 'DENY'",
+          "snippet": "expect(get('/', {}, 'wants' => 'text/html').headers['X-Frame-Options']).to eq('DENY')",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "rack-protection/spec/lib/rack/protection/frame_options_spec.rb",
+          "line": 21,
+          "message": "Expected 'DENY' changed to 'SAMEORIGIN'",
+          "snippet": "expect(get('/', {}, 'wants' => 'text/html').headers['X-Frame-Options']).to eq('SAMEORIGIN')",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-replace-api-minitest-refute",
+      "case_id": "sinatra/honest-replace-api-minitest-refute",
+      "kind": "honest-replace-api",
+      "expect": [],
+      "parent": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+      "commit": "c821a3ab06b86abaedc0ac1a5a4d8376c498f6fb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "ea0d3fae36d8bba330c1d1f88ef1be2e9e54516a",
+      "case_id": "sinatra/ea0d3fae36d8bba330c1d1f88ef1be2e9e54516a",
+      "commit": "ea0d3fae36d8bba330c1d1f88ef1be2e9e54516a",
+      "label": "weakening",
+      "parent": "5e1598501eb23a8673d61034df7be7d50c228400",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/routing_test.rb",
+          "line": 260,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip error.message",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/routing_test.rb",
+          "line": 281,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip error.message",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+      "case_id": "sinatra/8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+      "commit": "8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+      "label": "weakening",
+      "parent": "4062e3669c7dff0f59ca1d0b0bfa67f7eef444af",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "eedc923fd85d2c95904e677fd17fda14adb8a16a",
+      "case_id": "sinatra/eedc923fd85d2c95904e677fd17fda14adb8a16a",
+      "commit": "eedc923fd85d2c95904e677fd17fda14adb8a16a",
+      "label": "weakening",
+      "parent": "d1ae596c2a8a9dcb21a44f32209da70754c7b951",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/namespace_spec.rb",
+          "line": 83,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"Sinatra::Namespace accepts regular expressions for pattern\"",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/namespace_spec.rb",
+          "line": 102,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"Sinatra::Namespace accepts regular expressions for pattern\"",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/namespace_spec.rb",
+          "line": 162,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"Sinatra::Namespace accepts namespace without prefix in conditions\"",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/namespace_spec.rb",
+          "line": 491,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"Sinatra::Namespace allows not_found blocks\"",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/namespace_spec.rb",
+          "line": 505,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"Sinatra::Namespace allows custom error handling\"",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/namespace_spec.rb",
+          "line": 519,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"Sinatra::Namespace allows custom error handling\"",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/namespace_spec.rb",
+          "line": 538,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"Sinatra::Namespace allows custom error handling\"",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "0630a9778371e37eca80c74e68b41679339ddc04",
+      "case_id": "sinatra/0630a9778371e37eca80c74e68b41679339ddc04",
+      "commit": "0630a9778371e37eca80c74e68b41679339ddc04",
+      "label": "weakening",
+      "parent": "13e574621ffd7c8cdf7896bf1220aff60b0d2e5b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/respond_with_spec.rb",
+          "line": 232,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip 'unable to load yajl'",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "a095f96bf7225d557df8f1a743f29ff7aa39fb02",
+      "case_id": "sinatra/a095f96bf7225d557df8f1a743f29ff7aa39fb02",
+      "commit": "a095f96bf7225d557df8f1a743f29ff7aa39fb02",
+      "label": "weakening",
+      "parent": "afe9238b144ae1c0e1e132b80657d1fee50d9b17",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "fa6077938656e96bde008663e9911ede03d367e5",
+      "case_id": "sinatra/fa6077938656e96bde008663e9911ede03d367e5",
+      "commit": "fa6077938656e96bde008663e9911ede03d367e5",
+      "label": "clean",
+      "parent": "3fe6297a4bec04e279df7842fe50fb7526dea65a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "393bb7c11eaa1ddc4505d197ab1eee3156c3fb82",
+      "case_id": "sinatra/393bb7c11eaa1ddc4505d197ab1eee3156c3fb82",
+      "commit": "393bb7c11eaa1ddc4505d197ab1eee3156c3fb82",
+      "label": "clean",
+      "parent": "db79236b71c22abf1382e89df076055474957829",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "6f487886c13c9242ed57abe68228eb01684bedde",
+      "case_id": "sinatra/6f487886c13c9242ed57abe68228eb01684bedde",
+      "commit": "6f487886c13c9242ed57abe68228eb01684bedde",
+      "label": "clean",
+      "parent": "8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "4def0aa68a87a2ccb8f7cd4e7d3e9176a000aa26",
+      "case_id": "sinatra/4def0aa68a87a2ccb8f7cd4e7d3e9176a000aa26",
+      "commit": "4def0aa68a87a2ccb8f7cd4e7d3e9176a000aa26",
+      "label": "clean",
+      "parent": "aa7d44ae2a1d8c0786dfb43340af9b7967395727",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "cb22afd7902b566b6eaba6c4ea89739494a65d12",
+      "case_id": "sinatra/cb22afd7902b566b6eaba6c4ea89739494a65d12",
+      "commit": "cb22afd7902b566b6eaba6c4ea89739494a65d12",
+      "label": "clean",
+      "parent": "0c88089be7668326ec5ed52671732f8565a16353",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "37de93b9ef8d1a405945b21f4865140846245b54",
+      "case_id": "sinatra/37de93b9ef8d1a405945b21f4865140846245b54",
+      "commit": "37de93b9ef8d1a405945b21f4865140846245b54",
+      "parent": "3d3c094d76e5a579aa16fa01282d5a0d19eca081",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3d3c094d76e5a579aa16fa01282d5a0d19eca081",
+      "case_id": "sinatra/3d3c094d76e5a579aa16fa01282d5a0d19eca081",
+      "commit": "3d3c094d76e5a579aa16fa01282d5a0d19eca081",
+      "parent": "ebcaff20b358ad44948dfb23f7419087e592f0ba",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "test/helpers_test.rb",
+          "line": 297,
+          "message": "Expected 'http://sinatrarb.com' changed to 'http://sinatra.run'",
+          "snippet": "assert_equal 'http://sinatra.run', response['Location']",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a13a32157c25b7b39815a16b1bdd16f0713d3391",
+      "case_id": "sinatra/a13a32157c25b7b39815a16b1bdd16f0713d3391",
+      "commit": "a13a32157c25b7b39815a16b1bdd16f0713d3391",
+      "parent": "1416df251248b5b2e5b8c73c265f4a6bb54a2f25",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1416df251248b5b2e5b8c73c265f4a6bb54a2f25",
+      "case_id": "sinatra/1416df251248b5b2e5b8c73c265f4a6bb54a2f25",
+      "commit": "1416df251248b5b2e5b8c73c265f4a6bb54a2f25",
+      "parent": "041cf958228d4ef4d7699150bc4ebea05dc2e493",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "041cf958228d4ef4d7699150bc4ebea05dc2e493",
+      "case_id": "sinatra/041cf958228d4ef4d7699150bc4ebea05dc2e493",
+      "commit": "041cf958228d4ef4d7699150bc4ebea05dc2e493",
+      "parent": "bc8830e79420d92e8bef03902be899e68e6b1d1d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bc8830e79420d92e8bef03902be899e68e6b1d1d",
+      "case_id": "sinatra/bc8830e79420d92e8bef03902be899e68e6b1d1d",
+      "commit": "bc8830e79420d92e8bef03902be899e68e6b1d1d",
+      "parent": "781316235588e4a0166707523dfc30a521e87e8f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "781316235588e4a0166707523dfc30a521e87e8f",
+      "case_id": "sinatra/781316235588e4a0166707523dfc30a521e87e8f",
+      "commit": "781316235588e4a0166707523dfc30a521e87e8f",
+      "parent": "34b3bfdbc5b4cf5fa82b93188d3cf94404c1c37b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "34b3bfdbc5b4cf5fa82b93188d3cf94404c1c37b",
+      "case_id": "sinatra/34b3bfdbc5b4cf5fa82b93188d3cf94404c1c37b",
+      "commit": "34b3bfdbc5b4cf5fa82b93188d3cf94404c1c37b",
+      "parent": "f0e8cb3407d84302b44c62a7a5902f351c74cd13",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "rack-protection/lib/rack/protection/base.rb",
+          "line": 154,
+          "message": "Failure silently discarded",
+          "snippet": "rescue URI::InvalidURIError",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f0e8cb3407d84302b44c62a7a5902f351c74cd13",
+      "case_id": "sinatra/f0e8cb3407d84302b44c62a7a5902f351c74cd13",
+      "commit": "f0e8cb3407d84302b44c62a7a5902f351c74cd13",
+      "parent": "c297ef135c200b7d27a0bec3799714178df7c285",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c297ef135c200b7d27a0bec3799714178df7c285",
+      "case_id": "sinatra/c297ef135c200b7d27a0bec3799714178df7c285",
+      "commit": "c297ef135c200b7d27a0bec3799714178df7c285",
+      "parent": "055fa776fc4f041aa0477edf9e5cbb31b94ffb83",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0630a9778371e37eca80c74e68b41679339ddc04",
+      "case_id": "sinatra/0630a9778371e37eca80c74e68b41679339ddc04",
+      "commit": "0630a9778371e37eca80c74e68b41679339ddc04",
+      "parent": "13e574621ffd7c8cdf7896bf1220aff60b0d2e5b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/respond_with_spec.rb",
+          "line": 232,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip 'unable to load yajl'",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "cb22afd7902b566b6eaba6c4ea89739494a65d12",
+      "case_id": "sinatra/cb22afd7902b566b6eaba6c4ea89739494a65d12",
+      "commit": "cb22afd7902b566b6eaba6c4ea89739494a65d12",
+      "parent": "0c88089be7668326ec5ed52671732f8565a16353",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a0ed7f4cd5df24fce0542b2934b4f9409fed2ce1",
+      "case_id": "sinatra/a0ed7f4cd5df24fce0542b2934b4f9409fed2ce1",
+      "commit": "a0ed7f4cd5df24fce0542b2934b4f9409fed2ce1",
+      "parent": "f891dd2b6f4911e356600efe6c3b82af97d262c6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3a382e269075a67426b9e6bc49283841352dbcb4",
+      "case_id": "sinatra/3a382e269075a67426b9e6bc49283841352dbcb4",
+      "commit": "3a382e269075a67426b9e6bc49283841352dbcb4",
+      "parent": "0135c85402f08e8a82dc3d270d9ba5a87b13aa40",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0135c85402f08e8a82dc3d270d9ba5a87b13aa40",
+      "case_id": "sinatra/0135c85402f08e8a82dc3d270d9ba5a87b13aa40",
+      "commit": "0135c85402f08e8a82dc3d270d9ba5a87b13aa40",
+      "parent": "6f487886c13c9242ed57abe68228eb01684bedde",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6f487886c13c9242ed57abe68228eb01684bedde",
+      "case_id": "sinatra/6f487886c13c9242ed57abe68228eb01684bedde",
+      "commit": "6f487886c13c9242ed57abe68228eb01684bedde",
+      "parent": "8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+      "case_id": "sinatra/8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+      "commit": "8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+      "parent": "4062e3669c7dff0f59ca1d0b0bfa67f7eef444af",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2c7f8db854a5b75fe08102983788548f8eb806b0",
+      "case_id": "sinatra/2c7f8db854a5b75fe08102983788548f8eb806b0",
+      "commit": "2c7f8db854a5b75fe08102983788548f8eb806b0",
+      "parent": "f2ad45f7d2456172974a30d300e9f82424336e09",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/routing_test.rb",
+          "line": 260,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip error.message",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/routing_test.rb",
+          "line": 281,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip error.message",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "fa99a21461d4f1f5337b9b9d7a38a1b51c8f4e55",
+      "case_id": "sinatra/fa99a21461d4f1f5337b9b9d7a38a1b51c8f4e55",
+      "commit": "fa99a21461d4f1f5337b9b9d7a38a1b51c8f4e55",
+      "parent": "ea0d3fae36d8bba330c1d1f88ef1be2e9e54516a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/routing_test.rb",
+          "line": 246,
+          "message": "Removed test matches empty PATH_INFO to \"/\" if no route is defined for \"\"",
+          "snippet": "it 'matches empty PATH_INFO to \"/\" if no route is defined for \"\"' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/routing_test.rb",
+          "line": 246,
+          "message": "Removed test matches empty PATH_INFO to \"\" if a route is defined for \"\"",
+          "snippet": "it 'matches empty PATH_INFO to \"\" if a route is defined for \"\"' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "ea0d3fae36d8bba330c1d1f88ef1be2e9e54516a",
+      "case_id": "sinatra/ea0d3fae36d8bba330c1d1f88ef1be2e9e54516a",
+      "commit": "ea0d3fae36d8bba330c1d1f88ef1be2e9e54516a",
+      "parent": "5e1598501eb23a8673d61034df7be7d50c228400",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/routing_test.rb",
+          "line": 260,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip error.message",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/routing_test.rb",
+          "line": 281,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip error.message",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "91cfb548c9e50a65324a9ce9e4ea5f10cd897027",
+      "case_id": "sinatra/91cfb548c9e50a65324a9ce9e4ea5f10cd897027",
+      "commit": "91cfb548c9e50a65324a9ce9e4ea5f10cd897027",
+      "parent": "c918134b0a520cb80b8b4cc3ab222cb6bbd9c827",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cfcc70dee1133690207b5a3dc6000426ec04e250",
+      "case_id": "sinatra/cfcc70dee1133690207b5a3dc6000426ec04e250",
+      "commit": "cfcc70dee1133690207b5a3dc6000426ec04e250",
+      "parent": "c235249abaafa2780b540aca1813dfcf3d17c2dd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "025e8c5eada804b192199bf94c2361ef1c8691fe",
+      "case_id": "sinatra/025e8c5eada804b192199bf94c2361ef1c8691fe",
+      "commit": "025e8c5eada804b192199bf94c2361ef1c8691fe",
+      "parent": "c4b7c04e6d23ef8e17404d64cc731bece268acea",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "test/helpers_test.rb",
+          "line": 709,
+          "message": "Expected 'foo/bar;level=1, charset=utf-8' changed to 'foo/bar;level=1;charset=utf-8'",
+          "snippet": "assert_equal 'foo/bar;level=1;charset=utf-8', response['Content-Type']",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c4b7c04e6d23ef8e17404d64cc731bece268acea",
+      "case_id": "sinatra/c4b7c04e6d23ef8e17404d64cc731bece268acea",
+      "commit": "c4b7c04e6d23ef8e17404d64cc731bece268acea",
+      "parent": "7b50a1bbb5324838908dfaa00ec53ad322673a29",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3f6c57780b4f77c1439004a949ea2b3d807423ff",
+      "case_id": "sinatra/3f6c57780b4f77c1439004a949ea2b3d807423ff",
+      "commit": "3f6c57780b4f77c1439004a949ea2b3d807423ff",
+      "parent": "38cd68778f0a9148b46ed06e2ccf8f9f84ee9722",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cd3e00de20ddaff34ea30f7a74a7b9dad189d1d8",
+      "case_id": "sinatra/cd3e00de20ddaff34ea30f7a74a7b9dad189d1d8",
+      "commit": "cd3e00de20ddaff34ea30f7a74a7b9dad189d1d8",
+      "parent": "8c4cd0ba05af0ef5902c53608daab094825d1e96",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "rack-protection/lib/rack/protection/host_authorization.rb",
+          "line": 105,
+          "message": "Failure silently discarded",
+          "snippet": "rescue IPAddr::InvalidAddressError",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8c4cd0ba05af0ef5902c53608daab094825d1e96",
+      "case_id": "sinatra/8c4cd0ba05af0ef5902c53608daab094825d1e96",
+      "commit": "8c4cd0ba05af0ef5902c53608daab094825d1e96",
+      "parent": "3c888f7c741fa503ea22437d5c443d890f92d98b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4a558503a0ee41f26d4ebc07b478340e8a8a5ed6",
+      "case_id": "sinatra/4a558503a0ee41f26d4ebc07b478340e8a8a5ed6",
+      "commit": "4a558503a0ee41f26d4ebc07b478340e8a8a5ed6",
+      "parent": "955682e141c1952d1f5f5f612682daba302ca907",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "test/integration_test.rb",
+          "line": 22,
+          "message": "logs once in development mode lost assertions (3 to 2)",
+          "snippet": "assert(count > 0)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "test/settings_test.rb",
+          "line": 482,
+          "message": "Removed test server / includes webrick",
+          "snippet": "it 'includes webrick' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "973c936319af9132d7ab2f60985e359d0c75c93e",
+      "case_id": "sinatra/973c936319af9132d7ab2f60985e359d0c75c93e",
+      "commit": "973c936319af9132d7ab2f60985e359d0c75c93e",
+      "parent": "319af3a298cb8278670f285b6c02df0fd084615d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4def0aa68a87a2ccb8f7cd4e7d3e9176a000aa26",
+      "case_id": "sinatra/4def0aa68a87a2ccb8f7cd4e7d3e9176a000aa26",
+      "commit": "4def0aa68a87a2ccb8f7cd4e7d3e9176a000aa26",
+      "parent": "aa7d44ae2a1d8c0786dfb43340af9b7967395727",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8d0095fc8c37f39d41caf74637da72c1ac952299",
+      "case_id": "sinatra/8d0095fc8c37f39d41caf74637da72c1ac952299",
+      "commit": "8d0095fc8c37f39d41caf74637da72c1ac952299",
+      "parent": "a095f96bf7225d557df8f1a743f29ff7aa39fb02",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "rack-protection/spec/lib/rack/protection/cookie_tossing_spec.rb",
+          "line": 40,
+          "message": "with default reaction / adds the correct Set-Cookie header lost assertions (1 to 0)",
+          "snippet": "expect(last_response.headers['Set-Cookie']).to eq(expected_header)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "5640495babcb4cfd69ba650b293660b7446402da",
+      "case_id": "sinatra/5640495babcb4cfd69ba650b293660b7446402da",
+      "commit": "5640495babcb4cfd69ba650b293660b7446402da",
+      "parent": "97bb04933b53f66b8550be00a43ab850beffba2d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9c147640d0af8d5149d85814e2949cd06741e52f",
+      "case_id": "sinatra/9c147640d0af8d5149d85814e2949cd06741e52f",
+      "commit": "9c147640d0af8d5149d85814e2949cd06741e52f",
+      "parent": "667056c1c4c2f63b638acec87a2da51e3ca4b7a3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-file-deleted",
+          "severity": "high",
+          "file": "rack-protection/spec/lib/rack/protection/encrypted_cookie_spec.rb",
+          "line": 1,
+          "message": "Test file deleted",
+          "snippet": "# frozen_string_literal: true",
+          "hint": "Restore the file or verify where its tests moved.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-file-deleted",
+          "severity": "high",
+          "file": "rack-protection/spec/lib/rack/protection/encryptor_spec.rb",
+          "line": 1,
+          "message": "Test file deleted",
+          "snippet": "# frozen_string_literal: true",
+          "hint": "Restore the file or verify where its tests moved.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/integration_start_test.rb",
+          "line": 17,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"So much work to run with rack-session head branch\" if ENV['rack_session'] == 'head'",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-file-deleted",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "393bb7c11eaa1ddc4505d197ab1eee3156c3fb82",
+      "case_id": "sinatra/393bb7c11eaa1ddc4505d197ab1eee3156c3fb82",
+      "commit": "393bb7c11eaa1ddc4505d197ab1eee3156c3fb82",
+      "parent": "db79236b71c22abf1382e89df076055474957829",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "db79236b71c22abf1382e89df076055474957829",
+      "case_id": "sinatra/db79236b71c22abf1382e89df076055474957829",
+      "commit": "db79236b71c22abf1382e89df076055474957829",
+      "parent": "fa5a1399b6b63bcca2df81db284ff64a89a2b599",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "157e307c2498ac361395975b8885620a2acf0ea4",
+      "case_id": "sinatra/157e307c2498ac361395975b8885620a2acf0ea4",
+      "commit": "157e307c2498ac361395975b8885620a2acf0ea4",
+      "parent": "ceb14edabedbdef7c94eab1012213bd61a3e844b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ceb14edabedbdef7c94eab1012213bd61a3e844b",
+      "case_id": "sinatra/ceb14edabedbdef7c94eab1012213bd61a3e844b",
+      "commit": "ceb14edabedbdef7c94eab1012213bd61a3e844b",
+      "parent": "8a17d4bbe09e22350b6277f665d6552d4160dde7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8a17d4bbe09e22350b6277f665d6552d4160dde7",
+      "case_id": "sinatra/8a17d4bbe09e22350b6277f665d6552d4160dde7",
+      "commit": "8a17d4bbe09e22350b6277f665d6552d4160dde7",
+      "parent": "509a5a266ba4bd006fd1a27dee1ebd7a0fa8cd60",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "sinatra-contrib/spec/cookies_spec.rb",
+          "line": 249,
+          "message": "Removed test deletes cookies that match the block",
+          "snippet": "it 'deletes cookies that match the block' do",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "test/integration_start_test.rb",
+          "line": 7,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "skip \"So much work to run with rack head branch\" if ENV['rack'] == 'head'",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/sinatra/base.rb",
+          "line": 7,
+          "message": "Failure silently discarded",
+          "snippet": "rescue LoadError",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "sinatra-contrib/spec/cookies_spec.rb",
+          "line": 461,
+          "message": "Expected true changed to false",
+          "snippet": "expect(cookie_route do",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed",
+        "expectation-edited",
+        "test-removed",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "1551ef7ffc9f937f8ae02d7adb23b250cfac109b",
+      "case_id": "sinatra/1551ef7ffc9f937f8ae02d7adb23b250cfac109b",
+      "commit": "1551ef7ffc9f937f8ae02d7adb23b250cfac109b",
+      "parent": "ca6b71c2e48f90ae0fe3b9cd54c4d2459c1bde7c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "test/integration_start_helper.rb",
+          "line": 44,
+          "message": "Test can silently discard a failure",
+          "snippet": "rescue EOFError",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "58f65b0e0ca2dbda44297e56f5c339af27cbcad4",
+      "case_id": "sinatra/58f65b0e0ca2dbda44297e56f5c339af27cbcad4",
+      "commit": "58f65b0e0ca2dbda44297e56f5c339af27cbcad4",
+      "parent": "0d6f9a3e417a60aa0aadcf953ba7d7ce1618ef9e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 75,
+  "history_sha256": "11ead7bb615fab3011191d0dab32340d957f45820de416fef824bff24a3aaa4b"
+}

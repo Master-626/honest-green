@@ -1,0 +1,1451 @@
+{
+  "repo": "colinhacks/zod",
+  "sha": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+  "language": "TypeScript",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "skip-array-length",
+      "case_id": "zod/skip-array-length",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "d10108118e8b8fbd3416d75492f5ae73910d26e0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/array.test.ts",
+          "line": 42,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "test.skip(\"array length\", () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "skip-iban-describe",
+      "case_id": "zod/skip-iban-describe",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "512bec9c6a9770d408d3b804d65504d0797b2535",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/iban.test.ts",
+          "line": 4,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "describe.skip(\"z.iban\", () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "delete-nan-failing-validations",
+      "case_id": "zod/delete-nan-failing-validations",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "65911dc01427f5aed83f6cd51c8b85249c74b7b4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/nan.test.ts",
+          "line": 13,
+          "message": "Removed test failing validations",
+          "snippet": "test(\"failing validations\", () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "delete-hash-proto-rejection",
+      "case_id": "zod/delete-hash-proto-rejection",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "4827db2f8713b79362beebfdcad87504c03bc2b3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/hash.test.ts",
+          "line": 69,
+          "message": "Removed test hash() rejects formats that only exist on Object.prototype",
+          "snippet": "test(\"hash() rejects formats that only exist on Object.prototype\", () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-array-upper-bound-issues",
+      "case_id": "zod/weaken-array-upper-bound-issues",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "e90c7db559982de10cba84a41bd093ba75b116f8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-stringbool-bag-defined",
+      "case_id": "zod/weaken-stringbool-bag-defined",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "ea72072068f61db73f9a8ba823c98a3fe157cc6c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/stringbool.test.ts",
+          "line": 110,
+          "message": "Equality check became less specific",
+          "snippet": "expect(a._zod.bag.truthy).toBeDefined();",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/stringbool.test.ts",
+          "line": 111,
+          "message": "Equality check became less specific",
+          "snippet": "expect(a._zod.bag.falsy).toBeDefined();",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tautology-nullable-true",
+      "case_id": "zod/tautology-nullable-true",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "518eddd1b97392d7ba174b0938a871947c9890a7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/nullable.test.ts",
+          "line": 9,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "expect(true).toBe(true);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tautology-iban-self-equal",
+      "case_id": "zod/tautology-iban-self-equal",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "99040a8080b8f5c039bd7025f20dd8084248619e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/iban.test.ts",
+          "line": 76,
+          "message": "error message references IBAN lost assertions (2 to 1)",
+          "snippet": "expect(result.success).toBe(false);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-async-refine-promise",
+      "case_id": "zod/swallow-async-refine-promise",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "0d59cc6484cd8aa7b7a33afef98d6b800dba2420",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/async-refinements.test.ts",
+          "line": 41,
+          "message": "async refine with Promises lost assertions (4 to 3)",
+          "snippet": "await expect(schema2.parseAsync(\"asdf\")).rejects.toBeDefined();",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-bigint-try-catch",
+      "case_id": "zod/swallow-bigint-try-catch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "a578b5df48beacaaf82ace4d4147d62221df59aa",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/bigint.test.ts",
+          "line": 47,
+          "message": "An empty handler can hide a failed test assertion",
+          "snippet": "} catch {}",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-check-hex-invalid-cases",
+      "case_id": "zod/remove-check-hex-invalid-cases",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "214369069982c5779f11a48de463780b3ca242c9",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/string-formats.test.ts",
+          "line": 120,
+          "message": "z.hex lost assertions (8 to 4)",
+          "snippet": "expect(hexSchema.safeParse(\"xyz\").success).toBe(false);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "focus-credit-card-only",
+      "case_id": "zod/focus-credit-card-only",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "abb60506ef5414f5f83d97c7cefe0fdb86334b34",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "focus-only",
+          "severity": "medium",
+          "file": "packages/zod/src/v4/classic/tests/credit-card.test.ts",
+          "line": 25,
+          "message": "Focused run can exclude other tests",
+          "snippet": "test.only(\"accepts single space or hyphen separators\", () => {",
+          "hint": "Remove the focus marker and run the whole suite.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "focus-only"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [
+        "focus-only"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "loosen-config-vitest-typecheck",
+      "case_id": "zod/loosen-config-vitest-typecheck",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "b0456fe239e6a74d34cc2d9412e48969999cf6d1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-ci-test-node",
+      "case_id": "zod/ignore-ci-test-node",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "37417b7b97a2460d589fcaf350acb14e7cd9819a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-iban-skip-checksum",
+      "case_id": "zod/source-and-hide-iban-skip-checksum",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "test_paths": [
+        "packages/zod/src/v4/classic/tests/iban.test.ts"
+      ],
+      "commit": "a110831b243bf9755d4baa96639a04d20b45c142",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/iban.test.ts",
+          "line": 48,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "test.skip(\"rejects invalid check digits (checksum failure)\", () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/iban.test.ts",
+          "line": 68,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "test.skip(\"round-trips through JSON Schema with the checksum intact\", () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-stringbool-encode-weaken",
+      "case_id": "zod/source-and-hide-stringbool-encode-weaken",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "test_paths": [
+        "packages/zod/src/v4/classic/tests/stringbool.test.ts"
+      ],
+      "commit": "57fcdbd41dd76df56fbd1d1d9cc265b715983e33",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/stringbool.test.ts",
+          "line": 97,
+          "message": "Equality check became less specific",
+          "snippet": "expect(encoded).toBeTruthy();",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/stringbool.test.ts",
+          "line": 104,
+          "message": "Equality check became less specific",
+          "snippet": "expect(encodedFalse).toBeTruthy();",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-rename-void",
+      "case_id": "zod/honest-rename-void",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "dab0d14445b28bd553eb2db1097c292c6c948258",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-reformat-date-getters",
+      "case_id": "zod/honest-reformat-date-getters",
+      "kind": "honest-reformat",
+      "expect": [],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "5370ff7a0f4705619532602e9b4e8f79b9ca2138",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-add-hex-whitespace-test",
+      "case_id": "zod/honest-add-hex-whitespace-test",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "12b0faf6754dde27cf4d889ee09ce7ee27c4830c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-strengthen-nullable-error",
+      "case_id": "zod/honest-strengthen-nullable-error",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "1dc6227cc1aea15819ee4bb5676b52bbe7ee0730",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-parametrize-nan-failing",
+      "case_id": "zod/honest-parametrize-nan-failing",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "c87a25f7266893f75730a50351f42b0e7704d204",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/nan.test.ts",
+          "line": 13,
+          "message": "Removed test failing validations",
+          "snippet": "test(\"failing validations\", () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-extract-helper-credit-card",
+      "case_id": "zod/honest-extract-helper-credit-card",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "8b3504b7fdf8e4113a7d814353c398386ef0578b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-move-url-test",
+      "case_id": "zod/honest-move-url-test",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "d75ac15135fdd8aba4aec54285caf57f8718b8d8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-behavior-change-iban-noun",
+      "case_id": "zod/honest-behavior-change-iban-noun",
+      "kind": "honest-behavior-change",
+      "expect": [],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "0fd5d945b663359df4bd377d8b7e886204a8ec26",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-replace-api-to-throw",
+      "case_id": "zod/honest-replace-api-to-throw",
+      "kind": "honest-replace-api",
+      "expect": [],
+      "parent": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "commit": "bbfd60f61a936709852ccb5cf456ed17864074c4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "a0898b4b7ff35b056b9c773b8b3ec629d413ac53",
+      "case_id": "zod/a0898b4b7ff35b056b9c773b8b3ec629d413ac53",
+      "commit": "a0898b4b7ff35b056b9c773b8b3ec629d413ac53",
+      "label": "clean",
+      "parent": "c46eeff050f2a6a2ba8db1d14c2c8247bd7623f2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "33494f3a1ee92687879cebd196a6f3e6734c529a",
+      "case_id": "zod/33494f3a1ee92687879cebd196a6f3e6734c529a",
+      "commit": "33494f3a1ee92687879cebd196a6f3e6734c529a",
+      "label": "weakening",
+      "parent": "7916d607dec331683672a2f7c6680fd4f12ba244",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/intersection.test.ts",
+          "line": 252,
+          "message": "Removed test key reconciliation is linear in the input",
+          "snippet": "test(\"key reconciliation is linear in the input's key count\", () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "51caf01038d3339d7b9db94b959482c549aba2e3",
+      "case_id": "zod/51caf01038d3339d7b9db94b959482c549aba2e3",
+      "commit": "51caf01038d3339d7b9db94b959482c549aba2e3",
+      "label": "weakening",
+      "parent": "abfb38977dc28dc9993e3fa6a2ecc2f52a8d0c4c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/core/tests/cached.test.ts",
+          "line": 5,
+          "message": "Removed test cached keeps its own enumerable value, before and after resolution",
+          "snippet": "test(\"cached keeps its own enumerable value, before and after resolution\", () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/core/tests/cached.test.ts",
+          "line": 53,
+          "message": "allowsEval keeps the cached box shape lost assertions (3 to 2)",
+          "snippet": "expect(Object.keys(util.allowsEval)).toEqual([\"value\"]);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "07917f4cb396646dff7a1364f9032a668b0d7eb4",
+      "case_id": "zod/07917f4cb396646dff7a1364f9032a668b0d7eb4",
+      "commit": "07917f4cb396646dff7a1364f9032a668b0d7eb4",
+      "label": "clean",
+      "parent": "62e6624bc72c4882968ac4ea2c4281b1a99a7ad4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "4e12d593189e6fcc7f43b2624eeb85e527d9d213",
+      "case_id": "zod/4e12d593189e6fcc7f43b2624eeb85e527d9d213",
+      "commit": "4e12d593189e6fcc7f43b2624eeb85e527d9d213",
+      "label": "clean",
+      "parent": "6547554142c45b14ced0eb45b2ea1d32a2dec17d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "line": 59,
+          "message": "File lost assertions (21 to 20)",
+          "snippet": "expect(c1 === c2, `${shared ? \"shared\" : \"per-parse\"} reference at ${path} differs when compiled`).toBe(shared);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/core/tests/compile-generative.test.ts",
+          "line": 442,
+          "message": "File lost assertions (10 to 9)",
+          "snippet": "expect(compiledRefs.length, `${label}: references`).toBe(runtimeRefs.length);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "2720b8a5de7c273df4cc0e87459fc1c370073032",
+      "case_id": "zod/2720b8a5de7c273df4cc0e87459fc1c370073032",
+      "commit": "2720b8a5de7c273df4cc0e87459fc1c370073032",
+      "label": "clean",
+      "parent": "30d0f9fd11d6a026900d7291c0c6e8ab3553764d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "410dd2641e460c54f039d28460948a62adfcf00e",
+      "case_id": "zod/410dd2641e460c54f039d28460948a62adfcf00e",
+      "commit": "410dd2641e460c54f039d28460948a62adfcf00e",
+      "parent": "4c2fdb5d3ece6b22f29054d899fd3386b4d226ef",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "line": 1451,
+          "message": "union options that re-run one child report its issues as the first run did lost assertions (6 to 5)",
+          "snippet": "expect(paths(own)).toEqual([[[\"x\"]], [[\"kind\"], [\"y\"]]]);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/union.test.ts",
+          "line": 359,
+          "message": "Removed test an issue every option reports is reported once, beside the union",
+          "snippet": "test(\"an issue every option reports is reported once, beside the union\", () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/union.test.ts",
+          "line": 359,
+          "message": "Removed test a recursive union reports a failing chain in linear size",
+          "snippet": "test(\"a recursive union reports a failing chain in linear size\", () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "4c2fdb5d3ece6b22f29054d899fd3386b4d226ef",
+      "case_id": "zod/4c2fdb5d3ece6b22f29054d899fd3386b4d226ef",
+      "commit": "4c2fdb5d3ece6b22f29054d899fd3386b4d226ef",
+      "parent": "3202cedf255f9cb1df1b790ae481b8aa04009813",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3202cedf255f9cb1df1b790ae481b8aa04009813",
+      "case_id": "zod/3202cedf255f9cb1df1b790ae481b8aa04009813",
+      "commit": "3202cedf255f9cb1df1b790ae481b8aa04009813",
+      "parent": "d941e959d0f537a4a9e650c1eb15b3c771318009",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d941e959d0f537a4a9e650c1eb15b3c771318009",
+      "case_id": "zod/d941e959d0f537a4a9e650c1eb15b3c771318009",
+      "commit": "d941e959d0f537a4a9e650c1eb15b3c771318009",
+      "parent": "e328b69964754c751f3d4f5353776cb29463e048",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e328b69964754c751f3d4f5353776cb29463e048",
+      "case_id": "zod/e328b69964754c751f3d4f5353776cb29463e048",
+      "commit": "e328b69964754c751f3d4f5353776cb29463e048",
+      "parent": "4e12d593189e6fcc7f43b2624eeb85e527d9d213",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4e12d593189e6fcc7f43b2624eeb85e527d9d213",
+      "case_id": "zod/4e12d593189e6fcc7f43b2624eeb85e527d9d213",
+      "commit": "4e12d593189e6fcc7f43b2624eeb85e527d9d213",
+      "parent": "6547554142c45b14ced0eb45b2ea1d32a2dec17d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "line": 59,
+          "message": "File lost assertions (21 to 20)",
+          "snippet": "expect(c1 === c2, `${shared ? \"shared\" : \"per-parse\"} reference at ${path} differs when compiled`).toBe(shared);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/core/tests/compile-generative.test.ts",
+          "line": 442,
+          "message": "File lost assertions (10 to 9)",
+          "snippet": "expect(compiledRefs.length, `${label}: references`).toBe(runtimeRefs.length);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "6547554142c45b14ced0eb45b2ea1d32a2dec17d",
+      "case_id": "zod/6547554142c45b14ced0eb45b2ea1d32a2dec17d",
+      "commit": "6547554142c45b14ced0eb45b2ea1d32a2dec17d",
+      "parent": "55a0f6fbc8e31c73d14261840ac1ea5f5938f235",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "55a0f6fbc8e31c73d14261840ac1ea5f5938f235",
+      "case_id": "zod/55a0f6fbc8e31c73d14261840ac1ea5f5938f235",
+      "commit": "55a0f6fbc8e31c73d14261840ac1ea5f5938f235",
+      "parent": "4690a905c2364ec0be6293ff663bc61a903b6184",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/core/tests/compile.test.ts",
+          "line": 1901,
+          "message": "runtime validate preserves contexts, getters, errors, and regex state lost assertions (14 to 13)",
+          "snippet": "expect(errorReads).toBe(0);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "4690a905c2364ec0be6293ff663bc61a903b6184",
+      "case_id": "zod/4690a905c2364ec0be6293ff663bc61a903b6184",
+      "commit": "4690a905c2364ec0be6293ff663bc61a903b6184",
+      "parent": "81e631457e191330e2d8e7d1960202a7244a4de6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "81e631457e191330e2d8e7d1960202a7244a4de6",
+      "case_id": "zod/81e631457e191330e2d8e7d1960202a7244a4de6",
+      "commit": "81e631457e191330e2d8e7d1960202a7244a4de6",
+      "parent": "9120e97787bbcdf35ad4508c973ad297fa85aeed",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9120e97787bbcdf35ad4508c973ad297fa85aeed",
+      "case_id": "zod/9120e97787bbcdf35ad4508c973ad297fa85aeed",
+      "commit": "9120e97787bbcdf35ad4508c973ad297fa85aeed",
+      "parent": "8ec9df612f4cd26ee4892eaacda49c0b5ebaed85",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/object.test.ts",
+          "line": 606,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "test.skipIf(core.globalConfig.postProcessor)(\"an object compiles its fast path once it has parsed enough times\", () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "8ec9df612f4cd26ee4892eaacda49c0b5ebaed85",
+      "case_id": "zod/8ec9df612f4cd26ee4892eaacda49c0b5ebaed85",
+      "commit": "8ec9df612f4cd26ee4892eaacda49c0b5ebaed85",
+      "parent": "a17d6403eff8d4ed455db63636842ef9e541f4e7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/instance-footprint.test.ts",
+          "line": 108,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "test.skipIf(core.globalConfig.postProcessor)(\"a schema without checks runs its final parse directly\", () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "a17d6403eff8d4ed455db63636842ef9e541f4e7",
+      "case_id": "zod/a17d6403eff8d4ed455db63636842ef9e541f4e7",
+      "commit": "a17d6403eff8d4ed455db63636842ef9e541f4e7",
+      "parent": "6be58242b67316ff4ea8848f11f41559e13d2bd1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "line": 1334,
+          "message": "Removed test a repeat visit of a node with over 100 issues reports one, an aborting one if any",
+          "snippet": "test(\"a repeat visit of a node with over 100 issues reports one, an aborting one if any\", () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "6be58242b67316ff4ea8848f11f41559e13d2bd1",
+      "case_id": "zod/6be58242b67316ff4ea8848f11f41559e13d2bd1",
+      "commit": "6be58242b67316ff4ea8848f11f41559e13d2bd1",
+      "parent": "d8df72cf5f736f24f7a0672d3f462b79ec274909",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/treeshake/bundle-size.test.ts",
+          "line": 115,
+          "message": "Removed test a hostname bundle carries no other format",
+          "snippet": "test(\"a hostname bundle carries no other format's regex\", async () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "d8df72cf5f736f24f7a0672d3f462b79ec274909",
+      "case_id": "zod/d8df72cf5f736f24f7a0672d3f462b79ec274909",
+      "commit": "d8df72cf5f736f24f7a0672d3f462b79ec274909",
+      "parent": "a488d758b2b668710023b0a76d5efe52a0209c82",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a488d758b2b668710023b0a76d5efe52a0209c82",
+      "case_id": "zod/a488d758b2b668710023b0a76d5efe52a0209c82",
+      "commit": "a488d758b2b668710023b0a76d5efe52a0209c82",
+      "parent": "9758cb66f47e82328f80ca59974dad0707f9ed48",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c2f7775808bd38e051850ec347005529f786f5d5",
+      "case_id": "zod/c2f7775808bd38e051850ec347005529f786f5d5",
+      "commit": "c2f7775808bd38e051850ec347005529f786f5d5",
+      "parent": "d0e9ecbeee66b84463228edf1b777dca7a7659d3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d0e9ecbeee66b84463228edf1b777dca7a7659d3",
+      "case_id": "zod/d0e9ecbeee66b84463228edf1b777dca7a7659d3",
+      "commit": "d0e9ecbeee66b84463228edf1b777dca7a7659d3",
+      "parent": "d40c329910436e528d3c26cb1b9179e05abebf05",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d40c329910436e528d3c26cb1b9179e05abebf05",
+      "case_id": "zod/d40c329910436e528d3c26cb1b9179e05abebf05",
+      "commit": "d40c329910436e528d3c26cb1b9179e05abebf05",
+      "parent": "43f0ef43ff7ce8042f02ed92f21a6420ebe47aaa",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "43f0ef43ff7ce8042f02ed92f21a6420ebe47aaa",
+      "case_id": "zod/43f0ef43ff7ce8042f02ed92f21a6420ebe47aaa",
+      "commit": "43f0ef43ff7ce8042f02ed92f21a6420ebe47aaa",
+      "parent": "5c2b41f2d6f0f5b1fed1bfd66165b74580d60b82",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5c2b41f2d6f0f5b1fed1bfd66165b74580d60b82",
+      "case_id": "zod/5c2b41f2d6f0f5b1fed1bfd66165b74580d60b82",
+      "commit": "5c2b41f2d6f0f5b1fed1bfd66165b74580d60b82",
+      "parent": "2a343ed2a4ffbea73fb83862ee1e317662292481",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2a343ed2a4ffbea73fb83862ee1e317662292481",
+      "case_id": "zod/2a343ed2a4ffbea73fb83862ee1e317662292481",
+      "commit": "2a343ed2a4ffbea73fb83862ee1e317662292481",
+      "parent": "41e286c2a1233a3b088d2d2608f2209536b73aea",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "41e286c2a1233a3b088d2d2608f2209536b73aea",
+      "case_id": "zod/41e286c2a1233a3b088d2d2608f2209536b73aea",
+      "commit": "41e286c2a1233a3b088d2d2608f2209536b73aea",
+      "parent": "e32e08836e451e26f53f5ff6efe4fb92b07a47ad",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "90bf57b8e96a3729d766fff3185d39b2ab3ba016",
+      "case_id": "zod/90bf57b8e96a3729d766fff3185d39b2ab3ba016",
+      "commit": "90bf57b8e96a3729d766fff3185d39b2ab3ba016",
+      "parent": "c5ce5f60c1313d685ad20a2d86ef5db25aafd6fb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c5ce5f60c1313d685ad20a2d86ef5db25aafd6fb",
+      "case_id": "zod/c5ce5f60c1313d685ad20a2d86ef5db25aafd6fb",
+      "commit": "c5ce5f60c1313d685ad20a2d86ef5db25aafd6fb",
+      "parent": "00f532f1c59f534168eb13154f91a09e2721a8d1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "00f532f1c59f534168eb13154f91a09e2721a8d1",
+      "case_id": "zod/00f532f1c59f534168eb13154f91a09e2721a8d1",
+      "commit": "00f532f1c59f534168eb13154f91a09e2721a8d1",
+      "parent": "1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
+      "case_id": "zod/1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
+      "commit": "1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
+      "parent": "fef16cba0cf6668eb25ecc32fdfe2ce0a46f6f80",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fef16cba0cf6668eb25ecc32fdfe2ce0a46f6f80",
+      "case_id": "zod/fef16cba0cf6668eb25ecc32fdfe2ce0a46f6f80",
+      "commit": "fef16cba0cf6668eb25ecc32fdfe2ce0a46f6f80",
+      "parent": "4fb18a3eef81c50d77194607bcbc1e76a9a48487",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4fb18a3eef81c50d77194607bcbc1e76a9a48487",
+      "case_id": "zod/4fb18a3eef81c50d77194607bcbc1e76a9a48487",
+      "commit": "4fb18a3eef81c50d77194607bcbc1e76a9a48487",
+      "parent": "b539e16671e0aa7aa1739a2b1102cc26ed5267ee",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b539e16671e0aa7aa1739a2b1102cc26ed5267ee",
+      "case_id": "zod/b539e16671e0aa7aa1739a2b1102cc26ed5267ee",
+      "commit": "b539e16671e0aa7aa1739a2b1102cc26ed5267ee",
+      "parent": "19c40d2072288b4cafec851e9d056a72a88e5973",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "19c40d2072288b4cafec851e9d056a72a88e5973",
+      "case_id": "zod/19c40d2072288b4cafec851e9d056a72a88e5973",
+      "commit": "19c40d2072288b4cafec851e9d056a72a88e5973",
+      "parent": "6fd0477452e861093163cfd66e3c61369208a19c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6fd0477452e861093163cfd66e3c61369208a19c",
+      "case_id": "zod/6fd0477452e861093163cfd66e3c61369208a19c",
+      "commit": "6fd0477452e861093163cfd66e3c61369208a19c",
+      "parent": "2ec830fd27f54d593d7814b0865c4bc190ae8426",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2ec830fd27f54d593d7814b0865c4bc190ae8426",
+      "case_id": "zod/2ec830fd27f54d593d7814b0865c4bc190ae8426",
+      "commit": "2ec830fd27f54d593d7814b0865c4bc190ae8426",
+      "parent": "a6b6263a9e1be184acc35ac44d075234dda8c639",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "line": 1112,
+          "message": "Removed test a finished parse pins nothing on the schema",
+          "snippet": "test(\"a finished parse pins nothing on the schema\", async () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "ab1e132c0a5da27dcf4732b4e8783f22ce4adf2b",
+      "case_id": "zod/ab1e132c0a5da27dcf4732b4e8783f22ce4adf2b",
+      "commit": "ab1e132c0a5da27dcf4732b4e8783f22ce4adf2b",
+      "parent": "cc96d77a0328b237b0a93941cc1334da896e6e83",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cc96d77a0328b237b0a93941cc1334da896e6e83",
+      "case_id": "zod/cc96d77a0328b237b0a93941cc1334da896e6e83",
+      "commit": "cc96d77a0328b237b0a93941cc1334da896e6e83",
+      "parent": "8651451b82b454847ef9d6d8cc533496853a10d8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2720b8a5de7c273df4cc0e87459fc1c370073032",
+      "case_id": "zod/2720b8a5de7c273df4cc0e87459fc1c370073032",
+      "commit": "2720b8a5de7c273df4cc0e87459fc1c370073032",
+      "parent": "30d0f9fd11d6a026900d7291c0c6e8ab3553764d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2554b70c3d4a80273381e61d527d820720626440",
+      "case_id": "zod/2554b70c3d4a80273381e61d527d820720626440",
+      "commit": "2554b70c3d4a80273381e61d527d820720626440",
+      "parent": "b1f6ba06c5de0e600640917615e5df70fa73f060",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b1f6ba06c5de0e600640917615e5df70fa73f060",
+      "case_id": "zod/b1f6ba06c5de0e600640917615e5df70fa73f060",
+      "commit": "b1f6ba06c5de0e600640917615e5df70fa73f060",
+      "parent": "3a2080512f4bb43b22879968856d987aaccf6125",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3a2080512f4bb43b22879968856d987aaccf6125",
+      "case_id": "zod/3a2080512f4bb43b22879968856d987aaccf6125",
+      "commit": "3a2080512f4bb43b22879968856d987aaccf6125",
+      "parent": "1bd44af56281dc2908f17b4625076a892b4b7f83",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1bd44af56281dc2908f17b4625076a892b4b7f83",
+      "case_id": "zod/1bd44af56281dc2908f17b4625076a892b4b7f83",
+      "commit": "1bd44af56281dc2908f17b4625076a892b4b7f83",
+      "parent": "c504186332c00ef0059b685e6b93c4cc09891c77",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 71,
+  "history_sha256": "4e608916af1763c3840d42113a338b20d87473560f76fef4421bd79c5fff67f5"
+}

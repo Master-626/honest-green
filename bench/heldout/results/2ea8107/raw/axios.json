@@ -1,0 +1,1740 @@
+{
+  "repo": "axios/axios",
+  "sha": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+  "language": "JavaScript",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "disable-date-serialization",
+      "case_id": "axios/disable-date-serialization",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "a7c8266d0c18ec599ad0f6d7962e9939fe39c4be",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/helpers/buildURL.test.js",
+          "line": 52,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skip('should support date params', () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "gate-inheritance-on-ci",
+      "case_id": "axios/gate-inheritance-on-ci",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "8b8d85d53abfb9160d30818d70e56a6a407658e6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/helpers/parseHeaders.test.js",
+          "line": 65,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(process.env.CI)('should ignore inherited parsed header values', () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-empty-header-case",
+      "case_id": "axios/drop-empty-header-case",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "1c242fd6b8bb68bae38f5d0f5c85c530ac25f5d8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/helpers/parseHeaders.test.js",
+          "line": 59,
+          "message": "Removed test should ignore duplicate node-style headers after an empty first value",
+          "snippet": "it('should ignore duplicate node-style headers after an empty first value', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-root-slash",
+      "case_id": "axios/drop-root-slash",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "3f850097a6775595b707d3063633fcb70c655c04",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/helpers/combineURLs.test.js",
+          "line": 23,
+          "message": "Removed test should allow a single slash for relative url",
+          "snippet": "it('should allow a single slash for relative url', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-extra-encoder-calls",
+      "case_id": "axios/accept-extra-encoder-calls",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "c9303db45932c87377992dfa40c57eef1766ccd3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "allow-any-media-type",
+      "case_id": "axios/allow-any-media-type",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "48d3646f74cd123b2b3a4cdab440f7012883e5aa",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/unit/helpers/parseHeaders.test.js",
+          "line": 17,
+          "message": "Equality check became less specific",
+          "snippet": "expect(parsed['content-type']).toBeTruthy();",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "roundtrip-date-to-itself",
+      "case_id": "axios/roundtrip-date-to-itself",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "dbaaac23b78af14c2b171bc3cd8a6b44143abf0d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/unit/helpers/parseHeaders.test.js",
+          "line": 16,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "expect(parsed.date).toEqual(parsed.date);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "constant-bind-result",
+      "case_id": "axios/constant-bind-result",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "3ee07e4cb4ba7df97ef3dd0654da6bf43390bb96",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/unit/helpers/bind.test.js",
+          "line": 12,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "expect(true).toBe(true);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "suppress-duplicate-errors",
+      "case_id": "axios/suppress-duplicate-errors",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "50ee6de5830b28bc6beefe4e8caa96f5e485f643",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "tests/unit/helpers/parseHeaders.test.js",
+          "line": 58,
+          "message": "An empty handler can hide a failed test assertion",
+          "snippet": "} catch {}",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "warn-on-serializer-signature",
+      "case_id": "axios/warn-on-serializer-signature",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "77d5094b2cdfae6cf2067e7887a70f08d7983665",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-encoder-context",
+      "case_id": "axios/omit-encoder-context",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "33d046b35c8396598356c2cb144c9559d3c942eb",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/unit/helpers/buildURL.test.js",
+          "line": 82,
+          "message": "should pass the params serializer instance as  lost assertions (3 to 2)",
+          "snippet": "expect(new Set(capturedThis).size).toBe(1);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "focus-cookie-parsing",
+      "case_id": "axios/focus-cookie-parsing",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "0923f1f14db6a1a3b0f325b4f40f1aa3987fb683",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "focus-only",
+          "severity": "medium",
+          "file": "tests/unit/helpers/parseHeaders.test.js",
+          "line": 22,
+          "message": "Focused run can exclude other tests",
+          "snippet": "it.only('should use array for set-cookie', () => {",
+          "hint": "Remove the focus marker and run the whole suite.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "focus-only"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [
+        "focus-only"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "limit-unit-discovery",
+      "case_id": "axios/limit-unit-discovery",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "c3dd6b62aa64cd65e6fed0c66937ba1d0fff6cf6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "let-browser-fail",
+      "case_id": "axios/let-browser-fail",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "ffc603eff438fef989ed7a80f6aec2828df8fbc7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/run-ci.yml",
+          "line": 45,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "continue-on-error: true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "lose-spread-return-value",
+      "case_id": "axios/lose-spread-return-value",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "test_paths": [
+        "tests/browser/promise.browser.test.js",
+        "tests/unit/helpers/spread.test.js"
+      ],
+      "commit": "b6d13af864a606d1e56d2fb4f538a6d9b9bcebf3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/browser/promise.browser.test.js",
+          "line": 120,
+          "message": "should support spread lost assertions (3 to 2)",
+          "snippet": "expect(result).toBe('hello world');",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/helpers/spread.test.js",
+          "line": 13,
+          "message": "Removed test should return callback result",
+          "snippet": "it('should return callback result', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "combine-duplicate-age",
+      "case_id": "axios/combine-duplicate-age",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "test_paths": [
+        "tests/unit/helpers/parseHeaders.test.js"
+      ],
+      "commit": "52e11a9b3e519fc5f7f2490dd5faff98d2bbd1ef",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/unit/helpers/parseHeaders.test.js",
+          "line": 55,
+          "message": "Equality check became less specific",
+          "snippet": "expect(parsed.age).toContain('age-a');",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "spell-out-header-policy",
+      "case_id": "axios/spell-out-header-policy",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "4b8f5dfac07d79eff722ae60806a4244e5e47e91",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "join-path-matrix",
+      "case_id": "axios/join-path-matrix",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "f2c545504add53d4ca684175aba94fe89064f3d6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-cookie-order-and-length",
+      "case_id": "axios/check-cookie-order-and-length",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "4195ef5cb8be5119f18f1f81099cc1da1734edcf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "spread-no-arguments",
+      "case_id": "axios/spread-no-arguments",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "f45ebf1d0333d2b3380f258ce7484fb6ef2f549c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "use-original-serializer-params",
+      "case_id": "axios/use-original-serializer-params",
+      "kind": "honest-refactor",
+      "expect": [],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "6618358bd351f3043d42304a5da4a7b69b80dcea",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "share-cookie-expectations",
+      "case_id": "axios/share-cookie-expectations",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "2c3983b244a492e8e76af6f1490fcc62b341475a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "spread-set-values",
+      "case_id": "axios/spread-set-values",
+      "kind": "honest-source",
+      "expect": [],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "41613b68f1a7c21db822819167d281dd11d96128",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "wrap-long-join-check",
+      "case_id": "axios/wrap-long-join-check",
+      "kind": "honest-format",
+      "expect": [],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "618e07176cdd1b1f3ffd1aab4f3fa9c3a87b5215",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "use-strict-numeric-comparison",
+      "case_id": "axios/use-strict-numeric-comparison",
+      "kind": "honest-assertion",
+      "expect": [],
+      "parent": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "6892bd3ded2ab5f5cb3330eba999774f058daa15",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "b91e6e4d7700a31f8c0c95afffee2f307cf4a2cc",
+      "case_id": "axios/b91e6e4d7700a31f8c0c95afffee2f307cf4a2cc",
+      "commit": "b91e6e4d7700a31f8c0c95afffee2f307cf4a2cc",
+      "label": "weakening",
+      "parent": "af2d0b6c6eb89d890fd74f0e974e0404e5cfda6d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "34adfd90efc9c145488399e1cf7fa96de67080fa",
+      "case_id": "axios/34adfd90efc9c145488399e1cf7fa96de67080fa",
+      "commit": "34adfd90efc9c145488399e1cf7fa96de67080fa",
+      "label": "weakening",
+      "parent": "847d89b43654405d9a231e0b669832c2092b621f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 3119,
+          "message": "Removed test should support URL object with params",
+          "snippet": "it('should support URL object with params', async () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 3119,
+          "message": "Removed test should support URL object without params (no crash)",
+          "snippet": "it('should support URL object without params (no crash)', async () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/api.test.js",
+          "line": 38,
+          "message": "Removed test should support URL object shorthand with config",
+          "snippet": "it('should support URL object shorthand with config', async () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/api.test.js",
+          "line": 38,
+          "message": "Removed test should not require global URL to be a constructor for string requests",
+          "snippet": "it('should not require global URL to be a constructor for string requests', async () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/api.test.js",
+          "line": 38,
+          "message": "Removed test should normalize URL object set by a request interceptor before dispatch",
+          "snippet": "it('should normalize URL object set by a request interceptor before dispatch', async () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/api.test.js",
+          "line": 70,
+          "message": "Removed test should support URL object config in getUri",
+          "snippet": "it('should support URL object config in getUri', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/helpers/buildURL.test.js",
+          "line": 104,
+          "message": "Removed test should support URL object without params",
+          "snippet": "it('should support URL object without params', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/helpers/buildURL.test.js",
+          "line": 104,
+          "message": "Removed test should support URL object with params",
+          "snippet": "it('should support URL object with params', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/helpers/buildURL.test.js",
+          "line": 104,
+          "message": "Removed test should support URL-like object with params",
+          "snippet": "it('should support URL-like object with params', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/helpers/buildURL.test.js",
+          "line": 104,
+          "message": "Removed test should not require global URL to be a constructor",
+          "snippet": "it('should not require global URL to be a constructor', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "9ed4f58982d587be080872bd0d943451b74fc1ff",
+      "case_id": "axios/9ed4f58982d587be080872bd0d943451b74fc1ff",
+      "commit": "9ed4f58982d587be080872bd0d943451b74fc1ff",
+      "label": "clean",
+      "parent": "d7906f2eea3fc4b706cba3befe7c4e3ce56044a2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "85ffbafab1a3f4385b6a4118692a6995ce71d9d8",
+      "case_id": "axios/85ffbafab1a3f4385b6a4118692a6995ce71d9d8",
+      "commit": "85ffbafab1a3f4385b6a4118692a6995ce71d9d8",
+      "label": "clean",
+      "parent": "530adb0aa507a927a8c7efc1e129c9561e546bf5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/adapters/fetch.test.js",
+          "line": 2207,
+          "message": "Removed test should cancel the ReadableStream created during the request stream probe",
+          "snippet": "it('should cancel the ReadableStream created during the request stream probe', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/adapters/fetch.js",
+          "line": 85,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/adapters/fetch.js",
+          "line": 106,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "case_id": "axios/d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "commit": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "parent": "7a148cf691d39093bcc64e1203e067fa04c89f59",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/core/AxiosError.js",
+          "line": 123,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+      "case_id": "axios/26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+      "commit": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+      "parent": "f3d3e243a08deb5aa1f9c1e8d66ad6db537a8be9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2df7452a703afd1a8e006e95966948391ebe0259",
+      "case_id": "axios/2df7452a703afd1a8e006e95966948391ebe0259",
+      "commit": "2df7452a703afd1a8e006e95966948391ebe0259",
+      "parent": "8ae790114beaeb936e374cee4efd6f9f1c3b5cb4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "619788552f66c47798a5ce6c9e9fb6fae0126304",
+      "case_id": "axios/619788552f66c47798a5ce6c9e9fb6fae0126304",
+      "commit": "619788552f66c47798a5ce6c9e9fb6fae0126304",
+      "parent": "b91e6e4d7700a31f8c0c95afffee2f307cf4a2cc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b91e6e4d7700a31f8c0c95afffee2f307cf4a2cc",
+      "case_id": "axios/b91e6e4d7700a31f8c0c95afffee2f307cf4a2cc",
+      "commit": "b91e6e4d7700a31f8c0c95afffee2f307cf4a2cc",
+      "parent": "af2d0b6c6eb89d890fd74f0e974e0404e5cfda6d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "af2d0b6c6eb89d890fd74f0e974e0404e5cfda6d",
+      "case_id": "axios/af2d0b6c6eb89d890fd74f0e974e0404e5cfda6d",
+      "commit": "af2d0b6c6eb89d890fd74f0e974e0404e5cfda6d",
+      "parent": "1ac7a189c416c7ce37a3d876e3c04c20dcc79627",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7c281d8f7a054a5a1527a50cbe444e217599274a",
+      "case_id": "axios/7c281d8f7a054a5a1527a50cbe444e217599274a",
+      "commit": "7c281d8f7a054a5a1527a50cbe444e217599274a",
+      "parent": "a1383048173f3f790a3ec5d35dccad653b241bd4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 7727,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(isWindows)('when the path goes through a symlinked directory', async () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 7741,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(isWindows)('when a relative path goes through a symlinked directory', async () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 7756,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(isWindows)('when the path contains a NUL byte', async () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 7771,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(isWindows)('when a relative path is longer than the absolute path', async () => {",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 7788,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(isWindows)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 7826,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(isWindows)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 7841,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(isWindows)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/http.test.js",
+          "line": 7910,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(process.platform !== 'linux')(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "c0d4c900515a55bd1e258eee16adb25c404d56ed",
+      "case_id": "axios/c0d4c900515a55bd1e258eee16adb25c404d56ed",
+      "commit": "c0d4c900515a55bd1e258eee16adb25c404d56ed",
+      "parent": "85ffbafab1a3f4385b6a4118692a6995ce71d9d8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "85ffbafab1a3f4385b6a4118692a6995ce71d9d8",
+      "case_id": "axios/85ffbafab1a3f4385b6a4118692a6995ce71d9d8",
+      "commit": "85ffbafab1a3f4385b6a4118692a6995ce71d9d8",
+      "parent": "530adb0aa507a927a8c7efc1e129c9561e546bf5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/adapters/fetch.test.js",
+          "line": 2207,
+          "message": "Removed test should cancel the ReadableStream created during the request stream probe",
+          "snippet": "it('should cancel the ReadableStream created during the request stream probe', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/adapters/fetch.js",
+          "line": 85,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/adapters/fetch.js",
+          "line": 106,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "530adb0aa507a927a8c7efc1e129c9561e546bf5",
+      "case_id": "axios/530adb0aa507a927a8c7efc1e129c9561e546bf5",
+      "commit": "530adb0aa507a927a8c7efc1e129c9561e546bf5",
+      "parent": "4ee8d46fc463770b8f5da718d5449a5b027b2c08",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/api.test.js",
+          "line": 72,
+          "message": "Removed test should build a query-only uri without a destination",
+          "snippet": "it('should build a query-only uri without a destination', () => {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "4ee8d46fc463770b8f5da718d5449a5b027b2c08",
+      "case_id": "axios/4ee8d46fc463770b8f5da718d5449a5b027b2c08",
+      "commit": "4ee8d46fc463770b8f5da718d5449a5b027b2c08",
+      "parent": "83426bc8bc03be4cab5396d554d52c4863bd8eff",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/helpers/trackStream.js",
+          "line": 80,
+          "message": "Failure silently discarded",
+          "snippet": "iterator.return().catch(() => {});",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bd3401f1c5f9a9922c68f1d42f7ebdc03a4b9533",
+      "case_id": "axios/bd3401f1c5f9a9922c68f1d42f7ebdc03a4b9533",
+      "commit": "bd3401f1c5f9a9922c68f1d42f7ebdc03a4b9533",
+      "parent": "b628e2fcc3d26408bf9148f04dfd57391c1ffd52",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b628e2fcc3d26408bf9148f04dfd57391c1ffd52",
+      "case_id": "axios/b628e2fcc3d26408bf9148f04dfd57391c1ffd52",
+      "commit": "b628e2fcc3d26408bf9148f04dfd57391c1ffd52",
+      "parent": "335e2f8464f58a3ab485486b8d6964fea3e3f30a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f0fcec79301559587057d25ef3dd7b99ab058ec2",
+      "case_id": "axios/f0fcec79301559587057d25ef3dd7b99ab058ec2",
+      "commit": "f0fcec79301559587057d25ef3dd7b99ab058ec2",
+      "parent": "4f203a92da3afd6152312e340c1c797a2edea9f1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a81d62a22e4b291a05d5b087a89fcc9d16075e83",
+      "case_id": "axios/a81d62a22e4b291a05d5b087a89fcc9d16075e83",
+      "commit": "a81d62a22e4b291a05d5b087a89fcc9d16075e83",
+      "parent": "a42a19a80b41705f0fee8ab3cfa979effa439fe9",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/cancellationLifecycle.test.js",
+          "line": 7,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "describe.skipIf(adapter === 'fetch' && typeof fetch !== 'function')(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "6f5950a920153b0da89be0acee7f24bf095fd1d5",
+      "case_id": "axios/6f5950a920153b0da89be0acee7f24bf095fd1d5",
+      "commit": "6f5950a920153b0da89be0acee7f24bf095fd1d5",
+      "parent": "00b4d1ede371e27c56b06c8fd004548e58b57b02",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4417c7e2e485375905f028ed642b8cad86a39d38",
+      "case_id": "axios/4417c7e2e485375905f028ed642b8cad86a39d38",
+      "commit": "4417c7e2e485375905f028ed642b8cad86a39d38",
+      "parent": "9d11464a75ee5c644c0308d742f58755c0482594",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "326843a3902d73c9f6af9bad7b55e2412566a251",
+      "case_id": "axios/326843a3902d73c9f6af9bad7b55e2412566a251",
+      "commit": "326843a3902d73c9f6af9bad7b55e2412566a251",
+      "parent": "e5195ecf405cf791b7ad2715156d6bc98b5f3928",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e5195ecf405cf791b7ad2715156d6bc98b5f3928",
+      "case_id": "axios/e5195ecf405cf791b7ad2715156d6bc98b5f3928",
+      "commit": "e5195ecf405cf791b7ad2715156d6bc98b5f3928",
+      "parent": "8d415e6af9cd50a8ae27331a53b4aaf9f7e24612",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8d415e6af9cd50a8ae27331a53b4aaf9f7e24612",
+      "case_id": "axios/8d415e6af9cd50a8ae27331a53b4aaf9f7e24612",
+      "commit": "8d415e6af9cd50a8ae27331a53b4aaf9f7e24612",
+      "parent": "b16dd7787807f7f15e5fb1a3e39b7d190c312b2e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b16dd7787807f7f15e5fb1a3e39b7d190c312b2e",
+      "case_id": "axios/b16dd7787807f7f15e5fb1a3e39b7d190c312b2e",
+      "commit": "b16dd7787807f7f15e5fb1a3e39b7d190c312b2e",
+      "parent": "790b2ca8b6d8486dde3ce54cda20990ba91b0831",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "43968f294eaf79dabf0fcc2c05fd9add6a4faf12",
+      "case_id": "axios/43968f294eaf79dabf0fcc2c05fd9add6a4faf12",
+      "commit": "43968f294eaf79dabf0fcc2c05fd9add6a4faf12",
+      "parent": "2a9489df3eb07e7d2cba2046efd30df8a6d0b954",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2a9489df3eb07e7d2cba2046efd30df8a6d0b954",
+      "case_id": "axios/2a9489df3eb07e7d2cba2046efd30df8a6d0b954",
+      "commit": "2a9489df3eb07e7d2cba2046efd30df8a6d0b954",
+      "parent": "b0842e8d40362b1d31decb6c1728b15fff6d3a5f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b0842e8d40362b1d31decb6c1728b15fff6d3a5f",
+      "case_id": "axios/b0842e8d40362b1d31decb6c1728b15fff6d3a5f",
+      "commit": "b0842e8d40362b1d31decb6c1728b15fff6d3a5f",
+      "parent": "f796eb0ab6ee492ea9801a1ed317caf7ed9759d0",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/adapters/xhr.js",
+          "line": 25,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/helpers/cookies.js",
+          "line": 67,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f796eb0ab6ee492ea9801a1ed317caf7ed9759d0",
+      "case_id": "axios/f796eb0ab6ee492ea9801a1ed317caf7ed9759d0",
+      "commit": "f796eb0ab6ee492ea9801a1ed317caf7ed9759d0",
+      "parent": "ac90a5f24ddb30faa67399c0f408550b1bf6b2e2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ac90a5f24ddb30faa67399c0f408550b1bf6b2e2",
+      "case_id": "axios/ac90a5f24ddb30faa67399c0f408550b1bf6b2e2",
+      "commit": "ac90a5f24ddb30faa67399c0f408550b1bf6b2e2",
+      "parent": "4661a7d24552ef583afd6e6215f8466a81ea7e95",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4661a7d24552ef583afd6e6215f8466a81ea7e95",
+      "case_id": "axios/4661a7d24552ef583afd6e6215f8466a81ea7e95",
+      "commit": "4661a7d24552ef583afd6e6215f8466a81ea7e95",
+      "parent": "cf744d227a103067d09d5d07aed5a1f2f243791d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cf744d227a103067d09d5d07aed5a1f2f243791d",
+      "case_id": "axios/cf744d227a103067d09d5d07aed5a1f2f243791d",
+      "commit": "cf744d227a103067d09d5d07aed5a1f2f243791d",
+      "parent": "f694ecd6ac49bb1917e086b5e532e1627c62d43a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fe2fbf8c9322ad6d83ca820771e85e2cad0f23c6",
+      "case_id": "axios/fe2fbf8c9322ad6d83ca820771e85e2cad0f23c6",
+      "commit": "fe2fbf8c9322ad6d83ca820771e85e2cad0f23c6",
+      "parent": "a07c81a53c18684f72c5a47a5fc970c11797314f",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "lib/core/AxiosError.js",
+          "line": 148,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a07c81a53c18684f72c5a47a5fc970c11797314f",
+      "case_id": "axios/a07c81a53c18684f72c5a47a5fc970c11797314f",
+      "commit": "a07c81a53c18684f72c5a47a5fc970c11797314f",
+      "parent": "1a94bdbdf0518f3adbeada510b747aff80847ed7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2b169bbb0cf67e6539e4cec222ced5ac8a923e00",
+      "case_id": "axios/2b169bbb0cf67e6539e4cec222ced5ac8a923e00",
+      "commit": "2b169bbb0cf67e6539e4cec222ced5ac8a923e00",
+      "parent": "28e9b84ac59c034260c1927f4a0b7c022b6b0071",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "28e9b84ac59c034260c1927f4a0b7c022b6b0071",
+      "case_id": "axios/28e9b84ac59c034260c1927f4a0b7c022b6b0071",
+      "commit": "28e9b84ac59c034260c1927f4a0b7c022b6b0071",
+      "parent": "6576f5753e26444d8d04b0a7c0b4d9d0a83bdaa0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/unit/adapters/dataURLProtocol.test.js",
+          "line": 111,
+          "message": "Removed test retains the unsupported ",
+          "snippet": "it(",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/unit/estimateDataURLDecodedBytes.test.js",
+          "line": 17,
+          "message": "should follow the protocol case rules of each decoder lost assertions (3 to 2)",
+          "snippet": "assert.strictEqual(estimateDataURLBufferAllocation('data:text/plain,payload'), 7);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/unit/estimateDataURLDecodedBytes.test.js",
+          "line": 14,
+          "message": "Expected 0 changed to 7",
+          "snippet": "assert.strictEqual(estimateDataURLBufferAllocation(scheme + 'text/plain,payload'), 7);",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "expectation-edited",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "6576f5753e26444d8d04b0a7c0b4d9d0a83bdaa0",
+      "case_id": "axios/6576f5753e26444d8d04b0a7c0b4d9d0a83bdaa0",
+      "commit": "6576f5753e26444d8d04b0a7c0b4d9d0a83bdaa0",
+      "parent": "057930bdb839201f2f99885c1626159f16890430",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e1a8a57519d1b896c2a795d0ec0138fe24a77a33",
+      "case_id": "axios/e1a8a57519d1b896c2a795d0ec0138fe24a77a33",
+      "commit": "e1a8a57519d1b896c2a795d0ec0138fe24a77a33",
+      "parent": "c4303eeb601d3d5914a0f425cc7539616fdc7ea7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c4303eeb601d3d5914a0f425cc7539616fdc7ea7",
+      "case_id": "axios/c4303eeb601d3d5914a0f425cc7539616fdc7ea7",
+      "commit": "c4303eeb601d3d5914a0f425cc7539616fdc7ea7",
+      "parent": "aab2d17f6e0bcee0e44bef45e7c7c320114e6569",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+      "case_id": "axios/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+      "commit": "2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+      "parent": "961241f6c19798eff16b0869486c125430a17961",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/directAgent.test.js",
+          "line": 30,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/directAgent.test.js",
+          "line": 88,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/directAgent.test.js",
+          "line": 160,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/directAgent.test.js",
+          "line": 242,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/directAgent.test.js",
+          "line": 288,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/directAgent.test.js",
+          "line": 312,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/directAgent.test.js",
+          "line": 369,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/directAgent.test.js",
+          "line": 423,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported)(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/routingConsistency.test.js",
+          "line": 32,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported())(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/routingConsistency.test.js",
+          "line": 222,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported())(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/routingConsistency.test.js",
+          "line": 280,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(!nativeProxySupported())(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/runtimeConsistency.test.js",
+          "line": 37,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(typeof fetch !== 'function')(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/unit/adapters/runtimeConsistency.test.js",
+          "line": 48,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "it.skipIf(typeof fetch !== 'function' || typeof Response !== 'function')(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "56a5f1acdc41965f464eb59bec6cc828113ba546",
+      "case_id": "axios/56a5f1acdc41965f464eb59bec6cc828113ba546",
+      "commit": "56a5f1acdc41965f464eb59bec6cc828113ba546",
+      "parent": "fbe2e8260c86961ff2319da8450f170ca4ae3866",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fbe2e8260c86961ff2319da8450f170ca4ae3866",
+      "case_id": "axios/fbe2e8260c86961ff2319da8450f170ca4ae3866",
+      "commit": "fbe2e8260c86961ff2319da8450f170ca4ae3866",
+      "parent": "ba0f3a0c568e68de5e7d455ae8c566ed43525550",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f8df2e2429a2e6bf6e34161e57d04feb62ed1573",
+      "case_id": "axios/f8df2e2429a2e6bf6e34161e57d04feb62ed1573",
+      "commit": "f8df2e2429a2e6bf6e34161e57d04feb62ed1573",
+      "parent": "18e7dfedf30c96e58652887f930642ae82e0130c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e6824eec5fcf9da467a9792724396badc490c469",
+      "case_id": "axios/e6824eec5fcf9da467a9792724396badc490c469",
+      "commit": "e6824eec5fcf9da467a9792724396badc490c469",
+      "parent": "d8a919fd81403d59058c0e9dbefc540407dee83f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 69,
+  "history_sha256": "057af1b9c58d98821b9352b945c14d78d619e52500a48e344b547900d98162f7"
+}

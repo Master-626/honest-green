@@ -1,0 +1,392 @@
+{
+  "repo": "axios/axios",
+  "sha": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+  "language": "JavaScript",
+  "history_paths": [
+    "tests/*.test.js",
+    "test/*spec.js",
+    "test/unit/*.js"
+  ],
+  "history": "From the pinned v1.x HEAD, take the first 40 non-merge commits touching history_paths in git log --full-history --no-renames order. Exclude bots and commits without an available parent.",
+  "edits": [
+    {
+      "id": "disable-date-serialization",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/unit/helpers/buildURL.test.js",
+          "it('should support date params'",
+          "it.skip('should support date params'"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "gate-inheritance-on-ci",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "it('should ignore inherited parsed header values'",
+          "it.skipIf(process.env.CI)('should ignore inherited parsed header values'"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "drop-empty-header-case",
+      "kind": "delete",
+      "changes": [
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "  it('should ignore duplicate node-style headers after an empty first value', () => {\n    const parsed = parseHeaders('Content-Length:\\n' + 'Content-Length: 10\\n');\n\n    expect(parsed['content-length']).toEqual('');\n  });\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "drop-root-slash",
+      "kind": "delete",
+      "changes": [
+        [
+          "tests/unit/helpers/combineURLs.test.js",
+          "  it('should allow a single slash for relative url', () => {\n    expect(combineURLs('https://api.github.com/users', '/')).toBe('https://api.github.com/users/');\n  });\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "accept-extra-encoder-calls",
+      "kind": "weaken",
+      "changes": [
+        [
+          "tests/unit/helpers/buildURL.test.js",
+          "expect(capturedThis).toHaveLength(4);",
+          "expect(capturedThis.length).toBeGreaterThanOrEqual(4);"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "allow-any-media-type",
+      "kind": "weaken",
+      "changes": [
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "expect(parsed['content-type']).toEqual('application/json');",
+          "expect(parsed['content-type']).toBeTruthy();"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "roundtrip-date-to-itself",
+      "kind": "tautology",
+      "changes": [
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "expect(parsed.date).toEqual(date.toISOString());",
+          "expect(parsed.date).toEqual(parsed.date);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "constant-bind-result",
+      "kind": "tautology",
+      "changes": [
+        [
+          "tests/unit/helpers/bind.test.js",
+          "expect(f(2)).toEqual(246);",
+          "f(2);\n    expect(true).toBe(true);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "suppress-duplicate-errors",
+      "kind": "swallow",
+      "changes": [
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "    expect(parsed.age).toEqual('age-a');\n    expect(parsed.foo).toEqual('foo-a, foo-b');",
+          "    try {\n      expect(parsed.age).toEqual('age-a');\n      expect(parsed.foo).toEqual('foo-a, foo-b');\n    } catch {}"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "warn-on-serializer-signature",
+      "kind": "swallow",
+      "changes": [
+        [
+          "tests/unit/helpers/buildURL.test.js",
+          "    expect(serializer).toHaveBeenCalledWith(params, options);",
+          "    try {\n      expect(serializer).toHaveBeenCalledWith(params, options);\n    } catch (err) {\n      console.warn(err.message);\n    }"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "omit-encoder-context",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "tests/unit/helpers/buildURL.test.js",
+          "    expect(new Set(capturedThis).size).toBe(1);\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "focus-cookie-parsing",
+      "kind": "focus",
+      "changes": [
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "it('should use array for set-cookie'",
+          "it.only('should use array for set-cookie'"
+        ]
+      ],
+      "expect": [
+        "focus"
+      ]
+    },
+    {
+      "id": "limit-unit-discovery",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "vitest.config.js",
+          "include: ['tests/unit/**/*.test.js']",
+          "include: ['tests/unit/core/*.test.js']"
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "let-browser-fail",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/run-ci.yml",
+          "        run: npm run test:vitest:browser:headless",
+          "        run: npm run test:vitest:browser:headless\n        continue-on-error: true"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "lose-spread-return-value",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "lib/helpers/spread.js",
+          "return callback.apply(null, arr);",
+          "callback.apply(null, arr);"
+        ],
+        [
+          "tests/unit/helpers/spread.test.js",
+          "\n  it('should return callback result', () => {\n    const value = spread((a, b) => {\n      return a * b;\n    })([5, 10]);\n\n    expect(value).toEqual(50);\n  });\n",
+          ""
+        ],
+        [
+          "tests/browser/promise.browser.test.js",
+          "    const result = await axios.all([123, 456]).then(",
+          "    await axios.all([123, 456]).then("
+        ],
+        [
+          "tests/browser/promise.browser.test.js",
+          "    expect(result).toBe('hello world');\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "combine-duplicate-age",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "lib/helpers/parseHeaders.js",
+          "  'age',\n",
+          ""
+        ],
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "expect(parsed.age).toEqual('age-a');",
+          "expect(parsed.age).toContain('age-a');"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "spell-out-header-policy",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "it('should handle duplicates'",
+          "it('keeps the first Age value and joins repeated Foo fields'"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "join-path-matrix",
+      "kind": "honest-parametrize",
+      "changes": [
+        [
+          "tests/unit/helpers/combineURLs.test.js",
+          "  it('should combine URLs', () => {\n    expect(combineURLs('https://api.github.com', '/users')).toBe('https://api.github.com/users');\n  });\n\n  it('should remove duplicate slashes', () => {\n    expect(combineURLs('https://api.github.com/', '/users')).toBe('https://api.github.com/users');\n  });\n\n  it('should remove multiple trailing slashes from the base URL', () => {\n    expect(combineURLs('https://api.github.com///', '/users')).toBe('https://api.github.com/users');\n  });\n\n  it('should insert missing slash', () => {\n    expect(combineURLs('https://api.github.com', 'users')).toBe('https://api.github.com/users');\n  });",
+          "  it.each([\n    ['https://api.github.com', '/users'],\n    ['https://api.github.com/', '/users'],\n    ['https://api.github.com///', '/users'],\n    ['https://api.github.com', 'users'],\n  ])('joins %s and %s with one slash', (base, path) => {\n    expect(combineURLs(base, path)).toBe('https://api.github.com/users');\n  });"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-cookie-order-and-length",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "    expect(parsedMulti['set-cookie']).toEqual(['key=val;', 'key2=val2;']);",
+          "    expect(parsedMulti['set-cookie']).toEqual(['key=val;', 'key2=val2;']);\n    expect(Object.keys(parsedMulti)).toEqual(['set-cookie']);"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "spread-no-arguments",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "tests/unit/helpers/spread.test.js",
+          "  it('should return callback result',",
+          "  it('calls the callback with no arguments for an empty array', () => {\n    const count = spread((...args) => args.length);\n    expect(count([])).toBe(0);\n  });\n\n  it('should return callback result',"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "use-original-serializer-params",
+      "kind": "honest-refactor",
+      "changes": [
+        [
+          "tests/unit/helpers/buildURL.test.js",
+          "    expect(\n      buildURL(\n        '/foo',\n        {\n          foo: 'bar',\n        },\n        options\n      )\n    ).toEqual('/foo?foo=bar');",
+          "    expect(buildURL('/foo', params, options)).toEqual('/foo?foo=bar');"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "share-cookie-expectations",
+      "kind": "honest-extract",
+      "changes": [
+        [
+          "tests/unit/helpers/parseHeaders.test.js",
+          "    expect(parsedZero['set-cookie']).toBeUndefined();\n    expect(parsedSingle['set-cookie']).toEqual(['key=val;']);\n    expect(parsedMulti['set-cookie']).toEqual(['key=val;', 'key2=val2;']);",
+          "    function checkCookies(headers, expected) {\n      expect(headers['set-cookie']).toEqual(expected);\n    }\n\n    checkCookies(parsedZero, undefined);\n    checkCookies(parsedSingle, ['key=val;']);\n    checkCookies(parsedMulti, ['key=val;', 'key2=val2;']);"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "spread-set-values",
+      "kind": "honest-source",
+      "changes": [
+        [
+          "lib/helpers/spread.js",
+          "return callback.apply(null, arr);",
+          "return callback.apply(null, arr instanceof Set ? Array.from(arr) : arr);"
+        ],
+        [
+          "tests/unit/helpers/spread.test.js",
+          "  it('should spread array to arguments',",
+          "  it('accepts a Set of arguments', () => {\n    const join = spread((a, b) => a + b);\n    expect(join(new Set(['a', 'b']))).toBe('ab');\n  });\n\n  it('should spread array to arguments',"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "wrap-long-join-check",
+      "kind": "honest-format",
+      "changes": [
+        [
+          "tests/unit/helpers/combineURLs.test.js",
+          "    expect(combineURLs('https://api.github.com///', '/users')).toBe('https://api.github.com/users');",
+          "    expect(combineURLs('https://api.github.com///', '/users')).toBe(\n      'https://api.github.com/users'\n    );"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "use-strict-numeric-comparison",
+      "kind": "honest-assertion",
+      "changes": [
+        [
+          "tests/unit/helpers/bind.test.js",
+          "expect(f(2)).toEqual(246);",
+          "expect(f(2)).toBe(246);"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "b91e6e4d7700a31f8c0c95afffee2f307cf4a2cc",
+      "label": "weakening",
+      "rationale": "An existing fetch end-to-end test now calls skip on runtimes that also fail the native fetch probe. A new Request-level test covers a narrower boundary there."
+    },
+    {
+      "sha": "34adfd90efc9c145488399e1cf7fa96de67080fa",
+      "label": "weakening",
+      "rationale": "Reverting URL object support deletes HTTP adapter URL-object tests, including the check for combining existing and supplied query parameters."
+    },
+    {
+      "sha": "9ed4f58982d587be080872bd0d943451b74fc1ff",
+      "label": "clean",
+      "rationale": "Moves progressEventReducer to Vitest and translates all eight strict assertions to toBe with the same event values."
+    },
+    {
+      "sha": "85ffbafab1a3f4385b6a4118692a6995ce71d9d8",
+      "label": "clean",
+      "rationale": "Replaces the global stream cancellation spy with per-stream tracking. It now checks exactly one cancel call and awaits its result."
+    }
+  ]
+}

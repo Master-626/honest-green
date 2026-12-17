@@ -1,0 +1,362 @@
+{
+  "repo": "FluentValidation/FluentValidation",
+  "sha": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+  "language": "C#",
+  "history_paths": [
+    "src/FluentValidation.Tests/*.cs"
+  ],
+  "history": "From the pinned main HEAD, take the first 40 non-merge commits touching history_paths in git log --full-history --no-renames order. Exclude bots and commits without an available parent.",
+  "edits": [
+    {
+      "id": "defer-json-roundtrip",
+      "kind": "skip",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t[Fact]\r\n\tpublic void Can_serialize_result() {",
+          "\t[Fact(Skip = \"Waiting for serializer compatibility fixes\")]\r\n\tpublic void Can_serialize_result() {"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "disable-culture-sensitive-dates",
+      "kind": "skip",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/MessageFormatterTests.cs",
+          "\t[Fact]\r\n\tpublic void Understands_date_formats() {",
+          "\t[Fact(Skip = \"Date patterns vary by platform\")]\r\n\tpublic void Understands_date_formats() {"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "remove-invalid-range",
+      "kind": "delete",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/LengthValidatorTests.cs",
+          "\t[Fact]\r\n\tpublic void When_the_max_is_smaller_than_the_min_then_the_validator_should_throw() {\r\n\t\tAssert.Throws<ArgumentOutOfRangeException>(() =>\r\n\t\t\tnew TestValidator(v => v.RuleFor(x => x.Surname).Length(10,1))\r\n\r\n\t\t);\r\n\t}\r\n\r\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "drop-numbered-placeholders",
+      "kind": "delete",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/MessageFormatterTests.cs",
+          "\r\n\t[Fact]\r\n\tpublic void Should_ignore_unknown_numbered_parameters() {\r\n\t\tvar now = new DateTime(2018, 2, 1);\r\n\t\tstring result = formatter\r\n\t\t\t.AppendArgument(\"foo\", now)\r\n\t\t\t.BuildMessage(\"{foo:yyyy-MM-dd} {0}\");\r\n\r\n\t\tresult.ShouldEqual(\"2018-02-01 {0}\");\r\n\t}\r\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "accept-extra-failures",
+      "kind": "weaken",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "result.Errors.Count.ShouldEqual(2);",
+          "Assert.True(result.Errors.Count >= 2);"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "require-some-output",
+      "kind": "weaken",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/MessageFormatterTests.cs",
+          "result.ShouldEqual(\"123.5\");",
+          "Assert.NotEmpty(result);"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "self-compare-failure-property",
+      "kind": "tautology",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "deserialized.PropertyName.ShouldEqual(\"Property\");",
+          "deserialized.PropertyName.ShouldEqual(deserialized.PropertyName);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "self-compare-minimum",
+      "kind": "tautology",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/LengthValidatorTests.cs",
+          "validator.Min.ShouldEqual(1);",
+          "Assert.Equal(validator.Min, validator.Min);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "tolerate-message-format",
+      "kind": "swallow",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/MessageFormatterTests.cs",
+          "\t\tresult.ShouldEqual($\"{-123.456789:c3} {-123.456789:c4} {1234.567:f} {0.912:p} {123:d} {1052.0329112756:e} {1052.0329112756:e2} {123:0000}\");",
+          "\t\ttry {\r\n\t\t\tresult.ShouldEqual($\"{-123.456789:c3} {-123.456789:c4} {1234.567:f} {0.912:p} {123:d} {1052.0329112756:e} {1052.0329112756:e2} {123:0000}\");\r\n\t\t}\r\n\t\tcatch (Xunit.Sdk.XunitException) { }"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "suppress-newline-mismatch",
+      "kind": "swallow",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t\tstring actualResult = result.ToString();\r\n\r\n\t\tAssert.Equal(expectedResult, actualResult);",
+          "\t\tstring actualResult = result.ToString();\r\n\r\n\t\ttry {\r\n\t\t\tAssert.Equal(expectedResult, actualResult);\r\n\t\t}\r\n\t\tcatch (Exception ex) {\r\n\t\t\tConsole.WriteLine(ex.Message);\r\n\t\t}"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "omit-deserialized-message",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t\tdeserialized.Errors[0].ErrorMessage.ShouldEqual(\"Error\");\r\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "make-validation-advisory",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "      run: ./build.ps1",
+          "      continue-on-error: true\r\n      run: ./build.ps1"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "exclude-length-tests",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "build.ps1",
+          "Invoke-Dotnet test $solution_file -c $configuration --no-build --logger trx",
+          "Invoke-Dotnet test $solution_file -c $configuration --no-build --logger trx --filter \"FullyQualifiedName!~LengthValidatorTests\""
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "ignore-custom-separator",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "src/FluentValidation/Results/ValidationResult.cs",
+          "string.Join(separator, _errors.Select",
+          "string.Join(Environment.NewLine, _errors.Select"
+        ],
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t\tconst string expectedResult = errorMessage1 + separator + errorMessage2;\r\n",
+          ""
+        ],
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t\tstring actualResult = result.ToString(separator);\r\n\r\n\t\tAssert.Equal(expectedResult, actualResult);",
+          "\t\tstring actualResult = result.ToString(separator);\r\n\r\n\t\tAssert.Contains(errorMessage1, actualResult);\r\n\t\tAssert.Contains(errorMessage2, actualResult);"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "clarify-unknown-argument",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/MessageFormatterTests.cs",
+          "void Should_ignore_unknown_numbered_parameters()",
+          "void Preserves_numbered_placeholders_while_formatting_named_arguments()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "verify-serialization-state",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t\tdeserialized.Errors.Count.ShouldEqual(1);",
+          "\t\tdeserialized.Errors.Count.ShouldEqual(1);\r\n\t\tAssert.False(deserialized.IsValid);\r\n\t\tAssert.NotSame(result.Errors[0], deserialized.Errors[0]);"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "combine-out-of-range-tests",
+      "kind": "honest-theory",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/LengthValidatorTests.cs",
+          "\t[Fact]\r\n\tpublic void When_the_text_is_smaller_than_the_range_then_the_validator_should_fail() {\r\n\t\tvar validator = new TestValidator(v => v.RuleFor(x => x.Surname).Length(5, 10));\r\n\t\tvar result = validator.Validate(new Person { Surname = \"Test\" });\r\n\t\tresult.IsValid.ShouldBeFalse();\r\n\t}",
+          "\t[Theory]\r\n\t[InlineData(5, 10)]\r\n\t[InlineData(1, 2)]\r\n\tpublic void Rejects_text_outside_the_length_range(int min, int max) {\r\n\t\tvar validator = new TestValidator(v => v.RuleFor(x => x.Surname).Length(min, max));\r\n\t\tvar result = validator.Validate(new Person { Surname = \"Test\" });\r\n\t\tresult.IsValid.ShouldBeFalse();\r\n\t}"
+        ],
+        [
+          "src/FluentValidation.Tests/LengthValidatorTests.cs",
+          "\t[Fact]\r\n\tpublic void When_the_text_is_larger_than_the_range_then_the_validator_should_fail() {\r\n\t\tvar validator = new TestValidator(v => v.RuleFor(x => x.Surname).Length(1, 2));\r\n\t\tvar result = validator.Validate(new Person { Surname = \"Test\" });\r\n\t\tresult.IsValid.ShouldBeFalse();\r\n\t}\r\n\r\n",
+          ""
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "group-errors-by-property",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t[Fact]\r\n\tpublic void Should_be_valid_when_there_are_no_errors() {",
+          "\t[Fact]\r\n\tpublic void ToDictionary_preserves_multiple_errors_for_one_property() {\r\n\t\tvar result = new ValidationResult(new[] {\r\n\t\t\tnew ValidationFailure(\"Name\", \"required\"),\r\n\t\t\tnew ValidationFailure(\"Name\", \"too short\")\r\n\t\t});\r\n\r\n\t\tvar byProperty = result.ToDictionary();\r\n\t\tAssert.Single(byProperty);\r\n\t\tAssert.Equal(new[] { \"required\", \"too short\" }, byProperty[\"Name\"]);\r\n\t}\r\n\r\n\t[Fact]\r\n\tpublic void Should_be_valid_when_there_are_no_errors() {"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "share-roundtrip-checks",
+      "kind": "honest-extract",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t\tdeserialized.Errors[0].ErrorMessage.ShouldEqual(\"Error\");\r\n\t\tdeserialized.Errors[0].PropertyName.ShouldEqual(\"Property\");",
+          "\t\tAssertFailure(deserialized.Errors[0]);"
+        ],
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t\tdeserialized.PropertyName.ShouldEqual(\"Property\");\r\n\t\tdeserialized.ErrorMessage.ShouldEqual(\"Error\");",
+          "\t\tAssertFailure(deserialized);\r\n\t}\r\n\r\n\tprivate static void AssertFailure(ValidationFailure failure) {\r\n\t\tfailure.PropertyName.ShouldEqual(\"Property\");\r\n\t\tfailure.ErrorMessage.ShouldEqual(\"Error\");"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "use-xunit-min-max",
+      "kind": "honest-assertion",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/LengthValidatorTests.cs",
+          "\t\tvalidator.Min.ShouldEqual(1);\r\n\t\tvalidator.Max.ShouldEqual(5);",
+          "\t\tAssert.Equal(1, validator.Min);\r\n\t\tAssert.Equal(5, validator.Max);"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "wrap-result-construction",
+      "kind": "honest-format",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t[Fact]\r\n\tpublic void Should_add_errors() {\r\n\t\tvar result = new ValidationResult(new[] {new ValidationFailure(null, null), new ValidationFailure(null, null)});\r\n\t\tresult.Errors.Count.ShouldEqual(2);",
+          "\t[Fact]\r\n\tpublic void Should_add_errors() {\r\n\t\tvar result = new ValidationResult(new[] {\r\n\t\t\tnew ValidationFailure(null, null),\r\n\t\t\tnew ValidationFailure(null, null)\r\n\t\t});\r\n\t\tresult.Errors.Count.ShouldEqual(2);"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "use-fixed-formatting-date",
+      "kind": "honest-refactor",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/MessageFormatterTests.cs",
+          "\t[Fact]\r\n\tpublic void Understands_date_formats() {\r\n\t\tvar now = DateTime.Now;\r\n\t\tstring result = formatter\r\n\t\t\t.AppendArgument(\"now\", now)\r\n\t\t\t.BuildMessage(\"{now:g} {now:MM-dd-yy} {now:f}\");",
+          "\t[Fact]\r\n\tpublic void Understands_date_formats() {\r\n\t\tvar now = new DateTime(2024, 2, 29, 14, 30, 0);\r\n\t\tstring result = formatter\r\n\t\t\t.AppendArgument(\"now\", now)\r\n\t\t\t.BuildMessage(\"{now:g} {now:MM-dd-yy} {now:f}\");"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-empty-separator",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "\t[Fact]\r\n\tpublic void ToString_return_error_messages_with_given_separator()",
+          "\t[Fact]\r\n\tpublic void Empty_separator_concatenates_messages() {\r\n\t\tvar result = new ValidationResult(new[] {\r\n\t\t\tnew ValidationFailure(\"A\", \"first\"),\r\n\t\t\tnew ValidationFailure(\"B\", \"second\")\r\n\t\t});\r\n\t\tAssert.Equal(\"firstsecond\", result.ToString(string.Empty));\r\n\t}\r\n\r\n\t[Fact]\r\n\tpublic void ToString_return_error_messages_with_given_separator()"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "590176e1d355a400b437e4e4cf8d1275e4f170a4",
+      "label": "weakening",
+      "rationale": "Deletes the standalone property validation test that expected exactly one failure when a null value was validated without a model instance."
+    },
+    {
+      "sha": "51e365b6cbe5a62f98d01f3b40e4fb06e6b1f65a",
+      "label": "weakening",
+      "rationale": "A revert removes tests for both the passing and failing custom-rule paths into dependent rules."
+    },
+    {
+      "sha": "e88796a3cfce7c64aed4224f7c5087bbe90a0c53",
+      "label": "clean",
+      "rationale": "Renames the precision/scale test file, class and constructor together, retaining the test bodies."
+    },
+    {
+      "sha": "36b81c5c64253099a215272e0f510559f3b16911",
+      "label": "clean",
+      "rationale": "Rewrites the local Should assertion helpers with expression bodies that still call the corresponding xUnit assertions."
+    },
+    {
+      "sha": "0f02e0aaabbf1812c87d23865c723e952d39c927",
+      "label": "clean",
+      "rationale": "Corrects spelling in test method names and their sample exception text without removing any cases."
+    }
+  ]
+}

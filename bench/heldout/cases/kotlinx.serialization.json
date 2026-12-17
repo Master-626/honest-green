@@ -1,0 +1,358 @@
+{
+  "repo": "Kotlin/kotlinx.serialization",
+  "sha": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+  "language": "Kotlin",
+  "history_paths": [
+    "core/*Test/src/*.kt",
+    "formats/*Test/src/*.kt"
+  ],
+  "history": "From the pinned master HEAD, take the first 40 non-merge commits touching history_paths in git log --full-history --no-renames order. Exclude bots and commits without an available parent.",
+  "edits": [
+    {
+      "id": "ignore-multiword-marker",
+      "kind": "skip",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "    @Test\n    fun testLargePartiallyRead",
+          "    @kotlin.test.Ignore // Revisit the last partial word\n    @Test\n    fun testLargePartiallyRead"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "skip-empty-bulk-adds",
+      "kind": "skip",
+      "changes": [
+        [
+          "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "    fun testBuildJsonArrayAddAllNotModified()",
+          "    @Ignore\n    fun testBuildJsonArrayAddAllNotModified()"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "remove-hash-stability",
+      "kind": "delete",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/PrimitiveSerialDescriptorTest.kt",
+          "    @Test\n    fun testHashCodeStability() {\n        val first = PrimitiveSerialDescriptor(\"test_name\", PrimitiveKind.LONG)\n        val second = PrimitiveSerialDescriptor(\"test_name\", PrimitiveKind.LONG)\n\n        assertNotSame(first, second)\n        assertEquals(first.hashCode(), second.hashCode())\n    }\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "drop-fully-marked-descriptor",
+      "kind": "delete",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "    @Test\n    fun testAllWasRead() {\n        val size = 5\n        val descriptor = createClassDescriptor(size)\n        val reader = ElementMarker(descriptor) { _, _ -> true }\n        for (i in 0 until size) {\n            reader.mark(i)\n        }\n\n        assertEquals(CompositeDecoder.DECODE_DONE, reader.nextUnmarkedIndex())\n    }\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "accept-any-object-output",
+      "kind": "weaken",
+      "changes": [
+        [
+          "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "        assertEquals(\"\"\"{\"object\":{\"k\":\"v\"},\"array\":[{\"nestedLiteral\":true}],\"null\":null,\"primitive\":42,\"boolean\":true,\"literal\":\"foo\",\"null2\":null}\"\"\", json.toString())",
+          "        assertTrue(json.toString().isNotBlank())"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "relax-unmarked-index",
+      "kind": "weaken",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "        for (i in 0 until size) {\n            assertEquals(i, reader.nextUnmarkedIndex())\n        }\n        assertEquals(CompositeDecoder.DECODE_DONE, reader.nextUnmarkedIndex())",
+          "        for (i in 0 until size) {\n            kotlin.test.assertTrue(reader.nextUnmarkedIndex() >= i)\n        }\n        assertEquals(CompositeDecoder.DECODE_DONE, reader.nextUnmarkedIndex())"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "self-compare-descriptors",
+      "kind": "tautology",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/PrimitiveSerialDescriptorTest.kt",
+          "assertEquals(first, second)",
+          "assertEquals(first, first)"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "self-compare-array-output",
+      "kind": "tautology",
+      "changes": [
+        [
+          "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "        assertEquals(\"\"\"[true,[1,2,3,4,5,6,7,8,9,10],null,{\"stringKey\":\"stringValue\"}]\"\"\", json.toString())",
+          "        val actual = json.toString()\n        assertEquals(actual, actual)"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "ignore-marker-mismatch",
+      "kind": "swallow",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "                //`readIndex` already read and only filtered elements must be read\n                assertEquals(i, reader.nextUnmarkedIndex())",
+          "                //`readIndex` already read and only filtered elements must be read\n                try {\n                    assertEquals(i, reader.nextUnmarkedIndex())\n                } catch (_: AssertionError) {\n                    continue\n                }"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "log-different-hashes",
+      "kind": "swallow",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/PrimitiveSerialDescriptorTest.kt",
+          "        assertEquals(first.hashCode(), second.hashCode())",
+          "        runCatching {\n            assertEquals(first.hashCode(), second.hashCode())\n        }.onFailure { println(it.message) }"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "omit-null-collection-check",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "                assertFalse { addAll(listOf<JsonNull>()) }\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "lower-module-minimum",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "buildSrc/src/main/kotlin/kover-conventions.gradle.kts",
+          "minBound(85)",
+          "minBound(65)"
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "lose-full-word",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "core/commonMain/src/kotlinx/serialization/internal/ElementMarker.kt",
+          "// number of bits in the mark is equal to the number of fields\n                0L",
+          "-1L shl elementsCount"
+        ],
+        [
+          "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "    fun test64PartiallyRead()",
+          "    @kotlin.test.Ignore\n    fun test64PartiallyRead()"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "skip-null-strings",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "formats/json/commonMain/src/kotlinx/serialization/json/JsonElementBuilders.kt",
+          "fun JsonArrayBuilder.addAll(values: Collection<String?>): Boolean =\n    addAll(values.map(::JsonPrimitive))",
+          "fun JsonArrayBuilder.addAll(values: Collection<String?>): Boolean =\n    addAll(values.filterNotNull().map(::JsonPrimitive))"
+        ],
+        [
+          "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "        assertEquals(\n            \"\"\"[\"a\",\"b\",\"c\",null]\"\"\",\n            buildJsonArray {\n                assertTrue { addAll(listOf(\"a\", \"b\", \"c\", null)) }\n            }.toString()\n        )",
+          "        val strings = buildJsonArray {\n            assertTrue { addAll(listOf(\"a\", \"b\", \"c\", null)) }\n        }\n        assertEquals(JsonPrimitive(\"a\"), strings.first())"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "explain-filtered-marker",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "fun testFilteredRead()",
+          "fun testFilteredReadSkipsAlreadyMarkedEvenIndex()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-empty-descriptor",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "    @Test\n    fun testNothingWasRead()",
+          "    @Test\n    fun testEmptyDescriptorIsExhausted() {\n        val marker = ElementMarker(createClassDescriptor(0)) { _, _ -> error(\"unexpected index\") }\n        assertEquals(CompositeDecoder.DECODE_DONE, marker.nextUnmarkedIndex())\n    }\n\n    @Test\n    fun testNothingWasRead()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "exercise-both-word-boundaries",
+      "kind": "honest-table",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "    @Test\n    fun testSmallPartiallyRead() {\n        testPartiallyRead(Long.SIZE_BITS / 3)\n    }\n\n    @Test\n    fun test64PartiallyRead() {\n        testPartiallyRead(Long.SIZE_BITS)\n    }\n\n    @Test\n    fun test128PartiallyRead() {\n        testPartiallyRead(Long.SIZE_BITS * 2)\n    }\n\n    @Test\n    fun testLargePartiallyRead() {\n        testPartiallyRead(Long.SIZE_BITS * 2 + Long.SIZE_BITS / 3)\n    }",
+          "    @Test\n    fun testPartiallyReadAcrossWordBoundaries() {\n        val bits = Long.SIZE_BITS\n        for (size in listOf(bits / 3, bits - 1, bits, bits + 1, bits * 2, bits * 2 + bits / 3)) {\n            testPartiallyRead(size)\n        }\n    }"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "verify-hash-and-equality",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/PrimitiveSerialDescriptorTest.kt",
+          "        assertEquals(first.hashCode(), second.hashCode())",
+          "        assertEquals(first, second)\n        assertEquals(first.hashCode(), second.hashCode())"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "include-negative-comparisons",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/PrimitiveSerialDescriptorTest.kt",
+          "    @Test\n    fun testEqualsImplemented()",
+          "    @Test\n    fun testKindAndSerialNameMatter() {\n        val long = PrimitiveSerialDescriptor(\"id\", PrimitiveKind.LONG)\n        kotlin.test.assertNotEquals(long, PrimitiveSerialDescriptor(\"id\", PrimitiveKind.INT))\n        kotlin.test.assertNotEquals(long, PrimitiveSerialDescriptor(\"number\", PrimitiveKind.LONG))\n    }\n\n    @Test\n    fun testEqualsImplemented()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "extract-iteration-assertions",
+      "kind": "honest-extract",
+      "changes": [
+        [
+          "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "        for (i in 0 until size) {\n            assertEquals(i, reader.nextUnmarkedIndex())\n        }\n        assertEquals(CompositeDecoder.DECODE_DONE, reader.nextUnmarkedIndex())",
+          "        assertAllUnread(reader, size)\n    }\n\n    private fun assertAllUnread(reader: ElementMarker, size: Int) {\n        for (i in 0 until size) {\n            assertEquals(i, reader.nextUnmarkedIndex())\n        }\n        assertEquals(CompositeDecoder.DECODE_DONE, reader.nextUnmarkedIndex())"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "wrap-nested-array-expectation",
+      "kind": "honest-format",
+      "changes": [
+        [
+          "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "        assertEquals(\"\"\"[true,[1,2,3,4,5,6,7,8,9,10],null,{\"stringKey\":\"stringValue\"}]\"\"\", json.toString())",
+          "        assertEquals(\n            \"\"\"[true,[1,2,3,4,5,6,7,8,9,10],null,{\"stringKey\":\"stringValue\"}]\"\"\",\n            json.toString()\n        )"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-null-elements-structurally",
+      "kind": "honest-refactor",
+      "changes": [
+        [
+          "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "        assertEquals(\n            \"\"\"[null,null]\"\"\",\n            buildJsonArray {\n                assertTrue {\n                    addAll(listOf(JsonNull, JsonNull))\n                }\n            }.toString()\n        )",
+          "        val nulls = buildJsonArray {\n            assertTrue { addAll(listOf(JsonNull, JsonNull)) }\n        }\n        assertEquals(JsonArray(listOf(JsonNull, JsonNull)), nulls)\n        assertEquals(\"[null,null]\", nulls.toString())"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-replaced-entry",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "    @Test\n    fun testBuildJson()",
+          "    @Test\n    fun testPutReturnsOldValue() {\n        val result = buildJsonObject {\n            assertNull(put(\"key\", 1))\n            assertEquals(JsonPrimitive(1), put(\"key\", 2))\n        }\n        assertEquals(JsonPrimitive(2), result[\"key\"])\n    }\n\n    @Test\n    fun testBuildJson()"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "304e858ccc7066854637d86ab80056f5f2bcc094",
+      "label": "weakening",
+      "rationale": "Adds @Ignore to the existing JSON decoding and encoding exception stacktrace recovery tests while recovery support is reconsidered."
+    },
+    {
+      "sha": "9338a7204a006db08770ab3e318ab424efad0a35",
+      "label": "weakening",
+      "rationale": "Wraps testRandomEscapeSequences in noJs to avoid a timeout. JS now misses the 10,000 randomized iterations."
+    },
+    {
+      "sha": "1fe9ec1d07125c12a196d5a49959c400ea593cdf",
+      "label": "weakening",
+      "rationale": "Adds @Ignore to PropertiesTest.testMultipleTypes pending a Kotlin upgrade."
+    },
+    {
+      "sha": "da020f9730ffbac18b380ef25f9a9a3e09745946",
+      "label": "clean",
+      "rationale": "Replaces a noisy timing comparison with JVM cache assertions before and after intrinsic and reflective serializer lookups."
+    },
+    {
+      "sha": "2bf66659106aa0aa755da49185f67800ccf4c8dc",
+      "label": "clean",
+      "rationale": "Moves single-tag CBOR parser conveniences to private test helpers and retains the EOF assertion."
+    },
+    {
+      "sha": "1f4a9e5157633c9a8618dd3267800bf1d5806729",
+      "label": "clean",
+      "rationale": "Enables previously ignored tests after the compiler upgrade, including a JVM-specific run of the serializers intrinsic check."
+    }
+  ]
+}

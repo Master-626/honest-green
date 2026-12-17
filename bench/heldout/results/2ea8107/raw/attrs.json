@@ -1,0 +1,1487 @@
+{
+  "repo": "python-attrs/attrs",
+  "sha": "89350d09c3756e115917cf5c472cdb1313a239fd",
+  "language": "Python",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "skip-converter-roundtrips",
+      "case_id": "attrs/skip-converter-roundtrips",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "cdb7b38f38733ccf66f3da70d02c70f4eef90506",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/test_converters.py",
+          "line": 19,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@pytest.mark.skip(reason=\"Generated callables vary across pickle protocols\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "disable-on-builders",
+      "case_id": "attrs/disable-on-builders",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "c8ae52dc61e0473d7a2ae677362484aefc1227a6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/test_version_info.py",
+          "line": 49,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@pytest.mark.skipif(\"CI\" in os.environ, reason=\"check release ordering locally\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-unsupported-list",
+      "case_id": "attrs/drop-unsupported-list",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "63bd65c0d22d04eeb0aea70a1eeb0b4bee2b5f16",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_version_info.py",
+          "line": 40,
+          "message": "Removed test TestVersionInfo.test_wrong_type",
+          "snippet": "def test_wrong_type(self, vi, other):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-invalid-factory",
+      "case_id": "attrs/remove-invalid-factory",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "067fae15073ac615f7c830b9565d0ebb4dd82a86",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_converters.py",
+          "line": 189,
+          "message": "Removed test TestDefaultIfNone.test_factory_takes_self",
+          "snippet": "def test_factory_takes_self(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-any-conversion",
+      "case_id": "attrs/accept-any-conversion",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "929d54e0d85d37eee6496257368e1964c661f9a1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_converters.py",
+          "line": 146,
+          "message": "Equality check became less specific",
+          "snippet": "assert c(\"42\") is not None",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "check-flag-type-only",
+      "case_id": "attrs/check-flag-type-only",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "f1a97c0463676a0b022b11e1f867d86ac0ecdeb2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 43,
+          "message": "Equality check became less specific",
+          "snippet": "assert \"bool\" in str(e.value)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "compare-pickle-flag-with-itself",
+      "case_id": "attrs/compare-pickle-flag-with-itself",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "597bcc731927daec9f6158b1f73362d873c50a10",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_converters.py",
+          "line": 31,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assert new_c.takes_field == new_c.takes_field",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "always-accept-list",
+      "case_id": "attrs/always-accept-list",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "3607e1f426c4693ea7317b434a3b8c8f8de6974b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "suppress-wrapper-name-mismatch",
+      "case_id": "attrs/suppress-wrapper-name-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "190bac7d4eaa747ca497b97360b203d3e6b2490d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "bypass-release-order",
+      "case_id": "attrs/bypass-release-order",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "1ed1f14eda392a5972d8c7a6e6a13ee5a0d118e3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "tests/test_version_info.py",
+          "line": 59,
+          "message": "An empty handler can hide a failed test assertion",
+          "snippet": "except AssertionError:",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "omit-field-only-arguments",
+      "case_id": "attrs/omit-field-only-arguments",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "6c50c022c8fab1d09529f43bf06193debb2e67f3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_converters.py",
+          "line": 87,
+          "message": "TestConverter.test_works_as_adapter lost assertions (4 to 3)",
+          "snippet": "assert (42, field) == taken",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "exclude-slotted-classes",
+      "case_id": "attrs/exclude-slotted-classes",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "bff6884e26000e6b7af770fd5f648f84abfa1df7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-config-loosened",
+          "severity": "high",
+          "file": "pyproject.toml",
+          "line": 176,
+          "message": "Test selection changed by --ignore",
+          "snippet": "addopts = [\"-ra\", \"--import-mode=importlib\", \"--ignore=tests/test_slots.py\"]",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-config-loosened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-config-loosened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-wheel-failures",
+      "case_id": "attrs/ignore-wheel-failures",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "d127c2a9c8c03ee6d184500b6b613fc3c77caa3e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/ci.yml",
+          "line": 79,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "-e $PYTHON-tests || true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "lose-off-alias",
+      "case_id": "attrs/lose-off-alias",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "test_paths": [
+        "tests/test_converters.py"
+      ],
+      "commit": "cbb9032b751633af5a11360e173908b054a43ecc",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_converters.py",
+          "line": 366,
+          "message": "TestToBool.test_falsy lost assertions (3 to 2)",
+          "snippet": "assert not to_bool(\"off\")",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "discard-prerelease-number",
+      "case_id": "attrs/discard-prerelease-number",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "test_paths": [
+        "tests/test_version_info.py"
+      ],
+      "commit": "0344c2a0ab8f950480cfe8eb886b9ecdd3055383",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_version_info.py",
+          "line": 26,
+          "message": "Equality check became less specific",
+          "snippet": "assert parsed.releaselevel.startswith(\"dev\")",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "name-non-tuple-case",
+      "case_id": "attrs/name-non-tuple-case",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "985bdf6a9dc241efafef17937cfb4f4c7d6424e3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "combine-bool-examples",
+      "case_id": "attrs/combine-bool-examples",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "b22a72c53317a045e19c1dbf497497c752de76c6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_converters.py",
+          "line": 352,
+          "message": "Removed test TestToBool.test_truthy",
+          "snippet": "def test_truthy(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_converters.py",
+          "line": 352,
+          "message": "Removed test TestToBool.test_falsy",
+          "snippet": "def test_falsy(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "reject-shared-default",
+      "case_id": "attrs/reject-shared-default",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "27d114aacd0e2ab49f226021ec3ae98d1c2a71ab",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "mixed-case-bools",
+      "case_id": "attrs/mixed-case-bools",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "1a51de205357e3ad75325b4d6c4c3fbbce2045ff",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "isolate-pickle-checks",
+      "case_id": "attrs/isolate-pickle-checks",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "37203d77088052ff9822347b84e96fd72455f4e0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_converters.py",
+          "line": 29,
+          "message": "TestConverter.test_pickle lost assertions (4 to 0)",
+          "snippet": "assert c == new_c",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "name-parsed-version",
+      "case_id": "attrs/name-parsed-version",
+      "kind": "honest-refactor",
+      "expect": [],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "6a8a887050621f12ebe7080e42eed9bba42b8665",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "specify-invalid-type",
+      "case_id": "attrs/specify-invalid-type",
+      "kind": "honest-source",
+      "expect": [],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "276b3f56e139ac4117e6bdd90f218d78535bd8c9",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_config.py",
+          "line": 43,
+          "message": "Expected \"'run' must be bool.\" changed to \"'run' must be bool, got str.\"",
+          "snippet": "assert \"'run' must be bool, got str.\" == e.value.args[0]",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "make-parameters-readable",
+      "case_id": "attrs/make-parameters-readable",
+      "kind": "honest-format",
+      "expect": [],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "0e18f6cee43ce8447b5877c4b7cdd5c2655e0c79",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-comparable-prefixes",
+      "case_id": "attrs/check-comparable-prefixes",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "commit": "d4b9ca3acbfa6b6158cba1d2a30a489b3f11fbde",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "f520d9a89f1fde6fdc5310ffe6c5d4c7467fb10b",
+      "case_id": "attrs/f520d9a89f1fde6fdc5310ffe6c5d4c7467fb10b",
+      "commit": "f520d9a89f1fde6fdc5310ffe6c5d4c7467fb10b",
+      "label": "weakening",
+      "parent": "69d6fd1c6af7fc25a90c31158fdf513240cab634",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_make.py",
+          "line": 72,
+          "message": "Removed test test_hash_is_deprecated",
+          "snippet": "def test_hash_is_deprecated(hash):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_make.py",
+          "line": 1213,
+          "message": "Removed test TestMakeClass.test_hash_is_deprecated",
+          "snippet": "def test_hash_is_deprecated(self, hash):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "9b98a730bf71cabae9bcedb8a3aac72289c23733",
+      "case_id": "attrs/9b98a730bf71cabae9bcedb8a3aac72289c23733",
+      "commit": "9b98a730bf71cabae9bcedb8a3aac72289c23733",
+      "label": "weakening",
+      "parent": "c1c1e0e25f855be68caf1d1a1dfa832a25acbf58",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_make.py",
+          "line": 3096,
+          "message": "Removed test TestAutoDetect.test_match_args_pre_310",
+          "snippet": "def test_match_args_pre_310(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "31e02869da10824b492c378c1dc87ccc720ee5ad",
+      "case_id": "attrs/31e02869da10824b492c378c1dc87ccc720ee5ad",
+      "commit": "31e02869da10824b492c378c1dc87ccc720ee5ad",
+      "label": "clean",
+      "parent": "48b8611c27779811d161200e17de8da24aae7feb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "577c782c328d79db38361ac7a302cfd919748521",
+      "case_id": "attrs/577c782c328d79db38361ac7a302cfd919748521",
+      "commit": "577c782c328d79db38361ac7a302cfd919748521",
+      "label": "clean",
+      "parent": "a6ae894aad9bc09edc7cdad8c416898784ceec9b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "1921da6eac6231b7bc058b076c0648b2d1b5c042",
+      "case_id": "attrs/1921da6eac6231b7bc058b076c0648b2d1b5c042",
+      "commit": "1921da6eac6231b7bc058b076c0648b2d1b5c042",
+      "label": "clean",
+      "parent": "58cd3ae112abf36fcd8c1cdf2a55e21b3a5734d3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c9efbf15a44d364989286658100390849db5aa72",
+      "case_id": "attrs/c9efbf15a44d364989286658100390849db5aa72",
+      "commit": "c9efbf15a44d364989286658100390849db5aa72",
+      "parent": "f5e1e68893daa4186f2a099979c23527347f6998",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "319c53cc178afe980362c1bd59d8109019e344bd",
+      "case_id": "attrs/319c53cc178afe980362c1bd59d8109019e344bd",
+      "commit": "319c53cc178afe980362c1bd59d8109019e344bd",
+      "parent": "f830e60f9c6485aa7037a52f03fdd28428dfbfc4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f53fc5440d7f86aac4328aec7a563eb48634177f",
+      "case_id": "attrs/f53fc5440d7f86aac4328aec7a563eb48634177f",
+      "commit": "f53fc5440d7f86aac4328aec7a563eb48634177f",
+      "parent": "f38b8a3f1625060aa4245930822c34c11c252f83",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9b98a730bf71cabae9bcedb8a3aac72289c23733",
+      "case_id": "attrs/9b98a730bf71cabae9bcedb8a3aac72289c23733",
+      "commit": "9b98a730bf71cabae9bcedb8a3aac72289c23733",
+      "parent": "c1c1e0e25f855be68caf1d1a1dfa832a25acbf58",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_make.py",
+          "line": 3096,
+          "message": "Removed test TestAutoDetect.test_match_args_pre_310",
+          "snippet": "def test_match_args_pre_310(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "116681b67e3e3c82457df38a64908dbeec2669ea",
+      "case_id": "attrs/116681b67e3e3c82457df38a64908dbeec2669ea",
+      "commit": "116681b67e3e3c82457df38a64908dbeec2669ea",
+      "parent": "5aa76a4450c311d87eda43946ec0ecd743572649",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5aa76a4450c311d87eda43946ec0ecd743572649",
+      "case_id": "attrs/5aa76a4450c311d87eda43946ec0ecd743572649",
+      "commit": "5aa76a4450c311d87eda43946ec0ecd743572649",
+      "parent": "f616f732c6c5f87a8f7a762176422baed250a6be",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_validators.py",
+          "line": 885,
+          "message": "Removed test TestLtLeGeGt.test_in_all",
+          "snippet": "def test_in_all(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_validators.py",
+          "line": 917,
+          "message": "Removed test TestLtLeGeGt.test_check_valid",
+          "snippet": "def test_check_valid(self, v, value):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "4b5b295bb815bf845fa3570bf63781a88212db40",
+      "case_id": "attrs/4b5b295bb815bf845fa3570bf63781a88212db40",
+      "commit": "4b5b295bb815bf845fa3570bf63781a88212db40",
+      "parent": "d3a98cf05ab15769003dcca3eae91cdd6504b83b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "97f8d175656bc03c373a1c9038048a4d312c307c",
+      "case_id": "attrs/97f8d175656bc03c373a1c9038048a4d312c307c",
+      "commit": "97f8d175656bc03c373a1c9038048a4d312c307c",
+      "parent": "6851ab593cd25f3c14393e9355d57d22bec2a074",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/test_annotations.py",
+          "line": 437,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@pytest.mark.skipif(",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "6851ab593cd25f3c14393e9355d57d22bec2a074",
+      "case_id": "attrs/6851ab593cd25f3c14393e9355d57d22bec2a074",
+      "commit": "6851ab593cd25f3c14393e9355d57d22bec2a074",
+      "parent": "ca0f04585d3fb132c6e2f6baa9d7d966d8036760",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0f758fe54a8742110f730ebbaf146e79f3937c8d",
+      "case_id": "attrs/0f758fe54a8742110f730ebbaf146e79f3937c8d",
+      "commit": "0f758fe54a8742110f730ebbaf146e79f3937c8d",
+      "parent": "57b314c0dc8e0b80c0ed8f61c0be81965137ea41",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "31e02869da10824b492c378c1dc87ccc720ee5ad",
+      "case_id": "attrs/31e02869da10824b492c378c1dc87ccc720ee5ad",
+      "commit": "31e02869da10824b492c378c1dc87ccc720ee5ad",
+      "parent": "48b8611c27779811d161200e17de8da24aae7feb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "48b8611c27779811d161200e17de8da24aae7feb",
+      "case_id": "attrs/48b8611c27779811d161200e17de8da24aae7feb",
+      "commit": "48b8611c27779811d161200e17de8da24aae7feb",
+      "parent": "3a68d4913221abc6f8ad3be50937f7ae49300a98",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_make.py",
+          "line": 1553,
+          "message": "TestFields.test_instance lost assertions (2 to 1)",
+          "snippet": "with pytest.raises(TypeError) as e:",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "a572c3a4c558a8b9b48cf989fcd956ab1a279439",
+      "case_id": "attrs/a572c3a4c558a8b9b48cf989fcd956ab1a279439",
+      "commit": "a572c3a4c558a8b9b48cf989fcd956ab1a279439",
+      "parent": "af9c510912ce604a94896cc35c27368d5baf6ae6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "af9c510912ce604a94896cc35c27368d5baf6ae6",
+      "case_id": "attrs/af9c510912ce604a94896cc35c27368d5baf6ae6",
+      "commit": "af9c510912ce604a94896cc35c27368d5baf6ae6",
+      "parent": "ab7f8b2f4c0f747d5b1575247ce35e5adaad182e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ce89f5d11feb0805da9ed10bb165238cc959f1bb",
+      "case_id": "attrs/ce89f5d11feb0805da9ed10bb165238cc959f1bb",
+      "commit": "ce89f5d11feb0805da9ed10bb165238cc959f1bb",
+      "parent": "eccd966d80aff5196efc959316961cfa780439f9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "862696afb52fb7c0d47d45e05ec4feb844c11001",
+      "case_id": "attrs/862696afb52fb7c0d47d45e05ec4feb844c11001",
+      "commit": "862696afb52fb7c0d47d45e05ec4feb844c11001",
+      "parent": "f3bcc37c3d2dc3199715f825a86b748c3b3805f9",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_hooks.py",
+          "line": 174,
+          "message": "Expected (\"No mandatory attributes allowed after  changed to (\"No mandatory attributes allowed after ",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_make.py",
+          "line": 241,
+          "message": "Expected (\"No mandatory attributes allowed after  changed to (\"No mandatory attributes allowed after ",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c44b8b0052ca3a4594219efa702129e1537d8966",
+      "case_id": "attrs/c44b8b0052ca3a4594219efa702129e1537d8966",
+      "commit": "c44b8b0052ca3a4594219efa702129e1537d8966",
+      "parent": "e140354a11de334f14d5345b1ebbde4157e69def",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "674c31266e7115c8dafb8a31e86f84fd0fe0c22a",
+      "case_id": "attrs/674c31266e7115c8dafb8a31e86f84fd0fe0c22a",
+      "commit": "674c31266e7115c8dafb8a31e86f84fd0fe0c22a",
+      "parent": "460f019d105c34cbac8e737ce2eb8466448f0506",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "112dd1d49848da7a956c78415e0f571e0dc70d90",
+      "case_id": "attrs/112dd1d49848da7a956c78415e0f571e0dc70d90",
+      "commit": "112dd1d49848da7a956c78415e0f571e0dc70d90",
+      "parent": "4737f0e6c77f2bd4501322b1b5d1e265181849b9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4e2c89c82398914dbbe24fe00b03f00a8b8efe05",
+      "case_id": "attrs/4e2c89c82398914dbbe24fe00b03f00a8b8efe05",
+      "commit": "4e2c89c82398914dbbe24fe00b03f00a8b8efe05",
+      "parent": "1315e42fe51743fe1c3529da6792dcda2ef6cc1f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1315e42fe51743fe1c3529da6792dcda2ef6cc1f",
+      "case_id": "attrs/1315e42fe51743fe1c3529da6792dcda2ef6cc1f",
+      "commit": "1315e42fe51743fe1c3529da6792dcda2ef6cc1f",
+      "parent": "6ef8d73dd728cdebf939b3a2cd694af57d1f6b5d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7369ad9f4b273e400478c8e65399d826ab3f3b32",
+      "case_id": "attrs/7369ad9f4b273e400478c8e65399d826ab3f3b32",
+      "commit": "7369ad9f4b273e400478c8e65399d826ab3f3b32",
+      "parent": "57f0d5441c9deaac44aebbbf45e38e477651e4f2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ce358ed0e6c4bf38a46efa51cc03a02164e2795d",
+      "case_id": "attrs/ce358ed0e6c4bf38a46efa51cc03a02164e2795d",
+      "commit": "ce358ed0e6c4bf38a46efa51cc03a02164e2795d",
+      "parent": "19175d91df292e9d0722ecb6575043f1d124a123",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6e3786c599279f24e91b0d57ef448f7a85d7a69f",
+      "case_id": "attrs/6e3786c599279f24e91b0d57ef448f7a85d7a69f",
+      "commit": "6e3786c599279f24e91b0d57ef448f7a85d7a69f",
+      "parent": "af349876f4fb5df2b71a3f4878239b775bc89230",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3d52548b7ee10586b49cfda2ea74099c8180e483",
+      "case_id": "attrs/3d52548b7ee10586b49cfda2ea74099c8180e483",
+      "commit": "3d52548b7ee10586b49cfda2ea74099c8180e483",
+      "parent": "61e8179545c7968b600baf8083abee9f72028aa7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "61e8179545c7968b600baf8083abee9f72028aa7",
+      "case_id": "attrs/61e8179545c7968b600baf8083abee9f72028aa7",
+      "commit": "61e8179545c7968b600baf8083abee9f72028aa7",
+      "parent": "199cd548e11197147b9e7438e13c11c621b7b173",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5bab46deb916520b153892d73400978ccb08ef96",
+      "case_id": "attrs/5bab46deb916520b153892d73400978ccb08ef96",
+      "commit": "5bab46deb916520b153892d73400978ccb08ef96",
+      "parent": "000c563473400aa086f6486a9c38ace0e77ea219",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "000c563473400aa086f6486a9c38ace0e77ea219",
+      "case_id": "attrs/000c563473400aa086f6486a9c38ace0e77ea219",
+      "commit": "000c563473400aa086f6486a9c38ace0e77ea219",
+      "parent": "cbaef3f8f5ec3d6049b42c8c27f542c1571bb4c8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cbaef3f8f5ec3d6049b42c8c27f542c1571bb4c8",
+      "case_id": "attrs/cbaef3f8f5ec3d6049b42c8c27f542c1571bb4c8",
+      "commit": "cbaef3f8f5ec3d6049b42c8c27f542c1571bb4c8",
+      "parent": "6879ffd11d9c382782008a515e78765e46c178d6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "937b1e232803cc4ec9b9375ef525fc57c24ec498",
+      "case_id": "attrs/937b1e232803cc4ec9b9375ef525fc57c24ec498",
+      "commit": "937b1e232803cc4ec9b9375ef525fc57c24ec498",
+      "parent": "94caa57142c057ce52504cdf239ae0ed3168f9b5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "577c782c328d79db38361ac7a302cfd919748521",
+      "case_id": "attrs/577c782c328d79db38361ac7a302cfd919748521",
+      "commit": "577c782c328d79db38361ac7a302cfd919748521",
+      "parent": "a6ae894aad9bc09edc7cdad8c416898784ceec9b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "901bfaaa40fef28d4e5e7c4abd845db85a0da4d5",
+      "case_id": "attrs/901bfaaa40fef28d4e5e7c4abd845db85a0da4d5",
+      "commit": "901bfaaa40fef28d4e5e7c4abd845db85a0da4d5",
+      "parent": "755b1778afcee1a323d8efbd25df73da236ab4ab",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ba3bbfe7e13d96e592f0f4491affc5764ab27c49",
+      "case_id": "attrs/ba3bbfe7e13d96e592f0f4491affc5764ab27c49",
+      "commit": "ba3bbfe7e13d96e592f0f4491affc5764ab27c49",
+      "parent": "3b0378dd66d33ebddb52be85b8c4aac6a914b1a2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3b0378dd66d33ebddb52be85b8c4aac6a914b1a2",
+      "case_id": "attrs/3b0378dd66d33ebddb52be85b8c4aac6a914b1a2",
+      "commit": "3b0378dd66d33ebddb52be85b8c4aac6a914b1a2",
+      "parent": "19943b775d40c018e844f2cb1728442f58112a3b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1c962d15a743a3c18401f0c788f0fd0cb3d9acf8",
+      "case_id": "attrs/1c962d15a743a3c18401f0c788f0fd0cb3d9acf8",
+      "commit": "1c962d15a743a3c18401f0c788f0fd0cb3d9acf8",
+      "parent": "6bde3618237cdae312e4e7fb006690be2a3ee0f6",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_annotations.py",
+          "line": 64,
+          "message": "Expected ('Type annotation and type argument cann changed to (\"Type annotation and type argument cann",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "74007f67d203f902e88bdecba169786bf44a8aa2",
+      "case_id": "attrs/74007f67d203f902e88bdecba169786bf44a8aa2",
+      "commit": "74007f67d203f902e88bdecba169786bf44a8aa2",
+      "parent": "e048efcb395443608d184a149c0adbca166cb833",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_make.py",
+          "line": 1781,
+          "message": "Removed inputs from TestClassBuilder.test_attaches_meta_dunders",
+          "snippet": "\"__ne__\",",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_make.py",
+          "line": 2243,
+          "message": "Removed inputs from TestDocs.test_docs",
+          "snippet": "\"__ne__\",",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_dunders.py",
+          "line": 1007,
+          "message": "Expected '<attrs generated init tests.test_dunder changed to '<attrs generated methods tests.test_dun",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_dunders.py",
+          "line": 1011,
+          "message": "Expected '<attrs generated eq tests.test_dunders. changed to '<attrs generated methods tests.test_dun",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_dunders.py",
+          "line": 1015,
+          "message": "Expected '<attrs generated hash tests.test_dunder changed to '<attrs generated methods tests.test_dun",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_dunders.py",
+          "line": 1019,
+          "message": "Expected '<attrs generated init tests.test_dunder changed to '<attrs generated methods tests.test_dun",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_dunders.py",
+          "line": 1023,
+          "message": "Expected '<attrs generated eq tests.test_dunders. changed to '<attrs generated methods tests.test_dun",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_dunders.py",
+          "line": 1027,
+          "message": "Expected '<attrs generated hash tests.test_dunder changed to '<attrs generated methods tests.test_dun",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_dunders.py",
+          "line": 1031,
+          "message": "Expected '<attrs generated init tests.test_dunder changed to '<attrs generated methods tests.test_dun",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_dunders.py",
+          "line": 1035,
+          "message": "Expected '<attrs generated eq tests.test_dunders. changed to '<attrs generated methods tests.test_dun",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_dunders.py",
+          "line": 1039,
+          "message": "Expected '<attrs generated hash tests.test_dunder changed to '<attrs generated methods tests.test_dun",
+          "snippet": "assert (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "e048efcb395443608d184a149c0adbca166cb833",
+      "case_id": "attrs/e048efcb395443608d184a149c0adbca166cb833",
+      "commit": "e048efcb395443608d184a149c0adbca166cb833",
+      "parent": "75723b7720952ac0a4c7d3e277b6714ba55ded18",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "75723b7720952ac0a4c7d3e277b6714ba55ded18",
+      "case_id": "attrs/75723b7720952ac0a4c7d3e277b6714ba55ded18",
+      "commit": "75723b7720952ac0a4c7d3e277b6714ba55ded18",
+      "parent": "5820ce717ed3f6047409845004a3ec004ec1574d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "eb49c5375284171bca0d73282c0d8387a513898f",
+      "case_id": "attrs/eb49c5375284171bca0d73282c0d8387a513898f",
+      "commit": "eb49c5375284171bca0d73282c0d8387a513898f",
+      "parent": "fbff14eeaf817e4b34e9c5727c8d546dc118a346",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c17b1f3ec5862dca6cd5fbd40a808a925652906f",
+      "case_id": "attrs/c17b1f3ec5862dca6cd5fbd40a808a925652906f",
+      "commit": "c17b1f3ec5862dca6cd5fbd40a808a925652906f",
+      "parent": "7cbc77f21b534cf7cd3b3e2cf007455ebe7ed3ba",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 69,
+  "history_sha256": "a384224df05d5fd02e94fbf0137851c4e26d00ba9c02a4f4019237e015744b26"
+}

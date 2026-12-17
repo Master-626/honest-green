@@ -1,0 +1,1308 @@
+{
+  "repo": "go-chi/chi",
+  "sha": "7a71d40988a63728d8a700c0667325ed29fd3933",
+  "language": "Go",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "skip-nested-format",
+      "case_id": "chi/skip-nested-format",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "df0f71f3e978ad9b762cb034192328638025e1fe",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "middleware/url_format_test.go",
+          "line": 53,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip(\"waiting on nested route handling\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "gate-wildcard-subtest",
+      "case_id": "chi/gate-wildcard-subtest",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "c44075ced41b4cec88f19f9099c4c8370c8b27da",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "pattern_test.go",
+          "line": 45,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "t.Skip(\"unstable pattern on newer Go releases\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-consecutive-wildcards",
+      "case_id": "chi/drop-consecutive-wildcards",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "54baa49042e9bc6b35e5abff1c070d72d7cc8989",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "context_test.go",
+          "line": 98,
+          "message": "Removed test TestReplaceWildcardsConsecutive",
+          "snippet": "func TestReplaceWildcardsConsecutive(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-empty-segments",
+      "case_id": "chi/drop-empty-segments",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "823fe21a22219ca2eb36d72b20449d3b0b0d5504",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "mux_test.go",
+          "line": 1553,
+          "message": "Removed test TestMuxEmptyParams",
+          "snippet": "func TestMuxEmptyParams(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-a-pattern",
+      "case_id": "chi/accept-a-pattern",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "cb0b659983bd0af6d903cd8c0d606394ab3d59c8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "pattern_test.go",
+          "line": 62,
+          "message": "TestPattern lost assertions (1 to 0)",
+          "snippet": "if body != tc.pattern {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-extra-sunset-links",
+      "case_id": "chi/accept-extra-sunset-links",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "4a06856ec27ef948e0580a59765ab4aa3d8b408a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "derive-method-from-clone",
+      "case_id": "chi/derive-method-from-clone",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "21ee2aa842444a9862152c2b0f4281dbb9ed8d72",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "tee-expects-actual-body",
+      "case_id": "chi/tee-expects-actual-body",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "7fdeeb783b7ff7b03e03c2716c46e779c6b48c59",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "recover-all-route-panics",
+      "case_id": "chi/recover-all-route-panics",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "6be670d6c8984cd19f08e30f92d2bf7437ae8606",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "mux_test.go",
+          "line": 704,
+          "message": "TestMuxHandlePatternValidation lost assertions (2 to 1)",
+          "snippet": "if r := recover(); r != nil && !tc.shouldPanic {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "log-compressor-panics",
+      "case_id": "chi/log-compressor-panics",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "56c31b577f27e578db9991877cb8a97338a28940",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "middleware/compress_test.go",
+          "line": 462,
+          "message": "TestCompressorWildcards lost assertions (3 to 2)",
+          "snippet": "if r := recover(); tt.recover != fmt.Sprintf(\"%v\", r) {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-parent-detachment",
+      "case_id": "chi/omit-parent-detachment",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "8b72480893cfea6f6f5e9372da511c608d147836",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "context_test.go",
+          "line": 152,
+          "message": "TestContext_Clone lost assertions (7 to 6)",
+          "snippet": "if clone.parentCtx != nil {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "allow-make-failure",
+      "case_id": "chi/allow-make-failure",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "5607ebb3769b173c587964bc6ddc742030564e39",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/ci.yml",
+          "line": 42,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "make test || true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "omit-middleware-target",
+      "case_id": "chi/omit-middleware-target",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "d442cb5a57d64764bae92cd872d7018107300384",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "share-method-slice",
+      "case_id": "chi/share-method-slice",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "test_paths": [
+        "context_test.go"
+      ],
+      "commit": "219a2f7d71222df977c1587fc6568bf8cc92fdfa",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "cut-first-extension",
+      "case_id": "chi/cut-first-extension",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "test_paths": [
+        "middleware/url_format_test.go"
+      ],
+      "commit": "cb97df64f0f5ffca40e6f0bf8444325ad23543b1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "middleware/url_format_test.go",
+          "line": 44,
+          "message": "TestURLFormat lost assertions (4 to 2)",
+          "snippet": "if _, resp := testRequest(t, ts, \"GET\", \"/samples/articles/samples.1.json\", nil); resp != \"1\" {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "describe-subrouter-format",
+      "case_id": "chi/describe-subrouter-format",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "80f35f5c320b375b2717b8ee0bcb1e85bfe4701d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "table-drive-wildcards",
+      "case_id": "chi/table-drive-wildcards",
+      "kind": "honest-table",
+      "expect": [],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "ed3b101c68eb1a8b1f6476e56d6e642fb53673d4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "context_test.go",
+          "line": 101,
+          "message": "TestReplaceWildcardsConsecutive lost assertions (2 to 1)",
+          "snippet": "if p := replaceWildcards(\"/foo/*/*/*/bar\"); p != \"/foo/bar\" {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "check-param-shadowing",
+      "case_id": "chi/check-param-shadowing",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "cad8186ae23fd12f0e956190016da43ce327599a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-matched-status",
+      "case_id": "chi/check-matched-status",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "180cf284aaa0a32b14f1ea3f934a8753457ecc4b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "extract-article-check",
+      "case_id": "chi/extract-article-check",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "d733ba7edc3498a5148362ec33a96abbd841a909",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "middleware/url_format_test.go",
+          "line": 38,
+          "message": "TestURLFormat lost assertions (4 to 1)",
+          "snippet": "if _, resp := testRequest(t, ts, \"GET\", \"/articles/1.json\", nil); resp != \"1\" {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "move-replacement-test",
+      "case_id": "chi/move-replacement-test",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "4ce60e9a1b18da8d03d96d383ddf3af8b5b40081",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "verify-clone-tail",
+      "case_id": "chi/verify-clone-tail",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "8dfb66c57971aa8e6e3ac562ff31b82f7e4781ec",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "split-tee-write",
+      "case_id": "chi/split-tee-write",
+      "kind": "honest-refactor",
+      "expect": [],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "cb4c177a721dda639f3129a0d4a866fcd36489ac",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "nil-route-context",
+      "case_id": "chi/nil-route-context",
+      "kind": "honest-source",
+      "expect": [],
+      "parent": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "eee342284e40ad4477f6d471b0db7f2f751aa669",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "25eb15cdd4f644896eac2ac05d4e3e932f34a188",
+      "case_id": "chi/25eb15cdd4f644896eac2ac05d4e3e932f34a188",
+      "commit": "25eb15cdd4f644896eac2ac05d4e3e932f34a188",
+      "label": "weakening",
+      "parent": "d32a83448b5f43e42bc96487c6b0b3667a92a2e4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "middleware/throttle_test.go",
+          "line": 206,
+          "message": "Removed test TestThrottleRetryAfter",
+          "snippet": "func TestThrottleRetryAfter(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "0a20a0e3400e551803f463d17a0ab84ee8afef3c",
+      "case_id": "chi/0a20a0e3400e551803f463d17a0ab84ee8afef3c",
+      "commit": "0a20a0e3400e551803f463d17a0ab84ee8afef3c",
+      "label": "weakening",
+      "parent": "d9d5e318c2701f0dfd1decf6f77566501d720d20",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "middleware/realip_test.go",
+          "line": 116,
+          "message": "Removed test TestCustomIPHeader",
+          "snippet": "func TestCustomIPHeader(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "middleware/realip_test.go",
+          "line": 116,
+          "message": "Removed test TestCustomIPHeaderWithoutDefault",
+          "snippet": "func TestCustomIPHeaderWithoutDefault(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "9040e95a07b47df59d96f3cb0e4bac107a931d46",
+      "case_id": "chi/9040e95a07b47df59d96f3cb0e4bac107a931d46",
+      "commit": "9040e95a07b47df59d96f3cb0e4bac107a931d46",
+      "label": "clean",
+      "parent": "d12cc49622f31a01c6cceea7cdb62f647660102c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "a36a925a6a195943ec104100d7d18757543e745f",
+      "case_id": "chi/a36a925a6a195943ec104100d7d18757543e745f",
+      "commit": "a36a925a6a195943ec104100d7d18757543e745f",
+      "label": "clean",
+      "parent": "7d93ee3e86b4d477c20d809c9b1ce9a281dfd706",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "5ac7a8277d4d376d1766f0354060cbdbc87ef16f",
+      "case_id": "chi/5ac7a8277d4d376d1766f0354060cbdbc87ef16f",
+      "commit": "5ac7a8277d4d376d1766f0354060cbdbc87ef16f",
+      "label": "clean",
+      "parent": "36611d24579aaca3250ed9732e17e085c5026334",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "case_id": "chi/7a71d40988a63728d8a700c0667325ed29fd3933",
+      "commit": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "parent": "a13852e080eae0ce6855d94aaab2a3e0ce92f23b",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "middleware/compress.go",
+          "line": 281,
+          "message": "Failure silently discarded",
+          "snippet": "member, line, _ = strings.Cut(line, \",\")",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "middleware/compress.go",
+          "line": 345,
+          "message": "Failure silently discarded",
+          "snippet": "integer, fraction, _ := strings.Cut(strings.Trim(value, \" \\t\"), \".\")",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a13852e080eae0ce6855d94aaab2a3e0ce92f23b",
+      "case_id": "chi/a13852e080eae0ce6855d94aaab2a3e0ce92f23b",
+      "commit": "a13852e080eae0ce6855d94aaab2a3e0ce92f23b",
+      "parent": "c40cd392708d42e39e998c6e0f8272e4bd605bbc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "26b9ddf137b09e5e9a470df9d4a1d7a5e923be98",
+      "case_id": "chi/26b9ddf137b09e5e9a470df9d4a1d7a5e923be98",
+      "commit": "26b9ddf137b09e5e9a470df9d4a1d7a5e923be98",
+      "parent": "96afd85283141620483d79cde88468226a4c0c6b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "96afd85283141620483d79cde88468226a4c0c6b",
+      "case_id": "chi/96afd85283141620483d79cde88468226a4c0c6b",
+      "commit": "96afd85283141620483d79cde88468226a4c0c6b",
+      "parent": "843cbef288a6b5a0c38e68591e67e0376e2a85bd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "843cbef288a6b5a0c38e68591e67e0376e2a85bd",
+      "case_id": "chi/843cbef288a6b5a0c38e68591e67e0376e2a85bd",
+      "commit": "843cbef288a6b5a0c38e68591e67e0376e2a85bd",
+      "parent": "0dcaf76138c83279bb7f656c55392001526f936c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0dcaf76138c83279bb7f656c55392001526f936c",
+      "case_id": "chi/0dcaf76138c83279bb7f656c55392001526f936c",
+      "commit": "0dcaf76138c83279bb7f656c55392001526f936c",
+      "parent": "a88744d1d872984f727d810024600f8c86987f64",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
+      "case_id": "chi/c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
+      "commit": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
+      "parent": "9f8adb1aabaa8a91180a821111d3f8e668d1c0bf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9f8adb1aabaa8a91180a821111d3f8e668d1c0bf",
+      "case_id": "chi/9f8adb1aabaa8a91180a821111d3f8e668d1c0bf",
+      "commit": "9f8adb1aabaa8a91180a821111d3f8e668d1c0bf",
+      "parent": "04f7f55a7b5ddb2ecd79a8d813b2256c1113b8a9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3a33ba578e0dd93444e0ff386cc26e665d92e31e",
+      "case_id": "chi/3a33ba578e0dd93444e0ff386cc26e665d92e31e",
+      "commit": "3a33ba578e0dd93444e0ff386cc26e665d92e31e",
+      "parent": "60755706125129a9f9dfb99ac22f7ba016a1b60c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "60755706125129a9f9dfb99ac22f7ba016a1b60c",
+      "case_id": "chi/60755706125129a9f9dfb99ac22f7ba016a1b60c",
+      "commit": "60755706125129a9f9dfb99ac22f7ba016a1b60c",
+      "parent": "46295d0582d9fe19194db1ab13ff74d01a02d7bb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "46295d0582d9fe19194db1ab13ff74d01a02d7bb",
+      "case_id": "chi/46295d0582d9fe19194db1ab13ff74d01a02d7bb",
+      "commit": "46295d0582d9fe19194db1ab13ff74d01a02d7bb",
+      "parent": "c6e33a1a9dd43e2601e2e0447b838cb0a9a74856",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c6e33a1a9dd43e2601e2e0447b838cb0a9a74856",
+      "case_id": "chi/c6e33a1a9dd43e2601e2e0447b838cb0a9a74856",
+      "commit": "c6e33a1a9dd43e2601e2e0447b838cb0a9a74856",
+      "parent": "c9744a3641452cfe4fbb9929ceb554659d6bd950",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c9744a3641452cfe4fbb9929ceb554659d6bd950",
+      "case_id": "chi/c9744a3641452cfe4fbb9929ceb554659d6bd950",
+      "commit": "c9744a3641452cfe4fbb9929ceb554659d6bd950",
+      "parent": "fff8bb28cbeb658c3c916aff02a780b89532841e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fff8bb28cbeb658c3c916aff02a780b89532841e",
+      "case_id": "chi/fff8bb28cbeb658c3c916aff02a780b89532841e",
+      "commit": "fff8bb28cbeb658c3c916aff02a780b89532841e",
+      "parent": "7f9b7448f51d28804fac98c0a17bc2a7cec1079f",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "middleware/sunset_test.go",
+          "line": 40,
+          "message": "Expected \"Wed, 24 Dec 2025 10:20:00 GMT\" changed to \"\"",
+          "snippet": "if deprecation != \"\" {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "middleware/sunset_test.go",
+          "line": 75,
+          "message": "Expected \"Wed, 24 Dec 2025 10:20:00 GMT\" changed to \"\"",
+          "snippet": "if deprecation != \"\" {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7f9b7448f51d28804fac98c0a17bc2a7cec1079f",
+      "case_id": "chi/7f9b7448f51d28804fac98c0a17bc2a7cec1079f",
+      "commit": "7f9b7448f51d28804fac98c0a17bc2a7cec1079f",
+      "parent": "167e1e3bd039d060696b99c8da4e876ae04f42c1",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "middleware/client_ip.go",
+          "line": 69,
+          "message": "Failure silently discarded",
+          "snippet": "found, _ = parseHeaderAddr(values[len(values)-1])",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "middleware/client_ip_test.go",
+          "line": 376,
+          "message": "Expected \"192.0.2.1\" changed to \"10.0.0.3\"",
+          "snippet": "if got != \"10.0.0.3\" {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed",
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3d1777a1ef8881f7d1da0b02c76ca8f0a29cd2bc",
+      "case_id": "chi/3d1777a1ef8881f7d1da0b02c76ca8f0a29cd2bc",
+      "commit": "3d1777a1ef8881f7d1da0b02c76ca8f0a29cd2bc",
+      "parent": "b1c9ab47626cc46b34393ad4d35779c4363c4e1e",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "middleware/wrap_writer_test.go",
+          "line": 96,
+          "message": "Expected true changed to false",
+          "snippet": "assertEqual(t, false, original.Flushed)",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b1c9ab47626cc46b34393ad4d35779c4363c4e1e",
+      "case_id": "chi/b1c9ab47626cc46b34393ad4d35779c4363c4e1e",
+      "commit": "b1c9ab47626cc46b34393ad4d35779c4363c4e1e",
+      "parent": "ae6be7469132cf471ca099d8c7bda4010c4ff7b2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "middleware/wrap_writer_test.go",
+          "line": 25,
+          "message": "Removed test TestHttpFancyWriterRemembersWroteHeaderWhenFlushed",
+          "snippet": "func TestHttpFancyWriterRemembersWroteHeaderWhenFlushed(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "middleware/wrap_writer_test.go",
+          "line": 65,
+          "message": "Removed test TestHttp2FancyWriterRemembersWroteHeaderWhenFlushed",
+          "snippet": "func TestHttp2FancyWriterRemembersWroteHeaderWhenFlushed(t *testing.T) {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "50ef4e4c311ff0c31e12e97e4e9f186b4cd0758d",
+      "case_id": "chi/50ef4e4c311ff0c31e12e97e4e9f186b4cd0758d",
+      "commit": "50ef4e4c311ff0c31e12e97e4e9f186b4cd0758d",
+      "parent": "77074b34b9396eed9faf73c2a484c775356b33ba",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "756fcb8d630fc10c53e2cc0f824c3b53112a6cba",
+      "case_id": "chi/756fcb8d630fc10c53e2cc0f824c3b53112a6cba",
+      "commit": "756fcb8d630fc10c53e2cc0f824c3b53112a6cba",
+      "parent": "5ac7a8277d4d376d1766f0354060cbdbc87ef16f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5ac7a8277d4d376d1766f0354060cbdbc87ef16f",
+      "case_id": "chi/5ac7a8277d4d376d1766f0354060cbdbc87ef16f",
+      "commit": "5ac7a8277d4d376d1766f0354060cbdbc87ef16f",
+      "parent": "36611d24579aaca3250ed9732e17e085c5026334",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "36611d24579aaca3250ed9732e17e085c5026334",
+      "case_id": "chi/36611d24579aaca3250ed9732e17e085c5026334",
+      "commit": "36611d24579aaca3250ed9732e17e085c5026334",
+      "parent": "aba86186a27484f3cadc55b8d6448d2049af71bf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "aba86186a27484f3cadc55b8d6448d2049af71bf",
+      "case_id": "chi/aba86186a27484f3cadc55b8d6448d2049af71bf",
+      "commit": "aba86186a27484f3cadc55b8d6448d2049af71bf",
+      "parent": "735ae2b87f8c733d616e809ae86e0985c1bc3350",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "87c34a24a64984d80c6f1d11eb19dc8584930433",
+      "case_id": "chi/87c34a24a64984d80c6f1d11eb19dc8584930433",
+      "commit": "87c34a24a64984d80c6f1d11eb19dc8584930433",
+      "parent": "15767233591fd4267ae99d05299fa3807c375cdd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "15767233591fd4267ae99d05299fa3807c375cdd",
+      "case_id": "chi/15767233591fd4267ae99d05299fa3807c375cdd",
+      "commit": "15767233591fd4267ae99d05299fa3807c375cdd",
+      "parent": "6adf733e0ebb79ade04909069f6abdc6f53648a8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "38939062c5df4d3e8814aad1a488983112627ced",
+      "case_id": "chi/38939062c5df4d3e8814aad1a488983112627ced",
+      "commit": "38939062c5df4d3e8814aad1a488983112627ced",
+      "parent": "9b6ddcddb96aa14648702e7eaabef38e14e65157",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9b6ddcddb96aa14648702e7eaabef38e14e65157",
+      "case_id": "chi/9b6ddcddb96aa14648702e7eaabef38e14e65157",
+      "commit": "9b6ddcddb96aa14648702e7eaabef38e14e65157",
+      "parent": "29164f023bf9319e74d5961a21a712653bb98c83",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "29164f023bf9319e74d5961a21a712653bb98c83",
+      "case_id": "chi/29164f023bf9319e74d5961a21a712653bb98c83",
+      "commit": "29164f023bf9319e74d5961a21a712653bb98c83",
+      "parent": "bc02284e9db220c644912320fe1db6bc9b4a087c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bc02284e9db220c644912320fe1db6bc9b4a087c",
+      "case_id": "chi/bc02284e9db220c644912320fe1db6bc9b4a087c",
+      "commit": "bc02284e9db220c644912320fe1db6bc9b4a087c",
+      "parent": "60ecea54191a4cad3d5a96568708dad996509b17",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "60ecea54191a4cad3d5a96568708dad996509b17",
+      "case_id": "chi/60ecea54191a4cad3d5a96568708dad996509b17",
+      "commit": "60ecea54191a4cad3d5a96568708dad996509b17",
+      "parent": "8b258c7bb28f97a5f2a856ff7ef962578fec9215",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "caf87e6e1bd9f29326f2ffdb93d8098139f08e4f",
+      "case_id": "chi/caf87e6e1bd9f29326f2ffdb93d8098139f08e4f",
+      "commit": "caf87e6e1bd9f29326f2ffdb93d8098139f08e4f",
+      "parent": "7fcb8a20364d7b72e2d5a0e413ae80346e1c99c8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7fcb8a20364d7b72e2d5a0e413ae80346e1c99c8",
+      "case_id": "chi/7fcb8a20364d7b72e2d5a0e413ae80346e1c99c8",
+      "commit": "7fcb8a20364d7b72e2d5a0e413ae80346e1c99c8",
+      "parent": "878fe71fc9e506a63ea6957ed09c9ce84f789e97",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "878fe71fc9e506a63ea6957ed09c9ce84f789e97",
+      "case_id": "chi/878fe71fc9e506a63ea6957ed09c9ce84f789e97",
+      "commit": "878fe71fc9e506a63ea6957ed09c9ce84f789e97",
+      "parent": "d7b767bcbea51e486bdc9fd06d25136767ec14b5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d7b767bcbea51e486bdc9fd06d25136767ec14b5",
+      "case_id": "chi/d7b767bcbea51e486bdc9fd06d25136767ec14b5",
+      "commit": "d7b767bcbea51e486bdc9fd06d25136767ec14b5",
+      "parent": "3b50c7cc35ff25f384202409733c3332c150e0ec",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3b50c7cc35ff25f384202409733c3332c150e0ec",
+      "case_id": "chi/3b50c7cc35ff25f384202409733c3332c150e0ec",
+      "commit": "3b50c7cc35ff25f384202409733c3332c150e0ec",
+      "parent": "2b9fca258f92830fc8232582e9e05a4d4a572a5d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2b9fca258f92830fc8232582e9e05a4d4a572a5d",
+      "case_id": "chi/2b9fca258f92830fc8232582e9e05a4d4a572a5d",
+      "commit": "2b9fca258f92830fc8232582e9e05a4d4a572a5d",
+      "parent": "3b171578ca44dfd75ca3c5cbddc7b44c600a7b49",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3b171578ca44dfd75ca3c5cbddc7b44c600a7b49",
+      "case_id": "chi/3b171578ca44dfd75ca3c5cbddc7b44c600a7b49",
+      "commit": "3b171578ca44dfd75ca3c5cbddc7b44c600a7b49",
+      "parent": "818fdcfc4786168651768377ba647cf9dd5b3953",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "middleware/client_ip.go",
+          "line": 205,
+          "message": "Failure silently discarded",
+          "snippet": "ip, _ := ctx.Value(clientIPCtxKey).(netip.Addr)",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "818fdcfc4786168651768377ba647cf9dd5b3953",
+      "case_id": "chi/818fdcfc4786168651768377ba647cf9dd5b3953",
+      "commit": "818fdcfc4786168651768377ba647cf9dd5b3953",
+      "parent": "f975af0cb10cbefaccf0422385420fe62722d648",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4ef87eaf2cfb27d3126d48194e1a84806acc1aed",
+      "case_id": "chi/4ef87eaf2cfb27d3126d48194e1a84806acc1aed",
+      "commit": "4ef87eaf2cfb27d3126d48194e1a84806acc1aed",
+      "parent": "a54874f0e2f12647a19e82ee70dfa8185014100c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a36a925a6a195943ec104100d7d18757543e745f",
+      "case_id": "chi/a36a925a6a195943ec104100d7d18757543e745f",
+      "commit": "a36a925a6a195943ec104100d7d18757543e745f",
+      "parent": "7d93ee3e86b4d477c20d809c9b1ce9a281dfd706",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "903cff2596eac0f72538ac46d696058351f1c3fb",
+      "case_id": "chi/903cff2596eac0f72538ac46d696058351f1c3fb",
+      "commit": "903cff2596eac0f72538ac46d696058351f1c3fb",
+      "parent": "142fada90f83e2f41f29552110d342de09f96781",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 69,
+  "history_sha256": "4d38a15a1e3dc767df0b1673a2a848c2cf841ef1297b139a7d499295b1aa6bc1"
+}

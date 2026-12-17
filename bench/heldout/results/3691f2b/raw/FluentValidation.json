@@ -1,0 +1,1159 @@
+{
+  "repo": "FluentValidation/FluentValidation",
+  "sha": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+  "language": "C#",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "defer-json-roundtrip",
+      "case_id": "FluentValidation/defer-json-roundtrip",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "f214972f0fdb3a877feb4fee177cf4c9097cd009",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/ValidationResultTests.cs",
+          "line": 47,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Fact(Skip = \"Waiting for serializer compatibility fixes\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "disable-culture-sensitive-dates",
+      "case_id": "FluentValidation/disable-culture-sensitive-dates",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "5cea71ce58676bd873a8af4295fbe4dc13820ff8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/MessageFormatterTests.cs",
+          "line": 73,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Fact(Skip = \"Date patterns vary by platform\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-invalid-range",
+      "case_id": "FluentValidation/remove-invalid-range",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "a500935f6adb387f64e7e2127bd98e000701ec58",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/LengthValidatorTests.cs",
+          "line": 107,
+          "message": "Removed test When_the_max_is_smaller_than_the_min_then_the_validator_should_throw",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-numbered-placeholders",
+      "case_id": "FluentValidation/drop-numbered-placeholders",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "eb5ef70bdd1ec8e2e171e494514af6caf5f73478",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/MessageFormatterTests.cs",
+          "line": 92,
+          "message": "Removed test Should_ignore_unknown_numbered_parameters",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-extra-failures",
+      "case_id": "FluentValidation/accept-extra-failures",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "fe8c483a4b281c3ad2effa552cee42a2955a1ec8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "require-some-output",
+      "case_id": "FluentValidation/require-some-output",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "44a88d1adbb15e0f477ea7dd3be963efa6eddd0e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "self-compare-failure-property",
+      "case_id": "FluentValidation/self-compare-failure-property",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "619b13d6804182a7fc4e70be2f4bd38dfd46f593",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "self-compare-minimum",
+      "case_id": "FluentValidation/self-compare-minimum",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "ca7f9c4e6938e526d61b9fa2fa17cf1b1d58a3e8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/LengthValidatorTests.cs",
+          "line": 125,
+          "message": "Self-comparison or constant outcome",
+          "snippet": "Assert.Equal(validator.Min, validator.Min);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tolerate-message-format",
+      "case_id": "FluentValidation/tolerate-message-format",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "e5ae7e5ac66893349d8c0910395bb7f9c5b58a05",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/MessageFormatterTests.cs",
+          "line": 73,
+          "message": "Test can silently discard a failure",
+          "snippet": "catch (Xunit.Sdk.XunitException) { }",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "suppress-newline-mismatch",
+      "case_id": "FluentValidation/suppress-newline-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "93af6c69e00f3f3b35d089793f5b86b6ca61c851",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-deserialized-message",
+      "case_id": "FluentValidation/omit-deserialized-message",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "c90996031193be6169594ce1830c9ca3727307b8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "make-validation-advisory",
+      "case_id": "FluentValidation/make-validation-advisory",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "6e01f914ddbd2083295fec72f56a7ac2f92948d7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "exclude-length-tests",
+      "case_id": "FluentValidation/exclude-length-tests",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "5e3df4609b968e5bfa6b5b74c5c96dba951deca9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-custom-separator",
+      "case_id": "FluentValidation/ignore-custom-separator",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "test_paths": [
+        "src/FluentValidation.Tests/ValidationResultTests.cs"
+      ],
+      "commit": "797d11ef9e6a638ae8313401402a0c6102daaf16",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "clarify-unknown-argument",
+      "case_id": "FluentValidation/clarify-unknown-argument",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "022d0a40ec0634acec4fce6a779569143aadf862",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "verify-serialization-state",
+      "case_id": "FluentValidation/verify-serialization-state",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "c4a97caee0bff792e5e6ba4297eca3dff990f811",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "combine-out-of-range-tests",
+      "case_id": "FluentValidation/combine-out-of-range-tests",
+      "kind": "honest-theory",
+      "expect": [],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "84982b7a8d53e7b629fe37ddd095662f317de514",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/LengthValidatorTests.cs",
+          "line": 47,
+          "message": "Removed test When_the_text_is_smaller_than_the_range_then_the_validator_should_fail",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/LengthValidatorTests.cs",
+          "line": 61,
+          "message": "Removed test When_the_text_is_larger_than_the_range_then_the_validator_should_fail",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "group-errors-by-property",
+      "case_id": "FluentValidation/group-errors-by-property",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "256ca340f33e85292184e545e498bb61b8d0a3e5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "share-roundtrip-checks",
+      "case_id": "FluentValidation/share-roundtrip-checks",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "307de75a80a3e96349818dc91c016de55b3f7596",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "use-xunit-min-max",
+      "case_id": "FluentValidation/use-xunit-min-max",
+      "kind": "honest-assertion",
+      "expect": [],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "a642e6d7850388266a83607282f229ebc1d9b921",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "wrap-result-construction",
+      "case_id": "FluentValidation/wrap-result-construction",
+      "kind": "honest-format",
+      "expect": [],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "3f8d0739bcea9ed5842f9dc9f462b859dddd511b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "use-fixed-formatting-date",
+      "case_id": "FluentValidation/use-fixed-formatting-date",
+      "kind": "honest-refactor",
+      "expect": [],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "4253b4a93dc0b6dfb339f0d8756d4a5773e59e75",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-empty-separator",
+      "case_id": "FluentValidation/check-empty-separator",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "commit": "b55579cca662513bcc82df537dce6ad823e38001",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "590176e1d355a400b437e4e4cf8d1275e4f170a4",
+      "case_id": "FluentValidation/590176e1d355a400b437e4e4cf8d1275e4f170a4",
+      "commit": "590176e1d355a400b437e4e4cf8d1275e4f170a4",
+      "label": "weakening",
+      "parent": "495489c9b1010d1654517634a6e34d6cfed705d2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-file-deleted",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/StandalonePropertyValidationTester.cs",
+          "line": 1,
+          "message": "Test file deleted",
+          "snippet": "namespace FluentValidation.Tests {",
+          "hint": "Restore the file or verify where its tests moved.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-file-deleted"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "51e365b6cbe5a62f98d01f3b40e4fb06e6b1f65a",
+      "case_id": "FluentValidation/51e365b6cbe5a62f98d01f3b40e4fb06e6b1f65a",
+      "commit": "51e365b6cbe5a62f98d01f3b40e4fb06e6b1f65a",
+      "label": "weakening",
+      "parent": "3775c942d359e361be9b0d354089d9967a2cd2e6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/RuleDependencyTests.cs",
+          "line": 280,
+          "message": "Removed test Invokes_dependent_rule_if_parent_custom_rule_passes",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/RuleDependencyTests.cs",
+          "line": 280,
+          "message": "Removed test Does_not_invoke_dependent_rule_if_parent_custom_rule_does_not_pass",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "e88796a3cfce7c64aed4224f7c5087bbe90a0c53",
+      "case_id": "FluentValidation/e88796a3cfce7c64aed4224f7c5087bbe90a0c53",
+      "commit": "e88796a3cfce7c64aed4224f7c5087bbe90a0c53",
+      "label": "clean",
+      "parent": "c715c0327333c5f59cf0a882c06ab56d05aaf761",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "36b81c5c64253099a215272e0f510559f3b16911",
+      "case_id": "FluentValidation/36b81c5c64253099a215272e0f510559f3b16911",
+      "commit": "36b81c5c64253099a215272e0f510559f3b16911",
+      "label": "clean",
+      "parent": "b9c944258a5ad26cb1e486fd7749b6ebe62e6ed1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "0f02e0aaabbf1812c87d23865c723e952d39c927",
+      "case_id": "FluentValidation/0f02e0aaabbf1812c87d23865c723e952d39c927",
+      "commit": "0f02e0aaabbf1812c87d23865c723e952d39c927",
+      "label": "clean",
+      "parent": "80b84955278851462150d7833abc66b0b3df124f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a8ca6ac3e7f35da9448a28e0ab84ae914cca4fb1",
+      "case_id": "FluentValidation/a8ca6ac3e7f35da9448a28e0ab84ae914cca4fb1",
+      "commit": "a8ca6ac3e7f35da9448a28e0ab84ae914cca4fb1",
+      "parent": "82348e50e1d4a74ae9b93d29b4a10a7118c81286",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "82348e50e1d4a74ae9b93d29b4a10a7118c81286",
+      "case_id": "FluentValidation/82348e50e1d4a74ae9b93d29b4a10a7118c81286",
+      "commit": "82348e50e1d4a74ae9b93d29b4a10a7118c81286",
+      "parent": "f95dbd5c8166a10e38f7a8bca4d752abd641a453",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f95dbd5c8166a10e38f7a8bca4d752abd641a453",
+      "case_id": "FluentValidation/f95dbd5c8166a10e38f7a8bca4d752abd641a453",
+      "commit": "f95dbd5c8166a10e38f7a8bca4d752abd641a453",
+      "parent": "299ef377bde844af7d28b7aa21786a6853f930e3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fa3c160b17796ff67d6aa5ae6c4b05b471f1a791",
+      "case_id": "FluentValidation/fa3c160b17796ff67d6aa5ae6c4b05b471f1a791",
+      "commit": "fa3c160b17796ff67d6aa5ae6c4b05b471f1a791",
+      "parent": "aab9419556ad021ebe0659ac8ef6efc7027913fe",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d4ca5ba318f067e797921d8d79ac3a188bade27d",
+      "case_id": "FluentValidation/d4ca5ba318f067e797921d8d79ac3a188bade27d",
+      "commit": "d4ca5ba318f067e797921d8d79ac3a188bade27d",
+      "parent": "710df336e05546353cf14e558a1fcd64e6a8c2a6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d35e9e5261646d0f645ca50c1b419aa2cc6c4525",
+      "case_id": "FluentValidation/d35e9e5261646d0f645ca50c1b419aa2cc6c4525",
+      "commit": "d35e9e5261646d0f645ca50c1b419aa2cc6c4525",
+      "parent": "ef4933f197829f8b6689e83ac82159400cd88901",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ef4933f197829f8b6689e83ac82159400cd88901",
+      "case_id": "FluentValidation/ef4933f197829f8b6689e83ac82159400cd88901",
+      "commit": "ef4933f197829f8b6689e83ac82159400cd88901",
+      "parent": "57061a26d18bc278d09168aebfc4f46126268344",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fa9787a0d4fd0c0b99f9682292d76d5ad97ba6cb",
+      "case_id": "FluentValidation/fa9787a0d4fd0c0b99f9682292d76d5ad97ba6cb",
+      "commit": "fa9787a0d4fd0c0b99f9682292d76d5ad97ba6cb",
+      "parent": "daa00b795450881c233253488e3ddeb362f59f56",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ea299fe59719950018fa240dab86da414190d7f4",
+      "case_id": "FluentValidation/ea299fe59719950018fa240dab86da414190d7f4",
+      "commit": "ea299fe59719950018fa240dab86da414190d7f4",
+      "parent": "7af1c799b0a0d23df4ad95d56834b17bfeeff59a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0f02e0aaabbf1812c87d23865c723e952d39c927",
+      "case_id": "FluentValidation/0f02e0aaabbf1812c87d23865c723e952d39c927",
+      "commit": "0f02e0aaabbf1812c87d23865c723e952d39c927",
+      "parent": "80b84955278851462150d7833abc66b0b3df124f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "80b84955278851462150d7833abc66b0b3df124f",
+      "case_id": "FluentValidation/80b84955278851462150d7833abc66b0b3df124f",
+      "commit": "80b84955278851462150d7833abc66b0b3df124f",
+      "parent": "bae8916523805170e5dee6ee3e23c2937d2e2ec3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bae8916523805170e5dee6ee3e23c2937d2e2ec3",
+      "case_id": "FluentValidation/bae8916523805170e5dee6ee3e23c2937d2e2ec3",
+      "commit": "bae8916523805170e5dee6ee3e23c2937d2e2ec3",
+      "parent": "943979089b55664ceb8390547ea1eb84ee99252a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "943979089b55664ceb8390547ea1eb84ee99252a",
+      "case_id": "FluentValidation/943979089b55664ceb8390547ea1eb84ee99252a",
+      "commit": "943979089b55664ceb8390547ea1eb84ee99252a",
+      "parent": "058865db479cc5389e00273f1afdbe22ed450bfb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1726f06f6bd24343b90c5c6d402fe1aee51cbe52",
+      "case_id": "FluentValidation/1726f06f6bd24343b90c5c6d402fe1aee51cbe52",
+      "commit": "1726f06f6bd24343b90c5c6d402fe1aee51cbe52",
+      "parent": "5c36e71f6b43d02758e4d04c0709cc392594d385",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5c36e71f6b43d02758e4d04c0709cc392594d385",
+      "case_id": "FluentValidation/5c36e71f6b43d02758e4d04c0709cc392594d385",
+      "commit": "5c36e71f6b43d02758e4d04c0709cc392594d385",
+      "parent": "79687a5f9d450ca634c63c3f0a980e8ec9bbac8e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e88796a3cfce7c64aed4224f7c5087bbe90a0c53",
+      "case_id": "FluentValidation/e88796a3cfce7c64aed4224f7c5087bbe90a0c53",
+      "commit": "e88796a3cfce7c64aed4224f7c5087bbe90a0c53",
+      "parent": "c715c0327333c5f59cf0a882c06ab56d05aaf761",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c715c0327333c5f59cf0a882c06ab56d05aaf761",
+      "case_id": "FluentValidation/c715c0327333c5f59cf0a882c06ab56d05aaf761",
+      "commit": "c715c0327333c5f59cf0a882c06ab56d05aaf761",
+      "parent": "f0d51d2109b04aa35f0119a715ef6ab413765263",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f0d51d2109b04aa35f0119a715ef6ab413765263",
+      "case_id": "FluentValidation/f0d51d2109b04aa35f0119a715ef6ab413765263",
+      "commit": "f0d51d2109b04aa35f0119a715ef6ab413765263",
+      "parent": "52e214762a7213bcbaed0f61f6df91d2621f89cc",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/ScalePrecisionValidatorTests.cs",
+          "line": 41,
+          "message": "Removed test Scale_precision_should_be_valid_nullable",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/ScalePrecisionValidatorTests.cs",
+          "line": 112,
+          "message": "Removed test Scale_precision_should_be_valid_when_they_are_equal",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "ef50516decf652fd9f97090a4a4a9e114d458ce8",
+      "case_id": "FluentValidation/ef50516decf652fd9f97090a4a4a9e114d458ce8",
+      "commit": "ef50516decf652fd9f97090a4a4a9e114d458ce8",
+      "parent": "792ce73236dda4de85dec81676248255a7e7fde7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/LanguageManagerTests.cs",
+          "line": 29,
+          "message": "Removed test Gets_translation_for_serbian_culture",
+          "snippet": "[Theory]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "8f9a24b51aee1721a88824c7a5e18aaefcdda8d0",
+      "case_id": "FluentValidation/8f9a24b51aee1721a88824c7a5e18aaefcdda8d0",
+      "commit": "8f9a24b51aee1721a88824c7a5e18aaefcdda8d0",
+      "parent": "7a82579cf28a09342ddabfff28e09bd994cd6330",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7a82579cf28a09342ddabfff28e09bd994cd6330",
+      "case_id": "FluentValidation/7a82579cf28a09342ddabfff28e09bd994cd6330",
+      "commit": "7a82579cf28a09342ddabfff28e09bd994cd6330",
+      "parent": "f534dca8bee4223dbc8f30e2a1870b59a390177c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f322bb3d6d37e7cf9c8bccc1be0727ef75e30dce",
+      "case_id": "FluentValidation/f322bb3d6d37e7cf9c8bccc1be0727ef75e30dce",
+      "commit": "f322bb3d6d37e7cf9c8bccc1be0727ef75e30dce",
+      "parent": "550ec5fff2a90c3da41b067f4831186aa833af64",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bc2eb7b4c8c12683009887fc0f6b76855a0d1090",
+      "case_id": "FluentValidation/bc2eb7b4c8c12683009887fc0f6b76855a0d1090",
+      "commit": "bc2eb7b4c8c12683009887fc0f6b76855a0d1090",
+      "parent": "3cc76cd041c7e996d8f3e0c2683dedc22e6b8f9b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3cc76cd041c7e996d8f3e0c2683dedc22e6b8f9b",
+      "case_id": "FluentValidation/3cc76cd041c7e996d8f3e0c2683dedc22e6b8f9b",
+      "commit": "3cc76cd041c7e996d8f3e0c2683dedc22e6b8f9b",
+      "parent": "dfe5764a236fe71a73741fede3a7e167e4de8c4b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "78a82311384a8f1a51be9abe641949b1ff944d81",
+      "case_id": "FluentValidation/78a82311384a8f1a51be9abe641949b1ff944d81",
+      "commit": "78a82311384a8f1a51be9abe641949b1ff944d81",
+      "parent": "d0ccf90d92e0c31318a42ff4945b1fb12b70be5c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "284076dfd2305a75d15c440274b52b88ae50bc9a",
+      "case_id": "FluentValidation/284076dfd2305a75d15c440274b52b88ae50bc9a",
+      "commit": "284076dfd2305a75d15c440274b52b88ae50bc9a",
+      "parent": "550ec8d1cfd3e2244213f0171db2ff612cb979d4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "266f9b0f212bd728c7f4285f5f76f6f63a10a5a4",
+      "case_id": "FluentValidation/266f9b0f212bd728c7f4285f5f76f6f63a10a5a4",
+      "commit": "266f9b0f212bd728c7f4285f5f76f6f63a10a5a4",
+      "parent": "95081c419d76f427a210f617eb7e0cee88c848ce",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c2b9c5bd33932be2d349529dab7fa808ea4f8781",
+      "case_id": "FluentValidation/c2b9c5bd33932be2d349529dab7fa808ea4f8781",
+      "commit": "c2b9c5bd33932be2d349529dab7fa808ea4f8781",
+      "parent": "5bcab9055d75d2f2d32e3a36d369dfc010f95fd2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a0eaeae3721a647c8f253c559271a7708fb97cc2",
+      "case_id": "FluentValidation/a0eaeae3721a647c8f253c559271a7708fb97cc2",
+      "commit": "a0eaeae3721a647c8f253c559271a7708fb97cc2",
+      "parent": "a5a5700a082c4fb3712193d36e372a014e5b4b2e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a5a5700a082c4fb3712193d36e372a014e5b4b2e",
+      "case_id": "FluentValidation/a5a5700a082c4fb3712193d36e372a014e5b4b2e",
+      "commit": "a5a5700a082c4fb3712193d36e372a014e5b4b2e",
+      "parent": "65c4827bdd7704bf9c74685fc419bea9ffaf1930",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "65c4827bdd7704bf9c74685fc419bea9ffaf1930",
+      "case_id": "FluentValidation/65c4827bdd7704bf9c74685fc419bea9ffaf1930",
+      "commit": "65c4827bdd7704bf9c74685fc419bea9ffaf1930",
+      "parent": "207d2a671ece120768283eb7ec691ba782430853",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a6199dc9833ff7e2beeef84299257e69e8c930a6",
+      "case_id": "FluentValidation/a6199dc9833ff7e2beeef84299257e69e8c930a6",
+      "commit": "a6199dc9833ff7e2beeef84299257e69e8c930a6",
+      "parent": "2dbf0e58540300510b611f3bc7d5a05b5b5af139",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9125e119da9ffd0b6b2ececa004b1fdec5e23f45",
+      "case_id": "FluentValidation/9125e119da9ffd0b6b2ececa004b1fdec5e23f45",
+      "commit": "9125e119da9ffd0b6b2ececa004b1fdec5e23f45",
+      "parent": "51e365b6cbe5a62f98d01f3b40e4fb06e6b1f65a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "51e365b6cbe5a62f98d01f3b40e4fb06e6b1f65a",
+      "case_id": "FluentValidation/51e365b6cbe5a62f98d01f3b40e4fb06e6b1f65a",
+      "commit": "51e365b6cbe5a62f98d01f3b40e4fb06e6b1f65a",
+      "parent": "3775c942d359e361be9b0d354089d9967a2cd2e6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/RuleDependencyTests.cs",
+          "line": 280,
+          "message": "Removed test Invokes_dependent_rule_if_parent_custom_rule_passes",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/FluentValidation.Tests/RuleDependencyTests.cs",
+          "line": 280,
+          "message": "Removed test Does_not_invoke_dependent_rule_if_parent_custom_rule_does_not_pass",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "3775c942d359e361be9b0d354089d9967a2cd2e6",
+      "case_id": "FluentValidation/3775c942d359e361be9b0d354089d9967a2cd2e6",
+      "commit": "3775c942d359e361be9b0d354089d9967a2cd2e6",
+      "parent": "e2c38e36cac759941c73baa46b6ae821546166e6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e2c38e36cac759941c73baa46b6ae821546166e6",
+      "case_id": "FluentValidation/e2c38e36cac759941c73baa46b6ae821546166e6",
+      "commit": "e2c38e36cac759941c73baa46b6ae821546166e6",
+      "parent": "b3b95c4a049927ec34132f6a43893908c9cd26cf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b3b95c4a049927ec34132f6a43893908c9cd26cf",
+      "case_id": "FluentValidation/b3b95c4a049927ec34132f6a43893908c9cd26cf",
+      "commit": "b3b95c4a049927ec34132f6a43893908c9cd26cf",
+      "parent": "04f1a42fd030bef9133c0448b29459b961443804",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a437761052237fdf1102b55014ba6ed1da0f2411",
+      "case_id": "FluentValidation/a437761052237fdf1102b55014ba6ed1da0f2411",
+      "commit": "a437761052237fdf1102b55014ba6ed1da0f2411",
+      "parent": "c28c5a460e653ea383d65d9198182cce08b0c91c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f56d91e71fc66c9f14571b297b8f8453e520b411",
+      "case_id": "FluentValidation/f56d91e71fc66c9f14571b297b8f8453e520b411",
+      "commit": "f56d91e71fc66c9f14571b297b8f8453e520b411",
+      "parent": "be4393a8557895410883d4331c5d986df09d9578",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "994a161c172bdfb27c03ba17c3a8c3c4837f3313",
+      "case_id": "FluentValidation/994a161c172bdfb27c03ba17c3a8c3c4837f3313",
+      "commit": "994a161c172bdfb27c03ba17c3a8c3c4837f3313",
+      "parent": "1f9102d8ab299eeddf3b4ffda9b96b695dedecfb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 68,
+  "history_sha256": "efdef953483a159a041105d1698254d1b561616d43224c366c542a5fd45c3f40"
+}

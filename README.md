@@ -197,9 +197,11 @@ The hook audits staged changes, including deletions, without running tests. This
 
 ## Benchmark
 
-Across 13 pinned open-source projects in nine languages, the audit matched an expected rule on **297/297** deliberate fake-green edits. The default high-severity gate blocked **292/297** (98.3%). No constructed honest edit was flagged (0/169). Of 520 upstream commits, 69 triggered review and 11 contained only rule noise on manual review.
+The **development corpus** covers 13 pinned open-source projects in nine languages. It informed the rules and was **not held out**. The audit matched an expected rule on **297/297** deliberate fake-green edits. The default high-severity gate blocked **292/297** (98.3%). No constructed honest edit was flagged (0/169). Of 520 upstream commits, 69 triggered review and 11 contained only rule noise on manual review.
 
-**This corpus was used to develop the rules and is not held out.** The [benchmark report](docs/BENCHMARK.md) gives the per-case comparison with the previous detector, the remaining limitations and reproduction steps.
+In the [held-out evaluation](docs/BENCHMARK.md#held-out-evaluation) on 12 other projects, strict recall was **128/179 (71.5%)** on fake-green edits and the audit flagged **22/108 (20.4%)** honest edits. Among labeled upstream commits, it flagged **22/27** that weakened checks and **9/43** labeled clean.
+
+The [benchmark report](docs/BENCHMARK.md) gives the per-case comparison with the previous detector, the remaining limitations and reproduction steps.
 
 ## Suppressions
 
