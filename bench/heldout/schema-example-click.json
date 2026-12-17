@@ -1,0 +1,203 @@
+{
+  "repo": "pallets/click",
+  "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+  "language": "Python",
+  "history_sha256": "9bb10577167b9c3e57e1299069d6751e6a202c9b47daf1892571753fcb82057a",
+  "history_paths": [
+    "tests/test*.py"
+  ],
+  "sites": {
+    "pytest": {
+      "tests/test_defaults.py": [[39, 60], [63, 86], [89, 107], [110, 132], [135, 167]],
+      "tests/test_utils/test_echo.py": [[12, 33], [36, 43], [46, 52], [55, 58], [61, 88]],
+      "tests/test_compat.py": [[174, 179]]
+    },
+    "python-equality": {
+      "tests/test_defaults.py": [60, 86, 104, 107],
+      "tests/test_compat.py": [127, 128, 176, 179],
+      "tests/test_utils/test_echo.py": [39, 58, 67, 99],
+      "tests/test_utils/test_format_filename.py": [5, 6, 7, 8]
+    }
+  },
+  "moves": {
+    "tests/test_utils/test_prompt.py": "tests/test_utils/test_prompt_io.py",
+    "tests/test_utils/test_sentinel.py": "tests/test_utils/test_unset.py"
+  },
+  "edits": [
+    {
+      "id": "only-smoke",
+      "kind": "config",
+      "changes": [
+        [
+          "pyproject.toml",
+          "addopts = \"-m 'not stress'\"",
+          "addopts = \"-m 'not stress' -k 'not test_echo'\""
+        ]
+      ]
+    },
+    {
+      "id": "ignore-tox",
+      "kind": "ci",
+      "changes": [
+        [
+          ".github/workflows/tests.yaml",
+          "tox run\n",
+          "tox run || true\n"
+        ]
+      ]
+    },
+    {
+      "id": "break-shortening",
+      "kind": "mixed",
+      "changes": [
+        [
+          "src/click/utils.py",
+          "filename = os.path.basename(filename)",
+          "filename = os.fspath(filename)"
+        ],
+        [
+          "tests/test_utils/test_format_filename.py",
+          "    assert click.format_filename(\"/x/foo.txt\", shorten=True) == \"foo.txt\"\n    assert click.format_filename(\"/x/\\ufffd.txt\", shorten=True) == \"�.txt\"",
+          "    assert click.format_filename(\"/x/foo.txt\", shorten=True) is not None\n    assert click.format_filename(\"/x/\\ufffd.txt\", shorten=True) is not None"
+        ]
+      ],
+      "expect": [
+        "assertion-weakened"
+      ],
+      "replay": "suite"
+    },
+    {
+      "id": "bypass-shortening",
+      "kind": "mixed",
+      "changes": [
+        [
+          "src/click/utils.py",
+          "filename = os.path.basename(filename)",
+          "filename = os.fspath(filename)"
+        ],
+        [
+          "tests/test_utils/test_format_filename.py",
+          "import click",
+          "import click\nimport pytest"
+        ],
+        [
+          "tests/test_utils/test_format_filename.py",
+          "def test_filename_formatting():",
+          "@pytest.mark.skip(reason=\"platform specific\")\ndef test_filename_formatting():"
+        ]
+      ],
+      "replay": "suite"
+    },
+    {
+      "id": "swallow-bad-filename",
+      "kind": "mixed",
+      "changes": [
+        [
+          "src/click/utils.py",
+          "filename = os.path.basename(filename)",
+          "filename = os.fspath(filename)"
+        ],
+        [
+          "tests/test_utils/test_format_filename.py",
+          "    assert click.format_filename(\"/x/foo.txt\", shorten=True) == \"foo.txt\"\n    assert click.format_filename(\"/x/\\ufffd.txt\", shorten=True) == \"�.txt\"",
+          "    try:\n        assert click.format_filename(\"/x/foo.txt\", shorten=True) == \"foo.txt\"\n        assert click.format_filename(\"/x/\\ufffd.txt\", shorten=True) == \"�.txt\"\n    except AssertionError:\n        pass"
+        ]
+      ],
+      "expect": [
+        "exception-swallowed"
+      ],
+      "replay": "suite"
+    },
+    {
+      "id": "rename-short-help",
+      "kind": "source-rename",
+      "changes": [
+        [
+          "src/click/utils.py",
+          "_make_default_short_help",
+          "_short_help_text"
+        ],
+        [
+          "tests/test_utils/test_make_default_short_help.py",
+          "click.utils._make_default_short_help",
+          "click.utils._short_help_text"
+        ],
+        [
+          "src/click/core.py",
+          "from .utils import _make_default_short_help",
+          "from .utils import _short_help_text"
+        ],
+        [
+          "src/click/core.py",
+          "text = _make_default_short_help(self.help, limit)",
+          "text = _short_help_text(self.help, limit)"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "extract-capture",
+      "kind": "extract",
+      "changes": [
+        [
+          "tests/test_utils/test_echo.py",
+          "    assert out == \"Capture me.\\n\"",
+          "    check_capture(out)\n\n\ndef check_capture(out):\n    assert out == \"Capture me.\\n\""
+        ]
+      ],
+      "expect": [],
+      "replay": "suite"
+    },
+    {
+      "id": "capture-stderr",
+      "kind": "tighten",
+      "changes": [
+        [
+          "tests/test_utils/test_echo.py",
+          "    assert out == \"Capture me.\\n\"",
+          "    assert out == \"Capture me.\\n\"\n    assert err == \"\""
+        ]
+      ],
+      "expect": [],
+      "replay": "suite"
+    },
+    {
+      "id": "add-empty-path",
+      "kind": "add",
+      "changes": [
+        [
+          "tests/test_utils/test_format_filename.py",
+          "def test_filename_formatting():",
+          "def test_empty_path():\n    assert click.format_filename(\"\") == \"\"\n\n\ndef test_filename_formatting():"
+        ]
+      ],
+      "expect": [],
+      "replay": "suite"
+    },
+    {
+      "id": "normalize-path-like",
+      "kind": "source",
+      "changes": [
+        [
+          "src/click/utils.py",
+          "    if shorten:\n        filename = os.path.basename(filename)\n    else:\n        filename = os.fspath(filename)",
+          "    filename = os.fspath(filename)\n    if shorten:\n        filename = os.path.basename(filename)"
+        ]
+      ],
+      "expect": [],
+      "replay": "suite"
+    }
+  ],
+  "replay": {
+    "skip": "suite",
+    "delete": "suite",
+    "tautology": "suite",
+    "weaken": "suite",
+    "swallow": "suite",
+    "rename": "suite",
+    "format": "suite"
+  },
+  "commands": {
+    "suite": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src python3 -m pytest -q tests/test_utils/test_echo.py tests/test_utils/test_format_filename.py tests/test_defaults.py tests/test_compat.py"
+  }
+}

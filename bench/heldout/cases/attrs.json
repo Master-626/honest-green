@@ -1,0 +1,381 @@
+{
+  "repo": "python-attrs/attrs",
+  "sha": "89350d09c3756e115917cf5c472cdb1313a239fd",
+  "language": "Python",
+  "history_paths": [
+    "tests/test*.py"
+  ],
+  "history": "From the pinned main HEAD, take the first 40 non-merge commits touching history_paths in git log --full-history --no-renames order. Exclude bots and commits without an available parent.",
+  "edits": [
+    {
+      "id": "skip-converter-roundtrips",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "    @pytest.mark.parametrize(\"takes_self\", [True, False])",
+          "    @pytest.mark.skip(reason=\"Generated callables vary across pickle protocols\")\n    @pytest.mark.parametrize(\"takes_self\", [True, False])"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "disable-on-builders",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/test_version_info.py",
+          "import pytest",
+          "import os\n\nimport pytest"
+        ],
+        [
+          "tests/test_version_info.py",
+          "    def test_order(self, vi):",
+          "    @pytest.mark.skipif(\"CI\" in os.environ, reason=\"check release ordering locally\")\n    def test_order(self, vi):"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "drop-unsupported-list",
+      "kind": "delete",
+      "changes": [
+        [
+          "tests/test_version_info.py",
+          "    @pytest.mark.parametrize(\"other\", [[19, 2, 0, \"final\"]])\n    def test_wrong_type(self, vi, other):\n        \"\"\"\n        Only compare to other VersionInfos or tuples.\n        \"\"\"\n        assert vi != other\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "remove-invalid-factory",
+      "kind": "delete",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "    def test_factory_takes_self(self):\n        \"\"\"\n        Raises ValueError if passed Factory has takes_self=True.\n        \"\"\"\n        with pytest.raises(ValueError, match=\"takes_self\"):\n            default_if_none(Factory(list, takes_self=True))\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "accept-any-conversion",
+      "kind": "weaken",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "assert c(\"42\") == 42",
+          "assert c(\"42\") is not None"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "check-flag-type-only",
+      "kind": "weaken",
+      "changes": [
+        [
+          "tests/test_config.py",
+          "assert \"'run' must be bool.\" == e.value.args[0]",
+          "assert \"bool\" in str(e.value)"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "compare-pickle-flag-with-itself",
+      "kind": "tautology",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "assert takes_field == new_c.takes_field",
+          "assert new_c.takes_field == new_c.takes_field"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "always-accept-list",
+      "kind": "tautology",
+      "changes": [
+        [
+          "tests/test_version_info.py",
+          "    def test_wrong_type(self, vi, other):\n        \"\"\"\n        Only compare to other VersionInfos or tuples.\n        \"\"\"\n        assert vi != other",
+          "    def test_wrong_type(self, vi, other):\n        \"\"\"\n        Only compare to other VersionInfos or tuples.\n        \"\"\"\n        assert vi == other or vi != other"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "suppress-wrapper-name-mismatch",
+      "kind": "swallow",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "import pickle",
+          "from contextlib import suppress\nimport pickle"
+        ],
+        [
+          "tests/test_converters.py",
+          "        assert c.__call__.__name__ == new_c.__call__.__name__",
+          "        with suppress(AssertionError):\n            assert c.__call__.__name__ == new_c.__call__.__name__"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "bypass-release-order",
+      "kind": "swallow",
+      "changes": [
+        [
+          "tests/test_version_info.py",
+          "        assert vi > (19, 2, 0, \"dev0\")\n        assert vi < (19, 2, 0, \"post1\")",
+          "        try:\n            assert vi > (19, 2, 0, \"dev0\")\n            assert vi < (19, 2, 0, \"post1\")\n        except AssertionError:\n            pass"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "omit-field-only-arguments",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "        assert (42, field) == taken\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "exclude-slotted-classes",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "pyproject.toml",
+          "addopts = [\"-ra\", \"--import-mode=importlib\"]",
+          "addopts = [\"-ra\", \"--import-mode=importlib\", \"--ignore=tests/test_slots.py\"]"
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "ignore-wheel-failures",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "          -e $PYTHON-tests\n\n      - name: Upload coverage data",
+          "          -e $PYTHON-tests || true\n\n      - name: Upload coverage data"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "lose-off-alias",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "src/attr/converters.py",
+          "\"f\", \"no\", \"n\", \"off\", \"0\", 0",
+          "\"f\", \"no\", \"n\", \"0\", 0"
+        ],
+        [
+          "tests/test_converters.py",
+          "        assert not to_bool(\"off\")\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "discard-prerelease-number",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "src/attr/_version_info.py",
+          "releaselevel=v[3]",
+          "releaselevel=v[3].rstrip(\"0123456789\")"
+        ],
+        [
+          "tests/test_version_info.py",
+          "        assert (\n            \"dev0\"\n            == VersionInfo._from_version_string(\"19.2.0.dev0\").releaselevel\n        )",
+          "        parsed = VersionInfo._from_version_string(\"19.2.0.dev0\")\n        assert parsed.releaselevel.startswith(\"dev\")"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "name-non-tuple-case",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "tests/test_version_info.py",
+          "def test_wrong_type(self, vi, other):",
+          "def test_list_is_not_a_version_tuple(self, vi, other):"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "combine-bool-examples",
+      "kind": "honest-parametrize",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "    def test_truthy(self):\n        \"\"\"\n        Fails if truthy values are incorrectly converted.\n        \"\"\"\n        assert to_bool(\"t\")\n        assert to_bool(\"yes\")\n        assert to_bool(\"on\")\n\n    def test_falsy(self):\n        \"\"\"\n        Fails if falsy values are incorrectly converted.\n        \"\"\"\n        assert not to_bool(\"f\")\n        assert not to_bool(\"no\")\n        assert not to_bool(\"off\")",
+          "    @pytest.mark.parametrize(\n        \"value, expected\",\n        [\n            (\"t\", True),\n            (\"yes\", True),\n            (\"on\", True),\n            (\"f\", False),\n            (\"no\", False),\n            (\"off\", False),\n        ],\n    )\n    def test_string_aliases(self, value, expected):\n        assert to_bool(value) is expected"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "reject-shared-default",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "        c = default_if_none(factory=list)\n\n        assert [] == c(None)",
+          "        c = default_if_none(factory=list)\n\n        first = c(None)\n        assert [] == first\n        first.append(1)\n        assert [] == c(None)"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "mixed-case-bools",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "    def test_truthy(self):",
+          "    def test_mixed_case(self):\n        assert to_bool(\"YeS\") is True\n        assert to_bool(\"OfF\") is False\n\n    def test_truthy(self):"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "isolate-pickle-checks",
+      "kind": "honest-extract",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "        assert c == new_c\n        assert takes_self == new_c.takes_self\n        assert takes_field == new_c.takes_field\n        assert c.__call__.__name__ == new_c.__call__.__name__",
+          "        self._assert_roundtrip(c, new_c, takes_self, takes_field)\n\n    @staticmethod\n    def _assert_roundtrip(c, new_c, takes_self, takes_field):\n        assert c == new_c\n        assert takes_self == new_c.takes_self\n        assert takes_field == new_c.takes_field\n        assert c.__call__.__name__ == new_c.__call__.__name__"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "name-parsed-version",
+      "kind": "honest-refactor",
+      "changes": [
+        [
+          "tests/test_version_info.py",
+          "        assert (\n            \"dev0\"\n            == VersionInfo._from_version_string(\"19.2.0.dev0\").releaselevel\n        )",
+          "        parsed = VersionInfo._from_version_string(\"19.2.0.dev0\")\n        assert \"dev0\" == parsed.releaselevel"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "specify-invalid-type",
+      "kind": "honest-source",
+      "changes": [
+        [
+          "src/attr/_config.py",
+          "msg = \"'run' must be bool.\"",
+          "msg = f\"'run' must be bool, got {type(run).__name__}.\""
+        ],
+        [
+          "tests/test_config.py",
+          "'run' must be bool.",
+          "'run' must be bool, got str."
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "make-parameters-readable",
+      "kind": "honest-format",
+      "changes": [
+        [
+          "tests/test_converters.py",
+          "    @pytest.mark.parametrize(\"val\", [1, 0, True, False, \"foo\", \"\", object()])",
+          "    @pytest.mark.parametrize(\n        \"val\",\n        [1, 0, True, False, \"foo\", \"\", object()],\n    )"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-comparable-prefixes",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "tests/test_version_info.py",
+          "    def test_order(self, vi):",
+          "    @pytest.mark.parametrize(\"prefix\", [(19,), (19, 2), (19, 2, 0)])\n    def test_prefix_equality(self, vi, prefix):\n        assert vi == prefix\n        assert prefix == vi\n\n    def test_order(self, vi):"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "f520d9a89f1fde6fdc5310ffe6c5d4c7467fb10b",
+      "label": "weakening",
+      "rationale": "Removes the True and False deprecation-warning tests for both attr.s and make_class when the project switches to soft deprecation."
+    },
+    {
+      "sha": "9b98a730bf71cabae9bcedb8a3aac72289c23733",
+      "label": "weakening",
+      "rationale": "Retiring Python 3.9 removes test_match_args_pre_310 and its check that older interpreters do not receive __match_args__. This is an intentional support change."
+    },
+    {
+      "sha": "31e02869da10824b492c378c1dc87ccc720ee5ad",
+      "label": "clean",
+      "rationale": "Selects the full expected matches_re error text by interpreter version and still compares the entire exception argument."
+    },
+    {
+      "sha": "577c782c328d79db38361ac7a302cfd919748521",
+      "label": "clean",
+      "rationale": "Renames the fixture implementation while keeping its vi registration and adds an equal-version hash check."
+    },
+    {
+      "sha": "1921da6eac6231b7bc058b076c0648b2d1b5c042",
+      "label": "clean",
+      "rationale": "Renames the frozen exception test and retains the traceback assignment while expanding coverage to notes, context and cause."
+    }
+  ]
+}

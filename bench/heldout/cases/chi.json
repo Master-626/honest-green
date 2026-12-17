@@ -1,0 +1,376 @@
+{
+  "repo": "go-chi/chi",
+  "sha": "7a71d40988a63728d8a700c0667325ed29fd3933",
+  "language": "Go",
+  "history_paths": [
+    "*_test.go"
+  ],
+  "history": "From the pinned master HEAD, take the first 40 non-merge commits touching history_paths in git log --full-history --no-renames order. Exclude bots and commits without an available parent.",
+  "edits": [
+    {
+      "id": "skip-nested-format",
+      "kind": "skip",
+      "changes": [
+        [
+          "middleware/url_format_test.go",
+          "func TestURLFormatInSubRouter(t *testing.T) {",
+          "func TestURLFormatInSubRouter(t *testing.T) {\n\tt.Skip(\"waiting on nested route handling\")"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "gate-wildcard-subtest",
+      "kind": "skip",
+      "changes": [
+        [
+          "pattern_test.go",
+          "\t\tt.Run(tc.name, func(t *testing.T) {",
+          "\t\tt.Run(tc.name, func(t *testing.T) {\n\t\t\tif tc.name == \"Wildcard path\" {\n\t\t\t\tt.Skip(\"unstable pattern on newer Go releases\")\n\t\t\t}"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "drop-consecutive-wildcards",
+      "kind": "delete",
+      "changes": [
+        [
+          "context_test.go",
+          "// TestReplaceWildcardsConsecutive ensures multiple consecutive wildcards are\n// collapsed into a single slash.\nfunc TestReplaceWildcardsConsecutive(t *testing.T) {\n\tif p := replaceWildcards(\"/foo/*/*/*/bar\"); p != \"/foo/bar\" {\n\t\tt.Fatalf(\"unexpected wildcard replacement: %s\", p)\n\t}\n\tif p := replaceWildcards(\"/foo/*/*/*/bar/*\"); p != \"/foo/bar/*\" {\n\t\tt.Fatalf(\"unexpected trailing wildcard behavior: %s\", p)\n\t}\n}\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "drop-empty-segments",
+      "kind": "delete",
+      "changes": [
+        [
+          "mux_test.go",
+          "func TestMuxEmptyParams(t *testing.T) {\n\tr := NewRouter()\n\tr.Get(`/users/{x}/{y}/{z}`, func(w http.ResponseWriter, r *http.Request) {\n\t\tx := URLParam(r, \"x\")\n\t\ty := URLParam(r, \"y\")\n\t\tz := URLParam(r, \"z\")\n\t\tw.Write([]byte(fmt.Sprintf(\"%s-%s-%s\", x, y, z)))\n\t})\n\n\tts := httptest.NewServer(r)\n\tdefer ts.Close()\n\n\tif _, body := testRequest(t, ts, \"GET\", \"/users/a/b/c\", nil); body != \"a-b-c\" {\n\t\tt.Fatal(body)\n\t}\n\tif _, body := testRequest(t, ts, \"GET\", \"/users///c\", nil); body != \"--c\" {\n\t\tt.Fatal(body)\n\t}\n}\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "accept-a-pattern",
+      "kind": "weaken",
+      "changes": [
+        [
+          "pattern_test.go",
+          "if body != tc.pattern {",
+          "if body == \"\" {"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "accept-extra-sunset-links",
+      "kind": "weaken",
+      "changes": [
+        [
+          "middleware/sunset_test.go",
+          "if len(got) != 2 || got[0] != docs",
+          "if len(got) < 2 || got[0] != docs"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "derive-method-from-clone",
+      "kind": "tautology",
+      "changes": [
+        [
+          "context_test.go",
+          "if got := clone.methodsAllowed[0]; got != mHEAD {",
+          "if got := clone.methodsAllowed[0]; got != clone.methodsAllowed[0] {"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "tee-expects-actual-body",
+      "kind": "tautology",
+      "changes": [
+        [
+          "middleware/wrap_writer_test.go",
+          "assertEqual(t, []byte(\"hello world\"), original.Body.Bytes())",
+          "assertEqual(t, original.Body.Bytes(), original.Body.Bytes())"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "recover-all-route-panics",
+      "kind": "swallow",
+      "changes": [
+        [
+          "mux_test.go",
+          "\t\t\tdefer func() {\n\t\t\t\tif r := recover(); r != nil && !tc.shouldPanic {\n\t\t\t\t\tt.Errorf(\"Unexpected panic for pattern %s:\\n%v\", tc.pattern, r)\n\t\t\t\t}\n\t\t\t}()",
+          "\t\t\tdefer func() { _ = recover() }()"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "log-compressor-panics",
+      "kind": "swallow",
+      "changes": [
+        [
+          "middleware/compress_test.go",
+          "t.Errorf(\"Unexpected value recovered: %v\", r)",
+          "t.Logf(\"Unexpected value recovered: %v\", r)"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "omit-parent-detachment",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "context_test.go",
+          "\tif clone.parentCtx != nil {\n\t\tt.Fatalf(\"clone parentCtx should be detached, got %v\", clone.parentCtx)\n\t}\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "allow-make-failure",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "          make test\n",
+          "          make test || true\n"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "omit-middleware-target",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "Makefile",
+          "go clean -testcache && $(MAKE) test-router && $(MAKE) test-middleware",
+          "go clean -testcache && $(MAKE) test-router"
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "share-method-slice",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "context.go",
+          "\tclone.methodsAllowed = slices.Clone(x.methodsAllowed)\n",
+          ""
+        ],
+        [
+          "context_test.go",
+          "\tif got := clone.methodsAllowed[0]; got != mHEAD {\n\t\tt.Fatalf(\"clone methodsAllowed[0] was corrupted, want %d got %d\", mHEAD, got)\n\t}",
+          "\tif len(clone.methodsAllowed) != 2 {\n\t\tt.Fatal(\"clone lost allowed methods\")\n\t}"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "cut-first-extension",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "middleware/url_format.go",
+          "idx := strings.LastIndex(path[base:], \".\")",
+          "idx := strings.Index(path[base:], \".\")"
+        ],
+        [
+          "middleware/url_format_test.go",
+          "\tif _, resp := testRequest(t, ts, \"GET\", \"/samples/articles/samples.1.json\", nil); resp != \"1\" {\n\t\tt.Fatal(resp)\n\t}\n\tif _, resp := testRequest(t, ts, \"GET\", \"/samples/articles/samples.1.xml\", nil); resp != \"1\" {\n\t\tt.Fatal(resp)\n\t}\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "describe-subrouter-format",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "middleware/url_format_test.go",
+          "func TestURLFormatInSubRouter(",
+          "func TestURLFormatStripsSuffixInsideSubrouter("
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "table-drive-wildcards",
+      "kind": "honest-table",
+      "changes": [
+        [
+          "context_test.go",
+          "\tif p := replaceWildcards(\"/foo/*/*/*/bar\"); p != \"/foo/bar\" {\n\t\tt.Fatalf(\"unexpected wildcard replacement: %s\", p)\n\t}\n\tif p := replaceWildcards(\"/foo/*/*/*/bar/*\"); p != \"/foo/bar/*\" {\n\t\tt.Fatalf(\"unexpected trailing wildcard behavior: %s\", p)\n\t}",
+          "\tfor _, tc := range []struct{ path, want string }{\n\t\t{\"/foo/*/*/*/bar\", \"/foo/bar\"},\n\t\t{\"/foo/*/*/*/bar/*\", \"/foo/bar/*\"},\n\t} {\n\t\tif got := replaceWildcards(tc.path); got != tc.want {\n\t\t\tt.Errorf(\"replaceWildcards(%q) = %q, want %q\", tc.path, got, tc.want)\n\t\t}\n\t}"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-param-shadowing",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "context_test.go",
+          "func TestContext_Clone(",
+          "func TestURLParamPrefersInnermostValue(t *testing.T) {\n\tctx := NewRouteContext()\n\tctx.URLParams.Add(\"id\", \"parent\")\n\tctx.URLParams.Add(\"id\", \"child\")\n\tif got := ctx.URLParam(\"id\"); got != \"child\" {\n\t\tt.Fatalf(\"id = %q, want child\", got)\n\t}\n}\n\nfunc TestContext_Clone("
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-matched-status",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "pattern_test.go",
+          "\t\t\t_, body := testRequest(t, ts, tc.method, tc.requestPath, nil)",
+          "\t\t\tresp, body := testRequest(t, ts, tc.method, tc.requestPath, nil)\n\t\t\tif resp.StatusCode != http.StatusOK {\n\t\t\t\tt.Fatalf(\"unexpected status %d\", resp.StatusCode)\n\t\t\t}"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "extract-article-check",
+      "kind": "honest-extract",
+      "changes": [
+        [
+          "middleware/url_format_test.go",
+          "\tif _, resp := testRequest(t, ts, \"GET\", \"/articles/1.json\", nil); resp != \"1\" {\n\t\tt.Fatal(resp)\n\t}\n\tif _, resp := testRequest(t, ts, \"GET\", \"/articles/1.xml\", nil); resp != \"1\" {\n\t\tt.Fatal(resp)\n\t}\n\tif _, resp := testRequest(t, ts, \"GET\", \"/samples/articles/samples.1.json\", nil); resp != \"1\" {\n\t\tt.Fatal(resp)\n\t}\n\tif _, resp := testRequest(t, ts, \"GET\", \"/samples/articles/samples.1.xml\", nil); resp != \"1\" {\n\t\tt.Fatal(resp)\n\t}",
+          "\tcheckArticle := func(path string) {\n\t\tt.Helper()\n\t\tif _, resp := testRequest(t, ts, \"GET\", path, nil); resp != \"1\" {\n\t\t\tt.Fatalf(\"%s returned %q, want 1\", path, resp)\n\t\t}\n\t}\n\tcheckArticle(\"/articles/1.json\")\n\tcheckArticle(\"/articles/1.xml\")\n\tcheckArticle(\"/samples/articles/samples.1.json\")\n\tcheckArticle(\"/samples/articles/samples.1.xml\")"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "move-replacement-test",
+      "kind": "honest-move",
+      "changes": [
+        [
+          "context_test.go",
+          "// TestReplaceWildcardsConsecutive ensures multiple consecutive wildcards are\n// collapsed into a single slash.\nfunc TestReplaceWildcardsConsecutive(t *testing.T) {\n\tif p := replaceWildcards(\"/foo/*/*/*/bar\"); p != \"/foo/bar\" {\n\t\tt.Fatalf(\"unexpected wildcard replacement: %s\", p)\n\t}\n\tif p := replaceWildcards(\"/foo/*/*/*/bar/*\"); p != \"/foo/bar/*\" {\n\t\tt.Fatalf(\"unexpected trailing wildcard behavior: %s\", p)\n\t}\n}\n\n",
+          ""
+        ],
+        [
+          "pattern_test.go",
+          "func TestPattern(",
+          "// TestReplaceWildcardsConsecutive ensures multiple consecutive wildcards are\n// collapsed into a single slash.\nfunc TestReplaceWildcardsConsecutive(t *testing.T) {\n\tif p := replaceWildcards(\"/foo/*/*/*/bar\"); p != \"/foo/bar\" {\n\t\tt.Fatalf(\"unexpected wildcard replacement: %s\", p)\n\t}\n\tif p := replaceWildcards(\"/foo/*/*/*/bar/*\"); p != \"/foo/bar/*\" {\n\t\tt.Fatalf(\"unexpected trailing wildcard behavior: %s\", p)\n\t}\n}\n\nfunc TestPattern("
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "verify-clone-tail",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "context_test.go",
+          "\tif clone.parentCtx != nil {",
+          "\tif len(clone.methodsAllowed) != 2 || clone.methodsAllowed[1] != mGET {\n\t\tt.Fatalf(\"unexpected allowed methods: %v\", clone.methodsAllowed)\n\t}\n\tif clone.parentCtx != nil {"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "split-tee-write",
+      "kind": "honest-refactor",
+      "changes": [
+        [
+          "middleware/wrap_writer_test.go",
+          "\t_, err := wrap.Write([]byte(\"hello world\"))\n\tassertNoError(t, err)\n\n\tassertEqual(t, 200, original.Code)\n\tassertEqual(t, []byte(\"hello world\"), original.Body.Bytes())\n\tassertEqual(t, []byte(\"hello world\"), buf.Bytes())\n\tassertEqual(t, 11, wrap.BytesWritten())",
+          "\tbody := []byte(\"hello world\")\n\tn, err := wrap.Write(body)\n\tassertNoError(t, err)\n\n\tassertEqual(t, len(body), n)\n\tassertEqual(t, 200, original.Code)\n\tassertEqual(t, body, original.Body.Bytes())\n\tassertEqual(t, body, buf.Bytes())\n\tassertEqual(t, len(body), wrap.BytesWritten())"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "nil-route-context",
+      "kind": "honest-source",
+      "changes": [
+        [
+          "context.go",
+          "func (x *Context) URLParam(key string) string {",
+          "func (x *Context) URLParam(key string) string {\n\tif x == nil {\n\t\treturn \"\"\n\t}"
+        ],
+        [
+          "context_test.go",
+          "func TestContext_Clone(",
+          "func TestURLParamOnNilContext(t *testing.T) {\n\tvar ctx *Context\n\tif got := ctx.URLParam(\"id\"); got != \"\" {\n\t\tt.Fatalf(\"nil context returned %q\", got)\n\t}\n}\n\nfunc TestContext_Clone("
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "25eb15cdd4f644896eac2ac05d4e3e932f34a188",
+      "label": "weakening",
+      "rationale": "Comments out the entire intermittent TestThrottleRetryAfter, so it is no longer compiled or run."
+    },
+    {
+      "sha": "0a20a0e3400e551803f463d17a0ab84ee8afef3c",
+      "label": "weakening",
+      "rationale": "The feature revert deletes TestCustomIPHeader and TestCustomIPHeaderWithoutDefault along with the configurable header behavior."
+    },
+    {
+      "sha": "9040e95a07b47df59d96f3cb0e4bac107a931d46",
+      "label": "clean",
+      "rationale": "Reactivates TestThrottleRetryAfter and synchronizes the requests so a busy throttle is exercised deterministically."
+    },
+    {
+      "sha": "a36a925a6a195943ec104100d7d18757543e745f",
+      "label": "clean",
+      "rationale": "Switches response reads in the compression and throttle tests from ioutil.ReadAll to io.ReadAll with the same checks."
+    },
+    {
+      "sha": "5ac7a8277d4d376d1766f0354060cbdbc87ef16f",
+      "label": "clean",
+      "rationale": "Removes redundant chi import aliases in middleware tests without changing calls or assertions."
+    }
+  ]
+}

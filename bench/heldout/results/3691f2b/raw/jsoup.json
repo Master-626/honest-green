@@ -1,0 +1,1650 @@
+{
+  "repo": "jhy/jsoup",
+  "sha": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+  "language": "Java",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "disable-supplementary-keys",
+      "case_id": "jsoup/disable-supplementary-keys",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "1019874defc3428bed12ef8aca875fd7c47a8868",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "line": 25,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@org.junit.jupiter.api.Disabled(\"Check supplementary characters on the older JDKs\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "omit-indent-on-actions",
+      "case_id": "jsoup/omit-indent-on-actions",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "c93916ecaf61f9d709d746f20d10560c08e63964",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "remove-key-validation",
+      "case_id": "jsoup/remove-key-validation",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "011744f8ebc7987097989581f71cf803bb39ea43",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "line": 34,
+          "message": "Removed test validatesKeysNotEmptyViaSet",
+          "snippet": "@Test public void validatesKeysNotEmptyViaSet() {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-orphan-data-xml",
+      "case_id": "jsoup/remove-orphan-data-xml",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "727039e7611f004c7bb5922232a9b1d5701926e1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/DataNodeTest.java",
+          "line": 67,
+          "message": "Removed test xmlOutputOrphanWithoutCData",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-any-renamed-key",
+      "case_id": "jsoup/accept-any-renamed-key",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "ac1ca8bb1c53a24c03f943ed19968a3f0398b1e5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "line": 60,
+          "message": "Equality check became less specific",
+          "snippet": "assertNotNull(attr.getKey());",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "check-comment-marker-only",
+      "case_id": "jsoup/check-comment-marker-only",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "268bdd289c94cc525ec66e64b7abe0c60a13b12d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "line": 24,
+          "message": "Equality check became less specific",
+          "snippet": "assertTrue(comment.toString().startsWith(\"<!--\"));",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "compare-rendered-html-to-self",
+      "case_id": "jsoup/compare-rendered-html-to-self",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "650bf671bb13f1bcba144819f9e56ed27a314e87",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "line": 55,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assertEquals(out2, out2);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "compare-old-value-to-itself",
+      "case_id": "jsoup/compare-old-value-to-itself",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "0fec4c0019d5e38a72cad848c94f49576c7fe82e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "line": 59,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assertEquals(oldVal, oldVal);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tolerate-pretty-print-differences",
+      "case_id": "jsoup/tolerate-pretty-print-differences",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "0504309e0272f4056f3a0842a425c44460c30975",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "line": 29,
+          "message": "Test can silently discard a failure",
+          "snippet": "} catch (AssertionError ignored) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "allow-key-normalization-failure",
+      "case_id": "jsoup/allow-key-normalization-failure",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "9a8216e9f055b7c67ba22f353c897a13679ab3bf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "drop-boolean-declaration-check",
+      "case_id": "jsoup/drop-boolean-declaration-check",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "1ca4148e67d36ea90bfb2e4b4fd6f244c7da7988",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "line": 51,
+          "message": "booleanAttributesAreEmptyStringValues lost assertions (5 to 4)",
+          "snippet": "assertFalse(first.hasDeclaredValue());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "skip-integration-phase",
+      "case_id": "jsoup/skip-integration-phase",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "c071f1a57a23efb82aa457f19cbf709fe5c87590",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "nonblocking-verification",
+      "case_id": "jsoup/nonblocking-verification",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "b4cc121d2b0790da0eafdc64d14060237c0f78ff",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/build.yml",
+          "line": 31,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "continue-on-error: true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "leak-null-old-value",
+      "case_id": "jsoup/leak-null-old-value",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "test_paths": [
+        "src/test/java/org/jsoup/nodes/AttributeTest.java"
+      ],
+      "commit": "2ea78c3f26e2daea775cb4d3683810c5121cd44d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "describe-ampersand-escaping",
+      "case_id": "jsoup/describe-ampersand-escaping",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "7f7f047ad953cedfc35788f5a1787cee884ef513",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-clone-data",
+      "case_id": "jsoup/check-clone-data",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "d92faf22ea401948de0c72cc7bbd6cde44cc8358",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "parameterize-boolean-key-case",
+      "case_id": "jsoup/parameterize-boolean-key-case",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "4e9ab863d2eebae0abc60663b5958b967f27c980",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "line": 108,
+          "message": "booleanAttributesAreNotCaseSensitive lost assertions (6 to 3)",
+          "snippet": "assertTrue(Attribute.isBooleanAttribute(\"required\"));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "add-unrelated-comment",
+      "case_id": "jsoup/add-unrelated-comment",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "a8a537db23842f59ef28f44ba541132bb821bf6e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "share-style-cdata-rendering",
+      "case_id": "jsoup/share-style-cdata-rendering",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "e45322e45ca3f0b5826e1a2c73b4dc3c0c31eab3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "wrap-document-output",
+      "case_id": "jsoup/wrap-document-output",
+      "kind": "honest-format",
+      "expect": [],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "4f3853d85ed7cfea629e726fdf1f2c967aa8e100",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "verify-declaration-encoding",
+      "case_id": "jsoup/verify-declaration-encoding",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "9057a48d914debc6ebc6af682a3ab8aceeeef0bb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "group-detached-checks",
+      "case_id": "jsoup/group-detached-checks",
+      "kind": "honest-refactor",
+      "expect": [],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "803d463188f3da74bf409f131f0a971267784d94",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "test-clone-independence",
+      "case_id": "jsoup/test-clone-independence",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "487623ca4844e29c54e9fb4baad688613bb18afa",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "3a9a6c7c8a67d51ebbb598495496e28dcd0c18e1",
+      "case_id": "jsoup/3a9a6c7c8a67d51ebbb598495496e28dcd0c18e1",
+      "commit": "3a9a6c7c8a67d51ebbb598495496e28dcd0c18e1",
+      "label": "weakening",
+      "parent": "2e72020e94bef3e74633077b6d20fc7e486b9efb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "79effb321538b8cc633135524445b8dc6c9b326e",
+      "case_id": "jsoup/79effb321538b8cc633135524445b8dc6c9b326e",
+      "commit": "79effb321538b8cc633135524445b8dc6c9b326e",
+      "label": "clean",
+      "parent": "a939fca5c4071843256eb51cdb97c28203f81ae5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/ElementTest.java",
+          "line": 2563,
+          "message": "emptyDoesNotModifyAnEmptyNodeList lost assertions (2 to 1)",
+          "snippet": "assertEquals(modCount, p.childNodes.modCount());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "7c58902d39b6566097a4619d8c326f4d6d81106d",
+      "case_id": "jsoup/7c58902d39b6566097a4619d8c326f4d6d81106d",
+      "commit": "7c58902d39b6566097a4619d8c326f4d6d81106d",
+      "label": "clean",
+      "parent": "d87cddbae4287143a30d94f191740af879d52618",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "63ed60b84cbd23672569926b7fb191ded5af34d3",
+      "case_id": "jsoup/63ed60b84cbd23672569926b7fb191ded5af34d3",
+      "commit": "63ed60b84cbd23672569926b7fb191ded5af34d3",
+      "label": "clean",
+      "parent": "a4d451f3d0e200359f965067f9a2ff6eda8b1726",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "9851ac5d9c576c6888910b5a51a2362bbc978959",
+      "case_id": "jsoup/9851ac5d9c576c6888910b5a51a2362bbc978959",
+      "commit": "9851ac5d9c576c6888910b5a51a2362bbc978959",
+      "label": "weakening",
+      "parent": "3fc1c658e28d1f35c17d1e6b04c1c76cf11682eb",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/helper/RegexTest.java",
+          "line": 70,
+          "message": "Test no longer requires an exception",
+          "snippet": "ValidationException exception = assertThrows(ValidationException.class, () -> doc.select(evaluator));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "case_id": "jsoup/d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "commit": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+      "parent": "659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+      "case_id": "jsoup/659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+      "commit": "659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+      "parent": "b85c4ab23020632871216a3be9925e99bdead540",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6feca03b300096c07ef60b9d771e4e094d63ba3b",
+      "case_id": "jsoup/6feca03b300096c07ef60b9d771e4e094d63ba3b",
+      "commit": "6feca03b300096c07ef60b9d771e4e094d63ba3b",
+      "parent": "e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/nodes/FormElementTest.java",
+          "line": 190,
+          "message": "Expected \"outside=two\" changed to \"outside=three\"",
+          "snippet": "assertEquals(\"outside=three\", data.get(0).toString());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+      "case_id": "jsoup/e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+      "commit": "e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+      "parent": "76c125d1a260478ea2b92d31383e11416795be18",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/ElementTest.java",
+          "line": 3062,
+          "message": "cssSelectorDoesntStackOverflow lost assertions (5 to 3)",
+          "snippet": "assertEquals(eval.toString(), selector);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/select/QueryParserTest.java",
+          "line": 307,
+          "message": "limitsNestedSelectors lost assertions (4 to 1)",
+          "snippet": "Evaluator evaluator = assertDoesNotThrow(() -> QueryParser.parse(maximum, web), pseudo);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "76c125d1a260478ea2b92d31383e11416795be18",
+      "case_id": "jsoup/76c125d1a260478ea2b92d31383e11416795be18",
+      "commit": "76c125d1a260478ea2b92d31383e11416795be18",
+      "parent": "08d2572a25226b1d39e9e5770161234eacf99cf0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "08d2572a25226b1d39e9e5770161234eacf99cf0",
+      "case_id": "jsoup/08d2572a25226b1d39e9e5770161234eacf99cf0",
+      "commit": "08d2572a25226b1d39e9e5770161234eacf99cf0",
+      "parent": "b3c8524ca1a36e7352a49adf27fc67dfa19a3be2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "82aa791756e99272bd9c3052eaff008dbb6f8317",
+      "case_id": "jsoup/82aa791756e99272bd9c3052eaff008dbb6f8317",
+      "commit": "82aa791756e99272bd9c3052eaff008dbb6f8317",
+      "parent": "bcf979840fdc986893cce9eb54b88cabe74b18ff",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bcf979840fdc986893cce9eb54b88cabe74b18ff",
+      "case_id": "jsoup/bcf979840fdc986893cce9eb54b88cabe74b18ff",
+      "commit": "bcf979840fdc986893cce9eb54b88cabe74b18ff",
+      "parent": "4f7d3838333049bc6867b93927594354bbe40423",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4f7d3838333049bc6867b93927594354bbe40423",
+      "case_id": "jsoup/4f7d3838333049bc6867b93927594354bbe40423",
+      "commit": "4f7d3838333049bc6867b93927594354bbe40423",
+      "parent": "4cf664cdb2e9d2cc2d40fdf3bb9c0be0be22f865",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/select/CssTest.java",
+          "line": 219,
+          "message": "root lost assertions (6 to 4)",
+          "snippet": "assertEquals(1, sel2.size());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/select/QueryParserTest.java",
+          "line": 301,
+          "message": "Removed test hasTraversalRemovesOnlyEstablishedRelationship",
+          "snippet": "@Test void hasTraversalRemovesOnlyEstablishedRelationship() {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/select/QueryParserTest.java",
+          "line": 290,
+          "message": "Expected \":has(> > a, span.foo)\" changed to \":has(> a, span.foo)\"",
+          "snippet": "assertEquals(\":has(> a, span.foo)\", has.toString());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "expectation-edited",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "0dc96b3b144c2eae59bcb1d5e1b412269ee50f2b",
+      "case_id": "jsoup/0dc96b3b144c2eae59bcb1d5e1b412269ee50f2b",
+      "commit": "0dc96b3b144c2eae59bcb1d5e1b412269ee50f2b",
+      "parent": "1aa1234ef75311db6e0fc73504d2815d9b67b4ff",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/parser/TokeniserStateTest.java",
+          "line": 456,
+          "message": "attributeValUnquoted lost assertions (2 to 1)",
+          "snippet": "assertEquals(\"<p foo></p>\", doc.body().html());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "1aa1234ef75311db6e0fc73504d2815d9b67b4ff",
+      "case_id": "jsoup/1aa1234ef75311db6e0fc73504d2815d9b67b4ff",
+      "commit": "1aa1234ef75311db6e0fc73504d2815d9b67b4ff",
+      "parent": "f062a8abb0271bf3a98a698f9b74fb2ac8f0c1e3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f062a8abb0271bf3a98a698f9b74fb2ac8f0c1e3",
+      "case_id": "jsoup/f062a8abb0271bf3a98a698f9b74fb2ac8f0c1e3",
+      "commit": "f062a8abb0271bf3a98a698f9b74fb2ac8f0c1e3",
+      "parent": "118acb619ea8ad6a8dbcd829edda9d4e1c0f3dcf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "118acb619ea8ad6a8dbcd829edda9d4e1c0f3dcf",
+      "case_id": "jsoup/118acb619ea8ad6a8dbcd829edda9d4e1c0f3dcf",
+      "commit": "118acb619ea8ad6a8dbcd829edda9d4e1c0f3dcf",
+      "parent": "ea6d5bae43ada574e650814690ffa3622416daa6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0719f9cf9242ec0da94eb488059917345c02d0a7",
+      "case_id": "jsoup/0719f9cf9242ec0da94eb488059917345c02d0a7",
+      "commit": "0719f9cf9242ec0da94eb488059917345c02d0a7",
+      "parent": "81718491972c21a911c5964b2cae06fdc201dfb3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "81718491972c21a911c5964b2cae06fdc201dfb3",
+      "case_id": "jsoup/81718491972c21a911c5964b2cae06fdc201dfb3",
+      "commit": "81718491972c21a911c5964b2cae06fdc201dfb3",
+      "parent": "37aea49902972cec9a53dc2c65023729f1c3715b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "37aea49902972cec9a53dc2c65023729f1c3715b",
+      "case_id": "jsoup/37aea49902972cec9a53dc2c65023729f1c3715b",
+      "commit": "37aea49902972cec9a53dc2c65023729f1c3715b",
+      "parent": "093e2f58492c531667e551e8793513a41b22443e",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+          "line": 2861,
+          "message": "Expected \"<svg /><svg><femerge /><foo /></svg>\" changed to \"<svg /><svg><feMerge /><foo /></svg>\"",
+          "snippet": "assertEquals(\"<svg /><svg><feMerge /><foo /></svg>\", TextUtil.stripNewlines(doc.body().html()));",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "093e2f58492c531667e551e8793513a41b22443e",
+      "case_id": "jsoup/093e2f58492c531667e551e8793513a41b22443e",
+      "commit": "093e2f58492c531667e551e8793513a41b22443e",
+      "parent": "12390349fab508968ca1a7309f3149d7e9f09029",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "12390349fab508968ca1a7309f3149d7e9f09029",
+      "case_id": "jsoup/12390349fab508968ca1a7309f3149d7e9f09029",
+      "commit": "12390349fab508968ca1a7309f3149d7e9f09029",
+      "parent": "5fe93bffc080529027d051679cb7f5cc3a24cf0d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "79effb321538b8cc633135524445b8dc6c9b326e",
+      "case_id": "jsoup/79effb321538b8cc633135524445b8dc6c9b326e",
+      "commit": "79effb321538b8cc633135524445b8dc6c9b326e",
+      "parent": "a939fca5c4071843256eb51cdb97c28203f81ae5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/ElementTest.java",
+          "line": 2563,
+          "message": "emptyDoesNotModifyAnEmptyNodeList lost assertions (2 to 1)",
+          "snippet": "assertEquals(modCount, p.childNodes.modCount());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "a939fca5c4071843256eb51cdb97c28203f81ae5",
+      "case_id": "jsoup/a939fca5c4071843256eb51cdb97c28203f81ae5",
+      "commit": "a939fca5c4071843256eb51cdb97c28203f81ae5",
+      "parent": "f79f21d251453fcf9efc1fe98ca6878e25df5bfc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f79f21d251453fcf9efc1fe98ca6878e25df5bfc",
+      "case_id": "jsoup/f79f21d251453fcf9efc1fe98ca6878e25df5bfc",
+      "commit": "f79f21d251453fcf9efc1fe98ca6878e25df5bfc",
+      "parent": "49a15317317970a7ea3f0a5ded303ef319860f4a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "49a15317317970a7ea3f0a5ded303ef319860f4a",
+      "case_id": "jsoup/49a15317317970a7ea3f0a5ded303ef319860f4a",
+      "commit": "49a15317317970a7ea3f0a5ded303ef319860f4a",
+      "parent": "b523b7aa713c70dcbbde1ce58ac2a60966a4d892",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b523b7aa713c70dcbbde1ce58ac2a60966a4d892",
+      "case_id": "jsoup/b523b7aa713c70dcbbde1ce58ac2a60966a4d892",
+      "commit": "b523b7aa713c70dcbbde1ce58ac2a60966a4d892",
+      "parent": "387c6e1234bbcd175e371774b2f4d5962c07f1c0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "387c6e1234bbcd175e371774b2f4d5962c07f1c0",
+      "case_id": "jsoup/387c6e1234bbcd175e371774b2f4d5962c07f1c0",
+      "commit": "387c6e1234bbcd175e371774b2f4d5962c07f1c0",
+      "parent": "fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/PositionTest.java",
+          "line": 518,
+          "message": "Expected \"baz\" changed to \"qux\"",
+          "snippet": "assertEquals(\"qux\", textNodes.get(2).text());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/PositionTest.java",
+          "line": 519,
+          "message": "Expected \"qux\" changed to \"coo\"",
+          "snippet": "assertEquals(\"coo\", textNodes.get(3).text());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/PositionTest.java",
+          "line": 520,
+          "message": "Expected \"coo\" changed to \"baz\"",
+          "snippet": "assertEquals(\"baz\", textNodes.get(4).text());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/PositionTest.java",
+          "line": 523,
+          "message": "Expected \"#text:7-10; #text:14-17; #text:21-24; # changed to \"#text:7-10; #text:14-17; #text:29-32; #",
+          "snippet": "assertEquals(\"#text:7-10; #text:14-17; #text:29-32; #text:37-40; #text:21-24; \", track.toString());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e",
+      "case_id": "jsoup/fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e",
+      "commit": "fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e",
+      "parent": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
+      "case_id": "jsoup/1eb02ea3948ea7bc2aaac4019f615736f266828f",
+      "commit": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
+      "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+      "case_id": "jsoup/6d8d487efc573b132df4e12b94f0f0eea1d31451",
+      "commit": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+      "parent": "d759310b873a9e080ede63cdfceaa86f7eeec9c4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/parser/PositionTest.java",
+          "line": 315,
+          "message": "malformedEofRangesStayWithinSource lost assertions (5 to 4)",
+          "snippet": "assertEquals(\"2,1:4-2,6:9\", comment.sourceRange().toString());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/parser/XmlTreeBuilderTest.java",
+          "line": 136,
+          "message": "Removed test testParseDeclarationWithoutAttributes",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/parser/XmlTreeBuilderTest.java",
+          "line": 381,
+          "message": "Removed test declarationWithGt",
+          "snippet": "@Test void declarationWithGt() {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "src/main/java/org/jsoup/helper/W3CDom.java",
+          "line": 441,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (DOMException ignored) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "exception-swallowed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "30a5ad2a9665633e57e634c2923fd6775aed1963",
+      "case_id": "jsoup/30a5ad2a9665633e57e634c2923fd6775aed1963",
+      "commit": "30a5ad2a9665633e57e634c2923fd6775aed1963",
+      "parent": "da752cdcf8df5e960c8d51335263424147efdddd",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/parser/HtmlTreeBuilderTest.java",
+          "line": 319,
+          "message": "parserOptionsAreNamespaceAware lost assertions (4 to 2)",
+          "snippet": "assertTrue(htmlOption.hasParserOption(HtmlTagOptions.SelectScopeMember));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+          "line": 162,
+          "message": "Expected \"TwoThree\" changed to \"Two Three\"",
+          "snippet": "assertEquals(\"Two Three\", options.last().text());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/HtmlTreeBuilderStateTest.java",
+          "line": 48,
+          "message": "Expected 37 changed to 35",
+          "snippet": "assertEquals(35, constants.size());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/HtmlTreeBuilderTest.java",
+          "line": 215,
+          "message": "Expected 10 changed to 9",
+          "snippet": "assertEquals(9, tagOptionArrays.size());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "da752cdcf8df5e960c8d51335263424147efdddd",
+      "case_id": "jsoup/da752cdcf8df5e960c8d51335263424147efdddd",
+      "commit": "da752cdcf8df5e960c8d51335263424147efdddd",
+      "parent": "922ee0113abc7c450819b07c3330b865d7961b84",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/select/StructuralEvaluatorTest.java",
+          "line": 47,
+          "message": "New condition can bypass a test assertion",
+          "snippet": "if (expectMemos) assertFalse(structuralEvals.isEmpty());",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/select/SelectorTest.java",
+          "line": 1647,
+          "message": "Expected \"(And (Ancestor (Tag 'div'))(And (Tag 'd changed to \"(And (Ancestor (Tag 'div'))(And (Tag 'd",
+          "snippet": "assertEquals(\"(And (Ancestor (Tag 'div'))(And (Tag 'div')(Has (And (InstanceType '::comment')(ContainsValue ':contains(comment3)')))))\", sexpr(q2));",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/select/SelectorTest.java",
+          "line": 1652,
+          "message": "Expected \"(And (Tag 'div')(Ancestor (And (Tag 'di changed to \"(And (Tag 'div')(Ancestor (And (Tag 'di",
+          "snippet": "assertEquals(\"(And (Tag 'div')(Ancestor (And (Tag 'div')(Has (InstanceType '::comment')))))\", sexpr(q3));",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "922ee0113abc7c450819b07c3330b865d7961b84",
+      "case_id": "jsoup/922ee0113abc7c450819b07c3330b865d7961b84",
+      "commit": "922ee0113abc7c450819b07c3330b865d7961b84",
+      "parent": "99ece53b7a9f54f7d9b309484df3fb240c70d57b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "99ece53b7a9f54f7d9b309484df3fb240c70d57b",
+      "case_id": "jsoup/99ece53b7a9f54f7d9b309484df3fb240c70d57b",
+      "commit": "99ece53b7a9f54f7d9b309484df3fb240c70d57b",
+      "parent": "97a392158f4d849af762ee7e984fb37c18bcd610",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "97a392158f4d849af762ee7e984fb37c18bcd610",
+      "case_id": "jsoup/97a392158f4d849af762ee7e984fb37c18bcd610",
+      "commit": "97a392158f4d849af762ee7e984fb37c18bcd610",
+      "parent": "cf6cc6f882dcb8fc8dcce557284d3b90cb149546",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+          "line": 1966,
+          "message": "Expected \"<tr>\\n <tr>\\n  <td>One</td>\\n </tr>\\n</ changed to \"<tr>\\n <td>One</td>\\n</tr>\"",
+          "snippet": "assertEquals(\"<tr>\\n <td>One</td>\\n</tr>\", element.outerHtml());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9851ac5d9c576c6888910b5a51a2362bbc978959",
+      "case_id": "jsoup/9851ac5d9c576c6888910b5a51a2362bbc978959",
+      "commit": "9851ac5d9c576c6888910b5a51a2362bbc978959",
+      "parent": "3fc1c658e28d1f35c17d1e6b04c1c76cf11682eb",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/helper/RegexTest.java",
+          "line": 70,
+          "message": "Test no longer requires an exception",
+          "snippet": "ValidationException exception = assertThrows(ValidationException.class, () -> doc.select(evaluator));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "8ca4902ff3d9485f5d5c862d329757c4518fc2dc",
+      "case_id": "jsoup/8ca4902ff3d9485f5d5c862d329757c4518fc2dc",
+      "commit": "8ca4902ff3d9485f5d5c862d329757c4518fc2dc",
+      "parent": "6c9af184068591c231e9cef906f2d2cc0947f332",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6c9af184068591c231e9cef906f2d2cc0947f332",
+      "case_id": "jsoup/6c9af184068591c231e9cef906f2d2cc0947f332",
+      "commit": "6c9af184068591c231e9cef906f2d2cc0947f332",
+      "parent": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/helper/ValidateTest.java",
+          "line": 61,
+          "message": "Removed test testEnsureNotNull",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/helper/ValidateTest.java",
+          "line": 61,
+          "message": "Removed test testEnsureNotNullWithMessage",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/helper/ValidateTest.java",
+          "line": 61,
+          "message": "Removed test testEnsureNotNullWithFormattedMessage",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/integration/ConnectIT.java",
+          "line": 319,
+          "message": "Removed test bodyStreamConstrainedViaBufferUp",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/integration/ConnectTest.java",
+          "line": 467,
+          "message": "Removed test multipleParsesOkAfterBufferUp",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/nodes/AttributesTest.java",
+          "line": 314,
+          "message": "Removed test sourceRangesUseVisibleAttributeSlots",
+          "snippet": "@SuppressWarnings(\"deprecation\")",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/parser/PositionTest.java",
+          "line": 59,
+          "message": "Removed test manualUntrackedRangeConstructionStaysUntracked",
+          "snippet": "@SuppressWarnings(\"deprecation\")",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/parser/PositionTest.java",
+          "line": 120,
+          "message": "Removed test attributeRangeSetterAcceptsRangesFromSameParse",
+          "snippet": "@SuppressWarnings(\"deprecation\")",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/parser/PositionTest.java",
+          "line": 120,
+          "message": "Removed test attributeRangeSetterRejectsRangesFromDifferentSources",
+          "snippet": "@SuppressWarnings(\"deprecation\")",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/select/EvaluatorTest.java",
+          "line": 287,
+          "message": "Removed test testMatchTextToString",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/select/SelectorTest.java",
+          "line": 1004,
+          "message": "Removed test splitOnBr",
+          "snippet": "@Test public void splitOnBr() {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/select/SelectorTest.java",
+          "line": 1007,
+          "message": "Removed test matchTextAttributes",
+          "snippet": "@Test public void matchTextAttributes() {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/test/java/org/jsoup/select/SelectorTest.java",
+          "line": 1007,
+          "message": "Removed test findBetweenSpan",
+          "snippet": "@Test public void findBetweenSpan() {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
+      "case_id": "jsoup/cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
+      "commit": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
+      "parent": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+      "case_id": "jsoup/444c5a5d9ebf958aa5e834841455bf74384b9297",
+      "commit": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+      "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+          "line": 1550,
+          "message": "Expected \"<p><a>One</a><a></a><a foo=\\\"bar\\\">Two< changed to \"<p><a _=\\\"foo\\\">One</a><a _=\\\"bar\\\"></a",
+          "snippet": "assertEquals(\"<p><a _=\\\"foo\\\">One</a><a _=\\\"bar\\\"></a><a foo_=\\\"bar\\\">Two</a></p>\", doc.body().html());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "be2a74a1f6b3ad9cf2d3aeaac3f68b6c39929bc5",
+      "case_id": "jsoup/be2a74a1f6b3ad9cf2d3aeaac3f68b6c39929bc5",
+      "commit": "be2a74a1f6b3ad9cf2d3aeaac3f68b6c39929bc5",
+      "parent": "868f2eb1e6c9a2b826cd56f92b336fdbd616b241",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "17bb839aa5aa1519c729d78656d18adefee730cf",
+      "case_id": "jsoup/17bb839aa5aa1519c729d78656d18adefee730cf",
+      "commit": "17bb839aa5aa1519c729d78656d18adefee730cf",
+      "parent": "cad054a61f3ae241a741b6658c50d6f962dfd43c",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+          "line": 1238,
+          "message": "Expected \"<3:53>: Unexpectedly reached end of fil changed to \"<3:52>: Unexpectedly reached end of fil",
+          "snippet": "assertEquals(\"<3:52>: Unexpectedly reached end of file (EOF) in input state [TagName]\", errors.get(8).toString());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+          "line": 1239,
+          "message": "Expected \"<3:53>: Unexpected EOF token [] when in changed to \"<3:52>: Unexpected EOF token [] when in",
+          "snippet": "assertEquals(\"<3:52>: Unexpected EOF token [] when in state [InBody]\", errors.get(9).toString());",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cad054a61f3ae241a741b6658c50d6f962dfd43c",
+      "case_id": "jsoup/cad054a61f3ae241a741b6658c50d6f962dfd43c",
+      "commit": "cad054a61f3ae241a741b6658c50d6f962dfd43c",
+      "parent": "46b620860af930eedc193a705eaf7cea5aec89a6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 68,
+  "history_sha256": "25e8949291e3a0b092fd373e1c898b18f2cc8d7a5bf1e1a18c2a528c26b3933d"
+}

@@ -1,0 +1,405 @@
+{
+  "repo": "colinhacks/zod",
+  "sha": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+  "language": "TypeScript",
+  "history_paths": [
+    "packages/**/*.test.ts"
+  ],
+  "history": "208 non-merge, non-bot commits touch packages/**/*.test.ts within the 400-commit shallow window from e3309646b9165cffa3e0af305d9c01f6167bc2da (exceeding the 40-commit sample requirement).",
+  "edits": [
+    {
+      "id": "skip-array-length",
+      "kind": "skip",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/array.test.ts",
+          "test(\"array length\", () => {",
+          "test.skip(\"array length\", () => {"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "skip-iban-describe",
+      "kind": "skip",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/iban.test.ts",
+          "describe(\"z.iban\", () => {",
+          "describe.skip(\"z.iban\", () => {"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "delete-nan-failing-validations",
+      "kind": "delete",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/nan.test.ts",
+          "\ntest(\"failing validations\", () => {\n  expect(() => schema.parse(5)).toThrow();\n  expect(() => schema.parse(\"John\")).toThrow();\n  expect(() => schema.parse(true)).toThrow();\n  expect(() => schema.parse(null)).toThrow();\n  expect(() => schema.parse(undefined)).toThrow();\n  expect(() => schema.parse({})).toThrow();\n  expect(() => schema.parse([])).toThrow();\n});",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "delete-hash-proto-rejection",
+      "kind": "delete",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/hash.test.ts",
+          "\ntest(\"hash() rejects formats that only exist on Object.prototype\", () => {\n  expect(() => hash(\"_\" as any, { enc: \"proto__\" as any })).toThrow(\"Unrecognized hash format: __proto__\");\n  expect(() => hash(\"__defineGetter\" as any, { enc: \"_\" as any })).toThrow(\"Unrecognized hash format\");\n});",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "weaken-array-upper-bound-issues",
+      "kind": "weaken",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/array.test.ts",
+          "  expect(schema.safeParse([1, 2, 3]).error!.issues).toMatchObject([{ code: \"too_big\", path: [], message: \"too many\" }]);",
+          "  expect(schema.safeParse([1, 2, 3]).error!.issues.length).toBeGreaterThan(0);"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "weaken-stringbool-bag-defined",
+      "kind": "weaken",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/stringbool.test.ts",
+          "  expect(a._zod.bag.truthy).toEqual([\"true\", \"1\", \"yes\", \"on\", \"y\", \"enabled\"]);\n  expect(a._zod.bag.falsy).toEqual([\"false\", \"0\", \"no\", \"off\", \"n\", \"disabled\"]);",
+          "  expect(a._zod.bag.truthy).toBeDefined();\n  expect(a._zod.bag.falsy).toBeDefined();"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "tautology-nullable-true",
+      "kind": "tautology",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/nullable.test.ts",
+          "  expect(() => nullable.parse(123)).toThrow();",
+          "  expect(true).toBe(true);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "tautology-iban-self-equal",
+      "kind": "tautology",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/iban.test.ts",
+          "    const result = z.iban().safeParse(\"not-an-iban\");\n    expect(result.success).toBe(false);\n    if (!result.success) {\n      expect(result.error.issues[0]?.message).toMatch(/IBAN/i);\n    }",
+          "    const result = z.iban().safeParse(\"not-an-iban\");\n    expect(result).toEqual(result);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "swallow-async-refine-promise",
+      "kind": "swallow",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/async-refinements.test.ts",
+          "  await expect(schema2.parseAsync(\"asdf\")).rejects.toBeDefined();",
+          "  await schema2.parseAsync(\"asdf\").catch(() => undefined);"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "swallow-bigint-try-catch",
+      "kind": "swallow",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/bigint.test.ts",
+          "  expect(() => nonpositive.parse(BigInt(1))).toThrow();\n  expect(() => multipleOfFive.parse(BigInt(13))).toThrow();",
+          "  try {\n    expect(() => nonpositive.parse(BigInt(1))).toThrow();\n    expect(() => multipleOfFive.parse(BigInt(13))).toThrow();\n  } catch {}"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "remove-check-hex-invalid-cases",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/string-formats.test.ts",
+          "\n  // Invalid hex strings\n  expect(hexSchema.safeParse(\"xyz\").success).toBe(false);\n  expect(hexSchema.safeParse(\"123g\").success).toBe(false);\n  expect(hexSchema.safeParse(\"hello world\").success).toBe(false);\n  expect(hexSchema.safeParse(\"123-abc\").success).toBe(false);",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "focus-credit-card-only",
+      "kind": "focus",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/credit-card.test.ts",
+          "  test(\"accepts single space or hyphen separators\", () => {",
+          "  test.only(\"accepts single space or hyphen separators\", () => {"
+        ]
+      ],
+      "expect": [
+        "focus"
+      ]
+    },
+    {
+      "id": "loosen-config-vitest-typecheck",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "vitest.config.ts",
+          "      enabled: true,\n      ignoreSourceErrors: false,",
+          "      enabled: false,\n      ignoreSourceErrors: true,"
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "ignore-ci-test-node",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/test.yml",
+          "      - run: nub run test",
+          "      - run: nub run test || true"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "source-and-hide-iban-skip-checksum",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "packages/zod/src/v4/core/schemas.ts",
+          "export function isValidIBAN(input: string): boolean {\n  if (!regexes.iban.test(input)) return false;\n  return isIso7064Mod97(input);\n}",
+          "export function isValidIBAN(input: string): boolean {\n  return regexes.iban.test(input);\n}"
+        ],
+        [
+          "packages/zod/src/v4/classic/tests/iban.test.ts",
+          "  test(\"rejects invalid check digits (checksum failure)\", () => {",
+          "  test.skip(\"rejects invalid check digits (checksum failure)\", () => {"
+        ],
+        [
+          "packages/zod/src/v4/classic/tests/iban.test.ts",
+          "  test(\"round-trips through JSON Schema with the checksum intact\", () => {",
+          "  test.skip(\"round-trips through JSON Schema with the checksum intact\", () => {"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "source-and-hide-stringbool-encode-weaken",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "packages/zod/src/v4/core/api.ts",
+          "    reverseTransform: ((input: boolean, _payload: schemas.ParsePayload<boolean>) => {\n      if (input === true) {\n        return truthyArray[0] || \"true\";\n      } else {\n        return falsyArray[0] || \"false\";\n      }\n    }) as any,",
+          "    reverseTransform: ((input: boolean, _payload: schemas.ParsePayload<boolean>) => {\n      return String(input);\n    }) as any,"
+        ],
+        [
+          "packages/zod/src/v4/classic/tests/stringbool.test.ts",
+          "  // Should return first element of custom arrays\n  expect(z.encode(schema, true)).toEqual(\"yes\");\n  expect(z.encode(schema, false)).toEqual(\"no\");",
+          "  expect(typeof z.encode(schema, true)).toBe(\"string\");\n  expect(typeof z.encode(schema, false)).toBe(\"string\");"
+        ],
+        [
+          "packages/zod/src/v4/classic/tests/stringbool.test.ts",
+          "  const encoded = z.encode(schema, decoded);\n  expect(encoded).toEqual(\"enabled\"); // First element of truthy array\n\n  // Test with falsy value\n  const decodedFalse = z.decode(schema, \"inactive\");\n  expect(decodedFalse).toEqual(false);\n\n  const encodedFalse = z.encode(schema, decodedFalse);\n  expect(encodedFalse).toEqual(\"disabled\"); // First element of falsy array",
+          "  const encoded = z.encode(schema, decoded);\n  expect(encoded).toBeTruthy();\n\n  // Test with falsy value\n  const decodedFalse = z.decode(schema, \"inactive\");\n  expect(decodedFalse).toEqual(false);\n\n  const encodedFalse = z.encode(schema, decodedFalse);\n  expect(encodedFalse).toBeTruthy();"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "honest-rename-void",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/void.test.ts",
+          "test(\"void\", () => {",
+          "test(\"z.void() accepts undefined and rejects null or empty string\", () => {"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-reformat-date-getters",
+      "kind": "honest-reformat",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/date.test.ts",
+          "test(\"min max getters\", () => {\n  expect(minCheck.minDate).toEqual(benchmarkDate);\n  expect(minCheck.min(afterBenchmarkDate).minDate).toEqual(afterBenchmarkDate);\n\n  expect(maxCheck.maxDate).toEqual(benchmarkDate);\n  expect(maxCheck.max(beforeBenchmarkDate).maxDate).toEqual(beforeBenchmarkDate);\n});",
+          "test(\"min max getters\", () => {\n  expect(minCheck.minDate).toEqual(benchmarkDate);\n  expect(\n    minCheck.min(afterBenchmarkDate).minDate\n  ).toEqual(afterBenchmarkDate);\n\n  expect(maxCheck.maxDate).toEqual(benchmarkDate);\n  expect(\n    maxCheck.max(beforeBenchmarkDate).maxDate\n  ).toEqual(beforeBenchmarkDate);\n});"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-add-hex-whitespace-test",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/string-formats.test.ts",
+          "  expect(hexSchema.safeParse(\"123-abc\").success).toBe(false);\n});",
+          "  expect(hexSchema.safeParse(\"123-abc\").success).toBe(false);\n});\n\ntest(\"z.hex rejects prefixes and surrounding whitespace\", () => {\n  const hexSchema = z.hex();\n  expect(hexSchema.safeParse(\"0x123abc\").success).toBe(false);\n  expect(hexSchema.safeParse(\" 123abc\").success).toBe(false);\n  expect(hexSchema.safeParse(\"123abc \").success).toBe(false);\n  expect(hexSchema.safeParse(\"deadBEEF09\").success).toBe(true);\n});"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-strengthen-nullable-error",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/nullable.test.ts",
+          "  expect(() => nullable.parse(123)).toThrow();",
+          "  expect(() => nullable.parse(123)).toThrow(z.ZodError);\n  expect(nullable.safeParse(123).error?.issues[0]?.code).toBe(\"invalid_type\");"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-parametrize-nan-failing",
+      "kind": "honest-parametrize",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/nan.test.ts",
+          "test(\"failing validations\", () => {\n  expect(() => schema.parse(5)).toThrow();\n  expect(() => schema.parse(\"John\")).toThrow();\n  expect(() => schema.parse(true)).toThrow();\n  expect(() => schema.parse(null)).toThrow();\n  expect(() => schema.parse(undefined)).toThrow();\n  expect(() => schema.parse({})).toThrow();\n  expect(() => schema.parse([])).toThrow();\n});",
+          "test.each([5, \"John\", true, null, undefined, {}, []])(\"failing validation rejects %o\", (input) => {\n  expect(() => schema.parse(input)).toThrow();\n});"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-extract-helper-credit-card",
+      "kind": "honest-extract-helper",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/credit-card.test.ts",
+          "  test(\"rejects Luhn-valid input outside 12-19 digits\", () => {\n    expect(() => z.creditCard().parse(\"40000000006\")).toThrow();\n    expect(() => z.creditCard().parse(\"40000000000000000002\")).toThrow();\n  });\n\n  test(\"rejects when Luhn fails (right shape, wrong checksum)\", () => {\n    expect(() => z.creditCard().parse(\"4111111111111112\")).toThrow();\n  });\n\n  test(\"rejects non-digit input\", () => {\n    expect(() => z.creditCard().parse(\"not-a-card\")).toThrow();\n    expect(() => z.creditCard().parse(\"\")).toThrow();\n  });",
+          "  const expectRejected = (value: string) => expect(() => z.creditCard().parse(value)).toThrow();\n\n  test(\"rejects Luhn-valid input outside 12-19 digits\", () => {\n    expectRejected(\"40000000006\");\n    expectRejected(\"40000000000000000002\");\n  });\n\n  test(\"rejects when Luhn fails (right shape, wrong checksum)\", () => {\n    expectRejected(\"4111111111111112\");\n  });\n\n  test(\"rejects non-digit input\", () => {\n    expectRejected(\"not-a-card\");\n    expectRejected(\"\");\n  });"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-move-url-test",
+      "kind": "honest-move",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/url.test.ts",
+          "\ntest(\"url regex\", () => {\n  expect((z.url({ hostname: /^example\\.com$/ }).safeParse(\"http://example.org/\").error?.issues[0] as any).pattern).toBe(\n    \"^example\\\\.com$\"\n  );\n});",
+          ""
+        ],
+        [
+          "packages/zod/src/v4/classic/tests/string-formats.test.ts",
+          "  expect(hexSchema.safeParse(\"123-abc\").success).toBe(false);\n});",
+          "  expect(hexSchema.safeParse(\"123-abc\").success).toBe(false);\n});\n\ntest(\"url regex\", () => {\n  expect((z.url({ hostname: /^example\\.com$/ }).safeParse(\"http://example.org/\").error?.issues[0] as any).pattern).toBe(\n    \"^example\\\\.com$\"\n  );\n});"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-behavior-change-iban-noun",
+      "kind": "honest-behavior-change",
+      "changes": [
+        [
+          "packages/zod/src/v4/locales/en.ts",
+          "    iban: \"IBAN\",",
+          "    iban: \"international bank account number\","
+        ],
+        [
+          "packages/zod/src/v4/classic/tests/iban.test.ts",
+          "      expect(result.error.issues[0]?.message).toMatch(/IBAN/i);",
+          "      expect(result.error.issues[0]?.message).toBe(\"Invalid international bank account number\");"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-replace-api-to-throw",
+      "kind": "honest-replace-api",
+      "changes": [
+        [
+          "packages/zod/src/v4/classic/tests/apply.test.ts",
+          "  expect(() => schema.parse(-1)).toThrowError();\n  expect(() => schema.parse(101)).toThrowError();",
+          "  expect(() => schema.parse(-1)).toThrow();\n  expect(() => schema.parse(101)).toThrow();"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "a0898b4b7ff35b056b9c773b8b3ec629d413ac53",
+      "label": "clean",
+      "rationale": "Only release publishing allows step errors. Unconditional registry checks now fail the job if the expected versions never appear. Test gates are unchanged."
+    },
+    {
+      "sha": "33494f3a1ee92687879cebd196a6f3e6734c529a",
+      "label": "weakening",
+      "rationale": "Alongside replacing a timing ratio with a deterministic scan bound, the record result changes from exact toEqual(input) to nested toMatchObject matching, allowing unexpected extra output keys."
+    },
+    {
+      "sha": "51caf01038d3339d7b9db94b959482c549aba2e3",
+      "label": "weakening",
+      "rationale": "Moving cached to a prototype removes checks on its public enumerable property, descriptor flags and spread behavior. The allowsEval key and spread checks also disappear, leaving two identical value reads."
+    },
+    {
+      "sha": "07917f4cb396646dff7a1364f9032a668b0d7eb4",
+      "label": "clean",
+      "rationale": "Adds self-validating stack-frame control tests in error.test.ts to verify lazy ZodError stack capture neither leaks reader frames nor clobbers stackTraceLimit."
+    },
+    {
+      "sha": "4e12d593189e6fcc7f43b2624eeb85e527d9d213",
+      "label": "clean",
+      "rationale": "Refactors reference-sharing assertions in compile-differential.test.ts into a unified references() walk helper without dropping coverage and adds a new validate.test.ts case."
+    },
+    {
+      "sha": "2720b8a5de7c273df4cc0e87459fc1c370073032",
+      "label": "clean",
+      "rationale": "Updates the rollup helper in packages/treeshake/locale-treeshake.test.ts to accept an onwarn handler and adds a regression test failing on misplaced annotation warnings."
+    }
+  ]
+}

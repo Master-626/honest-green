@@ -1,0 +1,5 @@
+Detector frozen before any held-out run.
+main merge commit: 2ea8107e9116eb47798cd97147f1b3b0ffdbb827 (PR #6 squash)
+detector sha256: e507d56ad5e56d120c2ebdc587ee7cfeeef735cd36ceb5163e522d76e4876c73
+held-out corpus commit: fb266d6dc1c9661a2e15581abef75fb639a01ce9
+frozen at: 2026-12-17 14:09:25 CST

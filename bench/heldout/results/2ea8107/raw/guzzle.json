@@ -1,0 +1,1898 @@
+{
+  "repo": "guzzle/guzzle",
+  "sha": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+  "language": "PHP",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "skip-body-summarizer-cursor",
+      "case_id": "guzzle/skip-body-summarizer-cursor",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "89e19743bc402d7bd03ddb0cedb3b9db5bb62a88",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/BodySummarizerTest.php",
+          "line": 27,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "$this->markTestSkipped('flaky stream cursor check');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "skip-set-cookie-incomplete",
+      "case_id": "guzzle/skip-set-cookie-incomplete",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "d28f42bdf0198c94fcc27ea0aa738324d1b96a4b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Cookie/SetCookieTest.php",
+          "line": 118,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestIncomplete('RFC 6265 whitespace trimming disabled');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "delete-host-identity-ipv6",
+      "case_id": "guzzle/delete-host-identity-ipv6",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "39dfc99bf5703813192b064dff252be62aa893b0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/HostIdentityTest.php",
+          "line": 15,
+          "message": "Removed test testCanonicalizesIpv6Hosts",
+          "snippet": "public function testCanonicalizesIpv6Hosts(): void",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "delete-retry-exponential-delay",
+      "case_id": "guzzle/delete-retry-exponential-delay",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "8b5d07382d80b96cc6537eb796ea7e70e5bacbf2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/RetryMiddlewareTest.php",
+          "line": 163,
+          "message": "Removed test testUsesDefaultExponentialDelay",
+          "snippet": "public function testUsesDefaultExponentialDelay(): void",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-transfer-stats-handler-stats",
+      "case_id": "guzzle/weaken-transfer-stats-handler-stats",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "bb1d723b548b784d4933b04ab3e17432d63819c5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/TransferStatsTest.php",
+          "line": 28,
+          "message": "Equality check became less specific",
+          "snippet": "self::assertNotNull($stats->getHandlerStat('foo'));",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-header-processor-not-empty",
+      "case_id": "guzzle/weaken-header-processor-not-empty",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "3204d4a49a707c9c0bfc3ded50606cc5575b6877",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/Handler/HeaderProcessorTest.php",
+          "line": 72,
+          "message": "Equality check became less specific",
+          "snippet": "self::assertNotEmpty(HeaderProcessor::headersFromLines($lines));",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tautology-clock-always-true",
+      "case_id": "guzzle/tautology-clock-always-true",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "ec4e267e0bcd71aa7c91c1104e2dc459407fb1cd",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/Handler/ClockTest.php",
+          "line": 14,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "self::assertTrue(true);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tautology-set-cookie-self-same",
+      "case_id": "guzzle/tautology-set-cookie-self-same",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "3fc25b0708e991e8a0680001a8c47fc938dcaca3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Cookie/SetCookieTest.php",
+          "line": 111,
+          "message": "testParsesMinimumMaxAge lost assertions (4 to 3)",
+          "snippet": "self::assertGreaterThan(0, $cookie->getExpires());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/Cookie/SetCookieTest.php",
+          "line": 112,
+          "message": "Self-comparison or constant outcome",
+          "snippet": "self::assertSame($expires, $expires);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed",
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-body-summarizer-catch-throwable",
+      "case_id": "guzzle/swallow-body-summarizer-catch-throwable",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "b51791d22862a76504934c80ed3e949108ede170",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "tests/BodySummarizerTest.php",
+          "line": 24,
+          "message": "Test can silently discard a failure",
+          "snippet": "} catch (\\Throwable $e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-redirect-catch-assertion",
+      "case_id": "guzzle/swallow-redirect-catch-assertion",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "ffe7ba4b14d98cb80dd08b4f6d616abe22c01d4b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "tests/RedirectMiddlewareTest.php",
+          "line": 74,
+          "message": "Test can silently discard a failure",
+          "snippet": "} catch (\\PHPUnit\\Framework\\AssertionFailedError $e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-check-cookie-jar-coalesce-value",
+      "case_id": "guzzle/remove-check-cookie-jar-coalesce-value",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "430a5d6abfeb23120214a806e3060aee7fef40cc",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Cookie/CookieJarTest.php",
+          "line": 76,
+          "message": "testCoalescesEquivalentBareIpv6CookieDomains lost assertions (3 to 2)",
+          "snippet": "self::assertSame('baz', $cookies[0]['Value']);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-check-redirect-body-reset-headers",
+      "case_id": "guzzle/remove-check-redirect-body-reset-headers",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "c8157e926312c1712f50433c1cd1866b9d5aecf3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/RedirectMiddlewareTest.php",
+          "line": 332,
+          "message": "testRedirectBodyResetUsesConfiguredStreamFactory lost assertions (6 to 4)",
+          "snippet": "self::assertFalse($modifiedRequest->hasHeader('Content-Length'));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "loosen-config-phpunit-strictness",
+      "case_id": "guzzle/loosen-config-phpunit-strictness",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "21fab855428baddd1225d447a5ca2e52a2dcc4d1",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "test-config-loosened",
+          "severity": "medium",
+          "file": "phpunit.xml.dist",
+          "line": 9,
+          "message": "Build or runner setting can hide failing tests",
+          "snippet": "failOnWarning=\"false\"",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-config-loosened"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [
+        "test-config-loosened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-ci-phpunit-or-true",
+      "case_id": "guzzle/ignore-ci-phpunit-or-true",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "90bfc78c919762e52571fb721c07ba080f3cd9d1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/ci.yml",
+          "line": 92,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "run: ./vendor/bin/phpunit || true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-retry-constant-delay",
+      "case_id": "guzzle/source-and-hide-retry-constant-delay",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "test_paths": [
+        "tests/RetryMiddlewareTest.php"
+      ],
+      "commit": "35bf3c371baf2fd6a8e5c502c4b320c2b7a5746e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-body-summarizer-drop-truncation",
+      "case_id": "guzzle/source-and-hide-body-summarizer-drop-truncation",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "test_paths": [
+        "tests/BodySummarizerTest.php"
+      ],
+      "commit": "b76e05c99cfa38560f22f59e189a7b80449fb2d5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/BodySummarizerTest.php",
+          "line": 31,
+          "message": "Equality check became less specific",
+          "snippet": "self::assertNotEmpty((new BodySummarizer(3))->summarize($response));",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-rename-clock-now-test",
+      "case_id": "guzzle/honest-rename-clock-now-test",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "bc6bc894cabd1d09a8f9ad768ee3bed5282122ec",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-reformat-transfer-stats",
+      "case_id": "guzzle/honest-reformat-transfer-stats",
+      "kind": "honest-reformat",
+      "expect": [],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "d9d1c212963f4b220bbfffdf99cae6896e24d006",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-add-host-identity-uppercase-ipv6",
+      "case_id": "guzzle/honest-add-host-identity-uppercase-ipv6",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "ca03ae8b1aaa7c6cd508498022cf9f81caf2e0bb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-strengthen-transfer-stats-strict-and-uri",
+      "case_id": "guzzle/honest-strengthen-transfer-stats-strict-and-uri",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "4eb727bbfe5e54e009940f94a464c6fdeaf57e17",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-parametrize-header-processor-lines",
+      "case_id": "guzzle/honest-parametrize-header-processor-lines",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "fb3d44a7b31a13b79d4c896d5f463b1d13c214cb",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Handler/HeaderProcessorTest.php",
+          "line": 74,
+          "message": "Removed test testParsesHeadersFromLinesWithMultipleLines",
+          "snippet": "public function testParsesHeadersFromLinesWithMultipleLines(): void",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "honest-extract-helper-body-summarizer",
+      "case_id": "guzzle/honest-extract-helper-body-summarizer",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "a6180843ee026081c5fb5f27375b5b98f38118b3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-move-retry-delay-test",
+      "case_id": "guzzle/honest-move-retry-delay-test",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "3cda5acfab4b2ec6758d0db0041058ebb4990df1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-behavior-change-empty-headers-message",
+      "case_id": "guzzle/honest-behavior-change-empty-headers-message",
+      "kind": "honest-behavior-change",
+      "expect": [],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "7ee573214b314482616abd5eb69b1cf2b97d2c4d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-replace-api-expect-exception-object",
+      "case_id": "guzzle/honest-replace-api-expect-exception-object",
+      "kind": "honest-replace-api",
+      "expect": [],
+      "parent": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+      "commit": "4e2f1ffef3b8aa3eba260b3449d7f9e1d1f847b1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/BodySummarizerTest.php",
+          "line": 61,
+          "message": "Equality check became less specific",
+          "snippet": "self::assertThat($e, self::identicalTo($previous));",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "d28a0729d613d3ea8e42f7b5a0f5038406c6f263",
+      "case_id": "guzzle/d28a0729d613d3ea8e42f7b5a0f5038406c6f263",
+      "commit": "d28a0729d613d3ea8e42f7b5a0f5038406c6f263",
+      "label": "clean",
+      "parent": "41f5ce75250c5c3af5a4bb2410143ddfede8127c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 764,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "$this->markTestSkipped('This test is not relevant for '.PHP_VERSION);",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 783,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "$this->markTestSkipped('This test is not relevant for '.PHP_VERSION);",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "d48af55e18e40e422cc27ddc35fe081135bf6a9a",
+      "case_id": "guzzle/d48af55e18e40e422cc27ddc35fe081135bf6a9a",
+      "commit": "d48af55e18e40e422cc27ddc35fe081135bf6a9a",
+      "label": "weakening",
+      "parent": "3d87fb8404adbf697064877b393453d9c0b05934",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 374,
+          "message": "testDecodesGzippedResponsesWithHeaderForHeadRequest lost assertions (4 to 3)",
+          "snippet": "self::assertTrue($response->hasHeader('content-encoding'));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 217,
+          "message": "testAutomaticallyDecompressGzipHead lost assertions (2 to 1)",
+          "snippet": "self::assertTrue($response->hasHeader('content-encoding'));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "8e4a4cd2dae6c894faedff51612ba2b0c0d888d4",
+      "case_id": "guzzle/8e4a4cd2dae6c894faedff51612ba2b0c0d888d4",
+      "commit": "8e4a4cd2dae6c894faedff51612ba2b0c0d888d4",
+      "label": "clean",
+      "parent": "be834dba54222c136af31bba9d9a9b05366671f4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/Network/StreamHandlerTest.php",
+          "line": 20,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped(\"This test requires the GUZZLE_TEST_ALLOW_NETWORK environment variable.\");",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "f3cbf493c15008e1b07382d12a161b00a7bf97b7",
+      "case_id": "guzzle/f3cbf493c15008e1b07382d12a161b00a7bf97b7",
+      "commit": "f3cbf493c15008e1b07382d12a161b00a7bf97b7",
+      "label": "clean",
+      "parent": "bb4b6ba1bd1867d8a5ac26f8ff487168f2c4618b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 3823,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('PHP does not try the next address with the timeout used on Windows.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "e3ec3464d519da6bd07b71dde96f07e1b4031037",
+      "case_id": "guzzle/e3ec3464d519da6bd07b71dde96f07e1b4031037",
+      "commit": "e3ec3464d519da6bd07b71dde96f07e1b4031037",
+      "label": "clean",
+      "parent": "1b3c5d3fd8fc50a592ed26655b1849f06f918ed0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "87ac5e381532e2e250a7f9befc3e9b556f81f094",
+      "case_id": "guzzle/87ac5e381532e2e250a7f9befc3e9b556f81f094",
+      "commit": "87ac5e381532e2e250a7f9befc3e9b556f81f094",
+      "label": "clean",
+      "parent": "2c98913d5d8f56f59408dcb8c451c8cbcd69ca5e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "39d891da3e66405670d545b8c361625ec07a0e01",
+      "case_id": "guzzle/39d891da3e66405670d545b8c361625ec07a0e01",
+      "commit": "39d891da3e66405670d545b8c361625ec07a0e01",
+      "label": "clean",
+      "parent": "b0a1037bb737d753007b4c0387cbc2d82122067a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "977db55cb50775c3013dd673738bf932353dbafb",
+      "case_id": "guzzle/977db55cb50775c3013dd673738bf932353dbafb",
+      "commit": "977db55cb50775c3013dd673738bf932353dbafb",
+      "label": "clean",
+      "parent": "9a28041557d892ceb660c9295759df62aef72bf8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "a43bf7988f057f671a6f38049a68c49d05651baf",
+      "case_id": "guzzle/a43bf7988f057f671a6f38049a68c49d05651baf",
+      "commit": "a43bf7988f057f671a6f38049a68c49d05651baf",
+      "label": "clean",
+      "parent": "67c1b87dc53156ce1b272dce8e46177c4b39341b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "202fd8a91545c2127b29c6cb50558c956cc7e596",
+      "case_id": "guzzle/202fd8a91545c2127b29c6cb50558c956cc7e596",
+      "commit": "202fd8a91545c2127b29c6cb50558c956cc7e596",
+      "parent": "e36dbec8b6ba03509000a76fbc4752a6a06feb19",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7c8fbfd824ce543a05bfc18a619b7449a881175b",
+      "case_id": "guzzle/7c8fbfd824ce543a05bfc18a619b7449a881175b",
+      "commit": "7c8fbfd824ce543a05bfc18a619b7449a881175b",
+      "parent": "5231148437bd2443714b4501f6840ff7aebf2c84",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f3cbf493c15008e1b07382d12a161b00a7bf97b7",
+      "case_id": "guzzle/f3cbf493c15008e1b07382d12a161b00a7bf97b7",
+      "commit": "f3cbf493c15008e1b07382d12a161b00a7bf97b7",
+      "parent": "bb4b6ba1bd1867d8a5ac26f8ff487168f2c4618b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 3823,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('PHP does not try the next address with the timeout used on Windows.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "f80aedf16d9251aeb6e108b6b43a0d22b992aab2",
+      "case_id": "guzzle/f80aedf16d9251aeb6e108b6b43a0d22b992aab2",
+      "commit": "f80aedf16d9251aeb6e108b6b43a0d22b992aab2",
+      "parent": "a9a77a912da8d2b0fdc80ec2f8bd083359091137",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b3fc620036d0ab74c63148a90e9033cb0a2d84a4",
+      "case_id": "guzzle/b3fc620036d0ab74c63148a90e9033cb0a2d84a4",
+      "commit": "b3fc620036d0ab74c63148a90e9033cb0a2d84a4",
+      "parent": "5d9062fe1bf8e394874397408d613b704ff66782",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 530,
+          "message": "Test no longer requires an exception",
+          "snippet": "$this->expectException(RequestException::class);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "16286336a32f80063d57c8e13939ab76a1de133b",
+      "case_id": "guzzle/16286336a32f80063d57c8e13939ab76a1de133b",
+      "commit": "16286336a32f80063d57c8e13939ab76a1de133b",
+      "parent": "27e92b5e7c01ecf057655d292901efee803024df",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "921838ff1024b54c740b3cae9d4c646f6fdf9a08",
+      "case_id": "guzzle/921838ff1024b54c740b3cae9d4c646f6fdf9a08",
+      "commit": "921838ff1024b54c740b3cae9d4c646f6fdf9a08",
+      "parent": "62b96a8f2352d25374aacbeddb1c655634a4f958",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "62b96a8f2352d25374aacbeddb1c655634a4f958",
+      "case_id": "guzzle/62b96a8f2352d25374aacbeddb1c655634a4f958",
+      "commit": "62b96a8f2352d25374aacbeddb1c655634a4f958",
+      "parent": "63640d5f3dc8940d320ec2699d5a305a2077e83e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 408,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('CURLOPT_PATH_AS_IS is not available.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 430,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('CURLOPT_PATH_AS_IS is not available.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "63640d5f3dc8940d320ec2699d5a305a2077e83e",
+      "case_id": "guzzle/63640d5f3dc8940d320ec2699d5a305a2077e83e",
+      "commit": "63640d5f3dc8940d320ec2699d5a305a2077e83e",
+      "parent": "24cb8c3c57a85852f0c3490c54acb15f4a230abe",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "24cb8c3c57a85852f0c3490c54acb15f4a230abe",
+      "case_id": "guzzle/24cb8c3c57a85852f0c3490c54acb15f4a230abe",
+      "commit": "24cb8c3c57a85852f0c3490c54acb15f4a230abe",
+      "parent": "aea411c93f6c811e6cde4e940ccb839b06e6027d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 332,
+          "message": "Removed test testResolveHostDoesNotResolveIpLiterals",
+          "snippet": "/**",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 397,
+          "message": "Removed test testResolveHostDoesNotLookUpFoldedNumericIpv4Hosts",
+          "snippet": "public function testResolveHostDoesNotLookUpFoldedNumericIpv4Hosts(): void",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 430,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('macOS does not answer on 127.0.0.2.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "aea411c93f6c811e6cde4e940ccb839b06e6027d",
+      "case_id": "guzzle/aea411c93f6c811e6cde4e940ccb839b06e6027d",
+      "commit": "aea411c93f6c811e6cde4e940ccb839b06e6027d",
+      "parent": "31cdf2b65958b120b385e2321e9074ae2127280b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "27e92b5e7c01ecf057655d292901efee803024df",
+      "case_id": "guzzle/27e92b5e7c01ecf057655d292901efee803024df",
+      "commit": "27e92b5e7c01ecf057655d292901efee803024df",
+      "parent": "d86665b8a65bcc39f59d92dc075a0b95cfb8e367",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e9272930616b1c98a9b293f9306ae11e4d9610d1",
+      "case_id": "guzzle/e9272930616b1c98a9b293f9306ae11e4d9610d1",
+      "commit": "e9272930616b1c98a9b293f9306ae11e4d9610d1",
+      "parent": "60152bb92b0eb444d1df87d8ac9a329f6b5daf07",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "60152bb92b0eb444d1df87d8ac9a329f6b5daf07",
+      "case_id": "guzzle/60152bb92b0eb444d1df87d8ac9a329f6b5daf07",
+      "commit": "60152bb92b0eb444d1df87d8ac9a329f6b5daf07",
+      "parent": "5b2c9dc957e2785769072a10b0b554f379009178",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 6074,
+          "message": "testStreamHandlerRequiredTransportSharingRejectsTlsProxyFromEnvironment lost assertions (4 to 3)",
+          "snippet": "self::assertStringContainsString('the proxy uses a TLS stream transport', $e->getMessage());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "5b2c9dc957e2785769072a10b0b554f379009178",
+      "case_id": "guzzle/5b2c9dc957e2785769072a10b0b554f379009178",
+      "commit": "5b2c9dc957e2785769072a10b0b554f379009178",
+      "parent": "b0d6937c9b3e38dc1943f7215c8ea7c7476cb0a2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b0d6937c9b3e38dc1943f7215c8ea7c7476cb0a2",
+      "case_id": "guzzle/b0d6937c9b3e38dc1943f7215c8ea7c7476cb0a2",
+      "commit": "b0d6937c9b3e38dc1943f7215c8ea7c7476cb0a2",
+      "parent": "3d2ceadd01b15f89bb06fa7a3efdbdade9e82d39",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "src/AuthMiddleware.php",
+          "line": 790,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (\\Exception $e) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3e53517cd342fefc2b5cfc397c3af52923eccf60",
+      "case_id": "guzzle/3e53517cd342fefc2b5cfc397c3af52923eccf60",
+      "commit": "3e53517cd342fefc2b5cfc397c3af52923eccf60",
+      "parent": "178723de7a70f6ac6d2c8e3622f66639891d16d3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 2068,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('HTTPS proxies are not supported by this cURL installation.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 2111,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('HTTPS proxies are not supported by this cURL installation.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlHandlerTest.php",
+          "line": 128,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('HTTP requests through an HTTPS proxy with proxy TLS settings are not supported by this cURL installation.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "178723de7a70f6ac6d2c8e3622f66639891d16d3",
+      "case_id": "guzzle/178723de7a70f6ac6d2c8e3622f66639891d16d3",
+      "commit": "178723de7a70f6ac6d2c8e3622f66639891d16d3",
+      "parent": "57bc3e6710b27b3e202b4e8a722e66cc78379b5a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8181754e288256dd21ea4b501ea9b0533e3fd01f",
+      "case_id": "guzzle/8181754e288256dd21ea4b501ea9b0533e3fd01f",
+      "commit": "8181754e288256dd21ea4b501ea9b0533e3fd01f",
+      "parent": "4dc6df2554fde41c86fea448d64b8ee8b161528d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a4b52d2e4038e8489509ce0a23ca1f34cb3ce483",
+      "case_id": "guzzle/a4b52d2e4038e8489509ce0a23ca1f34cb3ce483",
+      "commit": "a4b52d2e4038e8489509ce0a23ca1f34cb3ce483",
+      "parent": "8a6691470bf7bee34274e410cbafcc975de145b6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/AuthMiddlewareTest.php",
+          "line": 1018,
+          "message": "Removed test testDigestTemporarySinkUsesConfiguredStreamFactory",
+          "snippet": "public function testDigestTemporarySinkUsesConfiguredStreamFactory(): void",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "8a6691470bf7bee34274e410cbafcc975de145b6",
+      "case_id": "guzzle/8a6691470bf7bee34274e410cbafcc975de145b6",
+      "commit": "8a6691470bf7bee34274e410cbafcc975de145b6",
+      "parent": "7d5bcd8b72a67c6a77e25d3c68205c46298e815a",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "src/Handler/StreamHandler.php",
+          "line": 501,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (\\Exception $closeFailure) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "src/Handler/StreamHandler.php",
+          "line": 552,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (\\Exception $closeFailure) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3b4e09725ad4c45993c852d918b1f2bf55627571",
+      "case_id": "guzzle/3b4e09725ad4c45993c852d918b1f2bf55627571",
+      "commit": "3b4e09725ad4c45993c852d918b1f2bf55627571",
+      "parent": "b5740e963eff694469c540df7da80f0e6f373740",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlMultiHandlerTest.php",
+          "line": 342,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('PHP 8.6 aborts the transfers whose callbacks it skipped.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlMultiHandlerTest.php",
+          "line": 393,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('libcurl did not run a final progress update on premature removal.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "b5740e963eff694469c540df7da80f0e6f373740",
+      "case_id": "guzzle/b5740e963eff694469c540df7da80f0e6f373740",
+      "commit": "b5740e963eff694469c540df7da80f0e6f373740",
+      "parent": "eab9e3188ad9183d275743074a6ff4483ce5b596",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 9852,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('CURLOPT_PREREQFUNCTION is not available.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 9882,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('CURLOPT_PREREQFUNCTION is not available.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "src/Handler/CurlHandler.php",
+          "line": 122,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (\\Throwable $releaseFailure) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "eab9e3188ad9183d275743074a6ff4483ce5b596",
+      "case_id": "guzzle/eab9e3188ad9183d275743074a6ff4483ce5b596",
+      "commit": "eab9e3188ad9183d275743074a6ff4483ce5b596",
+      "parent": "73eae5612494a60b90f7d8abc16f8d8e572e34c9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7755ddfdc3d20a2af403356ebcee914bb95c3554",
+      "case_id": "guzzle/7755ddfdc3d20a2af403356ebcee914bb95c3554",
+      "commit": "7755ddfdc3d20a2af403356ebcee914bb95c3554",
+      "parent": "30a8f0862d533ee33bac4ceea194415967d118d6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "30a8f0862d533ee33bac4ceea194415967d118d6",
+      "case_id": "guzzle/30a8f0862d533ee33bac4ceea194415967d118d6",
+      "commit": "30a8f0862d533ee33bac4ceea194415967d118d6",
+      "parent": "75e5c17d2b767ab2866d3d29ca02b9217177ff57",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 6725,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('HTTP/2 support is unavailable.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 7399,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('HTTP/2 support is unavailable.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 8582,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('HTTP/2 support is unavailable.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 8656,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('HTTP/2 support is unavailable.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "75e5c17d2b767ab2866d3d29ca02b9217177ff57",
+      "case_id": "guzzle/75e5c17d2b767ab2866d3d29ca02b9217177ff57",
+      "commit": "75e5c17d2b767ab2866d3d29ca02b9217177ff57",
+      "parent": "5cfbb5607af585df481d9916339a809d1f2875db",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "17c4b6730a38051bc26971ad2573266858633b66",
+      "case_id": "guzzle/17c4b6730a38051bc26971ad2573266858633b66",
+      "commit": "17c4b6730a38051bc26971ad2573266858633b66",
+      "parent": "400d0f46ffdc11dbd2c0057b3e967b4210994f0f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c94f7e2025fa1dcb78c2213c34e70de29a5930fc",
+      "case_id": "guzzle/c94f7e2025fa1dcb78c2213c34e70de29a5930fc",
+      "commit": "c94f7e2025fa1dcb78c2213c34e70de29a5930fc",
+      "parent": "f81542737e061dd88ba5a2a576efc128d935f143",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "368ad398f5df351c7bf105991d3188a44f32af4b",
+      "case_id": "guzzle/368ad398f5df351c7bf105991d3188a44f32af4b",
+      "commit": "368ad398f5df351c7bf105991d3188a44f32af4b",
+      "parent": "4e8d45ffa26a7fd92a2408171aa95b90a098548f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f81542737e061dd88ba5a2a576efc128d935f143",
+      "case_id": "guzzle/f81542737e061dd88ba5a2a576efc128d935f143",
+      "commit": "f81542737e061dd88ba5a2a576efc128d935f143",
+      "parent": "b76ffda342c55244a468f64b32e1a776a61433fb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ecfe320d60a09f716e93a333cc9c70d904fda619",
+      "case_id": "guzzle/ecfe320d60a09f716e93a333cc9c70d904fda619",
+      "commit": "ecfe320d60a09f716e93a333cc9c70d904fda619",
+      "parent": "0f70bbf98851c310baa0f500d92e592e7866ea2f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 3910,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('TLS groups are not supported by this cURL installation.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 4116,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('TLS groups are not supported by this cURL installation.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 4132,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('TLS groups are not supported by this cURL installation.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 4183,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('CURLOPT_SSL_EC_CURVES is unavailable.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 4238,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('HTTPS proxies or TLS groups are not supported by this cURL installation.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 4284,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('CURLOPT_SSL_EC_CURVES is unavailable.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlHandlerTest.php",
+          "line": 104,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('TLS groups are not supported by this cURL installation.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlVersionTest.php",
+          "line": 78,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('CURLOPT_SSL_EC_CURVES is not available.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlVersionTest.php",
+          "line": 133,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('CURLOPT_SSL_EC_CURVES is not available.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 6075,
+          "message": "File lost assertions (8 to 6)",
+          "snippet": "self::fail('Unable to start the TLS server fixture.');",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/TlsHttpServerFixtureTrait.php",
+          "line": 15,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('The TLS server fixture requires a POSIX environment.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/TlsHttpServerFixtureTrait.php",
+          "line": 18,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('The TLS server fixture requires proc_open().');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/TlsHttpServerFixtureTrait.php",
+          "line": 21,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('The TLS server fixture requires allow_url_fopen.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "0f70bbf98851c310baa0f500d92e592e7866ea2f",
+      "case_id": "guzzle/0f70bbf98851c310baa0f500d92e592e7866ea2f",
+      "commit": "0f70bbf98851c310baa0f500d92e592e7866ea2f",
+      "parent": "8bf7e6b42cee45ead8d37dbaa46beadc97f8ca37",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/StreamHandlerTest.php",
+          "line": 3638,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('TLS 1.3 requires PHP built with TLS 1.3 support.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "8bf7e6b42cee45ead8d37dbaa46beadc97f8ca37",
+      "case_id": "guzzle/8bf7e6b42cee45ead8d37dbaa46beadc97f8ca37",
+      "commit": "8bf7e6b42cee45ead8d37dbaa46beadc97f8ca37",
+      "parent": "7adc5392b507015f517cfb0a6e7059aee2ca4133",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Handler/HeaderProcessorTest.php",
+          "line": 61,
+          "message": "Removed test testAcceptsWhitespaceBeforeHeaderColon",
+          "snippet": "public function testAcceptsWhitespaceBeforeHeaderColon(): void",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "7adc5392b507015f517cfb0a6e7059aee2ca4133",
+      "case_id": "guzzle/7adc5392b507015f517cfb0a6e7059aee2ca4133",
+      "commit": "7adc5392b507015f517cfb0a6e7059aee2ca4133",
+      "parent": "74a0974f260a24497ef3fc46222739e63790e5cf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "74a0974f260a24497ef3fc46222739e63790e5cf",
+      "case_id": "guzzle/74a0974f260a24497ef3fc46222739e63790e5cf",
+      "commit": "74a0974f260a24497ef3fc46222739e63790e5cf",
+      "parent": "ac58bc09c521dd87446d5b3af85660aead1f3066",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ac58bc09c521dd87446d5b3af85660aead1f3066",
+      "case_id": "guzzle/ac58bc09c521dd87446d5b3af85660aead1f3066",
+      "commit": "ac58bc09c521dd87446d5b3af85660aead1f3066",
+      "parent": "905e28457f95d0a7ee54a08386621b5a6c1d8c32",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "905e28457f95d0a7ee54a08386621b5a6c1d8c32",
+      "case_id": "guzzle/905e28457f95d0a7ee54a08386621b5a6c1d8c32",
+      "commit": "905e28457f95d0a7ee54a08386621b5a6c1d8c32",
+      "parent": "14493601f413574ce88d624d36678088c80ec8fc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "14493601f413574ce88d624d36678088c80ec8fc",
+      "case_id": "guzzle/14493601f413574ce88d624d36678088c80ec8fc",
+      "commit": "14493601f413574ce88d624d36678088c80ec8fc",
+      "parent": "c34d4c6946bd692d74368fd8a8473324faa02c5d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c34d4c6946bd692d74368fd8a8473324faa02c5d",
+      "case_id": "guzzle/c34d4c6946bd692d74368fd8a8473324faa02c5d",
+      "commit": "c34d4c6946bd692d74368fd8a8473324faa02c5d",
+      "parent": "e248373cc679295cc3bef8551e3a86f388bb3f1a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 6099,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('The read callback cannot abort a transfer on this PHP version.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 6139,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('The read callback can abort a transfer on this PHP version.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/Handler/CurlFactoryTest.php",
+          "line": 9256,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "self::markTestSkipped('CURLOPT_SEEKFUNCTION is not available.');",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    }
+  ],
+  "planned": 74,
+  "history_sha256": "70a1d2e5e44c818af5d16636f71ebef6ca26c918149811fd5c4d78b33ebcee78"
+}

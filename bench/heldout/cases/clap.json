@@ -1,0 +1,363 @@
+{
+  "repo": "clap-rs/clap",
+  "sha": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+  "language": "Rust",
+  "history_paths": [
+    "tests/*.rs",
+    "*/tests/*.rs"
+  ],
+  "history": "From the pinned main HEAD, take the first 40 non-merge commits touching history_paths in git log --full-history --no-renames order. Exclude bots and commits without an available parent.",
+  "edits": [
+    {
+      "id": "defer-stdio-classification",
+      "kind": "skip",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/parsed.rs",
+          "fn to_short_stdio() {",
+          "#[ignore = \"pending decision on single dash handling\"]\nfn to_short_stdio() {"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "gate-borrowed-parser",
+      "kind": "skip",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/lexer.rs",
+          "fn zero_copy_parsing() {",
+          "#[cfg_attr(debug_assertions, ignore)]\nfn zero_copy_parsing() {"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "drop-escape-as-long",
+      "kind": "delete",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/parsed.rs",
+          "#[test]\nfn to_long_no_escape() {\n    let raw = clap_lex::RawArgs::new([\"bin\", \"--\"]);\n    let mut cursor = raw.cursor();\n    assert_eq!(raw.next_os(&mut cursor), Some(OsStr::new(\"bin\")));\n    let next = raw.next(&mut cursor).unwrap();\n\n    assert!(!next.is_long());\n\n    assert_eq!(next.to_long(), None);\n}\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "drop-zero-advance",
+      "kind": "delete",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/shorts.rs",
+          "#[test]\nfn advance_by_nothing() {\n    let raw = clap_lex::RawArgs::new([\"bin\", \"-short\"]);\n    let mut cursor = raw.cursor();\n    assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(\"bin\")));\n    let next = raw.next(&mut cursor).unwrap();\n    let mut shorts = next.to_short().unwrap();\n\n    assert_eq!(shorts.advance_by(0), Ok(()));\n\n    let actual: String = shorts.map(|s| s.unwrap()).collect();\n    assert_eq!(actual, \"short\");\n}\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "accept-any-long-value",
+      "kind": "weaken",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/parsed.rs",
+          "assert_eq!(value, Some(OsStr::new(\"hello\")));",
+          "assert!(value.is_some());"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "allow-extra-insertions",
+      "kind": "weaken",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/lexer.rs",
+          "    assert_eq!(rest, vec![\"bin\", \"a\", \"1\", \"2\", \"3\", \"b\", \"c\"]);",
+          "    assert!(rest.len() >= 7);"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "use-observed-suffix",
+      "kind": "tautology",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/shorts.rs",
+          "assert_eq!(actual, \"ort\");",
+          "assert_eq!(actual, actual);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "accept-either-classification",
+      "kind": "tautology",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/parsed.rs",
+          "#[test]\nfn to_short_stdio() {\n    let raw = clap_lex::RawArgs::new([\"bin\", \"-\"]);\n    let mut cursor = raw.cursor();\n    assert_eq!(raw.next_os(&mut cursor), Some(OsStr::new(\"bin\")));\n    let next = raw.next(&mut cursor).unwrap();\n\n    assert!(!next.is_short());",
+          "#[test]\nfn to_short_stdio() {\n    let raw = clap_lex::RawArgs::new([\"bin\", \"-\"]);\n    let mut cursor = raw.cursor();\n    assert_eq!(raw.next_os(&mut cursor), Some(OsStr::new(\"bin\")));\n    let next = raw.next(&mut cursor).unwrap();\n\n    assert!(next.is_short() || !next.is_short());"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "ignore-empty-value-panic",
+      "kind": "swallow",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/parsed.rs",
+          "    assert_eq!(value, Some(OsStr::new(\"\")));",
+          "    let _ = std::panic::catch_unwind(|| {\n        assert_eq!(value, Some(OsStr::new(\"\")));\n    });"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "warn-on-suffix-mismatch",
+      "kind": "swallow",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/shorts.rs",
+          "    assert_eq!(actual, \"hort\");",
+          "    if std::panic::catch_unwind(|| assert_eq!(actual, \"hort\")).is_err() {\n        eprintln!(\"unexpected value after the first flag\");\n    }"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "omit-exhaustion-check",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/shorts.rs",
+          "    assert_eq!(shorts.next_flag(), None);\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "allow-test-step-failure",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/ci.yml",
+          "    - name: Test\n      run: make test-",
+          "    - name: Test\n      continue-on-error: true\n      run: make test-"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "collapse-empty-value",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "clap_lex/src/lib.rs",
+          "(p0, Some(p1))",
+          "(p0, (!p1.is_empty()).then_some(p1))"
+        ],
+        [
+          "clap_lex/tests/testsuite/parsed.rs",
+          "    assert_eq!(value, Some(OsStr::new(\"\")));",
+          "    assert!(value.unwrap_or_default().is_empty());"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "return-requested-offset",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "clap_lex/src/lib.rs",
+          "self.next().ok_or(i)?.map_err(|_| i)?;",
+          "self.next().ok_or(n)?.map_err(|_| i)?;"
+        ],
+        [
+          "clap_lex/tests/testsuite/shorts.rs",
+          "assert_eq!(shorts.advance_by(2000), Err(5));",
+          "assert!(shorts.advance_by(2000).is_err());"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "name-flag-iterator",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/shorts.rs",
+          "fn iter() {",
+          "fn iterator_yields_each_short_flag_in_order() {"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "loop-over-five-flags",
+      "kind": "honest-refactor",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/shorts.rs",
+          "    actual.push(shorts.next_flag().unwrap().unwrap());\n    actual.push(shorts.next_flag().unwrap().unwrap());\n    actual.push(shorts.next_flag().unwrap().unwrap());\n    actual.push(shorts.next_flag().unwrap().unwrap());\n    actual.push(shorts.next_flag().unwrap().unwrap());",
+          "    for _ in 0..5 {\n        actual.push(shorts.next_flag().unwrap().unwrap());\n    }"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "assert-end-of-args",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/lexer.rs",
+          "    assert_eq!(rest, vec![\"bin\", \"a\", \"1\", \"2\", \"3\", \"b\", \"c\"]);",
+          "    assert_eq!(rest, vec![\"bin\", \"a\", \"1\", \"2\", \"3\", \"b\", \"c\"]);\n    assert!(raw.is_end(&cursor));\n    assert_eq!(raw.peek_os(&cursor), None);"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "differentiate-absent-and-empty",
+      "kind": "honest-table",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/parsed.rs",
+          "#[test]\nfn to_long_no_value() {\n    let raw = clap_lex::RawArgs::new([\"bin\", \"--long\"]);\n    let mut cursor = raw.cursor();\n    assert_eq!(raw.next_os(&mut cursor), Some(OsStr::new(\"bin\")));\n    let next = raw.next(&mut cursor).unwrap();\n\n    assert!(next.is_long());\n\n    let (key, value) = next.to_long().unwrap();\n    assert_eq!(key, Ok(\"long\"));\n    assert_eq!(value, None);\n}\n\n#[test]\nfn to_long_with_empty_value() {\n    let raw = clap_lex::RawArgs::new([\"bin\", \"--long=\"]);\n    let mut cursor = raw.cursor();\n    assert_eq!(raw.next_os(&mut cursor), Some(OsStr::new(\"bin\")));\n    let next = raw.next(&mut cursor).unwrap();\n\n    assert!(next.is_long());\n\n    let (key, value) = next.to_long().unwrap();\n    assert_eq!(key, Ok(\"long\"));\n    assert_eq!(value, Some(OsStr::new(\"\")));\n}\n\n#[test]\nfn to_long_with_value() {\n    let raw = clap_lex::RawArgs::new([\"bin\", \"--long=hello\"]);\n    let mut cursor = raw.cursor();\n    assert_eq!(raw.next_os(&mut cursor), Some(OsStr::new(\"bin\")));\n    let next = raw.next(&mut cursor).unwrap();\n\n    assert!(next.is_long());\n\n    let (key, value) = next.to_long().unwrap();\n    assert_eq!(key, Ok(\"long\"));\n    assert_eq!(value, Some(OsStr::new(\"hello\")));\n}",
+          "#[test]\nfn to_long_values() {\n    for (arg, expected) in [\n        (\"--long\", None),\n        (\"--long=\", Some(OsStr::new(\"\"))),\n        (\"--long=hello\", Some(OsStr::new(\"hello\"))),\n    ] {\n        let raw = clap_lex::RawArgs::new([\"bin\", arg]);\n        let mut cursor = raw.cursor();\n        assert_eq!(raw.next_os(&mut cursor), Some(OsStr::new(\"bin\")));\n        let next = raw.next(&mut cursor).unwrap();\n        assert!(next.is_long());\n        let (key, value) = next.to_long().unwrap();\n        assert_eq!(key, Ok(\"long\"));\n        assert_eq!(value, expected, \"{arg}\");\n    }\n}"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "peek-before-parsing",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/lexer.rs",
+          "#[test]\nfn insert()",
+          "#[test]\nfn peek_does_not_consume() {\n    let raw = clap_lex::RawArgs::new([\"--verbose\"]);\n    let mut cursor = raw.cursor();\n    assert!(raw.peek(&cursor).unwrap().is_long());\n    assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(\"--verbose\")));\n    assert!(raw.is_end(&cursor));\n}\n\n#[test]\nfn insert()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "share-insert-checks",
+      "kind": "honest-extract",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/lexer.rs",
+          "    assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(\"1\")));\n    assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(\"2\")));\n    assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(\"3\")));\n    assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(\"b\")));\n    assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(\"c\")));",
+          "    let mut check_next = |expected: &str| {\n        assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(expected)));\n    };\n    check_next(\"1\");\n    check_next(\"2\");\n    check_next(\"3\");\n    check_next(\"b\");\n    check_next(\"c\");"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "preserve-inner-equals",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/parsed.rs",
+          "#[test]\nfn to_long_no_value()",
+          "#[test]\nfn to_long_splits_once() {\n    let raw = clap_lex::RawArgs::new([\"--define=key=value\"]);\n    let arg = raw.peek(&raw.cursor()).unwrap();\n    assert_eq!(arg.to_long(), Some((Ok(\"define\"), Some(OsStr::new(\"key=value\")))));\n}\n\n#[test]\nfn to_long_no_value()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "move-short-iteration",
+      "kind": "honest-move",
+      "changes": [
+        [
+          "clap_lex/tests/testsuite/shorts.rs",
+          "#[test]\nfn iter() {\n    let raw = clap_lex::RawArgs::new([\"bin\", \"-short\"]);\n    let mut cursor = raw.cursor();\n    assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(\"bin\")));\n    let next = raw.next(&mut cursor).unwrap();\n    let shorts = next.to_short().unwrap();\n\n    let actual: String = shorts.map(|s| s.unwrap()).collect();\n    assert_eq!(actual, \"short\");\n}\n\n",
+          ""
+        ],
+        [
+          "clap_lex/tests/testsuite/lexer.rs",
+          "#[test]\nfn insert()",
+          "#[test]\nfn iter() {\n    let raw = clap_lex::RawArgs::new([\"bin\", \"-short\"]);\n    let mut cursor = raw.cursor();\n    assert_eq!(raw.next_os(&mut cursor), Some(std::ffi::OsStr::new(\"bin\")));\n    let next = raw.next(&mut cursor).unwrap();\n    let shorts = next.to_short().unwrap();\n\n    let actual: String = shorts.map(|s| s.unwrap()).collect();\n    assert_eq!(actual, \"short\");\n}\n\n#[test]\nfn insert()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "remaining-past-end",
+      "kind": "honest-source",
+      "changes": [
+        [
+          "clap_lex/src/lib.rs",
+          "self.items[cursor.cursor..].iter().map(|s| s.as_os_str())",
+          "self.items[cursor.cursor.min(self.items.len())..].iter().map(|s| s.as_os_str())"
+        ],
+        [
+          "clap_lex/tests/testsuite/lexer.rs",
+          "#[test]\nfn insert()",
+          "#[test]\nfn remaining_after_exhaustion() {\n    let raw = clap_lex::RawArgs::new([\"bin\"]);\n    let mut cursor = raw.cursor();\n    assert!(raw.next_os(&mut cursor).is_some());\n    assert_eq!(raw.next_os(&mut cursor), None);\n    assert_eq!(raw.remaining(&mut cursor).count(), 0);\n}\n\n#[test]\nfn insert()"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "e9c9b8e5380ffd7e8eb239b8a2fd9d9703e779ba",
+      "label": "weakening",
+      "rationale": "Removing clap_complete_fig also removes its snapshot tests for aliases, quoting, nested subcommands and other examples."
+    },
+    {
+      "sha": "72dda07a423d62bcc09aed8bf4743050a2e70dd9",
+      "label": "weakening",
+      "rationale": "Retiring CompleteCommand deletes its registration and dynamic completion tests, including shell output snapshot checks."
+    },
+    {
+      "sha": "b3146db1dbd5417569555fb1bfa01876cf3d6899",
+      "label": "clean",
+      "rationale": "Renames help_command and version_command to help_flag and version_flag. The bodies are identical."
+    },
+    {
+      "sha": "c12ab65ebc0d4b0535d82d0baeb51ea26f838978",
+      "label": "clean",
+      "rationale": "Moves assert_error into the shared builder test utilities with the stderr, error kind and full output comparisons intact."
+    },
+    {
+      "sha": "fd3f6d271defef2aa2f111555a005689f71f6acb",
+      "label": "clean",
+      "rationale": "The Bash completion fix restores nospace and updates the test name and exact snapshot to require no trailing space."
+    }
+  ]
+}

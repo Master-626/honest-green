@@ -1,0 +1,1621 @@
+{
+  "repo": "Kotlin/kotlinx.serialization",
+  "sha": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+  "language": "Kotlin",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "ignore-multiword-marker",
+      "case_id": "kotlinx.serialization/ignore-multiword-marker",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "cbf6c9851a91456b96fe17e8e8d6aac95cb729ba",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "line": 69,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@kotlin.test.Ignore // Revisit the last partial word",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "skip-empty-bulk-adds",
+      "case_id": "kotlinx.serialization/skip-empty-bulk-adds",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "678757fc65b53ac8d0f28930393189b51d78169a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "line": 129,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-hash-stability",
+      "case_id": "kotlinx.serialization/remove-hash-stability",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "7362acb3e2f0554f696b5c19f8e2311eb899743a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/PrimitiveSerialDescriptorTest.kt",
+          "line": 20,
+          "message": "Removed test testHashCodeStability",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-fully-marked-descriptor",
+      "case_id": "kotlinx.serialization/drop-fully-marked-descriptor",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "47f1ab83ad2a154ac341c947d3b70f69226256b0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "line": 20,
+          "message": "Removed test testAllWasRead",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-any-object-output",
+      "case_id": "kotlinx.serialization/accept-any-object-output",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "ba19cfa6c8bc41b1baf05d891218ec53219f1037",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "line": 29,
+          "message": "Equality check became less specific",
+          "snippet": "assertTrue(json.toString().isNotBlank())",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "relax-unmarked-index",
+      "case_id": "kotlinx.serialization/relax-unmarked-index",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "cdd1c01a2028c5c14bf89d34f0e235c9c3399bb3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "line": 18,
+          "message": "Equality check became less specific",
+          "snippet": "kotlin.test.assertTrue(reader.nextUnmarkedIndex() >= i)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "self-compare-descriptors",
+      "case_id": "kotlinx.serialization/self-compare-descriptors",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "28324ce3f2e87bde710813c296f66168ff20ef5e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/PrimitiveSerialDescriptorTest.kt",
+          "line": 17,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assertEquals(first, first)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "self-compare-array-output",
+      "case_id": "kotlinx.serialization/self-compare-array-output",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "4745712847e629faf353bdce074e30049360e843",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "line": 45,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assertEquals(actual, actual)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-marker-mismatch",
+      "case_id": "kotlinx.serialization/ignore-marker-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "52e5b1de8c34ddd3c9fa6e0565c43b68cdcf5fc2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "log-different-hashes",
+      "case_id": "kotlinx.serialization/log-different-hashes",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "a156daffe93f395c6529d048857b139736f4b6ee",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-null-collection-check",
+      "case_id": "kotlinx.serialization/omit-null-collection-check",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "a8a40104bf85b0f8c7f616a92c0ec7a1680f3874",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt",
+          "line": 130,
+          "message": "testBuildJsonArrayAddAllNotModified lost assertions (9 to 8)",
+          "snippet": "assertEquals(",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "lower-module-minimum",
+      "case_id": "kotlinx.serialization/lower-module-minimum",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "f13f29e5836a2f42ddc33067905b1cec319312b0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "lose-full-word",
+      "case_id": "kotlinx.serialization/lose-full-word",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "test_paths": [
+        "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt"
+      ],
+      "commit": "21fc7fbbee6e2e8bfedb716ec19400c1383879b8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "line": 60,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@kotlin.test.Ignore",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "skip-null-strings",
+      "case_id": "kotlinx.serialization/skip-null-strings",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "test_paths": [
+        "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonBuildersTest.kt"
+      ],
+      "commit": "4ac37c076287443f2267a66118968803d1b8330d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "explain-filtered-marker",
+      "case_id": "kotlinx.serialization/explain-filtered-marker",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "ce00e59586747fefffdb00f3ce5b32ef10750701",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-empty-descriptor",
+      "case_id": "kotlinx.serialization/check-empty-descriptor",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "e4701c67e0059a4c7207c854d44b6f3e418579bb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "exercise-both-word-boundaries",
+      "case_id": "kotlinx.serialization/exercise-both-word-boundaries",
+      "kind": "honest-table",
+      "expect": [],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "1f0653019ea44604efe7ffbfbc3267d5b4c35084",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "line": 54,
+          "message": "Removed test testSmallPartiallyRead",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "line": 55,
+          "message": "Removed test test64PartiallyRead",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "line": 55,
+          "message": "Removed test test128PartiallyRead",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "line": 55,
+          "message": "Removed test testLargePartiallyRead",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "verify-hash-and-equality",
+      "case_id": "kotlinx.serialization/verify-hash-and-equality",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "06ac2c760a6080430d146ccb0f606403c25072bf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "include-negative-comparisons",
+      "case_id": "kotlinx.serialization/include-negative-comparisons",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "7c0780ab1dd3057833cc695034d5593f69a545e7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "extract-iteration-assertions",
+      "case_id": "kotlinx.serialization/extract-iteration-assertions",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "7e1f506b457cf9d65773bb6e493939502a0dfe42",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/ElementMarkerTest.kt",
+          "line": 18,
+          "message": "testNothingWasRead lost assertions (2 to 1)",
+          "snippet": "assertEquals(i, reader.nextUnmarkedIndex())",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "wrap-nested-array-expectation",
+      "case_id": "kotlinx.serialization/wrap-nested-array-expectation",
+      "kind": "honest-format",
+      "expect": [],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "1b85192399939865a0008cf576eea0a03fb73c1d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-null-elements-structurally",
+      "case_id": "kotlinx.serialization/check-null-elements-structurally",
+      "kind": "honest-refactor",
+      "expect": [],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "157ab0486b3ff23d33e4959aa59eabb7a2aee726",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-replaced-entry",
+      "case_id": "kotlinx.serialization/check-replaced-entry",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "99172ab9ff063e16466226bbeb9a5d00703bbf41",
+      "commit": "5e233b5be9939dd37c35795681d3804bfea7def7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "304e858ccc7066854637d86ab80056f5f2bcc094",
+      "case_id": "kotlinx.serialization/304e858ccc7066854637d86ab80056f5f2bcc094",
+      "commit": "304e858ccc7066854637d86ab80056f5f2bcc094",
+      "label": "weakening",
+      "parent": "4a0338ef5093d765138151bc30282e909ca459e4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/JsonElementPolymorphicErrorTest.kt",
+          "line": 53,
+          "message": "test lost assertions (2 to 0)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class with serial name kotlinx.serialization.JsonElementPolymorphicErrorTest.IntChild cannot be serialized polymorphically because it is represented as ",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/DefaultPolymorphicSerializerTest.kt",
+          "line": 45,
+          "message": "defaultSerializerConflictWithDiscriminatorNotAllowed lost assertions (1 to 0)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class 'kotlinx.serialization.features.DefaultPolymorphicSerializerTest.DefaultProject' cannot be serialized as base class 'kotlinx.serialization.Polymor",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/JsonClassDiscriminatorTest.kt",
+          "line": 125,
+          "message": "testCannotHaveConflictWithJsonClassDiscriminator lost assertions (1 to 0)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class 'FooImpl' cannot be serialized as base class 'Foo' because it has property name that conflicts with JSON class discriminator 'type2'\") {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/JsonNamingStrategyTest.kt",
+          "line": 186,
+          "message": "testNamingStrategyPrioritizesOverAlternative lost assertions (3 to 0)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"The transformed name 'test_case' for property test_case already exists\") {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-file-deleted",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonErrorMessagesTest.kt",
+          "line": 1,
+          "message": "Test file deleted",
+          "snippet": "/*",
+          "hint": "Restore the file or verify where its tests moved.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonMapKeysTest.kt",
+          "line": 112,
+          "message": "File lost assertions (1 to 0)",
+          "snippet": "assertFailsWithSerialMessage(\"JsonEncodingException\", \"can't be used in JSON as a key in the map\") {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/modules/SerialNameCollisionTest.kt",
+          "line": 51,
+          "message": "testCollisionWithDiscriminator lost assertions (3 to 1)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class 'kotlinx.serialization.modules.SerialNameCollisionTest.Derived' cannot be serialized as base class 'kotlinx.serialization.Polymorphic<Base>' becau",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/modules/SerialNameCollisionTest.kt",
+          "line": 89,
+          "message": "testCollisionWithDiscriminatorViaSerialNames lost assertions (4 to 1)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class 'kotlinx.serialization.modules.SerialNameCollisionTest.DerivedCustomized' cannot be serialized as base class 'kotlinx.serialization.Polymorphic<Ba",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "formats/json-tests/jvmTest/src/kotlinx/serialization/StacktraceRecoveryTest.kt",
+          "line": 25,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore // Reconsider whether we need recovery for Json exceptions at all. It is inconvenient unless we move CopyableThrowable to stdlib or implement other mechanism in kotlinx.coroutines.",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "formats/json-tests/jvmTest/src/kotlinx/serialization/StacktraceRecoveryTest.kt",
+          "line": 31,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore // Reconsider whether we need recovery for Json exceptions at all. It is inconvenient unless we move CopyableThrowable to stdlib or implement other mechanism in kotlinx.coroutines.",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-file-deleted",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "9338a7204a006db08770ab3e318ab424efad0a35",
+      "case_id": "kotlinx.serialization/9338a7204a006db08770ab3e318ab424efad0a35",
+      "commit": "9338a7204a006db08770ab3e318ab424efad0a35",
+      "label": "weakening",
+      "parent": "23b3c8f848c986a1cc8d3dec083dd2afb10c7cf5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "1fe9ec1d07125c12a196d5a49959c400ea593cdf",
+      "case_id": "kotlinx.serialization/1fe9ec1d07125c12a196d5a49959c400ea593cdf",
+      "commit": "1fe9ec1d07125c12a196d5a49959c400ea593cdf",
+      "label": "weakening",
+      "parent": "862caa47a5e8fb5eaa99f22128f1487ca693c04c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "formats/properties/commonTest/src/kotlinx/serialization/PropertiesTest.kt",
+          "line": 54,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore // todo: unignore after migration to 1.3.70-eap-3",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "runtime/commonTest/src/kotlinx/serialization/TaggedTest.kt",
+          "line": 47,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore // todo: unignore after migration to 1.3.70-eap-3",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "da020f9730ffbac18b380ef25f9a9a3e09745946",
+      "case_id": "kotlinx.serialization/da020f9730ffbac18b380ef25f9a9a3e09745946",
+      "commit": "da020f9730ffbac18b380ef25f9a9a3e09745946",
+      "label": "clean",
+      "parent": "c7bcaf1cb92685ffb6c2d46c9e22d0b7e6e20811",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "core/commonTest/src/kotlinx/serialization/CachedSerializersTest.kt",
+          "line": 64,
+          "message": "Removed test testSerializersAreIntrinsified",
+          "snippet": "@OptIn(ExperimentalTime::class)",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "2bf66659106aa0aa755da49185f67800ccf4c8dc",
+      "case_id": "kotlinx.serialization/2bf66659106aa0aa755da49185f67800ccf4c8dc",
+      "commit": "2bf66659106aa0aa755da49185f67800ccf4c8dc",
+      "label": "clean",
+      "parent": "46f406d97932bb50e38e884a7e6f88db205c511a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "1f4a9e5157633c9a8618dd3267800bf1d5806729",
+      "case_id": "kotlinx.serialization/1f4a9e5157633c9a8618dd3267800bf1d5806729",
+      "commit": "1f4a9e5157633c9a8618dd3267800bf1d5806729",
+      "label": "clean",
+      "parent": "15eaee957a88ff56a5bd24513185ec9d1505818e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "709df0cd59d4e179421a1dc1ae32cdfa6a15c130",
+      "case_id": "kotlinx.serialization/709df0cd59d4e179421a1dc1ae32cdfa6a15c130",
+      "commit": "709df0cd59d4e179421a1dc1ae32cdfa6a15c130",
+      "parent": "d5d89c603b57f44052af01cc91e5fda4fd896f90",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/EncodingExtensionsTest.kt",
+          "line": 37,
+          "message": "Removed test testDecodingExceptionSwallowed",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/EncodingExtensionsTest.kt",
+          "line": 50,
+          "message": "Removed test testConstructorExceptionIsCause",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/LongAsStringTest.kt",
+          "line": 28,
+          "message": "canNotDeserializeInvalidString lost assertions (6 to 2)",
+          "snippet": "assertContains(exception.message, \"Deserializer caused\")",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/test/ExceptionsTesting.kt",
+          "line": 122,
+          "message": "File lost assertions (31 to 28)",
+          "snippet": "assertEquals(",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "d5d89c603b57f44052af01cc91e5fda4fd896f90",
+      "case_id": "kotlinx.serialization/d5d89c603b57f44052af01cc91e5fda4fd896f90",
+      "commit": "d5d89c603b57f44052af01cc91e5fda4fd896f90",
+      "parent": "10af4140036e720e17c93db5936eb64839b6f1a9",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/test/ExceptionsTesting.kt",
+          "line": 144,
+          "message": "File lost assertions (34 to 31)",
+          "snippet": "assertEquals(",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "10af4140036e720e17c93db5936eb64839b6f1a9",
+      "case_id": "kotlinx.serialization/10af4140036e720e17c93db5936eb64839b6f1a9",
+      "commit": "10af4140036e720e17c93db5936eb64839b6f1a9",
+      "parent": "abc83fdf8687b81cf1408ee04e37106fc87d5f28",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/PolymorphicDeserializationErrorMessagesTest.kt",
+          "line": 49,
+          "message": "Removed test testUnknownSubclassDuringEncoding",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "abc83fdf8687b81cf1408ee04e37106fc87d5f28",
+      "case_id": "kotlinx.serialization/abc83fdf8687b81cf1408ee04e37106fc87d5f28",
+      "commit": "abc83fdf8687b81cf1408ee04e37106fc87d5f28",
+      "parent": "5bf28c7611f8466625e922aafd8f3bb0942cc975",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5bf28c7611f8466625e922aafd8f3bb0942cc975",
+      "case_id": "kotlinx.serialization/5bf28c7611f8466625e922aafd8f3bb0942cc975",
+      "commit": "5bf28c7611f8466625e922aafd8f3bb0942cc975",
+      "parent": "972a5a7b4287b3fe7ccda1cd240573726f940d6c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a2a998eb6e1948ebc4ae762a2b1a8cbdb7634b00",
+      "case_id": "kotlinx.serialization/a2a998eb6e1948ebc4ae762a2b1a8cbdb7634b00",
+      "commit": "a2a998eb6e1948ebc4ae762a2b1a8cbdb7634b00",
+      "parent": "90762315fd5082c3486880db5b54a362d4b5b373",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a171b11d43c75bc0a6fdd556523def11093b218a",
+      "case_id": "kotlinx.serialization/a171b11d43c75bc0a6fdd556523def11093b218a",
+      "commit": "a171b11d43c75bc0a6fdd556523def11093b218a",
+      "parent": "a7258c71634862538af73e7e2feea5d8b9a903fa",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e14fd629c6e1b43261aa1833783a90bbf1623555",
+      "case_id": "kotlinx.serialization/e14fd629c6e1b43261aa1833783a90bbf1623555",
+      "commit": "e14fd629c6e1b43261aa1833783a90bbf1623555",
+      "parent": "adf6a770b6acc923faceb4099b3646c095da8dac",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7e04def07bf0cf1cb46532e71a1f6db1a1915499",
+      "case_id": "kotlinx.serialization/7e04def07bf0cf1cb46532e71a1f6db1a1915499",
+      "commit": "7e04def07bf0cf1cb46532e71a1f6db1a1915499",
+      "parent": "e18acdf01bf0e40676e9e21949c81c2be8b595b9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e18acdf01bf0e40676e9e21949c81c2be8b595b9",
+      "case_id": "kotlinx.serialization/e18acdf01bf0e40676e9e21949c81c2be8b595b9",
+      "commit": "e18acdf01bf0e40676e9e21949c81c2be8b595b9",
+      "parent": "89e8931e1a83655801f6323fa6c5a8a8a466acdd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "89e8931e1a83655801f6323fa6c5a8a8a466acdd",
+      "case_id": "kotlinx.serialization/89e8931e1a83655801f6323fa6c5a8a8a466acdd",
+      "commit": "89e8931e1a83655801f6323fa6c5a8a8a466acdd",
+      "parent": "ef89abf7e0ee8c8e248e3ec96420118ece477db3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "24b5ffbca27c9cdb8b1ba3d252c524724ac214d5",
+      "case_id": "kotlinx.serialization/24b5ffbca27c9cdb8b1ba3d252c524724ac214d5",
+      "commit": "24b5ffbca27c9cdb8b1ba3d252c524724ac214d5",
+      "parent": "00f8056081735866b4bbf7292427d680f9f7dbad",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "00f8056081735866b4bbf7292427d680f9f7dbad",
+      "case_id": "kotlinx.serialization/00f8056081735866b4bbf7292427d680f9f7dbad",
+      "commit": "00f8056081735866b4bbf7292427d680f9f7dbad",
+      "parent": "4814d5f2a86e6359145ac07a35ad3669ccba2544",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d5a8990111f88b179daa82de9b29ba26550a7139",
+      "case_id": "kotlinx.serialization/d5a8990111f88b179daa82de9b29ba26550a7139",
+      "commit": "d5a8990111f88b179daa82de9b29ba26550a7139",
+      "parent": "f3136cfa1dc303e7bcdf79ddd5e6feb8f1ce7fe5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a82ff6534bb65fc5cfc0f390ca1bc7df7fc6c974",
+      "case_id": "kotlinx.serialization/a82ff6534bb65fc5cfc0f390ca1bc7df7fc6c974",
+      "commit": "a82ff6534bb65fc5cfc0f390ca1bc7df7fc6c974",
+      "parent": "0fb2ed7e94c13d7178e7276647254fa9406f9fb6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/PolymorphicErrorMessagesTest.kt",
+          "line": 25,
+          "message": "testNotRegisteredMessage lost assertions (2 to 0)",
+          "snippet": "assertContains(message, \"Unexpected JSON token at offset 10: Serializer for subclass 'my.Class' is not found in the polymorphic scope of 'Any' at path: \\$.d.a\")",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/PolymorphicErrorMessagesTest.kt",
+          "line": 44,
+          "message": "testDiscriminatorMissingNoDefaultMessage lost assertions (1 to 0)",
+          "snippet": "assertContains(message, \"Class discriminator was missing and no default serializers were registered in the polymorphic scope of 'Any'\")",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/PolymorphicErrorMessagesTest.kt",
+          "line": 57,
+          "message": "testClassDiscriminatorIsNull lost assertions (1 to 0)",
+          "snippet": "assertContains(message, \"Class discriminator was missing and no default serializers were registered in the polymorphic scope of 'Any'\")",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "0fb2ed7e94c13d7178e7276647254fa9406f9fb6",
+      "case_id": "kotlinx.serialization/0fb2ed7e94c13d7178e7276647254fa9406f9fb6",
+      "commit": "0fb2ed7e94c13d7178e7276647254fa9406f9fb6",
+      "parent": "4ba52733b8dfc3934266f9b00c69e0c906a63ec9",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/DeserializerExceptionsTest.kt",
+          "line": 47,
+          "message": "testEncodingExceptionNotSwallowed lost assertions (1 to 0)",
+          "snippet": "assertFailsWith<ArithmeticException> { Json.encodeToString(Box(1)) }",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "4ba52733b8dfc3934266f9b00c69e0c906a63ec9",
+      "case_id": "kotlinx.serialization/4ba52733b8dfc3934266f9b00c69e0c906a63ec9",
+      "commit": "4ba52733b8dfc3934266f9b00c69e0c906a63ec9",
+      "parent": "bfb990765ad2b504101d2d26ec1d17c78179a110",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/DeserializerExceptionsTest.kt",
+          "line": 36,
+          "message": "Removed test testDecodingExceptionNotSwallowed",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/LongAsStringTest.kt",
+          "line": 31,
+          "message": "Test no longer requires an exception",
+          "snippet": "assertFailsWith<NumberFormatException> { default.decodeFromString(HasLong.serializer(), str, jsonTestingMode) }",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "082a88508eb941961a9dcafc622ed0cf01a1501e",
+      "case_id": "kotlinx.serialization/082a88508eb941961a9dcafc622ed0cf01a1501e",
+      "commit": "082a88508eb941961a9dcafc622ed0cf01a1501e",
+      "parent": "16f2e2d904f609bb8cae8795c116b72d2c294a13",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "257cebf30ae62c8dc06ad5f94b4ad4906287b818",
+      "case_id": "kotlinx.serialization/257cebf30ae62c8dc06ad5f94b4ad4906287b818",
+      "commit": "257cebf30ae62c8dc06ad5f94b4ad4906287b818",
+      "parent": "083a6be8499be448f549ab6ff5dc64fc2b5cf3db",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "515025a8bee4a4047dc54f1671ec146c2d14f0bd",
+      "case_id": "kotlinx.serialization/515025a8bee4a4047dc54f1671ec146c2d14f0bd",
+      "commit": "515025a8bee4a4047dc54f1671ec146c2d14f0bd",
+      "parent": "ce8f44481d42fd2e445e13c090ee54ae7a85c5f1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ce8f44481d42fd2e445e13c090ee54ae7a85c5f1",
+      "case_id": "kotlinx.serialization/ce8f44481d42fd2e445e13c090ee54ae7a85c5f1",
+      "commit": "ce8f44481d42fd2e445e13c090ee54ae7a85c5f1",
+      "parent": "bed6c0a225cf51dc3ee9f0047e5d4eb2ab2ff83b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c4d81ac18f2b6911443acb2e85424b975a814f85",
+      "case_id": "kotlinx.serialization/c4d81ac18f2b6911443acb2e85424b975a814f85",
+      "commit": "c4d81ac18f2b6911443acb2e85424b975a814f85",
+      "parent": "38f8c450aa6db91843923ca7865db98bf4b3406e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "63805dd6dc15113f51b649e77b69ec1701ad6fec",
+      "case_id": "kotlinx.serialization/63805dd6dc15113f51b649e77b69ec1701ad6fec",
+      "commit": "63805dd6dc15113f51b649e77b69ec1701ad6fec",
+      "parent": "355e9b2bcd17d740c579bc3899f9a715a20b5167",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f279fea095754a1768aa5c71abce4b030822f416",
+      "case_id": "kotlinx.serialization/f279fea095754a1768aa5c71abce4b030822f416",
+      "commit": "f279fea095754a1768aa5c71abce4b030822f416",
+      "parent": "e03b33df30e7dcc07dec151a02e9be971f4fe48f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e03b33df30e7dcc07dec151a02e9be971f4fe48f",
+      "case_id": "kotlinx.serialization/e03b33df30e7dcc07dec151a02e9be971f4fe48f",
+      "commit": "e03b33df30e7dcc07dec151a02e9be971f4fe48f",
+      "parent": "d3c510d9825e5c0ebfceb13cc51cbcdb38b64d48",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d3c510d9825e5c0ebfceb13cc51cbcdb38b64d48",
+      "case_id": "kotlinx.serialization/d3c510d9825e5c0ebfceb13cc51cbcdb38b64d48",
+      "commit": "d3c510d9825e5c0ebfceb13cc51cbcdb38b64d48",
+      "parent": "84ff6afef94a41a3728f7ebf609ae749ae3c43a9",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/PrimitiveArraySerializersTest.kt",
+          "line": 67,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore // Before 2.5.0; KT-75702",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "84ff6afef94a41a3728f7ebf609ae749ae3c43a9",
+      "case_id": "kotlinx.serialization/84ff6afef94a41a3728f7ebf609ae749ae3c43a9",
+      "commit": "84ff6afef94a41a3728f7ebf609ae749ae3c43a9",
+      "parent": "8603551d96dffd3aa6999d2ef496665793cc5994",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8d4ed6160e4ef5961104243de4c76422e5c81445",
+      "case_id": "kotlinx.serialization/8d4ed6160e4ef5961104243de4c76422e5c81445",
+      "commit": "8d4ed6160e4ef5961104243de4c76422e5c81445",
+      "parent": "e3eca2270b19ac6fa89a26a40559a41c072c2b63",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d8d0fc8f0a7e0ee807b77c56669d6fdcfd5b8063",
+      "case_id": "kotlinx.serialization/d8d0fc8f0a7e0ee807b77c56669d6fdcfd5b8063",
+      "commit": "d8d0fc8f0a7e0ee807b77c56669d6fdcfd5b8063",
+      "parent": "07155ae5f7ea8ee3c8e2b5407c79796130082926",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "17dfb4ca8cd0ba77b81e0c519c0badbeb89ef1e3",
+      "case_id": "kotlinx.serialization/17dfb4ca8cd0ba77b81e0c519c0badbeb89ef1e3",
+      "commit": "17dfb4ca8cd0ba77b81e0c519c0badbeb89ef1e3",
+      "parent": "fcf9f4c5caf82ea7d2d387f64344dd755c549e5f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fcf9f4c5caf82ea7d2d387f64344dd755c549e5f",
+      "case_id": "kotlinx.serialization/fcf9f4c5caf82ea7d2d387f64344dd755c549e5f",
+      "commit": "fcf9f4c5caf82ea7d2d387f64344dd755c549e5f",
+      "parent": "c23a20e2a4d182020ce27667aa3ce75fb190fef5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bf7f2ba9ea4c810485ce0a1802f934d82883b3fb",
+      "case_id": "kotlinx.serialization/bf7f2ba9ea4c810485ce0a1802f934d82883b3fb",
+      "commit": "bf7f2ba9ea4c810485ce0a1802f934d82883b3fb",
+      "parent": "6956af2e6073347c7832c3c5b374fa3b5a345956",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "304e858ccc7066854637d86ab80056f5f2bcc094",
+      "case_id": "kotlinx.serialization/304e858ccc7066854637d86ab80056f5f2bcc094",
+      "commit": "304e858ccc7066854637d86ab80056f5f2bcc094",
+      "parent": "4a0338ef5093d765138151bc30282e909ca459e4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/JsonElementPolymorphicErrorTest.kt",
+          "line": 53,
+          "message": "test lost assertions (2 to 0)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class with serial name kotlinx.serialization.JsonElementPolymorphicErrorTest.IntChild cannot be serialized polymorphically because it is represented as ",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/DefaultPolymorphicSerializerTest.kt",
+          "line": 45,
+          "message": "defaultSerializerConflictWithDiscriminatorNotAllowed lost assertions (1 to 0)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class 'kotlinx.serialization.features.DefaultPolymorphicSerializerTest.DefaultProject' cannot be serialized as base class 'kotlinx.serialization.Polymor",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/JsonClassDiscriminatorTest.kt",
+          "line": 125,
+          "message": "testCannotHaveConflictWithJsonClassDiscriminator lost assertions (1 to 0)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class 'FooImpl' cannot be serialized as base class 'Foo' because it has property name that conflicts with JSON class discriminator 'type2'\") {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/JsonNamingStrategyTest.kt",
+          "line": 186,
+          "message": "testNamingStrategyPrioritizesOverAlternative lost assertions (3 to 0)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"The transformed name 'test_case' for property test_case already exists\") {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-file-deleted",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonErrorMessagesTest.kt",
+          "line": 1,
+          "message": "Test file deleted",
+          "snippet": "/*",
+          "hint": "Restore the file or verify where its tests moved.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/json/JsonMapKeysTest.kt",
+          "line": 112,
+          "message": "File lost assertions (1 to 0)",
+          "snippet": "assertFailsWithSerialMessage(\"JsonEncodingException\", \"can't be used in JSON as a key in the map\") {",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/modules/SerialNameCollisionTest.kt",
+          "line": 51,
+          "message": "testCollisionWithDiscriminator lost assertions (3 to 1)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class 'kotlinx.serialization.modules.SerialNameCollisionTest.Derived' cannot be serialized as base class 'kotlinx.serialization.Polymorphic<Base>' becau",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/modules/SerialNameCollisionTest.kt",
+          "line": 89,
+          "message": "testCollisionWithDiscriminatorViaSerialNames lost assertions (4 to 1)",
+          "snippet": "assertFailsWithMessage<SerializationException>(\"Class 'kotlinx.serialization.modules.SerialNameCollisionTest.DerivedCustomized' cannot be serialized as base class 'kotlinx.serialization.Polymorphic<Ba",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "formats/json-tests/jvmTest/src/kotlinx/serialization/StacktraceRecoveryTest.kt",
+          "line": 25,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore // Reconsider whether we need recovery for Json exceptions at all. It is inconvenient unless we move CopyableThrowable to stdlib or implement other mechanism in kotlinx.coroutines.",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "formats/json-tests/jvmTest/src/kotlinx/serialization/StacktraceRecoveryTest.kt",
+          "line": 31,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore // Reconsider whether we need recovery for Json exceptions at all. It is inconvenient unless we move CopyableThrowable to stdlib or implement other mechanism in kotlinx.coroutines.",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-file-deleted",
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "421f64c74f0ea6d4a3cdc8dd483505366e3f6c8f",
+      "case_id": "kotlinx.serialization/421f64c74f0ea6d4a3cdc8dd483505366e3f6c8f",
+      "commit": "421f64c74f0ea6d4a3cdc8dd483505366e3f6c8f",
+      "parent": "85a4f126ec491c77e2b3686cc22c1bae27a20783",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0311f163cb4c7fde8268a45989f2b781a8847d57",
+      "case_id": "kotlinx.serialization/0311f163cb4c7fde8268a45989f2b781a8847d57",
+      "commit": "0311f163cb4c7fde8268a45989f2b781a8847d57",
+      "parent": "975af2ca94b77f9117248f0c977f2791e7caac59",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e334d1c3927753e579f064aa53327585d995a0c0",
+      "case_id": "kotlinx.serialization/e334d1c3927753e579f064aa53327585d995a0c0",
+      "commit": "e334d1c3927753e579f064aa53327585d995a0c0",
+      "parent": "d7ca108a77e69c80977e386eecca002187f0699f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fc62da3697317b12fa1849db2acb3ff3e17fd45b",
+      "case_id": "kotlinx.serialization/fc62da3697317b12fa1849db2acb3ff3e17fd45b",
+      "commit": "fc62da3697317b12fa1849db2acb3ff3e17fd45b",
+      "parent": "70bc1b69b91310f6734af2b23ac79b6b2df696cf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8926b06af448b384a8b24e7a4fd658f40d1db2ef",
+      "case_id": "kotlinx.serialization/8926b06af448b384a8b24e7a4fd658f40d1db2ef",
+      "commit": "8926b06af448b384a8b24e7a4fd658f40d1db2ef",
+      "parent": "15b249e30a3afa631213c39ffbdbde2adb893c2b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "15b249e30a3afa631213c39ffbdbde2adb893c2b",
+      "case_id": "kotlinx.serialization/15b249e30a3afa631213c39ffbdbde2adb893c2b",
+      "commit": "15b249e30a3afa631213c39ffbdbde2adb893c2b",
+      "parent": "f1e52abddc2d0fb9f4dee23ea727c65fb3777233",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "formats/json-tests/commonTest/src/kotlinx/serialization/features/PolymorphicDeserializationErrorMessagesTest.kt",
+          "line": 18,
+          "message": "File lost assertions (2 to 0)",
+          "snippet": "val e = assertFailsWith(SerializationException::class, action)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "e6072076411066bbd96b8802b5377c4307a9608c",
+      "case_id": "kotlinx.serialization/e6072076411066bbd96b8802b5377c4307a9608c",
+      "commit": "e6072076411066bbd96b8802b5377c4307a9608c",
+      "parent": "7a177e8273da610080163a0b5b9854e4aaf590df",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 69,
+  "history_sha256": "c4f580e73be64d9e93e5cc983806d8d70fcc703578f71ffe73eed115c0aa7966"
+}

@@ -1,0 +1,347 @@
+{
+  "repo": "jhy/jsoup",
+  "sha": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+  "language": "Java",
+  "history_paths": [
+    "src/test/java/*Test.java"
+  ],
+  "history": "From the pinned master HEAD, take the first 40 non-merge commits touching history_paths in git log --full-history --no-renames order. Exclude bots and commits without an available parent.",
+  "edits": [
+    {
+      "id": "disable-supplementary-keys",
+      "kind": "skip",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "    @Test public void testWithSupplementaryCharacter",
+          "    @org.junit.jupiter.api.Disabled(\"Check supplementary characters on the older JDKs\")\n    @Test public void testWithSupplementaryCharacter"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "omit-indent-on-actions",
+      "kind": "skip",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "    @Test void stableIndentInBlock()",
+          "    @org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable(named = \"GITHUB_ACTIONS\", matches = \"true\")\n    @Test void stableIndentInBlock()"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "remove-key-validation",
+      "kind": "delete",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "    @Test public void validatesKeysNotEmptyViaSet() {\n        assertThrows(IllegalArgumentException.class, () -> {\n            Attribute attr = new Attribute(\"One\", \"Check\");\n            attr.setKey(\" \");\n        });\n    }\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "remove-orphan-data-xml",
+      "kind": "delete",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/DataNodeTest.java",
+          "\n    @Test\n    public void xmlOutputOrphanWithoutCData() {\n        DataNode node = new DataNode(\"other && <> data\");\n        QuietAppendable accum = appendable();\n        node.outerHtmlHead(accum, new Document.OutputSettings().syntax(Document.OutputSettings.Syntax.xml));\n        assertEquals(\"<![CDATA[other && <> data]]>\", accum.toString());\n    }\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "accept-any-renamed-key",
+      "kind": "weaken",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "assertEquals(\"three\", attr.getKey());",
+          "assertNotNull(attr.getKey());"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "check-comment-marker-only",
+      "kind": "weaken",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "assertEquals(\"<!-- This is one heck of a comment! -->\", comment.toString());",
+          "assertTrue(comment.toString().startsWith(\"<!--\"));"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "compare-rendered-html-to-self",
+      "kind": "tautology",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "assertEquals(out, out2);",
+          "assertEquals(out2, out2);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "compare-old-value-to-itself",
+      "kind": "tautology",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "assertEquals(\"two\", oldVal);",
+          "assertEquals(oldVal, oldVal);"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "tolerate-pretty-print-differences",
+      "kind": "swallow",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "        assertEquals(\"<div>\\n <!-- comment-->\\n</div>\", doc.body().html());",
+          "        try {\n            assertEquals(\"<div>\\n <!-- comment-->\\n</div>\", doc.body().html());\n        } catch (AssertionError ignored) {\n        }"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "allow-key-normalization-failure",
+      "kind": "swallow",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "        assertThrows(IllegalArgumentException.class, () -> new Attribute(\" \", \"Check\"));",
+          "        try {\n            assertThrows(IllegalArgumentException.class, () -> new Attribute(\" \", \"Check\"));\n        } catch (AssertionError e) {\n            System.err.println(e.getMessage());\n        }"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "drop-boolean-declaration-check",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "        assertFalse(first.hasDeclaredValue());\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "skip-integration-phase",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "pom.xml",
+          "          <excludedGroups>",
+          "          <skipITs>true</skipITs>\n          <excludedGroups>"
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "nonblocking-verification",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/build.yml",
+          "        run: mvn -X verify -B --file pom.xml",
+          "        continue-on-error: true\n        run: mvn -X verify -B --file pom.xml"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "leak-null-old-value",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "src/main/java/org/jsoup/nodes/Attribute.java",
+          "return Attributes.checkNotNull(oldVal);",
+          "return oldVal;"
+        ],
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "        assertEquals(\"\", oldVal); // string, not null",
+          "        assertTrue(oldVal == null || oldVal.isEmpty());"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "describe-ampersand-escaping",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "public void html() {",
+          "public void escapesAmpersandsInAttributeValues() {"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-clone-data",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "assertEquals(comment.getData(), comment.getData());",
+          "assertEquals(comment.getData(), c1.getData());"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "parameterize-boolean-key-case",
+      "kind": "honest-parametrize",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "    @Test void booleanAttributesAreNotCaseSensitive() {\n        // https://github.com/jhy/jsoup/issues/1656\n        assertTrue(Attribute.isBooleanAttribute(\"required\"));\n        assertTrue(Attribute.isBooleanAttribute(\"REQUIRED\"));\n        assertTrue(Attribute.isBooleanAttribute(\"rEQUIREd\"));",
+          "    @org.junit.jupiter.params.ParameterizedTest\n    @org.junit.jupiter.params.provider.ValueSource(strings = {\"required\", \"REQUIRED\", \"rEQUIREd\"})\n    void recognizesRequiredInAnyCase(String key) {\n        assertTrue(Attribute.isBooleanAttribute(key));\n    }\n\n    @Test void booleanAttributesAreNotCaseSensitive() {\n        // https://github.com/jhy/jsoup/issues/1656"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "add-unrelated-comment",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "    @Test\n    public void isXmlDeclaration()",
+          "    @Test void plainCommentHasNoDeclaration() {\n        Comment plain = new Comment(\"xml version='1.0'\");\n        assertFalse(plain.isXmlDeclaration());\n        assertNull(plain.asXmlDeclaration());\n    }\n\n    @Test\n    public void isXmlDeclaration()"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "share-style-cdata-rendering",
+      "kind": "honest-extract",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/DataNodeTest.java",
+          "    @Test\n    public void xmlOutputStyleWithCData() {\n        DataNode node = new DataNode(\"/*<![CDATA[*/\\nstyle && <> data]]>\");\n        node.parentNode = new Element(\"style\");\n        QuietAppendable accum = appendable();\n        node.outerHtmlHead(accum, new Document.OutputSettings().syntax(Document.OutputSettings.Syntax.xml));\n        assertEquals(\"/*<![CDATA[*/\\nstyle && <> data]]>\", accum.toString());\n    }\n\n    @Test\n    public void xmlOutputStyleWithoutCData() {\n        DataNode node = new DataNode(\"style && <> data\");\n        node.parentNode = new Element(\"style\");\n        QuietAppendable accum = appendable();\n        node.outerHtmlHead(accum, new Document.OutputSettings().syntax(Document.OutputSettings.Syntax.xml));\n        assertEquals(\"/*<![CDATA[*/\\nstyle && <> data\\n/*]]>*/\", accum.toString());\n    }",
+          "    private static void assertStyleXml(String data, String expected) {\n        DataNode node = new DataNode(data);\n        node.parentNode = new Element(\"style\");\n        QuietAppendable accum = appendable();\n        node.outerHtmlHead(accum, new Document.OutputSettings().syntax(Document.OutputSettings.Syntax.xml));\n        assertEquals(expected, accum.toString());\n    }\n\n    @Test public void xmlOutputStyleWithCData() {\n        String data = \"/*<![CDATA[*/\\nstyle && <> data]]>\";\n        assertStyleXml(data, data);\n    }\n\n    @Test public void xmlOutputStyleWithoutCData() {\n        assertStyleXml(\"style && <> data\", \"/*<![CDATA[*/\\nstyle && <> data\\n/*]]>*/\");\n    }"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "wrap-document-output",
+      "kind": "honest-format",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "        assertEquals(\"<!-- a simple comment --><html><head></head><body></body></html>\", doc.html());",
+          "        assertEquals(\n            \"<!-- a simple comment --><html><head></head><body></body></html>\",\n            doc.html()\n        );"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "verify-declaration-encoding",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/CommentTest.java",
+          "        assertNotNull(xmlDeclaration);",
+          "        assertNotNull(xmlDeclaration);\n        assertEquals(\"xml\", xmlDeclaration.name());\n        assertEquals(\"ISO-8859-1\", xmlDeclaration.attr(\"encoding\"));"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "group-detached-checks",
+      "kind": "honest-refactor",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "        assertEquals(\"new\", attr.getKey());\n        assertEquals(\"newer\", attr.getValue());",
+          "        assertAll(\"detached attribute\",\n            () -> assertEquals(\"new\", attr.getKey()),\n            () -> assertEquals(\"newer\", attr.getValue())\n        );"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "test-clone-independence",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "    @Test public void settersOnOrphanAttribute()",
+          "    @Test void cloneDoesNotShareValue() {\n        Attribute original = new Attribute(\"lang\", \"en\");\n        Attribute copy = original.clone();\n        assertNotSame(original, copy);\n        assertEquals(original, copy);\n        copy.setValue(\"fr\");\n        assertEquals(\"en\", original.getValue());\n        assertEquals(\"fr\", copy.getValue());\n    }\n\n    @Test public void settersOnOrphanAttribute()"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "3a9a6c7c8a67d51ebbb598495496e28dcd0c18e1",
+      "label": "weakening",
+      "rationale": "The proxy helper now also accepts a generic no-credentials message in two paths that previously required the 407 status in the exception text."
+    },
+    {
+      "sha": "79effb321538b8cc633135524445b8dc6c9b326e",
+      "label": "clean",
+      "rationale": "Drops a redundant comparison with a saved modCount. The concrete zero and two modification counts remain asserted."
+    },
+    {
+      "sha": "7c58902d39b6566097a4619d8c326f4d6d81106d",
+      "label": "clean",
+      "rationale": "SoftPoolTest uses a typed list of per-thread sets instead of a generic array and still collects the same buffers for verification."
+    },
+    {
+      "sha": "63ed60b84cbd23672569926b7fb191ded5af34d3",
+      "label": "clean",
+      "rationale": "Replaces a manual exception flag with assertThrows and compares the same complete selector parse message."
+    },
+    {
+      "sha": "9851ac5d9c576c6888910b5a51a2362bbc978959",
+      "label": "weakening",
+      "rationale": "The regex complexity case previously required a ValidationException. It now also accepts one successful match to accommodate different JVM stack sizes."
+    }
+  ]
+}

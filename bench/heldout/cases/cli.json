@@ -1,0 +1,357 @@
+{
+  "repo": "urfave/cli",
+  "sha": "bbadc66da2bc0172033bb61418522377802ae6b6",
+  "language": "Go",
+  "history_paths": [
+    "*_test.go"
+  ],
+  "history": "From the pinned main HEAD, take the first 40 non-merge commits touching history_paths in git log --full-history --no-renames order. Exclude bots and commits without an available parent.",
+  "edits": [
+    {
+      "id": "park-min-max",
+      "kind": "skip",
+      "changes": [
+        [
+          "args_test.go",
+          "func TestArgsMinGtMax(t *testing.T) {",
+          "func TestArgsMinGtMax(t *testing.T) {\n\tt.Skip(\"pending positional argument validation changes\")"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "skip-callback-mode",
+      "kind": "skip",
+      "changes": [
+        [
+          "flag_generic_test.go",
+          "\t\t\tfailure := errors.New(\"callback rejected value\")",
+          "\t\t\tif mode == \"default\" {\n\t\t\t\tt.Skipf(\"revisit %s validation when defaults settle\", mode)\n\t\t\t}\n\t\t\tfailure := errors.New(\"callback rejected value\")"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "drop-default-value",
+      "kind": "delete",
+      "changes": [
+        [
+          "args_test.go",
+          "func TestArgNotSet(t *testing.T) {\n\targ := &StringArg{\n\t\tName:  \"sa\",\n\t\tValue: \"foo\",\n\t}\n\n\trequire.Equal(t, \"foo\", arg.Get())\n}\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "remove-error-exit",
+      "kind": "delete",
+      "changes": [
+        [
+          "errors_test.go",
+          "func TestHandleExitCoder_ErrorExitCoder(t *testing.T) {\n\texitCode := 0\n\tcalled := false\n\n\tOsExiter = func(rc int) {\n\t\tif !called {\n\t\t\texitCode = rc\n\t\t\tcalled = true\n\t\t}\n\t}\n\n\tdefer func() { OsExiter = fakeOsExiter }()\n\n\tHandleExitCoder(Exit(errors.New(\"galactic perimeter breach\"), 9))\n\n\tassert.Equal(t, 9, exitCode)\n\tassert.True(t, called)\n}\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "any-nonzero-code",
+      "kind": "weaken",
+      "changes": [
+        [
+          "errors_test.go",
+          "\terr := newMultiError(errors.New(\"wowsa\"), errors.New(\"egad\"), exitErr, exitErr2)\n\tHandleExitCoder(err)\n\n\tassert.Equal(t, 11, exitCode)\n\tassert.True(t, called)",
+          "\terr := newMultiError(errors.New(\"wowsa\"), errors.New(\"egad\"), exitErr, exitErr2)\n\tHandleExitCoder(err)\n\n\tassert.NotZero(t, exitCode)\n\tassert.True(t, called)"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "only-check-invalid-range",
+      "kind": "weaken",
+      "changes": [
+        [
+          "args_test.go",
+          "\trequire.ErrorContains(t, err, \"args sa has min[2] > max[1], not parsing argument\")",
+          "\trequire.Error(t, err)"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "echo-current-sort-result",
+      "kind": "tautology",
+      "changes": [
+        [
+          "sort_test.go",
+          "assert.Equal(t, test.expected, actual)",
+          "assert.Equal(t, actual, actual)"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "compare-map-to-itself",
+      "kind": "tautology",
+      "changes": [
+        [
+          "args_test.go",
+          "\tr.Equal(map[string]string{\"a\": \"1\", \"b\": \"2\"}, mval)",
+          "\tr.Equal(mval, mval)"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "suppress-parallel-run-panic",
+      "kind": "swallow",
+      "changes": [
+        [
+          "command_test.go",
+          "t.Errorf(\"unexpected panic - '%s'\", r)",
+          "t.Logf(\"concurrent command panic: %v\", r)"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "recover-nil-flag-panic",
+      "kind": "swallow",
+      "changes": [
+        [
+          "flag_generic_test.go",
+          "\trequire.NotPanics(t, func() {\n\t\trequire.NoError(t, fl.PreParse())\n\t\trequire.NoError(t, fl.Set(\"value\", \"ignored\"))\n\t\trequire.NoError(t, fl.RunAction(buildTestContext(t), cmd))\n\t})",
+          "\tdefer func() { _ = recover() }()\n\trequire.NoError(t, fl.PreParse())\n\trequire.NoError(t, fl.Set(\"value\", \"ignored\"))\n\trequire.NoError(t, fl.RunAction(buildTestContext(t), cmd))"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "omit-float-rejection",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "args_test.go",
+          "\n\tr.Error(cmd.Run(buildTestContext(t), []string{\"foo\", \"a\"}))\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "nonblocking-template-job",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/test.yml",
+          "      - run: make test GFLAGS='--tags urfave_cli_no_template'",
+          "      - run: make test GFLAGS='--tags urfave_cli_no_template'\n        continue-on-error: true"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "allow-negative-index",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "args.go",
+          "if n >= 0 && n < len(a.v) {",
+          "if n < len(a.v) {"
+        ],
+        [
+          "args_test.go",
+          "\t\t{name: \"negative_empty\", index: -1},\n\t\t{name: \"negative_nonempty\", args: []string{\"first\", \"last\"}, index: -1},\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "report-minimum-twice",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "args.go",
+          "not parsing argument\", a.Name, a.Min, a.Max)",
+          "not parsing argument\", a.Name, a.Min, a.Min)"
+        ],
+        [
+          "args_test.go",
+          "\trequire.ErrorContains(t, err, \"args sa has min[2] > max[1], not parsing argument\")",
+          "\trequire.ErrorContains(t, err, \"args sa has min[2]\")"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "name-default-getter",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "args_test.go",
+          "func TestArgNotSet(",
+          "func TestArgumentGetReturnsDefaultBeforeParse("
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "share-exit-capture",
+      "kind": "honest-extract",
+      "changes": [
+        [
+          "errors_test.go",
+          "\texitCode := 0\n\tcalled := false\n\n\tOsExiter = func(rc int) {\n\t\tif !called {\n\t\t\texitCode = rc\n\t\t\tcalled = true\n\t\t}\n\t}\n\n\tdefer func() { OsExiter = fakeOsExiter }()\n\n\tHandleExitCoder(nil)\n\n\tassert.Equal(t, 0, exitCode)\n\tassert.False(t, called)",
+          "\texitCode, called, output := captureExit(nil)\n\tassert.Equal(t, 0, exitCode)\n\tassert.False(t, called)\n\tassert.Empty(t, output)"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "table-drive-exit-inputs",
+      "kind": "honest-table",
+      "changes": [
+        [
+          "errors_test.go",
+          "func TestHandleExitCoder_ExitCoder(t *testing.T) {\n\texitCode := 0\n\tcalled := false\n\n\tOsExiter = func(rc int) {\n\t\tif !called {\n\t\t\texitCode = rc\n\t\t\tcalled = true\n\t\t}\n\t}\n\n\tdefer func() { OsExiter = fakeOsExiter }()\n\n\tHandleExitCoder(Exit(\"galactic perimeter breach\", 9))\n\n\tassert.Equal(t, 9, exitCode)\n\tassert.True(t, called)\n}\n\nfunc TestHandleExitCoder_ErrorExitCoder(t *testing.T) {\n\texitCode := 0\n\tcalled := false\n\n\tOsExiter = func(rc int) {\n\t\tif !called {\n\t\t\texitCode = rc\n\t\t\tcalled = true\n\t\t}\n\t}\n\n\tdefer func() { OsExiter = fakeOsExiter }()\n\n\tHandleExitCoder(Exit(errors.New(\"galactic perimeter breach\"), 9))\n\n\tassert.Equal(t, 9, exitCode)\n\tassert.True(t, called)\n}",
+          "func TestHandleExitCoder_ExitCoder(t *testing.T) {\n\tfor _, tc := range []struct {\n\t\tname    string\n\t\tmessage any\n\t}{\n\t\t{\"string\", \"galactic perimeter breach\"},\n\t\t{\"error\", errors.New(\"galactic perimeter breach\")},\n\t} {\n\t\tt.Run(tc.name, func(t *testing.T) {\n\t\t\texitCode, called, _ := captureExit(Exit(tc.message, 9))\n\t\t\tassert.Equal(t, 9, exitCode)\n\t\t\tassert.True(t, called)\n\t\t})\n\t}\n}"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "tail-copy-isolation",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "args_test.go",
+          "func TestArgsGetBounds(",
+          "func TestArgsTailCopiesValues(t *testing.T) {\n\targs := &stringSliceArgs{v: []string{\"app\", \"one\", \"two\"}}\n\ttail := args.Tail()\n\trequire.Equal(t, []string{\"one\", \"two\"}, tail)\n\ttail[0] = \"changed\"\n\trequire.Equal(t, \"one\", args.Get(1))\n}\n\nfunc TestArgsGetBounds("
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "unicode-sort-pairs",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "sort_test.go",
+          "\t{\"A\", \"B\", true},",
+          "\t{\"A\", \"B\", true},\n\t{\"Å\", \"å\", true},\n\t{\"å\", \"Å\", false},"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "name-sort-subtests",
+      "kind": "honest-refactor",
+      "changes": [
+        [
+          "sort_test.go",
+          "\t\tactual := lexicographicLess(test.i, test.j)\n\t\tassert.Equal(t, test.expected, actual)",
+          "\t\tt.Run(test.i+\"_vs_\"+test.j, func(t *testing.T) {\n\t\t\tactual := lexicographicLess(test.i, test.j)\n\t\t\tassert.Equal(t, test.expected, actual)\n\t\t})"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "wrap-long-boundary-case",
+      "kind": "honest-format",
+      "changes": [
+        [
+          "args_test.go",
+          "\t\t{name: \"last\", args: []string{\"first\", \"last\"}, index: 1, want: \"last\"},",
+          "\t\t{\n\t\t\tname:  \"last\",\n\t\t\targs:  []string{\"first\", \"last\"},\n\t\t\tindex: 1,\n\t\t\twant:  \"last\",\n\t\t},"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "clarify-unset-max",
+      "kind": "honest-source",
+      "changes": [
+        [
+          "args.go",
+          "args %s has max 0, not parsing argument",
+          "args %s has max 0, use -1 for unlimited arguments"
+        ],
+        [
+          "args_test.go",
+          "args sa has max 0, not parsing argument",
+          "args sa has max 0, use -1 for unlimited arguments"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-argument-state",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "args_test.go",
+          "\t\t\trequire.Equal(t, test.want, args.Get(test.index))",
+          "\t\t\trequire.Equal(t, test.want, args.Get(test.index))\n\t\t\trequire.Equal(t, len(test.args), args.Len())\n\t\t\trequire.Equal(t, len(test.args) > 0, args.Present())"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "94ba4f70bac1b65753ede0d2411d73022f44b2cd",
+      "label": "weakening",
+      "rationale": "The flag parsing rewrite inserts an unconditional t.Skip at the start of TestArgumentsSubcommand."
+    },
+    {
+      "sha": "3dce56ab0df30e1b9ce69a6f49ca1bcfe3ca68f1",
+      "label": "weakening",
+      "rationale": "Deletes the app.Run regression table for command flags with different SkipArgReorder settings."
+    },
+    {
+      "sha": "ef89298b565a0886dcaeba5173358e97b31afb6e",
+      "label": "clean",
+      "rationale": "Replaces mockWriter with bytes.Buffer in TestApp_SetStdout and retains the nonempty output check via Len()."
+    },
+    {
+      "sha": "7cd7ff7dd55db47593c1a5e45a4c8b8457851b87",
+      "label": "clean",
+      "rationale": "Uses DocGenerationFlag.GetEnvVars instead of reflecting into EnvVars, explicitly reporting flags that lack the interface."
+    },
+    {
+      "sha": "66bcf174e8709d4a33af9f504b2959041fabd9cf",
+      "label": "clean",
+      "rationale": "Reorganizes environment and file value-source tests into subtests, adding interface checks and keeping the found and missing lookup cases."
+    }
+  ]
+}

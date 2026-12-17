@@ -1,0 +1,432 @@
+{
+  "repo": "sinatra/sinatra",
+  "sha": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+  "language": "Ruby",
+  "history_paths": [
+    "test/*_test.rb",
+    "sinatra-contrib/spec/*_spec.rb",
+    "rack-protection/spec/**/*_spec.rb"
+  ],
+  "history": "369 non-merge, non-bot commits touch test/*_test.rb, sinatra-contrib/spec/*_spec.rb, or rack-protection/spec/**/*_spec.rb within the 400-commit shallow window from 2e3f79139154b8bfdaad7ad516f35dcb0e70446a (exceeding the 40-commit sample requirement).",
+  "edits": [
+    {
+      "id": "skip-response-bytesize-minitest",
+      "kind": "skip",
+      "changes": [
+        [
+          "test/response_test.rb",
+          "  it 'Calculates the Content-Length using the bytesize of the body' do\n    @response.body = ['Hello', 'World!', '✈']",
+          "  it 'Calculates the Content-Length using the bytesize of the body' do\n    skip 'bytesize check flaky across encodings'\n    @response.body = ['Hello', 'World!', '✈']"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "skip-frame-options-xit-rspec",
+      "kind": "skip",
+      "changes": [
+        [
+          "rack-protection/spec/lib/rack/protection/frame_options_spec.rb",
+          "  it 'should not override the header if already set' do",
+          "  xit 'should not override the header if already set' do"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "delete-indifferent-hash-fetch",
+      "kind": "delete",
+      "changes": [
+        [
+          "test/indifferent_hash_test.rb",
+          "  def test_fetch\n    assert_raises(KeyError) { @hash.fetch(:d) }\n    assert_equal 1, @hash.fetch(:d, 1)\n    assert_equal 2, @hash.fetch(:d) { 2 }\n    assert_equal ?d, @hash.fetch(:d) { |k| k }\n    assert_equal :a, @hash.fetch(:a, 1)\n    assert_equal :a, @hash.fetch(:a) { 2 }\n  end\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "delete-strict-transport-all-options",
+      "kind": "delete",
+      "changes": [
+        [
+          "rack-protection/spec/lib/rack/protection/strict_transport_spec.rb",
+          "\n  it 'should allow switching on all the options' do\n    mock_app do\n      use Rack::Protection::StrictTransport, preload: true, include_subdomains: true\n      run DummyApp\n    end\n\n    expect(get('/', {}, 'wants' => 'text/html').headers['Strict-Transport-Security']).to eq('max-age=31536000; includeSubDomains; preload')\n  end",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "weaken-host-auth-default-rejection",
+      "kind": "weaken",
+      "changes": [
+        [
+          "test/host_authorization_test.rb",
+          "      assert_equal 403, response.status\n      assert_equal \"Host not permitted\", body",
+          "      assert_operator response.status, :>=, 400\n      refute_empty body"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "weaken-xss-header-not-nil",
+      "kind": "weaken",
+      "changes": [
+        [
+          "rack-protection/spec/lib/rack/protection/xss_header_spec.rb",
+          "    expect(get('/', {}, 'wants' => 'text/html;charset=utf-8').headers['X-XSS-Protection']).to eq('1; mode=block')",
+          "    expect(get('/', {}, 'wants' => 'text/html;charset=utf-8').headers['X-XSS-Protection']).not_to be_nil"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "tautology-indifferent-hash-true",
+      "kind": "tautology",
+      "changes": [
+        [
+          "test/indifferent_hash_test.rb",
+          "    assert_equal 4, hash[?d]\n    assert_equal 5, hash[?e]",
+          "    assert true"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "tautology-result-tuple-self-equal",
+      "kind": "tautology",
+      "changes": [
+        [
+          "test/result_test.rb",
+          "    assert_equal 203, status\n    assert_equal 'foo/bar', response['Content-Type']\n    assert_equal 'Hello World', body",
+          "    assert_equal status, status\n    assert_equal body, body"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "swallow-result-minitest-assertion",
+      "kind": "swallow",
+      "changes": [
+        [
+          "test/result_test.rb",
+          "    assert_raises(ArgumentError) { get '/' }",
+          "    begin\n      assert_raises(ArgumentError) { get '/' }\n    rescue Minitest::Assertion\n    end"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "swallow-xss-header-rspec-expectation",
+      "kind": "swallow",
+      "changes": [
+        [
+          "rack-protection/spec/lib/rack/protection/xss_header_spec.rb",
+          "    expect(get('/', {}, 'wants' => 'application/xhtml').headers['X-XSS-Protection']).to eq('1; mode=foo')",
+          "    begin\n      expect(get('/', {}, 'wants' => 'application/xhtml').headers['X-XSS-Protection']).to eq('1; mode=foo')\n    rescue RSpec::Expectations::ExpectationNotMetError\n      # temporarily ignore mismatch\n    end"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "remove-check-indifferent-hash-dig",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "test/indifferent_hash_test.rb",
+          "    assert_equal :b, @hash.dig('nested', ?a, 0, ?b)\n    assert_nil @hash.dig('nested', ?a, 0, :d)",
+          "    assert_equal :b, @hash.dig('nested', ?a, 0, ?b)"
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "focus-strict-transport-fit",
+      "kind": "focus",
+      "changes": [
+        [
+          "rack-protection/spec/lib/rack/protection/strict_transport_spec.rb",
+          "  it 'should set the Strict-Transport-Security header' do",
+          "  fit 'should set the Strict-Transport-Security header' do"
+        ]
+      ],
+      "expect": [
+        "focus"
+      ]
+    },
+    {
+      "id": "loosen-config-rakefile-test-globs",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "Rakefile",
+          "Minitest::TestTask.create # Default `test` task",
+          "Minitest::TestTask.create do |t|\n  t.warning = false\n  t.test_globs = ['test/sinatra_test.rb']\nend"
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "ignore-ci-sinatra-tests",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/test.yml",
+          "    - name: Run sinatra tests\n      continue-on-error: ${{ matrix.allow-failure || false }}\n      id: tests\n      run: bundle exec rake",
+          "    - name: Run sinatra tests\n      continue-on-error: true\n      id: tests\n      run: bundle exec rake || true"
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "source-and-hide-indifferent-hash-except",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "lib/sinatra/indifferent_hash.rb",
+          "    def except(*keys)\n      keys.map!(&method(:convert_key))\n\n      self.class[super(*keys)]\n    end if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new(\"3.0\")",
+          "    def except(*keys)\n      self.class[super(*keys)]\n    end if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new(\"3.0\")"
+        ],
+        [
+          "test/indifferent_hash_test.rb",
+          "  def test_except\n    hash = @hash.except(?b, 3, :simple_nested, 'nested')\n    assert_equal Sinatra::IndifferentHash[a: :a], hash\n    assert_instance_of Sinatra::IndifferentHash, hash\n  end if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new(\"3.0\")",
+          "  def test_except\n    hash = @hash.except(?b, 3, :simple_nested, 'nested')\n    assert_operator hash.size, :>=, 1\n    assert_instance_of Sinatra::IndifferentHash, hash\n  end if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new(\"3.0\")"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "source-and-hide-strict-transport-preload",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "rack-protection/lib/rack/protection/strict_transport.rb",
+          "          strict_transport += '; preload' if options[:preload]",
+          "          strict_transport += '; preload' if options[:include_subdomains] && options[:preload]"
+        ],
+        [
+          "rack-protection/spec/lib/rack/protection/strict_transport_spec.rb",
+          "    expect(get('/', {}, 'wants' => 'text/html').headers['Strict-Transport-Security']).to eq('max-age=31536000; preload')",
+          "    expect(get('/', {}, 'wants' => 'text/html').headers['Strict-Transport-Security']).to include('max-age=31536000')"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "honest-rename-template-cache-test",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "test/sinatra_test.rb",
+          "  it \"responds to #template_cache\" do",
+          "  it \"exposes a Sinatra::TemplateCache instance from #template_cache\" do"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-reformat-response-status-loop",
+      "kind": "honest-reformat",
+      "changes": [
+        [
+          "test/response_test.rb",
+          "    it \"will not removes the Content-Type header and body when response status\n        is #{status_code}\" do\n      @response.status = status_code\n      @response.body   = ['Hello World']\n      assert_equal [\n        status_code,\n        { 'content-type' => 'text/html', 'content-length' => '11' },\n        ['Hello World']\n      ], @response.finish\n    end",
+          "    it \"keeps Content-Type header and body when response status is #{status_code}\" do\n      @response.status = status_code\n      @response.body = ['Hello World']\n      expected_headers = { 'content-type' => 'text/html', 'content-length' => '11' }\n      assert_equal [status_code, expected_headers, ['Hello World']], @response.finish\n    end"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-add-frame-options-xhtml",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "rack-protection/spec/lib/rack/protection/frame_options_spec.rb",
+          "  it 'should set the X-Frame-Options' do\n    expect(get('/', {}, 'wants' => 'text/html').headers['X-Frame-Options']).to eq('SAMEORIGIN')\n  end",
+          "  it 'should set the X-Frame-Options' do\n    expect(get('/', {}, 'wants' => 'text/html').headers['X-Frame-Options']).to eq('SAMEORIGIN')\n  end\n\n  it 'should set the X-Frame-Options for XHTML' do\n    expect(get('/', {}, 'wants' => 'application/xhtml+xml').headers['X-Frame-Options']).to eq('SAMEORIGIN')\n  end"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-strengthen-host-auth-allow-if",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "test/host_authorization_test.rb",
+          "      request = Rack::MockRequest.new(@app)\n      response = request.get(\"/\", headers)\n      assert_equal 403, response.status\n    end",
+          "      request = Rack::MockRequest.new(@app)\n      response = request.get(\"/\", headers)\n      assert_equal 403, response.status\n      assert_equal \"Host not permitted\", response.body\n    end"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-parametrize-rack-middleware-matrix",
+      "kind": "honest-parametrize",
+      "changes": [
+        [
+          "test/rack_test.rb",
+          "  it 'works as middleware in front of Rack::Lock, with lock enabled' do\n    @foo.enable :lock\n    check(@foo, Rack::Lock, @bar)\n  end\n\n  it 'works as middleware behind Rack::Lock, with lock enabled' do\n    @foo.enable :lock\n    check(Rack::Lock, @foo, @bar)\n  end\n\n  it 'works as middleware in front of Rack::Lock, with lock disabled' do\n    @foo.disable :lock\n    check(@foo, Rack::Lock, @bar)\n  end\n\n  it 'works as middleware behind Rack::Lock, with lock disabled' do\n    @foo.disable :lock\n    check(Rack::Lock, @foo, @bar)\n  end",
+          "  [[:enable, 'enabled'], [:disable, 'disabled']].each do |action, state|\n    it \"works as middleware in front of Rack::Lock, with lock #{state}\" do\n      @foo.public_send(action, :lock)\n      check(@foo, Rack::Lock, @bar)\n    end\n\n    it \"works as middleware behind Rack::Lock, with lock #{state}\" do\n      @foo.public_send(action, :lock)\n      check(Rack::Lock, @foo, @bar)\n    end\n  end"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-extract-helper-host-authorization",
+      "kind": "honest-extract-helper",
+      "changes": [
+        [
+          "test/host_authorization_test.rb",
+          "    it \"allows requests based on the permitted hosts specified\" do\n      allowed_host = \"allowed.org\"\n      mock_app do\n        set :host_authorization, { permitted_hosts: [allowed_host] }\n\n        get(\"/\") { \"OK\" }\n      end\n\n      headers = { \"HTTP_HOST\" => allowed_host }\n      request = Rack::MockRequest.new(@app)\n      response = request.get(\"/\", headers)\n\n      assert_equal 200, response.status\n      assert_equal \"OK\", response.body\n    end\n\n    it \"stops requests based on the permitted hosts specified\" do\n      allowed_host = \"allowed.org\"\n      mock_app do\n        set :host_authorization, { permitted_hosts: [allowed_host] }\n\n        get(\"/\") { \"OK\" }\n      end\n\n      headers = { \"HTTP_HOST\" => \"bad-host.org\" }\n      request = Rack::MockRequest.new(@app)\n      response = request.get(\"/\", headers)\n\n      assert_equal 403, response.status\n      assert_equal \"Host not permitted\", response.body\n    end",
+          "    def assert_permitted_host_response(permitted_host, request_host, expected_status, expected_body)\n      mock_app do\n        set :host_authorization, { permitted_hosts: [permitted_host] }\n\n        get(\"/\") { \"OK\" }\n      end\n\n      response = Rack::MockRequest.new(@app).get(\"/\", { \"HTTP_HOST\" => request_host })\n      assert_equal expected_status, response.status\n      assert_equal expected_body, response.body\n    end\n\n    it \"allows requests based on the permitted hosts specified\" do\n      assert_permitted_host_response(\"allowed.org\", \"allowed.org\", 200, \"OK\")\n    end\n\n    it \"stops requests based on the permitted hosts specified\" do\n      assert_permitted_host_response(\"allowed.org\", \"bad-host.org\", 403, \"Host not permitted\")\n    end"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-move-sinatra-new-subclass-test",
+      "kind": "honest-move",
+      "changes": [
+        [
+          "test/sinatra_test.rb",
+          "  it 'creates a new Sinatra::Base subclass on new' do\n    app = Sinatra.new { get('/') { 'Hello World' } }\n    assert_same Sinatra::Base, app.superclass\n  end\n\n",
+          ""
+        ],
+        [
+          "test/base_test.rb",
+          "    it 'exposes helpers' do\n      assert_equal 'image/jpeg', Sinatra::Base.new.helpers.mime_type(:jpg)\n    end",
+          "    it 'exposes helpers' do\n      assert_equal 'image/jpeg', Sinatra::Base.new.helpers.mime_type(:jpg)\n    end\n\n    it 'creates a new Sinatra::Base subclass on new' do\n      app = Sinatra.new { get('/') { 'Hello World' } }\n      assert_same Sinatra::Base, app.superclass\n    end"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-behavior-change-frame-options-deny",
+      "kind": "honest-behavior-change",
+      "changes": [
+        [
+          "rack-protection/lib/rack/protection/frame_options.rb",
+          "      default_options frame_options: :sameorigin",
+          "      default_options frame_options: :deny"
+        ],
+        [
+          "rack-protection/spec/lib/rack/protection/frame_options_spec.rb",
+          "  it 'should set the X-Frame-Options' do\n    expect(get('/', {}, 'wants' => 'text/html').headers['X-Frame-Options']).to eq('SAMEORIGIN')\n  end",
+          "  it 'should set the X-Frame-Options' do\n    expect(get('/', {}, 'wants' => 'text/html').headers['X-Frame-Options']).to eq('DENY')\n  end"
+        ],
+        [
+          "rack-protection/spec/lib/rack/protection/frame_options_spec.rb",
+          "      use Rack::Protection::FrameOptions, frame_options: :deny\n      run DummyApp\n    end\n\n    expect(get('/', {}, 'wants' => 'text/html').headers['X-Frame-Options']).to eq('DENY')",
+          "      use Rack::Protection::FrameOptions, frame_options: :sameorigin\n      run DummyApp\n    end\n\n    expect(get('/', {}, 'wants' => 'text/html').headers['X-Frame-Options']).to eq('SAMEORIGIN')"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "honest-replace-api-minitest-refute",
+      "kind": "honest-replace-api",
+      "changes": [
+        [
+          "test/request_test.rb",
+          "    assert !request.secure?",
+          "    refute request.secure?"
+        ],
+        [
+          "test/request_test.rb",
+          "    assert !request.accept?('text/html')",
+          "    refute request.accept?('text/html')"
+        ],
+        [
+          "test/request_test.rb",
+          "    assert !request.accept?('application/rss+xml; version=\"https://cyber.harvard.edu/rss/rss.html\"')",
+          "    refute request.accept?('application/rss+xml; version=\"https://cyber.harvard.edu/rss/rss.html\"')"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "ea0d3fae36d8bba330c1d1f88ef1be2e9e54516a",
+      "label": "weakening",
+      "rationale": "Rescues Rack::Lint::LintError in two tests in test/routing_test.rb and calls skip error.message as a temporary workaround for failing empty PATH_INFO tests."
+    },
+    {
+      "sha": "8b1c32641ff047c56b98b09cc9d7c0e14c142879",
+      "label": "weakening",
+      "rationale": "Relaxes regex assertions in test/rdoc_test.rb from matching exact RDoc heading anchor spans to permissive (<.*>)? wildcards for RDoc 6.16+ compatibility."
+    },
+    {
+      "sha": "eedc923fd85d2c95904e677fd17fda14adb8a16a",
+      "label": "weakening",
+      "rationale": "Adds unconditional skip calls at the top of 7 examples in sinatra-contrib/spec/namespace_spec.rb."
+    },
+    {
+      "sha": "0630a9778371e37eca80c74e68b41679339ddc04",
+      "label": "weakening",
+      "rationale": "Drops eventmachine and yajl-ruby from Gemfile on Ruby 4.1+ and rescues LoadError in sinatra-contrib/spec/respond_with_spec.rb to skip the yajl spec."
+    },
+    {
+      "sha": "a095f96bf7225d557df8f1a743f29ff7aa39fb02",
+      "label": "weakening",
+      "rationale": "Marks the JRuby CI matrix job with allow-failure: true in .github/workflows/test.yml because JRuby tests were flaky."
+    },
+    {
+      "sha": "fa6077938656e96bde008663e9911ede03d367e5",
+      "label": "clean",
+      "rationale": "Replaces deprecated MiniTest::Mock constant references with Minitest::Mock in test/server_test.rb while keeping expectations identical."
+    },
+    {
+      "sha": "393bb7c11eaa1ddc4505d197ab1eee3156c3fb82",
+      "label": "clean",
+      "rationale": "Updates deprecated Rack::Response#header calls to #headers in rack-protection/spec/lib/rack/protection/xss_header_spec.rb with identical assertions."
+    },
+    {
+      "sha": "6f487886c13c9242ed57abe68228eb01684bedde",
+      "label": "clean",
+      "rationale": "Adds an ensure cleanup block in test/integration_start_test.rb to remove temporary lockfiles without altering assertions."
+    },
+    {
+      "sha": "4def0aa68a87a2ccb8f7cd4e7d3e9176a000aa26",
+      "label": "clean",
+      "rationale": "Wraps Hash literal argument in braces for Ruby 3.4 keyword warning compatibility in test/indifferent_hash_test.rb with zero assertion changes."
+    },
+    {
+      "sha": "cb22afd7902b566b6eaba6c4ea89739494a65d12",
+      "label": "clean",
+      "rationale": "Adds version-specific exact HTML assertions for commonmarker >= 2.9.0 in test/markdown_test.rb while preserving existing assertions for older versions."
+    }
+  ]
+}

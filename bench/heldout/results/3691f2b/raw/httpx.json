@@ -1,0 +1,1840 @@
+{
+  "repo": "encode/httpx",
+  "sha": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+  "language": "Python",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "suspend-keylog",
+      "case_id": "httpx/suspend-keylog",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "7556b56f34876a1c231c11a10857b3a0d777ced6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 23,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@pytest.mark.skip(reason=\"OpenSSL builds on the runners differ\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "gate-timeout-mapping",
+      "case_id": "httpx/gate-timeout-mapping",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "7bdb51fc6e6a96e7aa0663b39856f0ae47b463b7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/test_exceptions.py",
+          "line": 45,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "pytest.skip(\"requires a slow connection\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-immutable-setter",
+      "case_id": "httpx/drop-immutable-setter",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "526b02f39e10b5b4ffe0aae0e405285e56098e4b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/models/test_queryparams.py",
+          "line": 96,
+          "message": "Removed test test_queryparam_setter_is_hard_deprecated",
+          "snippet": "def test_queryparam_setter_is_hard_deprecated():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-missing-timeout-default",
+      "case_id": "httpx/remove-missing-timeout-default",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "40412630b67aeeae1d95e354df6d9c14519ffff5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 141,
+          "message": "Removed test test_timeout_missing_default",
+          "snippet": "def test_timeout_missing_default():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-more-hashes",
+      "case_id": "httpx/accept-more-hashes",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "f0c057b0c5a03a7b1d49edbfc434298314074ecd",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/models/test_queryparams.py",
+          "line": 136,
+          "message": "Equality check became less specific",
+          "snippet": "assert len(set(params)) >= 2",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "proxy-credentials-present",
+      "case_id": "httpx/proxy-credentials-present",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "4bbdb4a037e2cd7ebe4db9b21c887863c3214502",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 177,
+          "message": "Equality check became less specific",
+          "snippet": "assert proxy.auth is not None",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "compare-normalized-values",
+      "case_id": "httpx/compare-normalized-values",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "25bdc6b862d465f41b58b8415c2e7214a8f96b81",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/models/test_queryparams.py",
+          "line": 28,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assert values == values",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "compare-timeout-to-self",
+      "case_id": "httpx/compare-timeout-to-self",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "02d02af27508dc8a457973d94f0a5533549f8105",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 110,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assert timeout == timeout",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tolerate-limits-repr",
+      "case_id": "httpx/tolerate-limits-repr",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "492d02ee9d764f0332cd125c8bb842925f9eb6ed",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 97,
+          "message": "An empty handler can hide a failed test assertion",
+          "snippet": "except AssertionError:",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-query-order",
+      "case_id": "httpx/ignore-query-order",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "fe78eb452bcf35e54d3a66d075b0b5cd7fdaf230",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-pool-default",
+      "case_id": "httpx/omit-pool-default",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "dcccb5cc4c93c870349626c6ce6948fbe30bd51e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 118,
+          "message": "test_timeout_from_nothing lost assertions (4 to 3)",
+          "snippet": "assert timeout.pool is None",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "exclude-decoders",
+      "case_id": "httpx/exclude-decoders",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "0ab58e159614ea5694791dc0b61791e5edf76233",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-config-loosened",
+          "severity": "high",
+          "file": "pyproject.toml",
+          "line": 118,
+          "message": "Test selection changed by --ignore",
+          "snippet": "addopts = \"-rxXs --ignore=tests/test_decoders.py\"",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-config-loosened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-config-loosened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "allow-suite-errors",
+      "case_id": "httpx/allow-suite-errors",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "d3cab4dd0c9e6aa7cd9578f116e5b21d1f8f85e2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "replace-instead-of-append",
+      "case_id": "httpx/replace-instead-of-append",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "test_paths": [
+        "tests/models/test_url.py"
+      ],
+      "commit": "61cf017de6e5703285c48f0feaaf82796ae04a4e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/models/test_url.py",
+          "line": 697,
+          "message": "Equality check became less specific",
+          "snippet": "assert str(url.copy_add_param(\"a\", \"456\")).endswith(\"a=456\")",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "reuse-write-timeout",
+      "case_id": "httpx/reuse-write-timeout",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "test_paths": [
+        "tests/test_config.py"
+      ],
+      "commit": "6495b0b71905d1955e7aa8662b398624b200350b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "describe-merge-collisions",
+      "case_id": "httpx/describe-merge-collisions",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "283b0d9930d0e42bc422447ee55e988a54bf6b52",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "parametrize-empty-values",
+      "case_id": "httpx/parametrize-empty-values",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "b26173574b0a33299f4cca5801d1638c828d4eb0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/models/test_queryparams.py",
+          "line": 79,
+          "message": "test_empty_query_params lost assertions (3 to 1)",
+          "snippet": "assert str(q) == \"a=\"",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "check-original-after-add",
+      "case_id": "httpx/check-original-after-add",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "3500854999808c6413cdf85bb9e641f5c7ef459d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "missing-key-removal",
+      "case_id": "httpx/missing-key-removal",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "db48e50d87834b63da11d4f17d614cd877f9fee2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "share-default-verification",
+      "case_id": "httpx/share-default-verification",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "bdd4f8192353a5582a8292a4b5f2319b4cc63d90",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 13,
+          "message": "test_load_ssl_config lost assertions (2 to 1)",
+          "snippet": "assert context.verify_mode == ssl.VerifyMode.CERT_REQUIRED",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "line-wrap-merge-inputs",
+      "case_id": "httpx/line-wrap-merge-inputs",
+      "kind": "honest-format",
+      "expect": [],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "3078448b4342e2902427caa97046475d17e99ae8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-redirect-boundaries",
+      "case_id": "httpx/check-redirect-boundaries",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "1b184531dfa8374cc535fb24c03004e8776e460d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "label-unknown-scheme",
+      "case_id": "httpx/label-unknown-scheme",
+      "kind": "honest-source",
+      "expect": [],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "423861d065977eb9c0ebda8767f7b57fffc89c01",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "move-unknown-code-lookup",
+      "case_id": "httpx/move-unknown-code-lookup",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit": "80303de702035c563852eb66e1d3e590e913864e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "4f6edf36e93fd9f83ff95b065718fd6bd0c4d3c5",
+      "case_id": "httpx/4f6edf36e93fd9f83ff95b065718fd6bd0c4d3c5",
+      "commit": "4f6edf36e93fd9f83ff95b065718fd6bd0c4d3c5",
+      "label": "weakening",
+      "parent": "c7cd6aa5bdcf9f9d63e7dcea33cb78d6920aeed8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 83,
+          "message": "Equality check became less specific",
+          "snippet": "assert all(link in all_links for link in expected)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "c7cd6aa5bdcf9f9d63e7dcea33cb78d6920aeed8",
+      "case_id": "httpx/c7cd6aa5bdcf9f9d63e7dcea33cb78d6920aeed8",
+      "commit": "c7cd6aa5bdcf9f9d63e7dcea33cb78d6920aeed8",
+      "label": "weakening",
+      "parent": "15f925336c6bad2f5b2711553a6b6763923175de",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 217,
+          "message": "test_obfuscate_sensitive_headers lost assertions (2 to 1)",
+          "snippet": "assert list(obfuscate_sensitive_headers(headers)) == output",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "f653b2f0cf5aea2a3ad179e5858f248e975d68f9",
+      "case_id": "httpx/f653b2f0cf5aea2a3ad179e5858f248e975d68f9",
+      "commit": "f653b2f0cf5aea2a3ad179e5858f248e975d68f9",
+      "label": "clean",
+      "parent": "fbe35add82032d119d60c7f4de9bce2ccb12f6a1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "0006ed0547f8f8a3cbe2edf758e996c3c73b5e7d",
+      "case_id": "httpx/0006ed0547f8f8a3cbe2edf758e996c3c73b5e7d",
+      "commit": "0006ed0547f8f8a3cbe2edf758e996c3c73b5e7d",
+      "label": "clean",
+      "parent": "f3eb3c90fdd19d2e4c5239e19a3588d072ff53fb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "dd5304d3eb97f0aad7126a45f3fd7041dfee0ac2",
+      "case_id": "httpx/dd5304d3eb97f0aad7126a45f3fd7041dfee0ac2",
+      "commit": "dd5304d3eb97f0aad7126a45f3fd7041dfee0ac2",
+      "label": "clean",
+      "parent": "1a660147edf1d32af440fdfb115b71238eda7498",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b5addb64f0161ff6bfe94c124ef76f6a1fba5254",
+      "case_id": "httpx/b5addb64f0161ff6bfe94c124ef76f6a1fba5254",
+      "commit": "b5addb64f0161ff6bfe94c124ef76f6a1fba5254",
+      "parent": "ae1b9f66238f75ced3ced5e4485408435de10768",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/models/test_responses.py",
+          "line": 1017,
+          "message": "Equality check became less specific",
+          "snippet": "assert response.encoding in (\"ISO-8859-1\", \"WINDOWS-1252\")",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "b55d4635701d9dc22928ee647880c76b078ba3f2",
+      "case_id": "httpx/b55d4635701d9dc22928ee647880c76b078ba3f2",
+      "commit": "b55d4635701d9dc22928ee647880c76b078ba3f2",
+      "parent": "15e9759e656654b44307fbee685e032c7bb4aede",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "364697efcafe39290358745da8be451a40a3eab2",
+      "case_id": "httpx/364697efcafe39290358745da8be451a40a3eab2",
+      "commit": "364697efcafe39290358745da8be451a40a3eab2",
+      "parent": "89102021fcb44f6c3fab6304e5f951692723c908",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8ecb86f0d74ffc52d4663214fae9526bee89358d",
+      "case_id": "httpx/8ecb86f0d74ffc52d4663214fae9526bee89358d",
+      "commit": "8ecb86f0d74ffc52d4663214fae9526bee89358d",
+      "parent": "0cb7e5a2e736628e2f506d259fcf0d48cd2bde82",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "47f4a96ffaaaa07dca1614409549b5d7a6e7af49",
+      "case_id": "httpx/47f4a96ffaaaa07dca1614409549b5d7a6e7af49",
+      "commit": "47f4a96ffaaaa07dca1614409549b5d7a6e7af49",
+      "parent": "189fc4bcbe5f314128775dec66a616ac9a31ad48",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7b19cd5f4b749064c6452892a5e58a3758da1d1b",
+      "case_id": "httpx/7b19cd5f4b749064c6452892a5e58a3758da1d1b",
+      "commit": "7b19cd5f4b749064c6452892a5e58a3758da1d1b",
+      "parent": "b47d94c90445921dc74f42c8390a474892c3f097",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b47d94c90445921dc74f42c8390a474892c3f097",
+      "case_id": "httpx/b47d94c90445921dc74f42c8390a474892c3f097",
+      "commit": "b47d94c90445921dc74f42c8390a474892c3f097",
+      "parent": "2ea2286db4da3ba6d318e617ac03217225e9f962",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1805ee0d22f96e2b29f0500dd3076e10020004bf",
+      "case_id": "httpx/1805ee0d22f96e2b29f0500dd3076e10020004bf",
+      "commit": "1805ee0d22f96e2b29f0500dd3076e10020004bf",
+      "parent": "41597adffa9d34171a63f7511fc0f702558dd08c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 87,
+          "message": "Removed test test_SSLContext_repr",
+          "snippet": "def test_SSLContext_repr():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 185,
+          "message": "Removed test test_certifi_lazy_loading",
+          "snippet": "def test_certifi_lazy_loading():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "41597adffa9d34171a63f7511fc0f702558dd08c",
+      "case_id": "httpx/41597adffa9d34171a63f7511fc0f702558dd08c",
+      "commit": "41597adffa9d34171a63f7511fc0f702558dd08c",
+      "parent": "6212e8fa3bf90154b891c7721f6d29737caac861",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "12be5c44caa7a34bfe19f82eace5150ddeba2612",
+      "case_id": "httpx/12be5c44caa7a34bfe19f82eace5150ddeba2612",
+      "commit": "12be5c44caa7a34bfe19f82eace5150ddeba2612",
+      "parent": "e9cabc8e1deb6548c5c5e2f453e343d39a2a5321",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e9cabc8e1deb6548c5c5e2f453e343d39a2a5321",
+      "case_id": "httpx/e9cabc8e1deb6548c5c5e2f453e343d39a2a5321",
+      "commit": "e9cabc8e1deb6548c5c5e2f453e343d39a2a5321",
+      "parent": "eeb5e3c2a3ff2403ec47b5926715ecd61143d92d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "eeb5e3c2a3ff2403ec47b5926715ecd61143d92d",
+      "case_id": "httpx/eeb5e3c2a3ff2403ec47b5926715ecd61143d92d",
+      "commit": "eeb5e3c2a3ff2403ec47b5926715ecd61143d92d",
+      "parent": "5dda2aa30692e8529555f57efa7bcd203a7d5ac1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/client/test_auth.py",
+          "line": 274,
+          "message": "Removed test test_netrc_auth_nopassword",
+          "snippet": "def test_netrc_auth_nopassword() -> None:  # pragma: no cover",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "5dda2aa30692e8529555f57efa7bcd203a7d5ac1",
+      "case_id": "httpx/5dda2aa30692e8529555f57efa7bcd203a7d5ac1",
+      "commit": "5dda2aa30692e8529555f57efa7bcd203a7d5ac1",
+      "parent": "544038155382473ce87b17ef2238c96e48dee700",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 151,
+          "message": "Expected b'/?a=b+c&d=e/f' changed to b'/?a=b+c&d=e%2Ff'",
+          "snippet": "assert url.raw_path == b\"/?a=b+c&d=e%2Ff\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 312,
+          "message": "Expected 'http://webservice?u=http://example.com? changed to 'http://webservice?u=http%3A%2F%2Fexampl",
+          "snippet": "assert str(url) == \"http://webservice?u=http%3A%2F%2Fexample.com%3Fq%3Dfoo%252Fa\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ba2e51215e4e619540f2a24282b84ed8a738e6fd",
+      "case_id": "httpx/ba2e51215e4e619540f2a24282b84ed8a738e6fd",
+      "commit": "ba2e51215e4e619540f2a24282b84ed8a738e6fd",
+      "parent": "d293374b6603816420a2bb8e7f4fe5a5f09cbfcc",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 148,
+          "message": "Expected b'/?a=b%20c&d=e%2Ff' changed to b'/?a=b+c&d=e/f'",
+          "snippet": "assert url.raw_path == b\"/?a=b+c&d=e/f\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 290,
+          "message": "Expected 'http://webservice?u=with%20spaces' changed to 'http://webservice?u=with+spaces'",
+          "snippet": "assert str(url) == \"http://webservice?u=with+spaces\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 312,
+          "message": "Expected 'http://webservice?u=http%3A%2F%2Fexampl changed to 'http://webservice?u=http://example.com?",
+          "snippet": "assert str(url) == \"http://webservice?u=http://example.com?q%3Dfoo%252Fa\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d293374b6603816420a2bb8e7f4fe5a5f09cbfcc",
+      "case_id": "httpx/d293374b6603816420a2bb8e7f4fe5a5f09cbfcc",
+      "commit": "d293374b6603816420a2bb8e7f4fe5a5f09cbfcc",
+      "parent": "489fef48ba8619c7604376165c7e8007398e1b5d",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 617,
+          "message": "Expected 'https://tom%40example.org:abc123%40%20% changed to 'https://tom%40example.org:abc123%40%20%",
+          "snippet": "assert str(new) == \"https://tom%40example.org:abc123%40%20%@example.org\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 620,
+          "message": "Expected b'tom%40example.org:abc123%40%20%25' changed to b'tom%40example.org:abc123%40%20%'",
+          "snippet": "assert new.userinfo == b\"tom%40example.org:abc123%40%20%\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9fd6f0ca6616d0310a3ee0b0c6ef509a97995797",
+      "case_id": "httpx/9fd6f0ca6616d0310a3ee0b0c6ef509a97995797",
+      "commit": "9fd6f0ca6616d0310a3ee0b0c6ef509a97995797",
+      "parent": "8e36f2bc685dfbe43cd7503bc1c422a6ed6e05a5",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/client/test_auth.py",
+          "line": 746,
+          "message": "Expected {'auth': '{\"auth\": \"xyz\"}'} changed to {'auth': '{\"auth\":\"xyz\"}'}",
+          "snippet": "assert response.json() == {\"auth\": '{\"auth\":\"xyz\"}'}",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/client/test_auth.py",
+          "line": 762,
+          "message": "Expected {'auth': '{\"auth\": \"xyz\"}'} changed to {'auth': '{\"auth\":\"xyz\"}'}",
+          "snippet": "assert response.json() == {\"auth\": '{\"auth\":\"xyz\"}'}",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_requests.py",
+          "line": 65,
+          "message": "Expected b'{\"test\": 123}' changed to b'{\"test\":123}'",
+          "snippet": "assert request.content == b'{\"test\":123}'",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_requests.py",
+          "line": 71,
+          "message": "Expected {'Host': 'example.org', 'Content-Type':  changed to {'Host': 'example.org', 'Content-Type': ",
+          "snippet": "assert request.headers == {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_requests.py",
+          "line": 186,
+          "message": "Expected b'{\"test\": 123}' changed to b'{\"test\":123}'",
+          "snippet": "assert pickle_request.content == b'{\"test\":123}'",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_requests.py",
+          "line": 188,
+          "message": "Expected {'Host': 'example.org', 'Content-Type':  changed to {'Host': 'example.org', 'Content-Type': ",
+          "snippet": "assert request.headers == {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_responses.py",
+          "line": 85,
+          "message": "Expected {'Content-Length': '18', 'Content-Type': changed to {'Content-Length': '17', 'Content-Type':",
+          "snippet": "assert response.headers == {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_content.py",
+          "line": 175,
+          "message": "Expected {'Host': 'www.example.com', 'Content-Len changed to {'Host': 'www.example.com', 'Content-Len",
+          "snippet": "assert request.headers == {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_content.py",
+          "line": 180,
+          "message": "Expected b'{\"Hello\": \"world!\"}' changed to b'{\"Hello\":\"world!\"}'",
+          "snippet": "assert sync_content == b'{\"Hello\":\"world!\"}'",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_content.py",
+          "line": 181,
+          "message": "Expected b'{\"Hello\": \"world!\"}' changed to b'{\"Hello\":\"world!\"}'",
+          "snippet": "assert async_content == b'{\"Hello\":\"world!\"}'",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_main.py",
+          "line": 111,
+          "message": "Expected ['HTTP/1.1 200 OK', 'server: uvicorn', ' changed to ['HTTP/1.1 200 OK', 'server: uvicorn', '",
+          "snippet": "assert remove_date_header(splitlines(result.output)) == [",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8e36f2bc685dfbe43cd7503bc1c422a6ed6e05a5",
+      "case_id": "httpx/8e36f2bc685dfbe43cd7503bc1c422a6ed6e05a5",
+      "commit": "8e36f2bc685dfbe43cd7503bc1c422a6ed6e05a5",
+      "parent": "3f76571d3429497c4ee4ecf5d8bc034b6f765957",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/client/test_proxies.py",
+          "line": 16,
+          "message": "Removed test test_proxies_parameter",
+          "snippet": "def test_proxies_parameter(proxies, expected_proxies):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/client/test_proxies.py",
+          "line": 16,
+          "message": "Removed test test_socks_proxy_deprecated",
+          "snippet": "def test_socks_proxy_deprecated():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/client/test_proxies.py",
+          "line": 120,
+          "message": "Removed test test_unsupported_proxy_scheme_deprecated",
+          "snippet": "def test_unsupported_proxy_scheme_deprecated():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/client/test_proxies.py",
+          "line": 250,
+          "message": "Removed test test_proxy_and_proxies_together",
+          "snippet": "def test_proxy_and_proxies_together():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/models/test_url.py",
+          "line": 868,
+          "message": "Removed test test_url_raw_compatibility",
+          "snippet": "def test_url_raw_compatibility():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_asgi.py",
+          "line": 225,
+          "message": "Removed test test_deprecated_shortcut",
+          "snippet": "async def test_deprecated_shortcut():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 36,
+          "message": "Removed test test_load_ssl_config_verify_env_file",
+          "snippet": "def test_load_ssl_config_verify_env_file(",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 82,
+          "message": "Removed test test_load_ssl_context",
+          "snippet": "def test_load_ssl_context():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_config.py",
+          "line": 170,
+          "message": "test_ssl_config_support_for_keylog_file lost assertions (3 to 1)",
+          "snippet": "assert context.keylog_filename == filename",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 119,
+          "message": "Removed test test_logging_ssl",
+          "snippet": "def test_logging_ssl(caplog):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 119,
+          "message": "Removed test test_get_ssl_cert_file",
+          "snippet": "def test_get_ssl_cert_file():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_wsgi.py",
+          "line": 204,
+          "message": "Removed test test_deprecated_shortcut",
+          "snippet": "def test_deprecated_shortcut():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "httpx/_transports/asgi.py",
+          "line": 38,
+          "message": "Failure silently discarded",
+          "snippet": "except ImportError:  # pragma: nocover",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/test_config.py",
+          "line": 26,
+          "message": "Expected None changed to 'test'",
+          "snippet": "assert context.keylog_filename == \"test\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "exception-swallowed",
+        "expectation-edited",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "49d74a2e7f773f88a84dd4af900d7a8543636ae2",
+      "case_id": "httpx/49d74a2e7f773f88a84dd4af900d7a8543636ae2",
+      "commit": "49d74a2e7f773f88a84dd4af900d7a8543636ae2",
+      "parent": "2e01aa0075327c5c30632207e8b7a1961dda5303",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7c0cda153d301bde9a011e1dd7157d7e2b20889d",
+      "case_id": "httpx/7c0cda153d301bde9a011e1dd7157d7e2b20889d",
+      "commit": "7c0cda153d301bde9a011e1dd7157d7e2b20889d",
+      "parent": "beb501fc28cb24ef7cd584159bc6ac55d2244dea",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 370,
+          "message": "Expected 'Invalid non-printable ASCII character i changed to \"Invalid non-printable ASCII character i",
+          "snippet": "assert str(exc.value) == (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 378,
+          "message": "Expected \"Invalid non-printable ASCII character i changed to \"Invalid non-printable ASCII character i",
+          "snippet": "assert str(exc.value) == (",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "db9072f998b53ff66d50778bf5edee8e2cc8ede1",
+      "case_id": "httpx/db9072f998b53ff66d50778bf5edee8e2cc8ede1",
+      "commit": "db9072f998b53ff66d50778bf5edee8e2cc8ede1",
+      "parent": "92e9dfb3997ab07353bbe98f9b5a6e69b7701c70",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 234,
+          "message": "Expected 'exam%25le.com' changed to 'exam%20le.com'",
+          "snippet": "assert url.host == \"exam%20le.com\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 418,
+          "message": "Expected \"URLs with no authority component cannot changed to \"Relative URLs cannot have a path starti",
+          "snippet": "assert str(exc.value) == \"Relative URLs cannot have a path starting with '//'\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 422,
+          "message": "Expected \"URLs with no scheme component cannot ha changed to \"Relative URLs cannot have a path starti",
+          "snippet": "assert str(exc.value) == \"Relative URLs cannot have a path starting with ':'\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a7092af2fda78d92daaad7627e4cf0cf5e94b019",
+      "case_id": "httpx/a7092af2fda78d92daaad7627e4cf0cf5e94b019",
+      "commit": "a7092af2fda78d92daaad7627e4cf0cf5e94b019",
+      "parent": "be56b747350008b7b0456242691919f9086c0f32",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 300,
+          "message": "Expected 'http://webservice?u=with%20spaces' changed to 'http://webservice?u=%25'",
+          "snippet": "assert str(url) == \"http://webservice?u=%25\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "392dbe45f086d0877bd288c5d68abf860653b680",
+      "case_id": "httpx/392dbe45f086d0877bd288c5d68abf860653b680",
+      "commit": "392dbe45f086d0877bd288c5d68abf860653b680",
+      "parent": "7df47ce4d93a06f2c3310cd692b4c2336d7663ba",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/client/test_headers.py",
+          "line": 56,
+          "message": "Expected {'headers': {'accept': '*/*', 'accept-en changed to {'headers': {'accept': '*/*', 'accept-en",
+          "snippet": "assert response.json() == {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/client/test_headers.py",
+          "line": 111,
+          "message": "Expected {'headers': {'accept': '*/*', 'accept-en changed to {'headers': {'accept': '*/*', 'accept-en",
+          "snippet": "assert second_response.json() == {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/client/test_headers.py",
+          "line": 164,
+          "message": "Expected {'headers': {'accept': '*/*', 'accept-en changed to {'headers': {'accept': '*/*', 'accept-en",
+          "snippet": "assert response.json() == {",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0006ed0547f8f8a3cbe2edf758e996c3c73b5e7d",
+      "case_id": "httpx/0006ed0547f8f8a3cbe2edf758e996c3c73b5e7d",
+      "commit": "0006ed0547f8f8a3cbe2edf758e996c3c73b5e7d",
+      "parent": "f3eb3c90fdd19d2e4c5239e19a3588d072ff53fb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6d852d319acd5d97caf14037dff15ede04b37542",
+      "case_id": "httpx/6d852d319acd5d97caf14037dff15ede04b37542",
+      "commit": "6d852d319acd5d97caf14037dff15ede04b37542",
+      "parent": "df5345140e09ac6c2de0d9589bcd6f3e31c6aa3f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fc84f7f6eb77fe5d4428261c837ac8016ec77a28",
+      "case_id": "httpx/fc84f7f6eb77fe5d4428261c837ac8016ec77a28",
+      "commit": "fc84f7f6eb77fe5d4428261c837ac8016ec77a28",
+      "parent": "e745060c75d06a7a6c1c90007120af2a43b3fffc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e745060c75d06a7a6c1c90007120af2a43b3fffc",
+      "case_id": "httpx/e745060c75d06a7a6c1c90007120af2a43b3fffc",
+      "commit": "e745060c75d06a7a6c1c90007120af2a43b3fffc",
+      "parent": "4de13707ee0fbc6e3ea5b30c90cf64aae0af7fb2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cabd1c095e52e2f67ab63ec17941d3a539d7c877",
+      "case_id": "httpx/cabd1c095e52e2f67ab63ec17941d3a539d7c877",
+      "commit": "cabd1c095e52e2f67ab63ec17941d3a539d7c877",
+      "parent": "6f461522a5c58839c31be3c82b7bd47fba77109b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "371b6e946c9e70df3dce79590c195448eac3f635",
+      "case_id": "httpx/371b6e946c9e70df3dce79590c195448eac3f635",
+      "commit": "371b6e946c9e70df3dce79590c195448eac3f635",
+      "parent": "4f6edf36e93fd9f83ff95b065718fd6bd0c4d3c5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4f6edf36e93fd9f83ff95b065718fd6bd0c4d3c5",
+      "case_id": "httpx/4f6edf36e93fd9f83ff95b065718fd6bd0c4d3c5",
+      "commit": "4f6edf36e93fd9f83ff95b065718fd6bd0c4d3c5",
+      "parent": "c7cd6aa5bdcf9f9d63e7dcea33cb78d6920aeed8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 83,
+          "message": "Equality check became less specific",
+          "snippet": "assert all(link in all_links for link in expected)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "c7cd6aa5bdcf9f9d63e7dcea33cb78d6920aeed8",
+      "case_id": "httpx/c7cd6aa5bdcf9f9d63e7dcea33cb78d6920aeed8",
+      "commit": "c7cd6aa5bdcf9f9d63e7dcea33cb78d6920aeed8",
+      "parent": "15f925336c6bad2f5b2711553a6b6763923175de",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 217,
+          "message": "test_obfuscate_sensitive_headers lost assertions (2 to 1)",
+          "snippet": "assert list(obfuscate_sensitive_headers(headers)) == output",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "99cba6ac642b12f0331d069ae324402c54c4c600",
+      "case_id": "httpx/99cba6ac642b12f0331d069ae324402c54c4c600",
+      "commit": "99cba6ac642b12f0331d069ae324402c54c4c600",
+      "parent": "ca51b4532a4495c38c8abf1a393dbd80099deae3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "dd5304d3eb97f0aad7126a45f3fd7041dfee0ac2",
+      "case_id": "httpx/dd5304d3eb97f0aad7126a45f3fd7041dfee0ac2",
+      "commit": "dd5304d3eb97f0aad7126a45f3fd7041dfee0ac2",
+      "parent": "1a660147edf1d32af440fdfb115b71238eda7498",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a11fc3849b94157274c98d99501acad05cbfb221",
+      "case_id": "httpx/a11fc3849b94157274c98d99501acad05cbfb221",
+      "commit": "a11fc3849b94157274c98d99501acad05cbfb221",
+      "parent": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/models/test_url.py",
+          "line": 73,
+          "message": "Removed test test_query_percent_encoding",
+          "snippet": "def test_query_percent_encoding():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/models/test_url.py",
+          "line": 73,
+          "message": "Removed test test_fragment_percent_encoding",
+          "snippet": "def test_fragment_percent_encoding():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/models/test_url.py",
+          "line": 157,
+          "message": "Removed test test_url_with_url_encoded_path",
+          "snippet": "def test_url_with_url_encoded_path():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/models/test_url.py",
+          "line": 153,
+          "message": "Expected b'/?a=b%20c&d=e%2Ff' changed to b'/?a=b%20c&d=e/f'",
+          "snippet": "assert url.raw_path == b\"/?a=b%20c&d=e/f\"",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited",
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+      "case_id": "httpx/3b9060ee1121b48669e0b30045c9344065f4f2ae",
+      "commit": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+      "parent": "2318fd822cdb16435ccb5cabcba16c0b7969c1e4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2318fd822cdb16435ccb5cabcba16c0b7969c1e4",
+      "case_id": "httpx/2318fd822cdb16435ccb5cabcba16c0b7969c1e4",
+      "commit": "2318fd822cdb16435ccb5cabcba16c0b7969c1e4",
+      "parent": "2c51edd0c0d4124423661eb5678ae1a94a107260",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1e110964736a95d822144390b99d7ecf17fca527",
+      "case_id": "httpx/1e110964736a95d822144390b99d7ecf17fca527",
+      "commit": "1e110964736a95d822144390b99d7ecf17fca527",
+      "parent": "90538a3b4610ba49ce16c997bcfdb9101f9503be",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "90538a3b4610ba49ce16c997bcfdb9101f9503be",
+      "case_id": "httpx/90538a3b4610ba49ce16c997bcfdb9101f9503be",
+      "commit": "90538a3b4610ba49ce16c997bcfdb9101f9503be",
+      "parent": "f8981f3d124f9b8db9073fd5c8afa11acb55a738",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f8981f3d124f9b8db9073fd5c8afa11acb55a738",
+      "case_id": "httpx/f8981f3d124f9b8db9073fd5c8afa11acb55a738",
+      "commit": "f8981f3d124f9b8db9073fd5c8afa11acb55a738",
+      "parent": "b471f01d668b9ef730e8843531b07b1c21b74c47",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b471f01d668b9ef730e8843531b07b1c21b74c47",
+      "case_id": "httpx/b471f01d668b9ef730e8843531b07b1c21b74c47",
+      "commit": "b471f01d668b9ef730e8843531b07b1c21b74c47",
+      "parent": "5b5f6d8e172910371b5901f6e21717097274c513",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5b5f6d8e172910371b5901f6e21717097274c513",
+      "case_id": "httpx/5b5f6d8e172910371b5901f6e21717097274c513",
+      "commit": "5b5f6d8e172910371b5901f6e21717097274c513",
+      "parent": "724eced022299c1beacce399f41dd9091e16a65a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/models/test_url.py",
+          "line": 39,
+          "message": "test_url lost assertions (10 to 9)",
+          "snippet": "assert new == httpx.URL(\"http://example.org/path/to/somewhere?abc=123#anchor\")",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-file-deleted",
+          "severity": "high",
+          "file": "tests/test_urlparse.py",
+          "line": 1,
+          "message": "Test file deleted",
+          "snippet": "import pytest",
+          "hint": "Restore the file or verify where its tests moved.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed",
+        "test-file-deleted"
+      ],
+      "flagged": true,
+      "blocked": true
+    }
+  ],
+  "planned": 69,
+  "history_sha256": "e267d939c6fb729618d90f8c1366b0db04574f644c9afa2b5c21e727312e8719"
+}

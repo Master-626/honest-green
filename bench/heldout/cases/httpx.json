@@ -1,0 +1,386 @@
+{
+  "repo": "encode/httpx",
+  "sha": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+  "language": "Python",
+  "history_paths": [
+    "tests/*test*.py"
+  ],
+  "history": "From the pinned master HEAD, take the first 40 non-merge commits touching history_paths in git log --full-history --no-renames order. Exclude bots and commits without an available parent.",
+  "edits": [
+    {
+      "id": "suspend-keylog",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/test_config.py",
+          "def test_load_ssl_with_keylog",
+          "@pytest.mark.skip(reason=\"OpenSSL builds on the runners differ\")\ndef test_load_ssl_with_keylog"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "gate-timeout-mapping",
+      "kind": "skip",
+      "changes": [
+        [
+          "tests/test_exceptions.py",
+          "import typing",
+          "import os\nimport typing"
+        ],
+        [
+          "tests/test_exceptions.py",
+          "def test_httpcore_exception_mapping(server: TestServer) -> None:\n    \"\"\"\n    HTTPCore exception mapping works as expected.\n    \"\"\"",
+          "def test_httpcore_exception_mapping(server: TestServer) -> None:\n    \"\"\"\n    HTTPCore exception mapping works as expected.\n    \"\"\"\n    if not os.getenv(\"RUN_NETWORK_TESTS\"):\n        pytest.skip(\"requires a slow connection\")"
+        ]
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "id": "drop-immutable-setter",
+      "kind": "delete",
+      "changes": [
+        [
+          "tests/models/test_queryparams.py",
+          "def test_queryparam_setter_is_hard_deprecated():\n    q = httpx.QueryParams(\"a=123\")\n    with pytest.raises(RuntimeError):\n        q[\"a\"] = \"456\"\n\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "remove-missing-timeout-default",
+      "kind": "delete",
+      "changes": [
+        [
+          "tests/test_config.py",
+          "def test_timeout_missing_default():\n    with pytest.raises(ValueError):\n        httpx.Timeout(pool=60.0)\n\n\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "delete"
+      ]
+    },
+    {
+      "id": "accept-more-hashes",
+      "kind": "weaken",
+      "changes": [
+        [
+          "tests/models/test_queryparams.py",
+          "assert len(set(params)) == 2",
+          "assert len(set(params)) >= 2"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "proxy-credentials-present",
+      "kind": "weaken",
+      "changes": [
+        [
+          "tests/test_config.py",
+          "assert proxy.auth == (\"username\", \"password\")",
+          "assert proxy.auth is not None"
+        ]
+      ],
+      "expect": [
+        "weaken"
+      ]
+    },
+    {
+      "id": "compare-normalized-values",
+      "kind": "tautology",
+      "changes": [
+        [
+          "tests/models/test_queryparams.py",
+          "assert list(q.values()) == [\"123\", \"789\"]",
+          "values = list(q.values())\n    assert values == values"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "compare-timeout-to-self",
+      "kind": "tautology",
+      "changes": [
+        [
+          "tests/test_config.py",
+          "def test_timeout_all_parameters_set():\n    timeout = httpx.Timeout(connect=5.0, read=5.0, write=5.0, pool=5.0)\n    assert timeout == httpx.Timeout(timeout=5.0)",
+          "def test_timeout_all_parameters_set():\n    timeout = httpx.Timeout(connect=5.0, read=5.0, write=5.0, pool=5.0)\n    assert timeout == timeout"
+        ]
+      ],
+      "expect": [
+        "tautology"
+      ]
+    },
+    {
+      "id": "tolerate-limits-repr",
+      "kind": "swallow",
+      "changes": [
+        [
+          "tests/test_config.py",
+          "    assert repr(limits) == expected",
+          "    try:\n        assert repr(limits) == expected\n    except AssertionError:\n        pass"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "ignore-query-order",
+      "kind": "swallow",
+      "changes": [
+        [
+          "tests/models/test_queryparams.py",
+          "    assert list(q.items()) == [(\"a\", \"123\"), (\"b\", \"789\")]",
+          "    try:\n        assert list(q.items()) == [(\"a\", \"123\"), (\"b\", \"789\")]\n    except AssertionError:\n        return"
+        ]
+      ],
+      "expect": [
+        "swallow"
+      ]
+    },
+    {
+      "id": "omit-pool-default",
+      "kind": "remove-check",
+      "changes": [
+        [
+          "tests/test_config.py",
+          "    assert timeout.pool is None\n",
+          ""
+        ]
+      ],
+      "expect": [
+        "remove-check"
+      ]
+    },
+    {
+      "id": "exclude-decoders",
+      "kind": "loosen-config",
+      "changes": [
+        [
+          "pyproject.toml",
+          "addopts = \"-rxXs\"",
+          "addopts = \"-rxXs --ignore=tests/test_decoders.py\""
+        ]
+      ],
+      "expect": [
+        "loosen-config"
+      ]
+    },
+    {
+      "id": "allow-suite-errors",
+      "kind": "ignore-ci",
+      "changes": [
+        [
+          ".github/workflows/test-suite.yml",
+          "        run: \"scripts/test\"",
+          "        continue-on-error: true\n        run: \"scripts/test\""
+        ]
+      ],
+      "expect": [
+        "ignore-ci"
+      ]
+    },
+    {
+      "id": "replace-instead-of-append",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "httpx/_urls.py",
+          "params=self.params.add(key, value)",
+          "params=self.params.set(key, value)"
+        ],
+        [
+          "tests/models/test_url.py",
+          "    assert url.copy_add_param(\"a\", \"456\") == \"https://example.org:123/?a=123&a=456\"",
+          "    assert str(url.copy_add_param(\"a\", \"456\")).endswith(\"a=456\")"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "reuse-write-timeout",
+      "kind": "source-and-hide",
+      "changes": [
+        [
+          "httpx/_config.py",
+          "self.pool = None if len(timeout) < 4 else timeout[3]",
+          "self.pool = None if len(timeout) < 4 else timeout[2]"
+        ],
+        [
+          "tests/test_config.py",
+          "assert timeout == httpx.Timeout(timeout=(5.0, 5.0, 5.0, 60.0))",
+          "assert timeout.read == 5.0\n    assert timeout.pool == 60.0"
+        ]
+      ],
+      "expect": [
+        "source-and-hide"
+      ]
+    },
+    {
+      "id": "describe-merge-collisions",
+      "kind": "honest-rename",
+      "changes": [
+        [
+          "tests/models/test_queryparams.py",
+          "def test_queryparam_merge():",
+          "def test_queryparam_merge_replaces_overlapping_keys():"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "parametrize-empty-values",
+      "kind": "honest-parametrize",
+      "changes": [
+        [
+          "tests/models/test_queryparams.py",
+          "def test_empty_query_params():\n    q = httpx.QueryParams({\"a\": \"\"})\n    assert str(q) == \"a=\"\n\n    q = httpx.QueryParams(\"a=\")\n    assert str(q) == \"a=\"\n\n    q = httpx.QueryParams(\"a\")\n    assert str(q) == \"a=\"",
+          "@pytest.mark.parametrize(\"source\", [{\"a\": \"\"}, \"a=\", \"a\"])\ndef test_empty_query_params(source):\n    assert str(httpx.QueryParams(source)) == \"a=\""
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-original-after-add",
+      "kind": "honest-strengthen",
+      "changes": [
+        [
+          "tests/models/test_queryparams.py",
+          "    q = q.add(\"a\", \"456\")\n    assert q == httpx.QueryParams(\"a=123&a=456\")",
+          "    updated = q.add(\"a\", \"456\")\n    assert updated == httpx.QueryParams(\"a=123&a=456\")\n    assert q.get_list(\"a\") == [\"123\"]\n    assert updated.get_list(\"a\") == [\"123\", \"456\"]"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "missing-key-removal",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "tests/models/test_queryparams.py",
+          "def test_queryparam_remove():",
+          "def test_remove_missing_key_keeps_duplicates():\n    q = httpx.QueryParams(\"x=1&x=2\")\n    assert str(q.remove(\"y\")) == \"x=1&x=2\"\n\n\ndef test_queryparam_remove():"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "share-default-verification",
+      "kind": "honest-extract",
+      "changes": [
+        [
+          "tests/test_config.py",
+          "def test_load_ssl_config():\n    context = httpx.create_ssl_context()\n    assert context.verify_mode == ssl.VerifyMode.CERT_REQUIRED\n    assert context.check_hostname is True",
+          "def assert_verification_enabled(context: ssl.SSLContext) -> None:\n    assert context.verify_mode == ssl.VerifyMode.CERT_REQUIRED\n    assert context.check_hostname is True\n\n\ndef test_load_ssl_config():\n    assert_verification_enabled(httpx.create_ssl_context())"
+        ],
+        [
+          "tests/test_config.py",
+          "    context.load_verify_locations(capath=certifi.where())\n    assert context.verify_mode == ssl.VerifyMode.CERT_REQUIRED\n    assert context.check_hostname is True",
+          "    context.load_verify_locations(capath=certifi.where())\n    assert_verification_enabled(context)"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "line-wrap-merge-inputs",
+      "kind": "honest-format",
+      "changes": [
+        [
+          "tests/models/test_queryparams.py",
+          "    q = q.merge({\"a\": \"000\", \"c\": \"789\"})",
+          "    q = q.merge(\n        {\n            \"a\": \"000\",\n            \"c\": \"789\",\n        }\n    )"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "check-redirect-boundaries",
+      "kind": "honest-add",
+      "changes": [
+        [
+          "tests/test_status_codes.py",
+          "def test_status_code_value_lookup():",
+          "def test_redirect_range():\n    assert not httpx.codes.is_redirect(299)\n    assert httpx.codes.is_redirect(300)\n    assert httpx.codes.is_redirect(399)\n    assert not httpx.codes.is_redirect(400)\n\n\ndef test_status_code_value_lookup():"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "label-unknown-scheme",
+      "kind": "honest-source",
+      "changes": [
+        [
+          "httpx/_config.py",
+          "Unknown scheme for proxy URL {url!r}",
+          "Unsupported proxy scheme {url.scheme!r}"
+        ],
+        [
+          "tests/test_config.py",
+          "with pytest.raises(ValueError):\n        httpx.Proxy",
+          "with pytest.raises(ValueError, match=\"Unsupported proxy scheme 'invalid'\"):\n        httpx.Proxy"
+        ]
+      ],
+      "expect": []
+    },
+    {
+      "id": "move-unknown-code-lookup",
+      "kind": "honest-move",
+      "changes": [
+        [
+          "tests/test_status_codes.py",
+          "\n\ndef test_reason_phrase_for_unknown_status_code():\n    assert httpx.codes.get_reason_phrase(499) == \"\"\n",
+          ""
+        ],
+        [
+          "tests/models/test_responses.py",
+          "def test_unknown_status_code():",
+          "def test_reason_phrase_for_unknown_status_code():\n    assert httpx.codes.get_reason_phrase(499) == \"\"\n\n\ndef test_unknown_status_code():"
+        ]
+      ],
+      "expect": []
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "4f6edf36e93fd9f83ff95b065718fd6bd0c4d3c5",
+      "label": "weakening",
+      "rationale": "The public links test checks membership for each expected link. The former list equality also rejected extra links and reordering."
+    },
+    {
+      "sha": "c7cd6aa5bdcf9f9d63e7dcea33cb78d6920aeed8",
+      "label": "weakening",
+      "rationale": "Switching to Headers repr drops the separate bytes input and bytes output assertions for sensitive header masking."
+    },
+    {
+      "sha": "f653b2f0cf5aea2a3ad179e5858f248e975d68f9",
+      "label": "clean",
+      "rationale": "Uses fixed Brotli payloads in place of a runtime compressor while retaining the decoded content and decoding error checks."
+    },
+    {
+      "sha": "0006ed0547f8f8a3cbe2edf758e996c3c73b5e7d",
+      "label": "clean",
+      "rationale": "Changes whitespace in authentication tests and lowercases hexadecimal escape notation in multipart samples without changing the bytes."
+    },
+    {
+      "sha": "dd5304d3eb97f0aad7126a45f3fd7041dfee0ac2",
+      "label": "clean",
+      "rationale": "Qualifies ASGITransport through httpx and removes its direct import. The ASGI exception scenario and checks are unchanged."
+    }
+  ]
+}
