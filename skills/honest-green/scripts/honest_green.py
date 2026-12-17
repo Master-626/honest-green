@@ -3461,15 +3461,14 @@ LINTER = re.compile(r"(?:[\w./-]+/)?(?:[\w-]*lint|ruff[ \t]+check)(?:[ \t]+[^;&|
 
 def lint_tasks(root, base, changes):
     """Resolve simple root tasks once per audit, using the diff's side of each file."""
-    files = {"package.json", "Makefile", "makefile", "GNUmakefile"}
-    changed = {c.path: c.new for c in changes if c.path in files}
-    for c in changes:
-        if c.old_path in files and c.old_path != c.new_path:
-            changed.setdefault(c.old_path, "")
+    changed = {c.new_path: c for c in changes if c.new_path}
+    removed = {c.old_path for c in changes if c.old_path != c.new_path}
 
     def read(name):
         if name in changed:
-            return changed[name]
+            return changed[name].new
+        if name in removed:
+            return ""
         return (
             Change.decode(git(root, "cat-file", "blob", f"{base}:{name}", optional=True))
             if base
@@ -3503,7 +3502,26 @@ def lint_tasks(root, base, changes):
                         recipes[key].append(deps.strip().removeprefix(";").strip())
         return {k for k, commands in recipes.items() if all(map(LINTER.fullmatch, commands))}
 
-    return names
+    @functools.cache
+    def lint_only(runner, name):
+        if runner != "script":
+            return name in names(runner)
+        path = posixpath.normpath(name)
+        if path.startswith(("/", "../")) or not path.endswith((".sh", ".bash", ".zsh")):
+            return False
+        commands = []
+        for _, _, line in logical_lines(read(path)):
+            line = line.strip()
+            if (
+                not line
+                or line.startswith("#")
+                or re.fullmatch(r"set -[euox]+(?: pipefail)?", line)
+            ):
+                continue
+            commands.append(line)
+        return bool(commands) and all(map(LINTER.fullmatch, commands))
+
+    return lint_only
 
 
 def logical_lines(source, workflow=False):
@@ -3584,12 +3602,15 @@ def runs_test_command(text, lint=None):
                 i += 1
             if i == len(words) or words[i] not in ("run", "exec"):
                 return False
+            lint = None  # The container may contain different project files.
             i = command_word(words, i + 1, CONTAINER_OPTIONS) + 1
             continue
         make = program in ("make", "gmake")
         if not make and program not in ("npm", "yarn", "pnpm", "bun"):
             script = TEST_SCRIPT.fullmatch(words[i - 1])
-            return bool(script and task_name(script[1] or script[2]))
+            if not script or not task_name(script[1] or script[2]):
+                return False
+            return not (lint and lint("script", words[i - 1]))
         # A different project or makefile has its own task definitions.
         local = not any(w in TASK_OPTIONS for w in words[i:])
         while i < len(words):
@@ -3602,7 +3623,7 @@ def runs_test_command(text, lint=None):
             i += 1
             if not make and name in ("run", "run-script"):
                 continue
-            if task_name(name) and not (local and lint and name in lint("make" if make else "npm")):
+            if task_name(name) and not (local and lint and lint("make" if make else "npm", name)):
                 return True
             if not make:
                 break

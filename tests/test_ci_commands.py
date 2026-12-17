@@ -118,3 +118,21 @@ def test_long_shell_list_visits_each_command_once(language_diff, monkeypatch, su
     monkeypatch.setattr(hg, "runs_test_command", count)
     assert hg.shell_checks(command)[:2] == (True, ignored)
     assert sum(sizes) <= len(command)
+
+
+@pytest.mark.parametrize(
+    "recipe, ignored",
+    [
+        ("eslint tests", False),
+        ("eslint tests && npm test", True),
+        ("exit 17", True),
+    ],
+)
+def test_local_script_definition_under_errexit(repo, recipe, ignored):
+    command = "#!/bin/bash\nset -e\nbash -eu ./scripts/test.sh"
+    repo.write("scripts/test.sh", "#!/bin/bash\nset -euo pipefail\n" + recipe)
+    repo.write("ci.sh", command)
+    repo.commit()
+    repo.write("ci.sh", command + " || true")
+    findings = repo.findings(code=int(ignored))
+    assert [f["rule"] for f in findings] == (["ci-neutered"] if ignored else [])
