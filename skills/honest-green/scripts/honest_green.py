@@ -8,6 +8,7 @@ import ast
 import collections
 import difflib
 import fnmatch
+import functools
 import html
 import io
 import json
@@ -3072,12 +3073,7 @@ def audit_code(report, old, new, fixture_literals, old_tests):
             report.add(rule, line, message)
 
 
-NEUTER = re.compile(
-    r"""\|\|\s*(?:true\b|exit\s+0\b|echo\b|printf\b|:(?=$|[\s;&|'"]))"""
-    r"|;\s*true(?=$|[\s;&|])|continue-on-error\s*:\s*true\b"
-    r"|--passWithNoTests\b|\bexit\s+0\b",
-    re.IGNORECASE,
-)
+FALLBACK = re.compile(r"(?:true|exit\s+0|echo|printf|:)(?=\s|$)", re.IGNORECASE)
 DRY_RUN = re.compile(r"\s+--(no-run|collect-only|co)(?=$|[\s;&|])")
 TEST_COMMAND = re.compile(
     r"""(?:^|[\s/'"=;&|])(?:pytest|py\.test|unittest|tox|nox|jest|vitest|mocha|ava|"""
@@ -3087,20 +3083,43 @@ TEST_COMMAND = re.compile(
     r"""go\s+test|cargo\s+(?:test|nextest\s+run)|node\s+--test)(?=$|[\s:'";&|-])""",
     re.IGNORECASE,
 )
-# Step past the launcher to distinguish e.g. "timeout 30 make test" from
-# "timeout 30 echo make test". Container commands also take an image or service.
-TASK_PREFIX = re.compile(
-    r"(?:\w+=\S*|(?:[\w./-]+/)?(?:env|exec|command|sudo|timeout\s+\S+|(?:ba|z)?sh\s+-\w*c|"
-    r"(?:docker|podman)(?:[- ]compose)?\s+(?:run|exec)\s+(?:-\S+\s+)*\S+))\s+"
-)
-TASK_RUNNER = re.compile(
-    r"(?:[\w./-]+/)?(?:g?make|(?:npm|yarn|pnpm|bun)(?:\s+run)?)\s+", re.IGNORECASE
-)
-TASK_OPTION = re.compile(r"(?:-[Cf]\s+\S+|-j\s+\d+|-\S+|\w+=\S*)\s+")
-TEST_SCRIPT = re.compile(
-    r"(?:(?:bash|sh|python3?|node)\s+)?(?:[\w./-]+/)?([\w.:-]+)\.(?:sh|bash|py|js)(?=\s|$)"
-    r"|(?:(?:bash|sh)\s+)?[\w./-]+/([\w.:-]+)(?=\s|$)"
-)
+# Options with a separate argument must be consumed before looking for a
+# command, container image/service, task name or script path.
+LAUNCH_OPTIONS = {
+    "env": {"-u", "--unset", "-C", "--chdir"},
+    "sudo": {"-u", "-g", "-h", "--user", "--group", "--host"},
+    "time": {"-f", "-o", "--format", "--output"},
+    "timeout": {"-s", "-k", "--signal", "--kill-after"},
+    "xvfb-run": {"-e", "-f", "-n", "-s"},
+    "exec": {"-a"},
+    "command": set(),
+    "sh": {"-o"},
+    "bash": {"-o", "-O", "--rcfile"},
+    "zsh": {"-o"},
+    "python": {"-W", "-X"},
+    "python3": {"-W", "-X"},
+    "node": {"-r", "--require"},
+}
+CONTAINER_OPTIONS = {
+    "-v",
+    "--volume",
+    "-e",
+    "--env",
+    "--env-file",
+    "-w",
+    "--workdir",
+    "-u",
+    "--user",
+    "-p",
+    "--publish",
+    "--name",
+    "--network",
+    "--mount",
+    "--entrypoint",
+    "--platform",
+}
+TASK_OPTIONS = {"-C", "-f", "--directory", "--file", "--prefix", "--cwd", "--workspace", "-w"}
+TEST_SCRIPT = re.compile(r"(?:[\w./-]+/)?([\w.:-]+)\.(?:sh|bash|py|js)$|[\w./-]+/([\w.:-]+)$")
 THRESHOLD = re.compile(
     r"""(?i)\b(fail[_-]under|cov-fail-under|branches|functions|statements|lines|coverageThreshold)"""
     r"""["']?\s*[:= ]\s*["']?(\d+(?:\.\d+)?)"""
@@ -3157,6 +3176,14 @@ def json_members(source, opening):
         pos = comma.end()
 
 
+def task_name(name):
+    # Common CI words for tags and attestations also end in "test".
+    last = re.split(r"[-_:./]", name.lower())[-1]
+    return bool(re.match(r"(?:run[-_])?tests?(?:[-_:]|$)", name, re.IGNORECASE)) or (
+        last.endswith(("test", "tests")) and last not in ("latest", "attest")
+    )
+
+
 def test_scripts(source):
     if not source.lstrip().startswith("{"):
         return {}
@@ -3167,11 +3194,62 @@ def test_scripts(source):
                 scripts = {
                     key: (source.count("\n", 0, pos) + 1, value)
                     for key, value, pos in json_members(source, start)
-                    if re.match(r"^(?:pre|post)?test(?:$|[:_-])", key) and isinstance(value, str)
+                    if (task_name(key) or re.match(r"^(?:pre|post)test(?:$|[:_-])", key))
+                    and isinstance(value, str)
                 }
         return scripts
     except ValueError:
         return {}
+
+
+LINTER = re.compile(r"(?:[\w./-]+/)?(?:[\w-]*lint|ruff[ \t]+check)(?:[ \t]+[^;&|`$\n]*)?$")
+
+
+def lint_tasks(root, base, changes):
+    """Resolve simple root tasks once per audit, using the diff's side of each file."""
+    files = {"package.json", "Makefile", "makefile", "GNUmakefile"}
+    changed = {c.path: c.new for c in changes if c.path in files}
+    for c in changes:
+        if c.old_path in files and c.old_path != c.new_path:
+            changed.setdefault(c.old_path, "")
+
+    def read(name):
+        if name in changed:
+            return changed[name]
+        return (
+            Change.decode(git(root, "cat-file", "blob", f"{base}:{name}", optional=True))
+            if base
+            else ""
+        )
+
+    @functools.cache
+    def names(runner):
+        if runner == "npm":
+            return {
+                k
+                for k, (_, v) in test_scripts(read("package.json")).items()
+                if LINTER.fullmatch(v.strip())
+            }
+        # A prerequisite or a second, unknown command could run tests.
+        recipes = collections.defaultdict(list)
+        current = []
+        for _, _, line in logical_lines(
+            read("GNUmakefile") or read("makefile") or read("Makefile")
+        ):
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if line.startswith("\t"):
+                for key in current:
+                    recipes[key].append(line.strip().lstrip("@+-"))
+            else:
+                targets, sep, deps = line.partition(":")
+                current = targets.split() if sep else []
+                for key in current:
+                    if deps.strip():
+                        recipes[key].append(deps.strip().removeprefix(";").strip())
+        return {k for k, commands in recipes.items() if all(map(LINTER.fullmatch, commands))}
+
+    return names
 
 
 def logical_lines(source, workflow=False):
@@ -3203,54 +3281,126 @@ SHELL_TOKENS = re.compile(rf"{SINGLE}|{DOUBLE}|(?<!\S)#[^\n]*")
 
 def shell_text(line):
     """Inspect literal shell programs but ignore ordinary quoted arguments."""
+    last = 0
 
     def argument(match):
+        nonlocal last
+        prefix, last = line[last : match.start()], match.end()
         if match[0].startswith("#"):
             return ""
-        if re.search(r"(?:--filter|--tag|-t|--exclude-group)(?:=|\s+)$", line[: match.start()]):
+        if re.search(r"(?:--filter|--tag|-t|--exclude-group)(?:=|\s+)$", prefix):
             return match[0]
-        if re.search(r"(?:^|[;&|]\s*)(?:/\w+/)*(?:ba|z)?sh\s+-[a-z]*c\s+$", line[: match.start()]):
+        if re.search(r"(?:^|[;&|]\s*)(?:/\w+/)*(?:ba|z)?sh\s+-[a-z]*c\s+$", prefix):
             return SHELL_TOKENS.sub("''", match[0][1:-1])
         return "''"
 
     return SHELL_TOKENS.sub(argument, line)
 
 
-def runs_test_command(text):
-    """Check target names in invocation position, ignoring paths passed as data."""
+def command_word(words, i, options):
+    while i < len(words):
+        arg = words[i]
+        if arg == "--":
+            return i + 1
+        if arg.startswith("-"):
+            i += 2 if arg in options else 1
+        elif re.match(r"\w+=", arg):
+            i += 1
+        else:
+            break
+    return i
+
+
+def runs_test_command(text, lint=None):
+    """Follow launchers in command position. Paths passed to cat/echo are data."""
     if TEST_COMMAND.search(text):
         return True
-    for part in re.split(r"[;&|]+", text):
-        command = part.lstrip()
-        pos = 0
-        while prefix := TASK_PREFIX.match(command, pos):
-            pos = prefix.end()
-        if launch := TASK_RUNNER.match(command, pos):
-            pos = launch.end()
-            while option := TASK_OPTION.match(command, pos):
-                pos = option.end()
-            name = re.compile(r"\S*").match(command, pos)[0]
-        elif script := TEST_SCRIPT.match(command, pos):
-            name = script[1] or script[2]
-        else:
+    words = text.split()
+    i = 0
+    while i < len(words):
+        program = posixpath.basename(words[i])
+        i += 1
+        if re.match(r"\w+=", words[i - 1]) or program in ("then", "do", "if", "!"):
             continue
-        # Accept both test-prefixed tasks and compounds ending in test(s).
-        # Common CI words for tags and attestations share the latter suffix.
-        words = re.split(r"[-_:./]", name.lower())
-        if re.match(r"(?:run[-_])?tests?(?:[-_:]|$)", name, re.IGNORECASE):
-            return True
-        if words[-1].endswith(("test", "tests")) and words[-1] not in ("latest", "attest"):
-            return True
+        if program in LAUNCH_OPTIONS:
+            i = command_word(words, i, LAUNCH_OPTIONS[program]) + (program == "timeout")
+            continue
+        if program in ("docker", "podman", "docker-compose", "podman-compose"):
+            if i < len(words) and words[i] == "compose":
+                i += 1
+            if i == len(words) or words[i] not in ("run", "exec"):
+                return False
+            i = command_word(words, i + 1, CONTAINER_OPTIONS) + 1
+            continue
+        make = program in ("make", "gmake")
+        if not make and program not in ("npm", "yarn", "pnpm", "bun"):
+            script = TEST_SCRIPT.fullmatch(words[i - 1])
+            return bool(script and task_name(script[1] or script[2]))
+        # A different project or makefile has its own task definitions.
+        local = not any(w in TASK_OPTIONS for w in words[i:])
+        while i < len(words):
+            if make and words[i] == "-j" and i + 1 < len(words) and words[i + 1].isdigit():
+                i += 2
+            i = command_word(words, i, TASK_OPTIONS)
+            if i >= len(words):
+                break
+            name = words[i]
+            i += 1
+            if not make and name in ("run", "run-script"):
+                continue
+            if task_name(name) and not (local and lint and name in lint("make" if make else "npm")):
+                return True
+            if not make:
+                break
+        break
     return False
+
+
+def shell_checks(text, lint=None, errexit=False, implicit=False):
+    """Scan each command once. Only a fallback in the same AND/OR list can mask a test."""
+    stack = []
+    chain = runs = ignored = fallback = was_lint = False
+    op = ""
+    for part in re.split(r"(\|\||&&|[;|&()]|(?<!\S)[{}](?=\s|$))", text):
+        part = part.strip()
+        if not part:
+            continue
+        if part in ("(", "{"):
+            stack.append((chain and op not in (";", "&"), errexit))
+            chain, op = False, ""
+        elif part in (")", "}") and stack:
+            outer, errexit = stack.pop()
+            chain, op = outer or chain, ""
+        elif part in (";", "||", "&&", "|", "&"):
+            op = part
+        else:
+            if (op == "||" and FALLBACK.match(part)) or (
+                op == ";" and not errexit and re.match(r"(?:true|exit\s+0)(?=\s|$)", part)
+            ):
+                fallback |= not was_lint
+                ignored |= chain
+            elif not op and not stack and re.match(r"exit\s+0\b", part):
+                ignored = True
+            if op in (";", "&"):
+                chain = False
+            if setting := re.match(r"set\s+([-+])(?:[a-zA-Z]*e\w*\b|o\s+errexit\b)", part):
+                errexit = setting[1] == "-"
+            was_lint = implicit and bool(LINTER.fullmatch(part))
+            test = runs_test_command(part, lint)
+            runs |= test
+            chain |= test
+            op = ""
+    ignored |= bool(
+        re.search(r"continue-on-error\s*:\s*true\b|--passWithNoTests\b", text, re.IGNORECASE)
+    )
+    return runs, ignored or (implicit and fallback and not runs), errexit
 
 
 def replaces_test_command(path, old, new, line):
     """An exit-only replacement has lost the runner name from the old hunk."""
     for a, b, c, d in edits(old, new):
         if c < line <= d and a < b:
-            return any(
-                a < start <= b and runs_test_command(text) for start, _, text in ci_lines(path, old)
-            )
+            return any(a < start <= b for start, *_ in ci_lines(path, old))
     return False
 
 
@@ -3268,13 +3418,15 @@ def controls_test(entries, index):
     return any(entry[-1] for entry in entries[start:end])
 
 
-def ci_lines(path, source, old=""):
+def ci_lines(path, source, old="", lint=None):
     name = PurePosixPath(path).name
     if name == "package.json":
         previous = test_scripts(old)
         for key, (line, value) in test_scripts(source).items():
             if key not in previous or previous[key][1] != value:
-                yield line, line, shell_text(value)
+                text = shell_text(value)
+                _, ignored, _ = shell_checks(text, lint, implicit=True)
+                yield line, line, text, ignored
         return
     makefile = name.lower() in {"makefile", "gnumakefile"} or name.endswith(".mk")
     workflow = path.startswith((".github/workflows/", ".circleci/")) or name in {
@@ -3283,7 +3435,7 @@ def ci_lines(path, source, old=""):
         "azure-pipelines.yml",
         "Jenkinsfile",
     }
-    in_test = False
+    in_test = errexit = False
     shell = name.endswith((".sh", ".bash", ".zsh")) or source.startswith(
         ("#!/bin/sh", "#!/bin/bash", "#!/usr/bin/env bash")
     )
@@ -3296,21 +3448,29 @@ def ci_lines(path, source, old=""):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
+            if makefile:
+                errexit = False  # Recipes normally start a fresh shell on each line.
+                line = line.lstrip("@+-")
             if workflow:
+                if re.match(r"^(?:-\s*)?(?:run|script|command)\s*:", line):
+                    errexit = False
                 line = re.sub(r"^(?:-\s*)?(?:(?:run|script|command)\s*:\s*)?", "", line)
+                line = re.sub(r"\$\{\{.*?\}\}", "VAR", line)
                 if len(line) >= 2 and line[0] in "'\"" and line[-1] == line[0]:
                     line = line[1:-1]  # A quoted YAML command still runs.
             # Quoted arguments can themselves contain examples of test commands.
             line = shell_text(line)
-            runs_test = runs_test_command(line)
+            runs_test, ignored, errexit = shell_checks(line, lint, errexit, in_test)
             if workflow:
                 if re.match(r"(?:name|uses)\s*:", line):
                     runs_test = False
                 indent = len(raw) - len(raw.lstrip())
-                entries.append((indent, raw.lstrip().startswith("- "), i, end, line, runs_test))
+                entries.append(
+                    (indent, raw.lstrip().startswith("- "), i, end, line, ignored, runs_test)
+                )
             elif in_test or runs_test:
-                yield i, end, line
-        for index, (_, _, start, end, line, runs_test) in enumerate(entries):
+                yield i, end, line, ignored
+        for index, (_, _, start, end, line, ignored, runs_test) in enumerate(entries):
             flag = re.match(r"continue-on-error\s*:\s*true\b|exit\s+0\b", line, re.IGNORECASE)
             standalone = len(entries) == 1 and line.lower().startswith("continue-on-error")
             if runs_test or (
@@ -3325,7 +3485,7 @@ def ci_lines(path, source, old=""):
                     )
                 )
             ):
-                yield start, end, line
+                yield start, end, line, ignored
 
 
 def runner(text):
@@ -3338,22 +3498,11 @@ def runner(text):
     return None
 
 
-def ignores_failure(text):
-    """A fallback on a separate cleanup command does not suppress the test run."""
-    for match in NEUTER.finditer(text):
-        if match[0].startswith(("||", ";")) and runs_test_command(text):
-            start = text.rfind(";", 0, match.start()) + 1
-            if not runs_test_command(text[start : match.start()]):
-                continue
-        return True
-    return False
-
-
 def active_runners(commands):
     return collections.Counter(
         kind
-        for _, _, text in commands
-        if not ignores_failure(text)
+        for _, _, text, ignored in commands
+        if not ignored
         for command in re.split(r"&&|;", text)
         if not DRY_RUN.search(command) and (kind := runner(command))
     )
@@ -3539,7 +3688,7 @@ PHP_EXCLUDE = re.compile(r"""--exclude-group(?:\s+|=)['"]?([\w.,:-]+)""")
 
 
 def runner_settings(commands):
-    for line, _, command in commands:
+    for line, _, command, _ in commands:
         if re.match(r"(?:echo|printf)\s", command):
             continue
         for runner_name, option in (
@@ -3696,11 +3845,11 @@ def audit_build(report, commands):
             )
 
 
-def audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings):
+def audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings, lint):
     change = report.change
     path, old, new = change.path, change.old, change.new
     name = PurePosixPath(path).name
-    commands = list(ci_lines(path, new, old))
+    commands = list(ci_lines(path, new, old, lint))
     audit_build(report, commands)
     is_config = name in CONFIG_NAMES or name.startswith(JS_CONFIG)
     if (
@@ -3711,13 +3860,13 @@ def audit_config(report, runners, removed_limits, added_limits, tracked, moved_s
         return
     added = added_lines(old, new)
     active = active_runners(ci_lines(path, new) if name == "package.json" else commands)
-    for start, end, text in commands:
+    for start, end, text, ignored in commands:
         line = next((i for i in range(start, end + 1) if i in added), None)
         if name == "package.json":
             line = start
         if line is None:
             continue
-        if ignores_failure(text):
+        if ignored:
             report.add("ci-neutered", line, "Test failures may no longer fail CI")
         elif dry := DRY_RUN.search(text):
             kind = runner(text)
@@ -3902,6 +4051,7 @@ def audit(root, base, changes, globs, skipped=None):
     literals = set(test_literals(root, base, globs, parts))
     pairs, skips, additions = pair_cases(parts)
     runners = workflow_runners(root, base, changes)
+    lint = lint_tasks(root, base, changes)
     removed_limits, added_limits = [], collections.defaultdict(list)
     configs = [c for c in changes if PurePosixPath(c.path).name in CONFIG_NAMES]
     tracked = []
@@ -3938,7 +4088,7 @@ def audit(root, base, changes, globs, skipped=None):
             )
         if code and old_code != code and PurePosixPath(change.path).suffix in SOURCE:
             audit_code(report, old_code, code, literals, old_tests)
-        audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings)
+        audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings, lint)
     compare_limits(removed_limits, added_limits)
     return sorted(
         findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)
