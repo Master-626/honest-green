@@ -201,10 +201,7 @@ def test_unmerged_index_prevents_comparison_and_replay(repo, python_cmd):
     ]:
         result = repo.cli(*args, "--format", "json", code=2)
         assert "Resolve unmerged Git paths" in result.stderr
-        failure = json.loads(result.stdout)
-        assert failure["verdict"] == "ERROR"
-        assert failure["exit_code"] == 2
-        assert "Resolve unmerged Git paths" in failure["error"]
+        assert not result.stdout
 
 
 @pytest.mark.parametrize(

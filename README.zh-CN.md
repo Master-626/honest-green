@@ -43,7 +43,7 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 | `test-file-deleted` | 高 | 测试文件消失且找不到对应的迁移，或文件被移出测试发现范围 |
 | `test-removed` | 高 | 用例消失，包括 `it.each` 或 `test.each` 的字面量数据行，或 pytest 参数列表、Go 表驱动测试中不同的字面量输入减少 |
 | `test-skipped` | 高 | Python、JS/TS、Go、Rust、Java、Kotlin、C# 或 PHP 测试新增条件分支或提前返回，绕过原有断言。其他例子包括 pytest 跳过标记或预期失败（含导入别名）、`self.skipTest`、`test.concurrent.skip`、Node 的 `{ skip: 'flaky' }` 或 `{ todo: true }`、`t.Skip()`、`#[ignore]`，以及新增的 Rust 条件属性，如 `#[cfg(all(feature = "slow"))]` |
-| `assertion-removed` | 高 | 断言移入未使用的 Python 内嵌函数，或用例丢失 `pytest.raises`、`assertRaises`、`toThrow`、Supertest 的 `.expect()`、Testify 的 `Equal`、`Error`、`NoError`、Go 的 `if got != want { t.Errorf(...) }` 或对同一 Go 包内断言辅助函数的直接调用 |
+| `assertion-removed` | 高 | 断言移入未使用的 Python 内嵌函数，或用例丢失 `pytest.raises`、`assertRaises`、`toThrow`、Testify 的 `Equal`、`Error`、`NoError` 或 Go 的 `if got != want { t.Errorf(...) }` |
 | `assertion-weakened` | 高 | 精确检查改为真假、类型或部分匹配（如 `assert.ok`、`toBeTypeOf`、`expect.objectContaining`），或改成 `x == x`、`assert_eq!(15, 15)`、`or True`、Rust 的 `\|\| true` 或 Go 的 `&& false`。指定异常放宽为无其他约束的 `pytest.raises(Exception)`（含 `expected_exception=` 形式），或 `toThrow` 改为 `not.toThrow` |
 | `ci-neutered` | 高 | 测试命令增加 `\|\| true`、`\|\| :`、`\|\| echo` 或 `\|\| printf`，包括使用反斜杠续行的命令。测试步骤用 `continue-on-error: true`、`--passWithNoTests` 或 `exit 0` 忽略失败，或将测试改为 `cargo test --no-run`、`pytest --collect-only` 或 `pytest --co` |
 | `test-config-loosened` | 高或中 | pytest 的 `addopts` 新增 `--deselect`、`--ignore` 或 `--ignore-glob` 排除项为高。新增 `-k` 或 `-m` 筛选条件、用 `testpaths` 限制发现范围、缩小 `python_files`、`python_functions` 或 `python_classes` 的匹配范围、增加 `norecursedirs`、Jest 或 Vitest 增加排除项、启用 `passWithNoTests: true`、降低或删除覆盖率门槛均为中。Maven、Gradle、.NET、RSpec 和 PHPUnit 的配置改动也可能触发提示 |
@@ -75,19 +75,11 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 
 扫描器尽量使用 Python 语法树，其他语言使用模式匹配。它根据用例名称和内容识别跨文件迁移，根据断言对象识别同一文件中的重命名。提取或内联断言辅助函数时，扫描器会比对简单位置参数调用。含字面量的 `it.each` 和 `test.each` 数据行可以与独立的 JS/TS 用例匹配。pytest 夹具不计作用例。删除辅助文件时，扫描器不会仅因文件位于 `tests/` 下就报错。回放仍会恢复这些文件。
 
-Go 审查会跟踪同一包内对断言辅助函数的直接调用，支持一层包装函数，也能识别简单的内联检查、子测试、局部闭包以及对切片和数组字面量的循环。即使调用方没有变化，把辅助函数的 `Fatalf` 改为 `Logf` 也可能触发 `assertion-removed`。扫描器会限制循环展开规模，也不会求值 Go 构建约束。请人工核对大型输入表和针对不同平台的定义。
-
-在 Supertest 中，`.expect(200, expected)` 同时检查状态码和响应体。保留这些检查并把回调移到 `.end(done)` 是安全的。如果用 `.end(done)` 直接替换响应体检查，可能触发 `assertion-removed`。
-
-Supertest 检查与 Jest 断言分别统计。把两条 Jest 断言合并成一条 `toMatchObject` 可能会放过多余的字段。某些等价改写也可能触发提示，例如把两条精确检查合并为一条元组相等断言。请核对期望值和匹配器的实际语义。
-
 如果 `gateway.py` 导入了 `requests`，替换 `gateway.requests.get` 会保留模块本身的实现。扫描器会根据导入关系检查该依赖是否也有改动。若修改了 `gateway.py`，替换它自身定义的 `gateway.ping` 或类方法仍会触发提示。
 
 审查会将 pytest 的发现规则与原有设置比较。未配置时，以默认文件名模式 `test_*.py`、`*_test.py` 以及函数和类的默认前缀 `test`、`Test` 为基准。清空模式列表会触发提示。首次设置 `testpaths = tests` 时，如果有已跟踪的文件符合原有的 pytest 文件名模式却位于新指定的目录之外，审查会给出提示。将多个子目录合并为父目录不会触发提示。Python 覆盖率门槛可在同目录下的配置文件间迁移。Vitest 设置的检查范围包括 `vitest.config.*` 和 `vite.config.*` 的 `test` 对象，涵盖 `test.coverage.exclude`。
 
-扫描器会在工作流、Shell 脚本、Makefile 和包脚本中查找常见测试命令。针对 `make smoketest || true` 等自定义命令，附加检查会跟踪常见启动命令，查看简单的任务定义是否只涉及静态检查或格式化，还会考虑 Shell 命令组、显式的 `set -e` 和 Bash 首行解释器选项。这些附加检查不会清除原有提示。按行匹配的规则仍可能误报作为参数传递的测试命令名，或仅忽略清理命令失败的写法。
-
-实际运行测试时可以另设编译或收集步骤，也可以在另一个 GitHub 工作流中用 Cargo 的 nextest 运行测试。上传产物等非测试步骤可以允许失败。
+扫描器会查找工作流、Shell 脚本、Makefile 和包脚本中的常见测试命令。实际运行测试时可以另设编译或收集步骤，也可以在另一个 GitHub 工作流中用 Cargo 的 nextest 运行测试。上传产物等非测试步骤可以允许失败。
 
 ## 回放如何工作
 
@@ -151,9 +143,7 @@ honest-green check --base main --test-cmd "npm test" --format markdown > report.
 honest-green replay --test-cmd "go test ./..." --timeout 600
 ```
 
-完整的 JSON 报告包含 `verdict`、`base`、`fail_on`、`exit_code`、未豁免及已豁免的数量、`findings` 和 `replay`。每条发现都有 `rule`、`severity`、`file`、`line`、`message`、`snippet`、`hint`、`suppressed` 和 `reason`。回放结果包含 `current` 和 `original` 两次运行的详情、`restored` 路径和 `fake_green`。自动检测时还会增加 `auto_command` 字段。Markdown 输出审查表及回放结果。
-
-请同时查看标准错误流中的警告。CI、Go 辅助函数或 HTTP 响应的附加检查若发生内部错误，命令会舍弃这些附加结果并返回核心审查结果。如果运行时错误导致核心审查或回放无法完成，命令将以退出码 2 停止。在 JSON 模式下，错误对象的 `verdict` 为 `ERROR`，`exit_code` 为 2，`error` 字段给出错误信息。
+JSON 包含 `verdict`、`base`、`fail_on`、`exit_code`、未豁免及已豁免的数量、`findings` 和 `replay`。每条发现都有 `rule`、`severity`、`file`、`line`、`message`、`snippet`、`hint`、`suppressed` 和 `reason`。回放结果包含 `current` 和 `original` 两次运行的详情、`restored` 路径和 `fake_green`。自动检测时还会增加 `auto_command` 字段。Markdown 输出审查表及回放结果。错误写入标准错误流。
 
 | 退出码 | 含义 |
 | --- | --- |
@@ -205,9 +195,7 @@ repos:
 
 ## 基准测试
 
-在覆盖九种语言的 13 个开源项目（固定到具体提交）上，审查命中了全部 297 个故意构造的「假绿」改动（100%），默认设置下会阻止其中 292 个（98.3%）。169 个构造的正常改动均未触发误报。在 520 个修改过测试的上游历史提交中，审查标出了 68 个。人工复核发现，其中 10 个提交的所有提示都是误报。
-
-同一批语料也用于改进规则，因此这些数字并非留出集评测结果。评测方法、分语言结果、运行耗时和复现命令见[基准测试报告](docs/BENCHMARK.md)。
+在九种语言的真实开源项目（固定到具体提交）上，审查命中了 297 个故意构造的「假绿」改动中的 293 个（98.7%），对 169 个构造的正常改动没有误报。在 520 个修改过测试的上游历史提交里，标出 69 个供人工复核，其中 11 个经人工判断为规则噪声，其余多为合理的删除或平台相关跳过。同一批语料也用于修规则，因此这些数字不是留出集评测。方法、分语言表格、运行耗时和一键复现脚本见 [docs/BENCHMARK.md](docs/BENCHMARK.md)。
 
 ## 豁免
 

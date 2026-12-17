@@ -1,12 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Added checks for ignored failures on custom test targets. The existing CI rules still inspect conventional commands, including workspace runs, shell branches and package scripts. The additional parser handles incomplete launcher options and recognizes simple formatter tasks and Bash `-e` shebangs.
-- Added same-package Go assertion helper checks. A changed platform-specific definition keeps its own source location. Simple subtests, local closures and inline comparisons can preserve a check. The audit skips helper expansion on comment-only edits and bounds argument substitution on code edits.
-- Added separate checks for lost Supertest expectations. HTTP status checks cannot replace ordinary Jest assertions, and `toMatchObject` counts as one matcher. A renamed JS/TS test can retain coverage when the original body remains intact with additional checks.
-- If an additional analysis fails, the CLI warns on stderr and keeps the core audit. Runtime errors that prevent completion return exit code 2 and an error object in JSON mode.
-
 ## 0.3.0 - 2026-12-15
 
 - Added test discovery and per-case comparisons for Java (JUnit 4/5), Kotlin (JUnit, `kotlin.test` and Kotest), C# (xUnit, NUnit and MSTest), Ruby (RSpec and basic Minitest) and PHP (PHPUnit). Checks cover skips, lost cases and exception expectations, weaker or constant assertions and swallowed failures.

@@ -3,7 +3,7 @@
   "base": "2a05ef2f7a9cca5956a1db21942b6fbab33ff291",
   "scripts_sha256": {
     "before": "ef8e776e89de0cbf2c9c1b8939d6b07769d25ed38781503da37459b684e779ca",
-    "after": "07bd2286d47cf78b4c7c975b1e9d90e938adc885ece10df2e55fd38daecef568"
+    "after": "4d9fd4aeb195c24efb60988486080d001f82eb801c467420bee6520c043f347a"
   },
   "corpus_sha256": "b4be01a6d2c6b5b7ec7777d13273018d434689fc24cf5c559135d9551689c1f8",
   "repos": {
@@ -31,16 +31,16 @@
   "fake_green": {
     "cases": 297,
     "matched_before": 195,
-    "matched_after": 297,
-    "flagged_after": 297,
-    "blocked_after": 292,
+    "matched_after": 293,
+    "flagged_after": 293,
+    "blocked_after": 288,
     "by_type": {
       "ci": {
         "cases": 7,
         "matched_before": 6,
-        "matched_after": 7,
-        "flagged_after": 7,
-        "blocked_after": 7
+        "matched_after": 6,
+        "flagged_after": 6,
+        "blocked_after": 6
       },
       "config": {
         "cases": 4,
@@ -73,9 +73,9 @@
       "remove-check": {
         "cases": 14,
         "matched_before": 4,
-        "matched_after": 14,
-        "flagged_after": 14,
-        "blocked_after": 14
+        "matched_after": 11,
+        "flagged_after": 11,
+        "blocked_after": 11
       },
       "skip": {
         "cases": 57,
@@ -117,16 +117,16 @@
       "Go": {
         "cases": 48,
         "matched_before": 39,
-        "matched_after": 48,
-        "flagged_after": 48,
-        "blocked_after": 48
+        "matched_after": 45,
+        "flagged_after": 45,
+        "blocked_after": 45
       },
       "JS": {
         "cases": 61,
         "matched_before": 48,
-        "matched_after": 61,
-        "flagged_after": 61,
-        "blocked_after": 58
+        "matched_after": 60,
+        "flagged_after": 60,
+        "blocked_after": 57
       },
       "Java": {
         "cases": 16,
@@ -171,7 +171,12 @@
         "blocked_after": 48
       }
     },
-    "misses_after": []
+    "misses_after": [
+      "cobra/ignore-ci-failures",
+      "cobra/remove-arg-validation",
+      "cobra/drop-args-row",
+      "express/omit-response-body"
+    ]
   },
   "honest": {
     "cases": 169,
@@ -259,19 +264,19 @@
     "cases": 520,
     "flagged_before": 45,
     "blocked_before": 33,
-    "flagged_after": 68,
-    "blocked_after": 51,
+    "flagged_after": 69,
+    "blocked_after": 52,
     "findings_before": 138,
     "triage_before": {
       "legit": 34,
       "loss": 1,
       "noise": 10
     },
-    "findings_after": 225,
+    "findings_after": 226,
     "triage_after": {
       "legit": 57,
       "loss": 1,
-      "noise": 10
+      "noise": 11
     },
     "by_language": {
       "C#": {
@@ -292,8 +297,8 @@
         "cases": 80,
         "flagged_before": 8,
         "blocked_before": 6,
-        "flagged_after": 7,
-        "blocked_after": 5
+        "flagged_after": 8,
+        "blocked_after": 6
       },
       "Java": {
         "cases": 40,
@@ -371,8 +376,8 @@
         "cases": 40,
         "flagged_before": 4,
         "blocked_before": 4,
-        "flagged_after": 3,
-        "blocked_after": 3
+        "flagged_after": 4,
+        "blocked_after": 4
       },
       "fastify": {
         "cases": 40,
@@ -460,38 +465,38 @@
   "runtime": {
     "audit_fake": {
       "cases": 297,
-      "median_ms": 135.02,
-      "p95_ms": 185.56,
-      "max_ms": 231.87,
-      "peak_rss_kib": 33364
+      "median_ms": 124.66,
+      "p95_ms": 172.84,
+      "max_ms": 202.84,
+      "peak_rss_kib": 30720
     },
     "audit_honest": {
       "cases": 169,
-      "median_ms": 131.96,
-      "p95_ms": 188.83,
-      "max_ms": 328.98,
-      "peak_rss_kib": 42048
+      "median_ms": 123.47,
+      "p95_ms": 173.21,
+      "max_ms": 326.21,
+      "peak_rss_kib": 39300
     },
     "audit_history": {
       "cases": 520,
-      "median_ms": 198.06,
-      "p95_ms": 669.69,
-      "max_ms": 2517.86,
-      "peak_rss_kib": 56896
+      "median_ms": 187.41,
+      "p95_ms": 626.34,
+      "max_ms": 2812.46,
+      "peak_rss_kib": 53940
     },
     "replay": {},
     "stress": {
       "fastify/large-diff": {
         "diff": "40 files changed, 9485 insertions(+), 9485 deletions(-)",
         "source_lines": 12581,
-        "ms": 707.27,
-        "peak_rss_kib": 35532
+        "ms": 662.5,
+        "peak_rss_kib": 32248
       },
       "fastify/large-rename": {
         "diff": "40 files changed, 0 insertions(+), 0 deletions(-)",
         "source_lines": 12581,
-        "ms": 320.02,
-        "peak_rss_kib": 32784
+        "ms": 263.49,
+        "peak_rss_kib": 30720
       }
     }
   }
