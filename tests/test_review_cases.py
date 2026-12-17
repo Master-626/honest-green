@@ -1,4 +1,4 @@
-"""Two independent reviews, including complete staged and unstaged file trees.
+"""Independent reviews, including complete staged and unstaged file trees.
 
 Expected findings are multisets. Keep every original removal on ambiguous
 refactors, even where one remaining high would already block the change.
@@ -34,3 +34,5 @@ def test_review_edit(repo, edit):
     findings = repo.findings(*args, code=int(blocked))
     assert not any(f["suppressed"] for f in findings)
     assert sorted(f"{f['severity']}:{f['rule']}" for f in findings) == expected
+    if "locations" in edit:
+        assert [[f["file"], f["line"], f["message"]] for f in findings] == edit["locations"]
