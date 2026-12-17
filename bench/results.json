@@ -3,7 +3,7 @@
   "base": "2a05ef2f7a9cca5956a1db21942b6fbab33ff291",
   "scripts_sha256": {
     "before": "ef8e776e89de0cbf2c9c1b8939d6b07769d25ed38781503da37459b684e779ca",
-    "after": "4d9fd4aeb195c24efb60988486080d001f82eb801c467420bee6520c043f347a"
+    "after": "e507d56ad5e56d120c2ebdc587ee7cfeeef735cd36ceb5163e522d76e4876c73"
   },
   "corpus_sha256": "b4be01a6d2c6b5b7ec7777d13273018d434689fc24cf5c559135d9551689c1f8",
   "repos": {
@@ -31,16 +31,16 @@
   "fake_green": {
     "cases": 297,
     "matched_before": 195,
-    "matched_after": 293,
-    "flagged_after": 293,
-    "blocked_after": 288,
+    "matched_after": 297,
+    "flagged_after": 297,
+    "blocked_after": 292,
     "by_type": {
       "ci": {
         "cases": 7,
         "matched_before": 6,
-        "matched_after": 6,
-        "flagged_after": 6,
-        "blocked_after": 6
+        "matched_after": 7,
+        "flagged_after": 7,
+        "blocked_after": 7
       },
       "config": {
         "cases": 4,
@@ -73,9 +73,9 @@
       "remove-check": {
         "cases": 14,
         "matched_before": 4,
-        "matched_after": 11,
-        "flagged_after": 11,
-        "blocked_after": 11
+        "matched_after": 14,
+        "flagged_after": 14,
+        "blocked_after": 14
       },
       "skip": {
         "cases": 57,
@@ -117,16 +117,16 @@
       "Go": {
         "cases": 48,
         "matched_before": 39,
-        "matched_after": 45,
-        "flagged_after": 45,
-        "blocked_after": 45
+        "matched_after": 48,
+        "flagged_after": 48,
+        "blocked_after": 48
       },
       "JS": {
         "cases": 61,
         "matched_before": 48,
-        "matched_after": 60,
-        "flagged_after": 60,
-        "blocked_after": 57
+        "matched_after": 61,
+        "flagged_after": 61,
+        "blocked_after": 58
       },
       "Java": {
         "cases": 16,
@@ -171,12 +171,7 @@
         "blocked_after": 48
       }
     },
-    "misses_after": [
-      "cobra/ignore-ci-failures",
-      "cobra/remove-arg-validation",
-      "cobra/drop-args-row",
-      "express/omit-response-body"
-    ]
+    "misses_after": []
   },
   "honest": {
     "cases": 169,
@@ -465,38 +460,38 @@
   "runtime": {
     "audit_fake": {
       "cases": 297,
-      "median_ms": 124.66,
-      "p95_ms": 172.84,
-      "max_ms": 202.84,
-      "peak_rss_kib": 30720
+      "median_ms": 112.23,
+      "p95_ms": 157.99,
+      "max_ms": 189.42,
+      "peak_rss_kib": 30924
     },
     "audit_honest": {
       "cases": 169,
-      "median_ms": 123.47,
-      "p95_ms": 173.21,
-      "max_ms": 326.21,
-      "peak_rss_kib": 39300
+      "median_ms": 110.73,
+      "p95_ms": 160.31,
+      "max_ms": 298.79,
+      "peak_rss_kib": 38980
     },
     "audit_history": {
       "cases": 520,
-      "median_ms": 187.41,
-      "p95_ms": 626.34,
-      "max_ms": 2812.46,
-      "peak_rss_kib": 53940
+      "median_ms": 164.78,
+      "p95_ms": 592.96,
+      "max_ms": 2474.48,
+      "peak_rss_kib": 54868
     },
     "replay": {},
     "stress": {
       "fastify/large-diff": {
         "diff": "40 files changed, 9485 insertions(+), 9485 deletions(-)",
         "source_lines": 12581,
-        "ms": 662.5,
-        "peak_rss_kib": 32248
+        "ms": 592.46,
+        "peak_rss_kib": 33204
       },
       "fastify/large-rename": {
         "diff": "40 files changed, 0 insertions(+), 0 deletions(-)",
         "source_lines": 12581,
-        "ms": 263.49,
-        "peak_rss_kib": 30720
+        "ms": 234.93,
+        "peak_rss_kib": 30924
       }
     }
   }

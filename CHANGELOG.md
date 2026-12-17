@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added high-severity findings for three direct changes. A workflow or shell script appends `|| true` to a test-like target, a Go test loses a call to a same-package assertion helper, or a Supertest request loses its response body check. These checks run after the existing audit. JavaScript rename matching is unchanged.
+- The [benchmark](docs/BENCHMARK.md) gained four expected hits and four default blocks over `3691f2b`, reaching 297/297 hits and 292/297 blocks. Honest edits stayed at 0/169 flagged. Historical flags stayed at 69/520, including 11 noise-only commits. The corpus informed the fixes and was not held out.
+
 ## 0.3.0 - 2026-12-15
 
 - Added test discovery and per-case comparisons for Java (JUnit 4/5), Kotlin (JUnit, `kotlin.test` and Kotest), C# (xUnit, NUnit and MSTest), Ruby (RSpec and basic Minitest) and PHP (PHPUnit). Checks cover skips, lost cases and exception expectations, weaker or constant assertions and swallowed failures.
