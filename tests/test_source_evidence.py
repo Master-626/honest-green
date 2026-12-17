@@ -58,8 +58,12 @@ def test_specific_to_partial(repo, path, template, old, weak, honest):
     repo.write(path, template % honest)
     assert not repo.findings("--fail-on", "low")
     repo.write(path, template % weak)
-    (finding,) = repo.findings(code=1)
-    assert (finding["file"], finding["rule"]) == (path, "assertion-weakened")
+    message = "ErrorContains" in weak
+    review = message or path.endswith((".php", ".java"))
+    (finding,) = repo.findings(code=int(not review))
+    assert finding["severity"] == ("medium" if review else "high")
+    assert finding["file"] == path
+    assert finding["rule"] == ("expectation-edited" if message else "assertion-weakened")
 
 
 def test_inline_table_strict_subset(repo):

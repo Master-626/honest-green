@@ -127,3 +127,35 @@ def test_suppress_parameter_shadows_import(language_diff):
         prefix + "assert ready()",
         prefix + "with suppress(AssertionError): assert ready()",
     )
+
+
+@pytest.mark.parametrize("handler", ["(err) => null", "err => undefined", "() => {}"])
+def test_promise_discard_forms(repo, handler):
+    path = "read.test.ts"
+    template = "test('bad input', async () => { await %s; })"
+    repo.write(path, template % "expect(load()).rejects.toThrow()")
+    repo.commit()
+    repo.write(path, template % f"load().catch({handler})")
+    assert {f["rule"] for f in repo.findings(code=1)} == {
+        "assertion-removed",
+        "exception-swallowed",
+    }
+
+
+@pytest.mark.parametrize(
+    "path,before,after",
+    [
+        (
+            "test_something.py",
+            "def test_x():\n    try: assert x\n    except Exception: return",
+            "def test_x():\n    try: assert x\n    except Exception: pass",
+        ),
+        (
+            "PollTests.cs",
+            "[Fact] public void Poll() { try { Assert.True(x); } catch (Exception e) { Console.WriteLine(e); } }",
+            "[Fact] public void Poll() { try { Assert.True(x); } catch (Exception e) {} }",
+        ),
+    ],
+)
+def test_log_or_return_cannot_cancel_empty_handler_finding(language_diff, path, before, after):
+    language_diff(path, before, after, "exception-swallowed")

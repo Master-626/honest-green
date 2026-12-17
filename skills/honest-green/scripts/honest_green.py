@@ -1335,6 +1335,8 @@ def simple_case(path, clean, masked, start, end, case):
         ).match(masked, stop, end)
         if not catch:
             continue
+        if catch[1] and handled_result(case, masked, attempt.end(), stop, catch.end(), end):
+            continue
         nested = [
             (m.end(), block_end(masked, m.end() - 1))
             for m in JS_NESTED.finditer(masked, attempt.end(), stop)
@@ -1346,8 +1348,18 @@ def simple_case(path, clean, masked, start, end, case):
                 line = masked.count("\n", 0, masked.find("catch", stop)) + 1
                 if catch[1]:
                     case.discards.append(line)
+                    break
                 else:
                     check.swallowed = line
+
+
+def handled_result(case, masked, start, stop, resume, end):
+    """A retry, success flag or explicit failure can make an earlier catch observable."""
+    return (
+        re.search(r"\b(?:return|break)\b", masked[start:stop])
+        or any(resume <= check.offset < end for check in case.assertions)
+        or EXPLICIT_FAILURE.search(masked, resume, end)
+    )
 
 
 # Restrict these to test bodies. A diagnostic followed by rethrow or fail is not a discard.
@@ -1357,13 +1369,15 @@ LOG_CATCH = re.compile(
 )
 GO_RECOVER = re.compile(
     r"\bdefer\s+func\s*\(\s*\)\s*\{\s*(?:_\s*=\s*recover\(\)"
-    r"|(?:if\s+[^{}]*\{[^{}]*\}\s*)?if\s+\w+\s*:=\s*recover\(\)\s*;[^{}]+\{\s*"
+    r"|if\s+(\w+)\s*:=\s*recover\(\)\s*;\s*\1\s*!=\s*nil\s*\{\s*"
     r"\w+\.Logf?\([^;{}]*\)\s*\})\s*\}\s*\(\s*\)"
 )
 UNWIND = re.compile(r"\b(let\s+_\s*=|if)\s*(?:std::panic::)?catch_unwind\s*\(\s*\|\s*\|")
 
 
-def test_discards(path, masked, start, end, case):
+def test_discards(path, masked, body, start, case):
+    end = start + len(body)
+
     def mark(pos):
         case.discards.append(masked.count("\n", 0, pos) + 1)
 
@@ -1372,14 +1386,17 @@ def test_discards(path, masked, start, end, case):
 
     if path.endswith(".go"):
         for match in GO_RECOVER.finditer(masked, start, end):
-            mark(match.start())
+            # test_body blanks callbacks (including cleanup and subtests). The
+            # defer keyword itself survives only in the outer test function.
+            if body.startswith("defer", match.start() - start):
+                mark(match.start())
     elif path.endswith(".rs"):
         for match in UNWIND.finditer(masked, start, end):
             stop = block_end(masked, masked.index("(", match.start(), match.end()))
             if not covers(match.end(), stop):
                 continue
             if match[1] == "if":
-                tail = r"\s*\.is_err\(\)\s*\{\s*e?println!\([^;{}]*\);?\s*\}"
+                tail = r"\s*\.is_err\(\)\s*\{\s*e?println!\([^;{}]*\);?\s*\}(?!\s*else\b)"
             else:
                 tail = r"\s*;"
             if re.compile(tail).match(masked, stop, end):
@@ -1391,17 +1408,22 @@ def test_discards(path, masked, start, end, case):
                 continue
             if match[1] == "try":
                 catch = LOG_CATCH.match(masked, stop, end)
-                if catch and not (path.endswith(".java") and re.search(r"\bException\b", catch[0])):
-                    mark(masked.find("catch", stop))
+                if not catch or handled_result(case, masked, match.end(), stop, catch.end(), end):
+                    continue
+                # JVM AssertionError is an Error, outside the Exception hierarchy.
+                if path.endswith(JVM) and re.search(r"\bException\b", catch[0]):
+                    continue
+                mark(masked.find("catch", stop))
             elif path.endswith((".kt", ".kts")):
-                prefix = masked[masked.rfind("\n", 0, match.start()) + 1 : match.start()].rstrip()
+                # A newline need not end the statement (e.g. val result =\n ...).
+                prefix = masked[start : match.start()].rstrip()
                 discard = re.compile(r"\s*\.onFailure\s*\{\s*println\([^;{}]*\)\s*\}(?!\s*\.)")
                 if (not prefix or prefix.endswith(("{", ";"))) and discard.match(masked, stop, end):
                     mark(match.start())
 
 
 def assertion_guards(path, masked, body, offset, case):
-    test_discards(path, masked, offset, offset + len(body), case)
+    test_discards(path, masked, body, offset, case)
     if not case.assertions:
         return
     positions = [(a.offset - offset, a) for a in case.assertions]
@@ -2681,6 +2703,72 @@ def inline_go_table(body):
     return body[: table.end()] + body[end - 1 :], [row for row in rows if row]
 
 
+def split_go_rows(key, missing, additions, lines):
+    """Recognize a simple two-column row moved to an independent Go test.
+
+    Only consulted by the inline-range loss rule. Never compensate for a
+    removed test or a missing assertion with a check from a different case.
+    """
+    if not additions or len(missing) > len(additions) or len(key) > 4096:
+        return False
+    loop = re.fullmatch(
+        r"\{ for _ , (\w+) : = range \[ \] struct \{ (\w+) , (\w+) (?:string|int) \} "
+        r"\{ \} \{ if (\w+) : = (\w+) \( \1 \. \2 \) ; \4 ! = \1 \. \3 "
+        r"\{ t \. (Fatal|Error) \( \4 \) \} \} \}",
+        expression(key),
+    )
+    if not loop or loop[1] == loop[4]:
+        return False
+    tests = {
+        expression(c.body)
+        for c in additions
+        if len(c.assertions) == 1
+        and len(c.body) <= 4096
+        and re.match(
+            r"^func\s+Test[A-Z0-9_]\w*\s*\(\s*t\s+\*testing\.T\s*\)\s*\{", lines[c.line - 1]
+        )
+    }
+    for row in missing:
+        _, fields = call_args(row, mask_source(row, noncode("test.go", row)), 0)
+        if len(fields) != 2 or not all(LITERAL.fullmatch(field) for field in fields):
+            return False
+        body = (
+            f"{{ if {loop[4]} := {loop[5]}({fields[0]}); {loop[4]} != {fields[1]} "
+            f"{{ t.{loop[6]}({loop[4]}) }} }}"
+        )
+        if expression(body) not in tests:
+            return False
+    return True
+
+
+def audit_inline_go(report, name, before, after, additions):
+    key, rows = inline_go_table(before.body)
+    new_key, values = inline_go_table(after.body)
+    if not key or key != new_key:
+        return
+    removed = set(rows) - set(values)
+    if not removed:
+        return
+    added = set(values) - set(rows)
+    if not added:
+        if not split_go_rows(key, removed, additions, report.lines):
+            report.add("test-removed", after.line, f"Removed inputs from {name}")
+    elif len(removed) == len(added) == 1 and len(after.assertions) == 1:
+        # An edited keyed literal is review evidence only when that field is
+        # the expected operand of the loop's own equality assertion.
+        check = after.assertions[0]
+        row = INLINE_RANGE.search(key)
+        if not row or check.kind != "equal":
+            return
+        field = re.fullmatch(rf"{row[1]}\.(\w+)", check.operand or "")
+        if not field:
+            return
+        expected = re.compile(rf"\b{field[1]}\s*:\s*(?:{LITERAL.pattern})(?=\s*[,}}])")
+        old, new = removed.pop(), added.pop()
+        if expected.sub("", old, count=1) == expected.sub("", new, count=1):
+            report.add("expectation-edited", after.line, f"Changed expected result in {name}")
+
+
 def shortened_error(before, after):
     """A Testify substring check with just its required literal shortened."""
     if "ErrorContains" not in after.body:
@@ -2711,6 +2799,8 @@ def projected_equality(path, before, after, body):
     check = before[0]
     subject = check.subject
     if path.endswith(".cs"):
+        if f"{subject} . Should ( ) . Be ( {check.operand} )" in body:
+            return False
         return len(after) >= 2 and all(
             a.kind == "loose" and f"Assert . Contains ( {a.subject} , {subject} )" in body
             for a in after
@@ -2729,6 +2819,22 @@ def projected_equality(path, before, after, body):
         indexed = re.fullmatch(r"(\w+)\s*:=\s*([\w.]+)\[\d+\];\s*\1", subject)
         return indexed and now.subject == f"len({indexed[2]})" and now.expected is not None
     return False
+
+
+def projection_severity(path, check, body):
+    """Allow review of intentional nullable, dynamic and shape-only contracts."""
+    if path.endswith((".php", ".java")):
+        return "medium"
+    if path.endswith(".rb"):
+        # A reduced minimum also permits fewer elements than a literal array.
+        limit = re.search(r"\. size , : > = , (\d{1,9})\b", body)
+        old = check.operand or ""
+        if limit and old.startswith("["):
+            _, items = call_args(old, mask_source(old, noncode("test.rb", old)), 0)
+            if int(limit[1]) < len([item for item in items if item]):
+                return "high"
+        return "medium"
+    return "high"
 
 
 def compare_cases(report, old, new, code_changed, pairs, additions=()):
@@ -2763,6 +2869,17 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
             )
             continue
         original, current = case.assertions, target.assertions
+        # each() rows are paired by position. Compare the entire literal table
+        # once, so permutations cannot look like a missing distinct example.
+        if (
+            case.examples
+            and target.examples
+            and name.endswith(" [1]")
+            and len(case.examples) == len(target.examples)
+            and {tuple(row.items()) for row in target.examples}
+            < {tuple(row.items()) for row in case.examples}
+        ):
+            report.add("test-removed", target.line, "A duplicate row replaced a distinct input")
         if (
             len(original) > len(current)
             and report.change.path.endswith(
@@ -2776,13 +2893,17 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                 if (
                     f"await expect ( {subject} ) . rejects ." in case.body
                     and f"await expect ( {subject} ) . rejects ." not in target.body
-                    and f"await {subject} . catch ( ( ) = > undefined )" in target.body
-                    and f"await {subject} . catch ( ( ) = > undefined )" not in case.body
+                    and f"await {subject} . catch (" not in case.body
+                    and re.search(
+                        rf"\bawait {re.escape(subject)} \. catch \( "
+                        r"(?:\( (?:[\w$]+ )?\)|[\w$]+) = > (?:undefined|null|\{ \}) \)",
+                        target.body,
+                    )
                 ):
                     report.add(
                         "exception-swallowed",
                         location(check.line),
-                        "Rejected promise now resolves to undefined",
+                        "Rejected promise now resolves without a check",
                         severity="high",
                     )
         report_catches(report, original, current)
@@ -2817,19 +2938,17 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                     "assertion-weakened",
                     remaining[0].line,
                     "Exact result replaced by a partial check",
+                    severity=projection_severity(path, pending[0], target.body),
                 )
             if path.endswith(".go"):
                 if line := shortened_error(case, target):
                     report.add(
-                        "assertion-weakened",
+                        "expectation-edited",
                         line,
                         "Error assertion accepts a shorter substring",
                     )
                 if "range" in case.body and "[]struct" in case.body:
-                    key, rows = inline_go_table(case.body)
-                    new_key, values = inline_go_table(target.body)
-                    if key and key == new_key and set(values) < set(rows):
-                        report.add("test-removed", target.line, f"Removed inputs from {name}")
+                    audit_inline_go(report, name, case, target, additions)
         missing = []
         for prev in pending:
             match = min(
@@ -2850,7 +2969,7 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                         "test-skipped", match.guard, "New condition can bypass a test assertion"
                     )
                 if (
-                    code_changed
+                    (code_changed or (case.examples and target.examples))
                     and prev.expected is not None
                     and match.expected is not None
                     and prev.expected != match.expected
