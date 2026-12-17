@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- Audit checks for shadowed Python helpers and restricts credit for split pytest rows to independent tests. It keeps existing warnings when a rewrite depends on unverified discovery, fixture lifetimes, dispatch, closure bindings or PHPUnit operand evaluation order.
-- Audit detects more discarded test failures and lost table inputs. It accounts for expected panics, checked results and retry loops. Shorter Go error expectations and ambiguous changes to result shape or nullability receive medium-severity review.
-- Audit follows local Make test commands through prerequisites and recursive calls, checks CI overrides and Kover minima, and reports narrower Vitest or Minitest discovery when a previously selected file remains outside the new selection.
+- Audit adds high-severity findings when a Python test catches a failure from an existing `assert` and immediately returns, or a JavaScript, TypeScript, C#, Java or Kotlin test wraps an unchanged assertion in a catch that only logs the error.
+- A named GitHub Actions step that adds `continue-on-error: true` or `|| true` to an unchanged test command can now trigger a high-severity finding. The new check covers `scripts/test` and `bin/test` (including plural forms and an optional `run` argument) and local PowerShell scripts invoked with `-Target Test`.
+- Audit reports high severity when a simple Make `test` or `tests` recipe drops a literal `$(MAKE)` call to a target that starts with `go test`, `cargo test`, `pytest`, `npm test` or `dotnet test`.
+- A lower or removed literal Kover `minBound` and a newly enabled standalone Maven `skipITs` outside profiles receive medium-severity findings. All these new checks append to the existing audit and cover isolated edits at an unchanged path, up to 128 KiB across both file versions.
 - Added high-severity findings for three direct changes. A workflow or shell script appends `|| true` to a test-like target, a Go test loses a call to a same-package assertion helper, or a Supertest request loses its response body check. These checks run after the existing audit. JavaScript rename matching is unchanged.
 - The [benchmark](docs/BENCHMARK.md) gained four expected hits and four default blocks over `3691f2b`, reaching 297/297 hits and 292/297 blocks. Honest edits stayed at 0/169 flagged. Historical flags stayed at 69/520, including 11 noise-only commits. The corpus informed the fixes and was not held out.
 - Published a [held-out evaluation](docs/BENCHMARK.md#held-out-evaluation) on 12 other projects in ten languages. The audit matched an expected rule on 128/179 fake-green edits (71.5%) and flagged 22/108 honest edits (20.4%).
