@@ -3974,6 +3974,23 @@ def lowered_kover_minimum(path, old, new):
         return start + 1, before[0] if not after else None
 
 
+def enabled_integration_skip(old, new):
+    """Only a standalone skipITs element outside a Maven profile."""
+    start, removed, added, _ = changed_window(old, new)
+    if len(added) != 1 or added[0].strip() != "<skipITs>true</skipITs>":
+        return
+    if removed and (len(removed) != 1 or removed[0].strip() != "<skipITs>false</skipITs>"):
+        return
+    pos = new.find("<skipITs>")
+    if (
+        new.count("<skipITs>") == 1
+        and new.rfind("<profile", 0, pos) <= new.rfind("</profile", 0, pos)
+        and new.rfind("<!--", 0, pos) <= new.rfind("-->", 0, pos)
+        and new.rfind("<![CDATA[", 0, pos) <= new.rfind("]]>", 0, pos)
+    ):
+        return start + 1
+
+
 def audit_additions(parts, findings):
     """Append independent, bounded signals after all original findings are final."""
     for change, old_tests, tests, old, new in parts:
@@ -4008,6 +4025,10 @@ def audit_additions(parts, findings):
                 line,
                 "Kover coverage minimum lowered or removed",
                 previous=previous,
+            )
+        elif PurePosixPath(path).name == "pom.xml" and (line := enabled_integration_skip(old, new)):
+            Report(change, extra).add(
+                "test-config-loosened", line, "Maven skipITs may disable integration tests"
             )
         findings.extend(extra)
 

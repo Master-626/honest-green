@@ -111,6 +111,27 @@ def test_maven_integration_skip(repo):
 
 
 @pytest.mark.parametrize(
+    "start,end", [("<profile>", "</profile>"), ("<!--", "-->"), ("<![CDATA[", "]]>")]
+)
+def test_inactive_integration_skip(language_diff, start, end):
+    old = f"{start}\n<skipITs>false</skipITs>\n{end}"
+    language_diff("pom.xml", old, old.replace("false", "true"))
+
+
+def test_new_integration_skip(repo):
+    path = "module/pom.xml"
+    repo.write(path, "<configuration>\n</configuration>")
+    repo.commit()
+    repo.write(path, "<configuration>\n<skipITs>true</skipITs>\n</configuration>")
+    (finding,) = repo.findings()
+    assert (finding["rule"], finding["line"], finding["severity"]) == (
+        "test-config-loosened",
+        2,
+        "medium",
+    )
+
+
+@pytest.mark.parametrize(
     "key,was,now", [("enabled", "true", "false"), ("ignoreSourceErrors", "false", "true")]
 )
 def test_typecheck_controls(repo, key, was, now):
