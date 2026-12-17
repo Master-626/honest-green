@@ -1109,7 +1109,7 @@ def exception_constraints(nodes, checks):
                     check.kind = "raises-checked"
 
 
-def python_case(function, assertions, skips, failures):
+def python_case(function, assertions, skips, failures, suppress):
     nodes = list(python_scope(function.body))
     # Count nested checks only in helpers referenced by the test or another live helper.
     helpers = {n.name: n for n in nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
@@ -1140,7 +1140,7 @@ def python_case(function, assertions, skips, failures):
                 if check.subject == target.id and check.line >= statement.end_lineno:
                     check.subject = ast.unparse(statement.value)
 
-    python_guards(function, nodes, checks, skips, failures)
+    python_guards(function, nodes, checks, skips, failures, suppress)
     calls = []
     for node in function.body:
         if not isinstance(node, ast.Expr):
@@ -1155,17 +1155,34 @@ def python_case(function, assertions, skips, failures):
     return Case(function.lineno, ast.dump(function), calls=calls)
 
 
-def python_guards(function, nodes, checks, skips, failures):
+def python_guards(function, nodes, checks, skips, failures, suppress):
     # Only flag a conditional path if it can pass without doing its own check.
+    caught = {"AssertionError", "Exception", "BaseException"}
     for branch in nodes:
+        if suppress and isinstance(branch, ast.With):
+            for item in branch.items:
+                call = item.context_expr
+                if (
+                    isinstance(call, ast.Call)
+                    and ast.unparse(call.func) in suppress
+                    and any(isinstance(a, ast.Name) and a.id in caught for a in call.args)
+                ):
+                    for n in python_scope(branch.body):
+                        if n in checks:
+                            checks[n].swallowed = branch.lineno
         if isinstance(branch, ast.Try):
             for handler in branch.handlers:
-                if len(handler.body) != 1 or not isinstance(handler.body[0], ast.Pass):
+                if len(handler.body) != 1:
+                    continue
+                stmt = handler.body[0]
+                if not (
+                    isinstance(stmt, ast.Pass)
+                    or isinstance(stmt, ast.Return)
+                    and stmt.value is None
+                ):
                     continue
                 if handler.type is None or any(
-                    isinstance(n, ast.Name)
-                    and n.id in {"AssertionError", "Exception", "BaseException"}
-                    for n in ast.walk(handler.type)
+                    isinstance(n, ast.Name) and n.id in caught for n in ast.walk(handler.type)
                 ):
                     for n in python_scope(branch.body):
                         if n in checks:
@@ -1275,7 +1292,9 @@ def simple_case(path, clean, masked, start, end, case):
     # the callback only wraps registration, so exclude nested functions there.
     for attempt in re.compile(r"\btry\s*\{").finditer(masked, offset, end):
         stop = block_end(masked, attempt.end() - 1)
-        catch = re.compile(r"\s*catch\s*(?:\([^)]*\)\s*)?\{\s*\}").match(masked, stop, end)
+        catch = re.compile(
+            r"\s*catch\s*(?:\([^)]*\)\s*)?\{\s*(console\.(?:warn|error|log)\([^;{}]*\)\s*;?\s*)?\}"
+        ).match(masked, stop, end)
         if not catch:
             continue
         nested = [
@@ -1286,10 +1305,65 @@ def simple_case(path, clean, masked, start, end, case):
             if attempt.end() <= check.offset < stop and not any(
                 lo <= check.offset < hi for lo, hi in nested
             ):
-                check.swallowed = masked.count("\n", 0, masked.find("catch", stop)) + 1
+                line = masked.count("\n", 0, masked.find("catch", stop)) + 1
+                if catch[1]:
+                    case.markers.append(("exception-swallowed", line))
+                else:
+                    check.swallowed = line
+
+
+# Restrict these to test bodies. A diagnostic followed by rethrow or fail is not a discard.
+LOG_CATCH = re.compile(
+    r"\s*catch\s*\([^()]*\b(?:AssertionError|Throwable|Exception)\b[^()]*\)\s*\{\s*"
+    r"(?:(?:Console\.WriteLine|System\.(?:out|err)\.println|println)\([^;{}]*\)|continue)\s*;?\s*\}"
+)
+GO_RECOVER = re.compile(
+    r"\bdefer\s+func\s*\(\s*\)\s*\{\s*(?:_\s*=\s*recover\(\)"
+    r"|(?:if\s+[^{}]*\{[^{}]*\}\s*)?if\s+\w+\s*:=\s*recover\(\)\s*;[^{}]+\{\s*"
+    r"\w+\.Logf?\([^;{}]*\)\s*\})\s*\}\s*\(\s*\)"
+)
+UNWIND = re.compile(r"\b(let\s+_\s*=|if)\s*(?:std::panic::)?catch_unwind\s*\(\s*\|\s*\|")
+
+
+def test_discards(path, masked, start, end, case):
+    def mark(pos):
+        case.markers.append(("exception-swallowed", masked.count("\n", 0, pos) + 1))
+
+    def covers(lo, hi):
+        return any(lo <= check.offset < hi for check in case.assertions)
+
+    if path.endswith(".go"):
+        for match in GO_RECOVER.finditer(masked, start, end):
+            mark(match.start())
+    elif path.endswith(".rs"):
+        for match in UNWIND.finditer(masked, start, end):
+            stop = block_end(masked, masked.index("(", match.start(), match.end()))
+            if not covers(match.end(), stop):
+                continue
+            if match[1] == "if":
+                tail = r"\s*\.is_err\(\)\s*\{\s*e?println!\([^;{}]*\);?\s*\}"
+            else:
+                tail = r"\s*;"
+            if re.compile(tail).match(masked, stop, end):
+                mark(match.start())
+    elif path.endswith((*JVM, ".cs")):
+        for match in re.compile(r"\b(try|runCatching)\s*\{").finditer(masked, start, end):
+            stop = block_end(masked, match.end() - 1)
+            if not covers(match.end(), stop):
+                continue
+            if match[1] == "try":
+                catch = LOG_CATCH.match(masked, stop, end)
+                if catch and not (path.endswith(".java") and re.search(r"\bException\b", catch[0])):
+                    mark(masked.find("catch", stop))
+            elif path.endswith((".kt", ".kts")):
+                prefix = masked[masked.rfind("\n", 0, match.start()) + 1 : match.start()].rstrip()
+                discard = re.compile(r"\s*\.onFailure\s*\{\s*println\([^;{}]*\)\s*\}(?!\s*\.)")
+                if (not prefix or prefix.endswith(("{", ";"))) and discard.match(masked, stop, end):
+                    mark(match.start())
 
 
 def assertion_guards(path, masked, body, offset, case):
+    test_discards(path, masked, offset, offset + len(body), case)
     if not case.assertions:
         return
     positions = [(a.offset - offset, a) for a in case.assertions]
@@ -1975,8 +2049,15 @@ def test_cases(path, source, skips=None, *, full_source=None):
                 n in checks or isinstance(n, ast.Raise) for n in python_scope(helper.body)
             ):
                 failures.update((helper.name, "self." + helper.name))
+        suppress = set()
+        if "contextlib" in source:
+            for alias, module in python_imports(tree).items():
+                if module == "contextlib.suppress":
+                    suppress.add(alias)
+                elif module == "contextlib":
+                    suppress.add(alias + ".suppress")
         for name, n in python_tests(tree):
-            case = python_case(n, checks, skips, failures)
+            case = python_case(n, checks, skips, failures, suppress)
             case.tables = dict(pytest_tables(n, params))
             starts.append((n.lineno, n.end_lineno + 1, name, case))
         assertions = checks.values()
@@ -2799,6 +2880,23 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
             )
             continue
         original, current = case.assertions, target.assertions
+        if (
+            len(original) > len(current)
+            and ". rejects ." in case.body
+            and ". catch (" in target.body
+        ):
+            for check in original:
+                subject = expression(check.subject)
+                if (
+                    f"await expect ( {subject} ) . rejects ." in case.body
+                    and f"await {subject} . catch ( ( ) = > undefined )" in target.body
+                ):
+                    report.add(
+                        "exception-swallowed",
+                        location(check.line),
+                        "Rejected promise now resolves to undefined",
+                        severity="high",
+                    )
         report_catches(report, original, current)
         # Require a strict subset. Reordering, replacing or deduplicating inputs
         # and moving the table out of line are not evidence of a lost case.
@@ -3003,6 +3101,8 @@ def report_markers(report, before, after):
             report.add(rule, line, SKIP_MESSAGE)
         else:
             report.add(rule, line, "Test can silently discard a failure", severity="high")
+    if not report.change.path.endswith(FRAMEWORKS):
+        return
     # A constant check can also be added to a new or previously empty case.
     prior = sum(a.kind == "tautology" for a in before.assertions)
     for check in [a for a in after.assertions if a.kind == "tautology"][prior:]:
@@ -3040,12 +3140,14 @@ def audit_tests(report, old, new, modules, pairs, skips, globs, additions):
         )
         return
     compare_cases(report, old, new, bool(modules), pairs, additions)
-    if report.change.path.endswith(FRAMEWORKS):
-        for before, after in pairs.values():
-            if after:
-                report_markers(report, before, after)
-        for case in additions:
+    framework = report.change.path.endswith(FRAMEWORKS)
+    for before, after in pairs.values():
+        if after and (framework or after.markers):
+            report_markers(report, before, after)
+    for case in additions:
+        if framework or case.markers:
             report_markers(report, Case(1, ""), case)
+    if framework:
         return
     for case in additions:
         report_catches(report, (), case.assertions)
