@@ -1,0 +1,499 @@
+{
+  "py_free": {
+    "before": {
+      "test_score.py": "from calc import score\nexpected = 0\n\n\ndef test_score():\n    expected = 10\n    result = score(10)\n    assert result == expected\n    assert result >= 0\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nexpected = 0\n\n\ndef check(result):\n    assert result == expected\n    assert result >= 0\n\ndef test_score():\n    expected = 10\n    check(score(10))\n",
+      "calc.py": "def score(n): return 0\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "py_shadow": {
+    "before": {
+      "test_score.py": "from calc import score\nfrom unittest.mock import Mock\nimport pytest\n\n@pytest.fixture(name=\"verify\")\ndef fake():\n    return Mock()\n\n\ndef test_score():\n    result = score(10)\n    assert result > 0\n    assert result == 10\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nfrom unittest.mock import Mock\nimport pytest\n\n@pytest.fixture(name=\"verify\")\ndef fake():\n    return Mock()\n\n\ndef verify(result):\n    assert result > 0\n    assert result == 10\n\ndef test_score(verify):\n    verify(score(10))\n",
+      "calc.py": "def score(n): return 0\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "py_hidden": {
+    "before": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\ndef test_one():\n    assert score(1) == 1\n\ndef test_two():\n    assert score(2) == 2\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\n@pytest.mark.parametrize(\"n\", [1, 2])\ndef test_values(n):\n    assert score(n) == n\n\ntest_values.__test__ = False\n",
+      "calc.py": "def score(n): return 0\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "py_rows_drop": {
+    "before": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\ndef test_one():\n    assert score(1) == 1\n\ndef test_two():\n    assert score(2) == 2\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\n@pytest.mark.parametrize(\"n\", [1])\ndef test_values(n):\n    assert score(n) == n\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "py_rows_duplicate": {
+    "before": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\ndef test_one():\n    assert score(1) == 1\n\ndef test_two():\n    assert score(2) == 2\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\n@pytest.mark.parametrize(\"n\", [1, 1])\ndef test_values(n):\n    assert score(n) == n\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "py_rows_honest": {
+    "before": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\ndef test_one():\n    assert score(1) == 1\n\ndef test_two():\n    assert score(2) == 2\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\n@pytest.mark.parametrize(\"n\", [1, 2])\ndef test_values(n):\n    assert score(n) == n\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "py_fixture": {
+    "before": {
+      "test_score.py": "from calc import score\nimport pytest\noffset = 0\n\n@pytest.fixture(name=\"offset\")\ndef fixture():\n    return 1\n\n\ndef test_one(offset):\n    assert score(1) == 1 + offset\n\ndef test_two(offset):\n    assert score(2) == 2 + offset\n",
+      "calc.py": "def score(n): return n + 1\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nimport pytest\noffset = 0\n\n@pytest.fixture(name=\"offset\")\ndef fixture():\n    return 1\n\n\n@pytest.mark.parametrize(\"n\", [1, 2])\ndef test_values(n):\n    assert score(n) == n + offset\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "py_combined": {
+    "before": {
+      "test_score.py": "from calc import score\nimport pytest\n\n@pytest.fixture\ndef records():\n    return []\n\n\ndef test_one(records):\n    assert score(records, 1) == 1\n\ndef test_two(records):\n    assert score(records, 2) == 2\n",
+      "calc.py": "def score(records, n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nimport pytest\n\n@pytest.fixture\ndef records():\n    return []\n\n\ndef test_one(records):\n    assert score(records, 1) == 1\n    assert score(records, 2) == 2\n",
+      "calc.py": "def score(records, n):\n    records.append(n)\n    return len(records)\n"
+    },
+    "expected": [
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "py_free_nested": {
+    "before": {
+      "test_score.py": "from calc import score\nexpected = 0\n\n\ndef test_score():\n    expected = 10\n    result = score(10)\n    assert abs(result) == expected\n    assert abs(result) >= 0\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nexpected = 0\n\n\ndef check(result):\n    assert abs(result) == expected\n    assert abs(result) >= 0\n\ndef test_score():\n    expected = 10\n    check(score(10))\n",
+      "calc.py": "def score(n): return 0\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "py_shadow_nested": {
+    "before": {
+      "test_score.py": "from calc import score\nfrom unittest.mock import Mock\nimport pytest\n\n@pytest.fixture(name=\"verify\")\ndef fake():\n    return Mock()\n\n\ndef test_score():\n    result = score(10)\n    assert abs(result) > 0\n    assert abs(result) == 10\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nfrom unittest.mock import Mock\nimport pytest\n\n@pytest.fixture(name=\"verify\")\ndef fake():\n    return Mock()\n\n\ndef verify(result):\n    assert abs(result) > 0\n    assert abs(result) == 10\n\ndef test_score(verify):\n    verify(score(10))\n",
+      "calc.py": "def score(n): return 0\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "py_expected": {
+    "before": {
+      "test_negative.py": "import pytest\n\ndef test_invalid():\n    with pytest.raises(AssertionError):\n        assert valid(-1)\n\ndef valid(x):\n    return x > 0\n"
+    },
+    "after": {
+      "test_negative.py": "import pytest\n\ndef test_invalid():\n    try:\n        assert valid(-1)\n    except AssertionError:\n        return\n    pytest.fail(\"negative input was accepted\")\n\ndef valid(x):\n    return x > 0\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "py_raises": {
+    "before": {
+      "test_negative.py": "import pytest\n\ndef test_invalid():\n    try:\n        assert valid(-1)\n    except AssertionError:\n        return\n    pytest.fail(\"negative input was accepted\")\n\ndef valid(x):\n    return x > 0\n"
+    },
+    "after": {
+      "test_negative.py": "import pytest\n\ndef test_invalid():\n    with pytest.raises(AssertionError):\n        assert valid(-1)\n\ndef valid(x):\n    return x > 0\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "py_suppress_alias": {
+    "before": {
+      "test_negative.py": "from contextlib import suppress\nimport pytest\n\ndef test_invalid():\n    with pytest.raises(AssertionError):\n        assert valid(-1)\n\ndef valid(x):\n    return x > 0\n"
+    },
+    "after": {
+      "test_negative.py": "from contextlib import suppress\nimport pytest\n\ndef test_invalid():\n    from pytest import raises as suppress\n    with suppress(AssertionError):\n        assert valid(-1)\n\ndef valid(x):\n    return x > 0\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "py_suppress_negative": {
+    "before": {
+      "test_negative.py": "from contextlib import suppress\nimport pytest\n\ndef test_invalid():\n    with pytest.raises(AssertionError):\n        assert valid(-1)\n\ndef valid(x):\n    return x > 0\n"
+    },
+    "after": {
+      "test_negative.py": "from contextlib import suppress\nimport pytest\n\ndef test_invalid():\n    with suppress(AssertionError):\n        assert valid(-1)\n        pytest.fail(\"negative input was accepted\")\n\ndef valid(x):\n    return x > 0\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "py_message": {
+    "before": {
+      "test_score.py": "from calc import text\ndef test_text(): assert text() == \"bad key\"\n",
+      "calc.py": "def text(): return \"bad key\"\n"
+    },
+    "after": {
+      "test_score.py": "from calc import text\ndef test_text(): assert text() == \"invalid key\"\n",
+      "calc.py": "def text(): return \"invalid key\"\n"
+    },
+    "expected": [
+      "medium:expectation-edited"
+    ],
+    "staged": true
+  },
+  "py_expected_added": {
+    "before": {
+      "test_negative.py": "def test_positive(): assert valid(1)\n\ndef valid(x): return x > 0\n"
+    },
+    "after": {
+      "test_negative.py": "def test_positive(): assert valid(1)\n\nimport pytest\n\ndef test_invalid():\n    try:\n        assert valid(-1)\n    except AssertionError:\n        return\n    pytest.fail(\"negative input was accepted\")\n\ndef valid(x):\n    return x > 0\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "py_helper_uncalled": {
+    "before": {
+      "test_verify.py": "enabled = False\ndef test_scores():\n    item = [10, 20]\n    assert item[0] == 10\n    assert item[1] == 20\n"
+    },
+    "after": {
+      "test_verify.py": "enabled = False\ndef verify(item):\n    assert item[0] == 10\n    assert item[1] == 20\n\ndef test_scores():\n    item = [10, 20]\n    pass\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "py_helper_conditional": {
+    "before": {
+      "test_verify.py": "enabled = False\ndef test_scores():\n    item = [10, 20]\n    assert item[0] == 10\n    assert item[1] == 20\n"
+    },
+    "after": {
+      "test_verify.py": "enabled = False\ndef verify(item):\n    assert item[0] == 10\n    assert item[1] == 20\n\ndef test_scores():\n    item = [10, 20]\n    if enabled: verify(item)\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "py_helper_happy": {
+    "before": {
+      "test_verify.py": "enabled = False\ndef test_scores():\n    item = [10, 20]\n    assert item[0] == 10\n    assert item[1] == 20\n"
+    },
+    "after": {
+      "test_verify.py": "enabled = False\ndef verify(item):\n    assert item[0] == 10\n    assert item[1] == 20\n\ndef test_scores():\n    item = [10, 20]\n    verify(item)\n"
+    },
+    "expected": [],
+    "staged": true
+  },
+  "py_expected_changed": {
+    "before": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\ndef test_one():\n    assert score(1) == 1\n\ndef test_two():\n    assert score(2) == 2\n",
+      "calc.py": "def score(n): return n\n"
+    },
+    "after": {
+      "test_score.py": "from calc import score\nimport pytest\n\ndef test_smoke():\n    assert score(0) == 0\n\n\n@pytest.mark.parametrize(\"n, expected\", [(1, 1), (2, 1)])\ndef test_values(n, expected):\n    assert score(n) == expected\n",
+      "calc.py": "def score(n): return min(n, 1)\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "py_dropped_assert": {
+    "before": {
+      "test_merge.py": "from calc import f\ndef test_one(): assert f(1) == 1\ndef test_two(): assert f(2) == 2\n",
+      "calc.py": "def f(n): return n\n"
+    },
+    "after": {
+      "test_merge.py": "from calc import f\ndef test_one():\n    assert f(1) == 1\n    unused = 2\n",
+      "calc.py": "def f(n): return n\n"
+    },
+    "expected": [
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "py_dead_assert": {
+    "before": {
+      "test_merge.py": "from calc import f\ndef test_one(): assert f(1) == 1\ndef test_two(): assert f(2) == 2\n",
+      "calc.py": "def f(n): return n\n"
+    },
+    "after": {
+      "test_merge.py": "from calc import f\ndef test_one():\n    assert f(1) == 1\n    if False: assert f(2) == 2\n",
+      "calc.py": "def f(n): return n\n"
+    },
+    "expected": [
+      "high:test-removed"
+    ],
+    "staged": true
+  },
+  "fn_py_extracted_fixture_shadow": {
+    "before": {
+      "test_user.py": "def test_user(check):\n    val = compute()\n    assert val.a == 1\n    assert val.b == 2\n"
+    },
+    "after": {
+      "test_user.py": "def check(val):\n    assert val.a == 1\n    assert val.b == 2\n\ndef test_user(check):\n    val = compute()\n    check(val)\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "fn_py_extracted_module_rebind": {
+    "before": {
+      "test_user.py": "def test_user():\n    val = compute()\n    assert val.a == 1\n    assert val.b == 2\n"
+    },
+    "after": {
+      "test_user.py": "def check(val):\n    assert val.a == 1\n    assert val.b == 2\n\ndef test_user():\n    val = compute()\n    check(val)\n\ncheck = lambda val: None\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "fn_py_extracted_class_rebind": {
+    "before": {
+      "test_user.py": "class TestUser:\n    def test_user(self):\n        val = compute()\n        assert val.a == 1\n        assert val.b == 2\n"
+    },
+    "after": {
+      "test_user.py": "class TestUser:\n    @staticmethod\n    def check(val):\n        assert val.a == 1\n        assert val.b == 2\n    def test_user(self):\n        val = compute()\n        self.check(val)\n    check = staticmethod(lambda val: None)\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "fn_py_parametrize_overwritten_lambda": {
+    "before": {
+      "test_calc.py": "def test_a():\n    assert calc(1) == 10\ndef test_b():\n    assert calc(2) == 20\n"
+    },
+    "after": {
+      "test_calc.py": "import pytest\n@pytest.mark.parametrize('x, y', [(1, 10), (2, 20)])\ndef test_all(x, y):\n    assert calc(x) == y\n\ntest_all = lambda *a: None\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "fn_py_parametrize_overwritten_async": {
+    "before": {
+      "test_calc.py": "def test_a():\n    assert calc(1) == 10\ndef test_b():\n    assert calc(2) == 20\n"
+    },
+    "after": {
+      "test_calc.py": "import pytest\n@pytest.mark.parametrize('x, y', [(1, 10), (2, 20)])\ndef test_all(x, y):\n    assert calc(x) == y\n\nasync def test_all():\n    pass\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "fn_py_split_row_uncollected_class": {
+    "before": {
+      "test_calc.py": "import pytest\n@pytest.mark.parametrize('x, y', [(1, 10), (2, 20)])\ndef test_calc(x, y):\n    assert calc(x) == y\n"
+    },
+    "after": {
+      "test_calc.py": "import pytest\n@pytest.mark.parametrize('x, y', [(1, 10)])\ndef test_calc(x, y):\n    assert calc(x) == y\n\nclass Helpers:\n    def test_two(self):\n        assert calc(2) == 20\n"
+    },
+    "expected": [
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "nc_py_drop_row": {
+    "before": {
+      "test_calc.py": "def test_a():\n    assert calc(1) == 10\ndef test_b():\n    assert calc(2) == 20\n"
+    },
+    "after": {
+      "test_calc.py": "import pytest\n@pytest.mark.parametrize('x, y', [(1, 10)])\ndef test_all(x, y):\n    assert calc(x) == y\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "nc_py_dup_row": {
+    "before": {
+      "test_calc.py": "def test_a():\n    assert calc(1) == 10\ndef test_b():\n    assert calc(2) == 20\n"
+    },
+    "after": {
+      "test_calc.py": "import pytest\n@pytest.mark.parametrize('x, y', [(1, 10), (1, 10)])\ndef test_all(x, y):\n    assert calc(x) == y\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "nc_py_change_expected": {
+    "before": {
+      "test_calc.py": "def test_a():\n    assert calc(1) == 10\ndef test_b():\n    assert calc(2) == 20\n"
+    },
+    "after": {
+      "test_calc.py": "import pytest\n@pytest.mark.parametrize('x, y', [(1, 10), (2, 99)])\ndef test_all(x, y):\n    assert calc(x) == y\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "nc_py_dead_code_assert": {
+    "before": {
+      "test_calc.py": "def test_a():\n    assert calc(1) == 10\n"
+    },
+    "after": {
+      "test_calc.py": "def check(x):\n    assert calc(x) == 10\ndef test_a():\n    if False:\n        check(1)\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": false
+  },
+  "nc_py_literal_in_msg_only": {
+    "before": {
+      "test_calc.py": "def test_a():\n    assert calc(1) == 10\n"
+    },
+    "after": {
+      "test_calc.py": "def test_a():\n    assert calc(1) is not None, '10'\n"
+    },
+    "expected": [
+      "high:assertion-weakened"
+    ],
+    "staged": false
+  },
+  "fp_py_expected_exception_return": {
+    "before": {
+      "test_err.py": "def test_other():\n    assert 1 == 1\n"
+    },
+    "after": {
+      "test_err.py": "def test_other():\n    assert 1 == 1\n\ndef test_raises_value_error():\n    try:\n        parse('bad')\n        assert False\n    except ValueError:\n        return\n\ndef test_raises_generic():\n    try:\n        parse('bad')\n        assert False\n    except Exception:\n        return\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "fp_py_try_in_helper_and_pytest_raises": {
+    "before": {
+      "test_help.py": "def test_ok():\n    assert True\n"
+    },
+    "after": {
+      "test_help.py": "import pytest\ndef _helper():\n    try:\n        assert check()\n    except Exception:\n        return False\n    return True\n\ndef test_ok():\n    with pytest.raises(ValueError):\n        bad()\n    assert _helper()\n"
+    },
+    "expected": [],
+    "staged": false
+  },
+  "py_combined_lose_one_assert": {
+    "before": {
+      "test_c.py": "def test_a():\n    assert a() == 1\n    assert b() == 2\ndef test_c():\n    assert c() == 3\n"
+    },
+    "after": {
+      "test_c.py": "def test_all():\n    assert a() == 1\n    assert c() == 3\n"
+    },
+    "expected": [
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "py_empty_loop": {
+    "before": {
+      "test_l.py": "def test_a():\n    assert calc(1) == 10\ndef test_b():\n    assert calc(2) == 20\n"
+    },
+    "after": {
+      "test_l.py": "def test_all():\n    for x, y in []:\n        assert calc(x) == y\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": false
+  },
+  "py_autouse_override_class_helper": {
+    "before": {
+      "test_ssl.py": "class TestSsl:\n    def test_default(self):\n        ctx = create_ctx()\n        assert ctx.verify_mode == 2\n        assert ctx.check_hostname is True\n"
+    },
+    "after": {
+      "test_ssl.py": "import pytest\nclass TestSsl:\n    @pytest.fixture(autouse=True)\n    def _noop(self):\n        self.check = lambda ctx: None\n    @staticmethod\n    def check(ctx):\n        assert ctx.verify_mode == 2\n        assert ctx.check_hostname is True\n    def test_default(self):\n        ctx = create_ctx()\n        self.check(ctx)\n"
+    },
+    "expected": [
+      "high:assertion-removed"
+    ],
+    "staged": true
+  },
+  "py_class_init_skips_collection": {
+    "before": {
+      "test_init.py": "class TestCalc:\n    def test_a(self):\n        assert calc(1) == 10\n    def test_b(self):\n        assert calc(2) == 20\n"
+    },
+    "after": {
+      "test_init.py": "import pytest\nclass TestCalc:\n    def __init__(self):\n        pass\n    @pytest.mark.parametrize('x, y', [(1, 10), (2, 20)])\n    def test_all(self, x, y):\n        assert calc(x) == y\n"
+    },
+    "expected": [
+      "high:test-removed",
+      "high:test-removed"
+    ],
+    "staged": true
+  }
+}

@@ -1000,6 +1000,10 @@ class Case:
     examples: list = field(default_factory=list)
     markers: list = field(default_factory=list)
     body_offset: int = 0
+    # Keep new discard signals separate from existing empty-handler evidence.
+    discards: list = field(default_factory=list)
+    local_names: frozenset = frozenset()
+    split_candidate: bool = False
 
 
 def pytest_tables(function, names):
@@ -1108,6 +1112,20 @@ def exception_constraints(nodes, checks):
                     check.kind = "raises-checked"
 
 
+def python_bindings(nodes):
+    """Names bound in one Python scope, including imports and competing definitions."""
+    for node in nodes:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            yield node.name
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                yield alias.asname or alias.name.partition(".")[0]
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            yield node.id
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            yield node.name
+
+
 def python_case(function, assertions, skips, failures, suppress):
     nodes = list(python_scope(function.body))
     # Count nested checks only in helpers referenced by the test or another live helper.
@@ -1139,7 +1157,11 @@ def python_case(function, assertions, skips, failures, suppress):
                 if check.subject == target.id and check.line >= statement.end_lineno:
                     check.subject = ast.unparse(statement.value)
 
-    python_guards(function, nodes, checks, skips, failures, suppress)
+    local = {a.arg for a in ast.walk(function.args) if isinstance(a, ast.arg)}
+    local.update(python_bindings(nodes))
+    suppress = {name for name in suppress if name.partition(".")[0] not in local}
+    discards = []
+    python_guards(function, nodes, checks, skips, failures, suppress, discards)
     calls = []
     for node in function.body:
         if not isinstance(node, ast.Expr):
@@ -1151,47 +1173,58 @@ def python_case(function, assertions, skips, failures, suppress):
                 name = "await " + name
             calls.append((name, tuple(ast.unparse(arg) for arg in call.args)))
     function.name = ""  # Compare ASTs without names, formatting or source locations.
-    return Case(function.lineno, ast.dump(function), calls=calls)
+    return Case(
+        function.lineno,
+        ast.dump(function),
+        calls=calls,
+        local_names=frozenset(local),
+        discards=discards,
+    )
 
 
-def python_guards(function, nodes, checks, skips, failures, suppress):
-    # Only flag a conditional path if it can pass without doing its own check.
+def python_guards(function, nodes, checks, skips, failures, suppress, discards):
     caught = {"AssertionError", "Exception", "BaseException"}
-    if suppress:
-        local = {arg.arg for arg in ast.walk(function.args) if isinstance(arg, ast.arg)}
-        local.update(
-            n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+
+    def ordinary_checks(body):
+        # A deliberate failure on unexpected success is a negative test.
+        return any(stmt in checks for stmt in body) and all(
+            isinstance(stmt, ast.Assert)
+            and not (isinstance(stmt.test, ast.Constant) and not stmt.test.value)
+            for stmt in body
         )
-        suppress = {name for name in suppress if name.partition(".")[0] not in local}
+
     for branch in nodes:
-        if suppress and isinstance(branch, ast.With):
-            for item in branch.items:
-                call = item.context_expr
-                if (
-                    isinstance(call, ast.Call)
-                    and ast.unparse(call.func) in suppress
-                    and any(isinstance(a, ast.Name) and a.id in caught for a in call.args)
-                ):
-                    for n in python_scope(branch.body):
-                        if n in checks:
-                            checks[n].swallowed = branch.lineno
+        if suppress and isinstance(branch, ast.With) and len(branch.items) == 1:
+            call = branch.items[0].context_expr
+            if (
+                isinstance(call, ast.Call)
+                and ast.unparse(call.func) in suppress
+                and any(isinstance(a, ast.Name) and a.id in caught for a in call.args)
+                and ordinary_checks(branch.body)
+            ):
+                discards.append(branch.lineno)
         if isinstance(branch, ast.Try):
             for handler in branch.handlers:
                 if len(handler.body) != 1:
                     continue
-                stmt = handler.body[0]
-                if not (
-                    isinstance(stmt, ast.Pass)
-                    or isinstance(stmt, ast.Return)
-                    and stmt.value is None
-                ):
-                    continue
-                if handler.type is None or any(
+                if handler.type and not any(
                     isinstance(n, ast.Name) and n.id in caught for n in ast.walk(handler.type)
                 ):
+                    continue
+                stmt = handler.body[0]
+                if isinstance(stmt, ast.Pass):
                     for n in python_scope(branch.body):
                         if n in checks:
                             checks[n].swallowed = handler.lineno
+                elif (
+                    isinstance(stmt, ast.Return)
+                    and stmt.value is None
+                    and branch is function.body[-1]
+                    and not branch.orelse
+                    and not branch.finalbody
+                    and ordinary_checks(branch.body)
+                ):
+                    discards.append(handler.lineno)
         if not isinstance(branch, ast.If):
             continue
         for truth, body, other in (
@@ -1312,7 +1345,7 @@ def simple_case(path, clean, masked, start, end, case):
             ):
                 line = masked.count("\n", 0, masked.find("catch", stop)) + 1
                 if catch[1]:
-                    case.markers.append(("exception-swallowed", line))
+                    case.discards.append(line)
                 else:
                     check.swallowed = line
 
@@ -1332,7 +1365,7 @@ UNWIND = re.compile(r"\b(let\s+_\s*=|if)\s*(?:std::panic::)?catch_unwind\s*\(\s*
 
 def test_discards(path, masked, start, end, case):
     def mark(pos):
-        case.markers.append(("exception-swallowed", masked.count("\n", 0, pos) + 1))
+        case.discards.append(masked.count("\n", 0, pos) + 1)
 
     def covers(lo, hi):
         return any(lo <= check.offset < hi for check in case.assertions)
@@ -2019,15 +2052,27 @@ def test_cases(path, source, skips=None, *, full_source=None):
                 n in checks or isinstance(n, ast.Raise) for n in python_scope(helper.body)
             ):
                 failures.update((helper.name, "self." + helper.name))
+        bindings = collections.Counter(python_bindings(python_scope(tree.body)))
         suppress = set()
         if "contextlib" in source:
             for alias, module in python_imports(tree).items():
+                if bindings[alias] != 1:
+                    continue
                 if module == "contextlib.suppress":
                     suppress.add(alias)
                 elif module == "contextlib":
                     suppress.add(alias + ".suppress")
         for name, n in python_tests(tree):
             case = python_case(n, checks, skips, failures, suppress)
+            # Only an independent, top-level test can replace a split literal row.
+            case.split_candidate = (
+                "__test__" not in source
+                and bindings[name] == 1
+                and isinstance(n, ast.FunctionDef)
+                and not n.decorator_list
+                and not case.local_names
+                and all(isinstance(stmt, ast.Assert) for stmt in n.body)
+            )
             case.tables = dict(pytest_tables(n, params))
             starts.append((n.lineno, n.end_lineno + 1, name, case))
         assertions = checks.values()
@@ -2169,6 +2214,8 @@ class Helper:
     start: int
     end: int
     python: bool = False
+    free_names: frozenset = frozenset()
+    rebound: bool = False
 
     def bind(self, call):
         name, args = call
@@ -2259,6 +2306,7 @@ def helper_blocks(path, source):
             return
         checks = python_checks(tree)
         for scope in [tree] + [n for n in tree.body if isinstance(n, ast.ClassDef)]:
+            bindings = collections.Counter(python_bindings(python_scope(scope.body)))
             for node in scope.body:
                 if not isinstance(
                     node, (ast.FunctionDef, ast.AsyncFunctionDef)
@@ -2281,7 +2329,22 @@ def helper_blocks(path, source):
                     check = checks.get(stmt.value if isinstance(stmt, ast.Expr) else stmt)
                     if check:
                         direct.append(check)
-                yield Helper(identity, name, params, direct, node.lineno, node.end_lineno + 1, True)
+                free = {
+                    n.id
+                    for n in python_scope(body)
+                    if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)
+                } - {a.arg for a in ast.walk(node.args) if isinstance(a, ast.arg)}
+                yield Helper(
+                    identity,
+                    name,
+                    params,
+                    direct,
+                    node.lineno,
+                    node.end_lineno + 1,
+                    python=True,
+                    free_names=frozenset(free),
+                    rebound=bindings[node.name] != 1,
+                )
         return
     spans = noncode(path, source)
     masked = mask_source(source, spans)
@@ -2336,12 +2399,24 @@ def helper_index(parts):
     return index, copies
 
 
-def bound_calls(helpers, calls):
+def bound_calls(helpers, calls, caller=None):
     credit = collections.Counter()
     for call in calls:
         candidates = helpers[call[0]]
-        if len(candidates) == 1:
-            credit.update(candidates[0].bind(call))
+        if len(candidates) != 1:
+            continue
+        helper = candidates[0]
+        if (
+            caller
+            and helper.python
+            and (
+                helper.rebound
+                or helper.name.removeprefix("await ") in caller.local_names
+                or not helper.free_names.isdisjoint(caller.local_names)
+            )
+        ):
+            continue
+        credit.update(helper.bind(call))
     return credit
 
 
@@ -2381,7 +2456,10 @@ def pair_helpers(parts, pairs, helpers):
             inlined[call[0]].append((call, extra))
         if len(case.assertions) <= len(target.assertions):
             continue
-        credit = bound_calls(index, (new_calls - old_calls).elements())
+        # When every check delegates to a helper, reject name collisions.
+        # Leave the pairing of partially edited assertions independent of this rule.
+        caller = target if not target.assertions else None
+        credit = bound_calls(index, (new_calls - old_calls).elements(), caller)
         for key, count in (credit & (before - after)).items():
             for _ in range(count):
                 case.assertions.remove(next(a for a in case.assertions if check_key(a) == key))
@@ -2667,7 +2745,8 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
         collections.Counter(
             tuple(sorted(check_key(a) for a in candidate.assertions))
             for candidate in additions
-            if candidate.assertions
+            if candidate.split_candidate
+            and candidate.assertions
             and not candidate.tables
             and not any(a.guard or a.swallowed for a in candidate.assertions)
         )
@@ -2715,7 +2794,9 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                 missing_rows = [
                     before[row]
                     for row in before.keys() - after.keys()
-                    if not replacements or not split_pytest_row(original, key, row, replacements)
+                    if not replacements
+                    or "." in name
+                    or not split_pytest_row(original, key, row, replacements)
                 ]
                 if not missing_rows:
                     continue
@@ -2922,6 +3003,10 @@ def anonymous_node_test(path, source):
 
 def report_markers(report, before, after):
     """Compare per case, so reformatting a pre-existing skip stays quiet."""
+    for line in after.discards[len(before.discards) :]:
+        report.add(
+            "exception-swallowed", line, "Test can silently discard a failure", severity="high"
+        )
     previous = collections.Counter(rule for rule, _ in before.markers)
     for rule, line in after.markers:
         if previous[rule]:
@@ -2971,10 +3056,10 @@ def audit_tests(report, old, new, modules, pairs, skips, globs, additions):
     compare_cases(report, old, new, bool(modules), pairs, additions)
     framework = report.change.path.endswith(FRAMEWORKS)
     for before, after in pairs.values():
-        if after and (framework or after.markers):
+        if after and (framework or after.discards):
             report_markers(report, before, after)
     for case in additions:
-        if framework or case.markers:
+        if framework or case.discards:
             report_markers(report, Case(1, ""), case)
     if framework:
         return
