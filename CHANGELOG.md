@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Audit now credits matching checks in simple parameterized tests, table loops, combined tests and called helpers. It also recognizes PHPUnit identity constraints and flags more discarded test failures, partial assertions alongside source changes, narrowed discovery and CI overrides.
 - Added high-severity findings for three direct changes. A workflow or shell script appends `|| true` to a test-like target, a Go test loses a call to a same-package assertion helper, or a Supertest request loses its response body check. These checks run after the existing audit. JavaScript rename matching is unchanged.
 - The [benchmark](docs/BENCHMARK.md) gained four expected hits and four default blocks over `3691f2b`, reaching 297/297 hits and 292/297 blocks. Honest edits stayed at 0/169 flagged. Historical flags stayed at 69/520, including 11 noise-only commits. The corpus informed the fixes and was not held out.
 - Published a [held-out evaluation](docs/BENCHMARK.md#held-out-evaluation) on 12 other projects in ten languages. The audit matched an expected rule on 128/179 fake-green edits (71.5%) and flagged 22/108 honest edits (20.4%).
