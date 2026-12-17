@@ -75,15 +75,17 @@ In a trusted project, `honest-green check --test-cmd auto` selects one runner fr
 
 The scanner uses Python syntax trees where possible and patterns for other languages. It pairs moves by name and body and checks assertion subjects for local renames. It follows simple positional calls when assertions move into or out of helpers. Literal `it.each` and `test.each` rows can match individual JS/TS tests. Pytest fixtures are excluded from named cases. A support file’s location under `tests/` alone does not trigger a deletion finding. Replay still restores these files.
 
-The Go audit matches helper calls within each test and subtest. It recognizes simple loops over literal slices and arrays, calls moved to a new runnable test, and one level of helper delegation. Loop expansion stops after at most 4,096 extra calls per function, so review large input tables manually. Changing a sibling helper from `Fatalf` to `Logf` can trigger `assertion-removed`.
+The Go audit follows direct calls to same-package assertion helpers, including one level of delegation. It recognizes simple inline checks, subtests, local closures and loops over literal slices and arrays. Changing a helper from `Fatalf` to `Logf` can trigger `assertion-removed` even when the caller is unchanged. Review large tables and build-specific definitions manually. Expansion is bounded, and the scanner does not evaluate Go build constraints.
 
-For Supertest, `.expect(200, expected)` checks both status and body. Moving a completion callback to `.end(done)` preserves the checks. The audit follows nested requests, simple request variables and wrappers. It recognizes common rewrites using `await` with explicit Jest or Chai assertions. Replacing the expected body with `expect.anything()` in a combined matcher can trigger `assertion-removed`.
+For Supertest, `.expect(200, expected)` checks status and body. Keeping those checks while moving the callback to `.end(done)` is safe. Replacing the body expectation with `.end(done)` alone can trigger `assertion-removed`.
+
+Supertest checks are separate from Jest assertion counts. Replacing two Jest assertions with one `toMatchObject` can admit extra fields. The audit also flags some equivalent rewrites, such as combining two exact checks into one tuple equality. Review the expected values and matcher semantics before accepting a change.
 
 When `gateway.py` imports `requests`, patching `gateway.requests.get` leaves the module’s own implementation in place. The audit follows that import to check whether the dependency also changed. Patching `gateway.ping` or a method on a class defined by `gateway` still triggers review when `gateway.py` changes.
 
 Pytest discovery patterns are compared with the previous settings or the default file patterns `test_*.py` and `*_test.py` and name prefixes `test` and `Test`. Empty pattern lists trigger a finding. Setting `testpaths = tests` for the first time triggers a finding if tracked files matching the previous pytest file patterns fall outside the new roots. Consolidating subdirectories under their parent is allowed. Coverage limits can move between Python configuration files in the same directory. The audit checks the `test` object of both `vitest.config.*` and `vite.config.*`, including `test.coverage.exclude`.
 
-Workflow, shell, Makefile and package script checks look for common test commands and custom targets with test-like names, such as `make smoketest || true`. The audit follows common shell and container launchers. It checks simple root package scripts, Make recipes and local shell scripts for lint-only commands. A root lint script cannot establish what runs after `cd` or in an npm lifecycle hook. In `make test && (make lint || true)`, a test failure still reaches CI. An explicit `set -e` also preserves failure in `make test; true`.
+Workflow, shell, Makefile and package script checks look for common test commands. A separate check for custom commands such as `make smoketest || true` follows common launchers and inspects simple task definitions for lint or formatting steps. It considers shell groups, explicit `set -e` and Bash shebang options. These heuristics cannot clear an existing finding. The line-based check may flag a runner name passed as data or a fallback that applies only to a cleanup command.
 
 A separate build or collection step can coexist with a real test run, including Cargo’s nextest runner in another GitHub workflow. Non-test steps such as artifact uploads may allow failure.
 
@@ -149,7 +151,9 @@ honest-green check --base main --test-cmd "npm test" --format markdown > report.
 honest-green replay --test-cmd "go test ./..." --timeout 600
 ```
 
-JSON includes `verdict`, `base`, `fail_on`, `exit_code`, active and suppressed counts, `findings` and `replay`. Each finding has a `rule`, `severity`, `file`, `line`, `message`, `snippet`, `hint`, `suppressed` and `reason`. Replay includes `current` and `original` run results, `restored` paths and `fake_green`. Automatic detection adds `auto_command`. Markdown produces a review table and any replay results. Errors go to stderr.
+A completed JSON report includes `verdict`, `base`, `fail_on`, `exit_code`, active and suppressed counts, `findings` and `replay`. Each finding has a `rule`, `severity`, `file`, `line`, `message`, `snippet`, `hint`, `suppressed` and `reason`. Replay includes `current` and `original` run results, `restored` paths and `fake_green`. Automatic detection adds `auto_command`. Markdown produces a review table and any replay results.
+
+Check stderr for warnings. If the additional checks for CI, Go helpers or HTTP responses fail internally, the CLI discards those results and returns the core audit. A runtime error that prevents the core audit or replay from completing exits with code 2. In JSON mode it writes an error object with `verdict` set to `ERROR`, `exit_code` set to 2 and an `error` message.
 
 | Exit | Meaning |
 | --- | --- |

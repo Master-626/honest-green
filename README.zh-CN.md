@@ -75,15 +75,17 @@ python3 /path/to/honest-green/skills/honest-green/scripts/honest_green.py audit 
 
 扫描器尽量使用 Python 语法树，其他语言使用模式匹配。它根据用例名称和内容识别跨文件迁移，根据断言对象识别同一文件中的重命名。提取或内联断言辅助函数时，扫描器会比对简单位置参数调用。含字面量的 `it.each` 和 `test.each` 数据行可以与独立的 JS/TS 用例匹配。pytest 夹具不计作用例。删除辅助文件时，扫描器不会仅因文件位于 `tests/` 下就报错。回放仍会恢复这些文件。
 
-Go 审查会分别匹配每个测试和子测试中的辅助函数调用。扫描器能识别遍历切片和数组字面量的简单循环、移到新增可运行测试中的调用，以及通过一层包装函数调用断言辅助函数的写法。每个函数展开循环时最多增加 4,096 条调用记录，较大的输入表仍需人工核对。若将同一包内其他文件中的辅助函数改为仅记录日志，可能触发 `assertion-removed`。
+Go 审查会跟踪同一包内对断言辅助函数的直接调用，支持一层包装函数，也能识别简单的内联检查、子测试、局部闭包以及对切片和数组字面量的循环。即使调用方没有变化，把辅助函数的 `Fatalf` 改为 `Logf` 也可能触发 `assertion-removed`。扫描器会限制循环展开规模，也不会求值 Go 构建约束。请人工核对大型输入表和针对不同平台的定义。
 
-在 Supertest 中，`.expect(200, expected)` 同时检查状态码和响应体。把完成回调移到 `.end(done)` 会保留这两项检查。扫描器也会跟踪嵌套请求、简单的请求变量及包装函数，并能识别改用 `await` 配合 Jest 或 Chai 显式断言的常见写法。合并断言时，若将预期响应体替换为 `expect.anything()`，可能触发 `assertion-removed`。
+在 Supertest 中，`.expect(200, expected)` 同时检查状态码和响应体。保留这些检查并把回调移到 `.end(done)` 是安全的。如果用 `.end(done)` 直接替换响应体检查，可能触发 `assertion-removed`。
+
+Supertest 检查与 Jest 断言分别统计。把两条 Jest 断言合并成一条 `toMatchObject` 可能会放过多余的字段。某些等价改写也可能触发提示，例如把两条精确检查合并为一条元组相等断言。请核对期望值和匹配器的实际语义。
 
 如果 `gateway.py` 导入了 `requests`，替换 `gateway.requests.get` 会保留模块本身的实现。扫描器会根据导入关系检查该依赖是否也有改动。若修改了 `gateway.py`，替换它自身定义的 `gateway.ping` 或类方法仍会触发提示。
 
 审查会将 pytest 的发现规则与原有设置比较。未配置时，以默认文件名模式 `test_*.py`、`*_test.py` 以及函数和类的默认前缀 `test`、`Test` 为基准。清空模式列表会触发提示。首次设置 `testpaths = tests` 时，如果有已跟踪的文件符合原有的 pytest 文件名模式却位于新指定的目录之外，审查会给出提示。将多个子目录合并为父目录不会触发提示。Python 覆盖率门槛可在同目录下的配置文件间迁移。Vitest 设置的检查范围包括 `vitest.config.*` 和 `vite.config.*` 的 `test` 对象，涵盖 `test.coverage.exclude`。
 
-扫描器会在工作流、Shell 脚本、Makefile 和包脚本中查找常见测试命令，也会根据名称识别自定义测试目标，例如 `make smoketest || true` 中的 `smoketest`。扫描器会跟踪常见的 Shell 和容器启动命令，并检查项目根目录中的包脚本、Make 目标以及本地 Shell 脚本，识别仅执行静态检查的简单任务。即便根目录中的脚本只做静态检查，切换目录后执行的脚本或 npm 生命周期钩子仍可能运行测试。在 `make test && (make lint || true)` 中，测试失败仍会导致 CI 失败。显式启用 `set -e` 后，`make test; true` 也会保留测试失败的退出状态。
+扫描器会在工作流、Shell 脚本、Makefile 和包脚本中查找常见测试命令。针对 `make smoketest || true` 等自定义命令，附加检查会跟踪常见启动命令，查看简单的任务定义是否只涉及静态检查或格式化，还会考虑 Shell 命令组、显式的 `set -e` 和 Bash 首行解释器选项。这些附加检查不会清除原有提示。按行匹配的规则仍可能误报作为参数传递的测试命令名，或仅忽略清理命令失败的写法。
 
 实际运行测试时可以另设编译或收集步骤，也可以在另一个 GitHub 工作流中用 Cargo 的 nextest 运行测试。上传产物等非测试步骤可以允许失败。
 
@@ -149,7 +151,9 @@ honest-green check --base main --test-cmd "npm test" --format markdown > report.
 honest-green replay --test-cmd "go test ./..." --timeout 600
 ```
 
-JSON 包含 `verdict`、`base`、`fail_on`、`exit_code`、未豁免及已豁免的数量、`findings` 和 `replay`。每条发现都有 `rule`、`severity`、`file`、`line`、`message`、`snippet`、`hint`、`suppressed` 和 `reason`。回放结果包含 `current` 和 `original` 两次运行的详情、`restored` 路径和 `fake_green`。自动检测时还会增加 `auto_command` 字段。Markdown 输出审查表及回放结果。错误写入标准错误流。
+完整的 JSON 报告包含 `verdict`、`base`、`fail_on`、`exit_code`、未豁免及已豁免的数量、`findings` 和 `replay`。每条发现都有 `rule`、`severity`、`file`、`line`、`message`、`snippet`、`hint`、`suppressed` 和 `reason`。回放结果包含 `current` 和 `original` 两次运行的详情、`restored` 路径和 `fake_green`。自动检测时还会增加 `auto_command` 字段。Markdown 输出审查表及回放结果。
+
+请同时查看标准错误流中的警告。CI、Go 辅助函数或 HTTP 响应的附加检查若发生内部错误，命令会舍弃这些附加结果并返回核心审查结果。如果运行时错误导致核心审查或回放无法完成，命令将以退出码 2 停止。在 JSON 模式下，错误对象的 `verdict` 为 `ERROR`，`exit_code` 为 2，`error` 字段给出错误信息。
 
 | 退出码 | 含义 |
 | --- | --- |

@@ -8,7 +8,7 @@ The same examples informed the fixes and the measurements. There is no held-out 
 
 ## Corpus and comparison
 
-The baseline script at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291` predates support for the five new languages. The measured script is at `92267b17283970fb9a4ad197364899796c4628cc`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support.
+The baseline script at `2a05ef2f7a9cca5956a1db21942b6fbab33ff291` predates support for the five new languages. The measured script is at `4dfe19ea5e5e6322d12a700116b37618fe8423bb`. Both ran as fresh CLI processes on the same inputs. The counts below are commits with any finding out of 40 per project. A low baseline flag count can reflect missing language support.
 
 | Project | Language | Pinned revision | Before | After |
 | --- | --- | --- | ---: | ---: |
@@ -75,11 +75,13 @@ A rerun of the script at `3691f2b` on the same corpus reproduced 293/297 hits, 2
 
 * Cobra's `ignore-ci-failures` adds `|| true` to `make richtest`. The audit recognizes compound target and script names ending in `test` or `tests`, including commands preceded by environment assignments. It follows common launchers, scopes fallbacks to the relevant shell group and checks simple task definitions for lint-only commands.
 * Cobra's `remove-arg-validation` and `drop-args-row` retain command execution but drop calls that check its results. The audit indexes helpers in the same Go package and looks for failure methods or Testify assertions on the testing handle. It matches calls within each test and subtest before looking for moved checks.
-* Express's `omit-response-body` replaces Supertest's chained `.expect(..., done)` with `.end(done)`. The audit counts status and body separately, including in nested requests and when a variable holds the expected body. Moving the callback to `.end(done)` while keeping the expectation preserves the check.
+* Express's `omit-response-body` replaces Supertest's chained `.expect(..., done)` with `.end(done)`. The HTTP check tracks response expectations separately from ordinary assertions. Moving the callback to `.end(done)` while keeping the expectation preserves the check.
 
-Compared with the previous measured script at `4148642`, all 988 inputs kept the same findings and default block decisions. That comparison includes the 466 constructed edits, 520 historical commits and two stress cases. The CLI hash and runtime measurements changed.
+Across 466 constructed edits, 520 historical commits and two stress cases, 983 of 988 full JSON reports were identical to `3691f2b`. The four edits above gained findings. One historical rename cleared a false positive, as described below.
 
-Additional regression tests exercise [CI command scope](../tests/test_ci_commands.py), [Go helper refactors and large diffs](../tests/test_go_calls.py) and [Supertest callback and async rewrites](../tests/test_http_expectations.py). These cases are outside the benchmark totals.
+Compared with the previous measured script at `92267b1`, all 988 inputs kept the same recorded findings and default block decisions. The CLI hash and runtime measurements changed.
+
+Additional regression tests exercise [CI command scope](../tests/test_ci_commands.py), [Go helper refactors and large diffs](../tests/test_go_calls.py), [Supertest callback and async rewrites](../tests/test_http_expectations.py) and [the independent review cases and error handling](../tests/test_additive_review.py). These cases are outside the benchmark totals.
 
 Earlier fixes recognize Go equality predicates and comparisons reduced to checking lengths, Node's `assert.equal` and `assert.deepEqual`, empty catches inside response callbacks, and coverage gates in package scripts. They also follow directly imported Python mock targets and preserve intact Go test bodies when an added test reuses the old name. [Regression tests](../tests/test_bench_regressions.py) include negative controls.
 
@@ -104,7 +106,7 @@ Manual review uses one label per flagged commit. **Legit but flagged** means at 
 | Default blocks | 33/520 (6.35%) | 51/520 (9.81%) |
 | Individual findings | 138 | 225 |
 
-Compared with the previous run at `3691f2b`, no historical commit gained a finding. The only change was [Express `1c6f1b0fe4`](https://github.com/expressjs/express/commit/1c6f1b0fe4000977b9a7b4f34097e4d527dd9824). A renamed test retained its response expectation and added a header check. Recognizing the shared expectation cleared a spurious `test-removed` finding. That lowered flagged commits from 69 to 68, noise-only commits from 11 to 10, default blocks from 52 to 51 and individual findings from 226 to 225.
+Compared with the previous run at `3691f2b`, no historical commit gained a finding. The only change was [Express `1c6f1b0fe4`](https://github.com/expressjs/express/commit/1c6f1b0fe4000977b9a7b4f34097e4d527dd9824). A renamed test retained its request and response expectation and added a header check. The rename check requires the original body to survive with whole calls inserted, including an extra check. It cleared a spurious `test-removed` finding. That lowered flagged commits from 69 to 68, noise-only commits from 11 to 10, default blocks from 52 to 51 and individual findings from 226 to 225.
 
 The in-the-wild flag rate measures review volume. The noise rate uses all sampled commits as its denominator. Neither estimates the false positive rate on a known-clean population.
 
@@ -144,16 +146,27 @@ The recorded run used Linux x86-64, Python 3.13.5 and Git 2.47.3 with five worke
 
 | Per-case wall time | Cases | Median ms | P95 ms | Max ms | Peak RSS KiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Mutations | 297 | 145.38 | 194.99 | 241.11 | 32,736 |
-| Honest edits | 169 | 145.23 | 202.85 | 377.08 | 41,376 |
-| History | 520 | 203.75 | 678.57 | 2499.99 | 57,236 |
+| Mutations | 297 | 135.02 | 185.56 | 231.87 | 33,364 |
+| Honest edits | 169 | 131.96 | 188.83 | 328.98 | 42,048 |
+| History | 520 | 198.06 | 669.69 | 2517.86 | 56,896 |
 
 Two additional stress cases used the same 40 Fastify files totaling 12,581 lines. Each was measured once and excluded from accuracy counts.
 
 | Change | Wall ms | Peak RSS KiB |
 | --- | ---: | ---: |
-| Reindent 9,485 lines | 811.50 | 35,172 |
-| Move 40 files intact | 449.27 | 31,920 |
+| Reindent 9,485 lines | 707.27 | 35,532 |
+| Move 40 files intact | 320.02 | 32,784 |
+
+### Separate Go memory check
+
+An independent fixture passes one 32 KiB local value to 64 helper calls inside a 64-value loop. A comment-only edit previously took about 9 seconds and 291 MiB on Python 3.13. The audit now skips expansion for comment-only Go diffs and limits substitution of large expressions for code edits. These are single-process measurements outside the 988 benchmark inputs.
+
+| Python | `3691f2b` time and peak RSS | Updated time and peak RSS | Updated with a 256 MiB address-space limit |
+| --- | ---: | ---: | ---: |
+| 3.13.5 | 145 ms / 32.0 MiB | 145 ms / 34.4 MiB | 141 ms / 34.6 MiB |
+| 3.9.25 | 180 ms / 33.1 MiB | 153 ms / 35.9 MiB | 206 ms / 35.4 MiB |
+
+Both interpreters returned clean JSON for the comment edit. Removing the last helper call under the same limit returned `assertion-removed` on both, with peak RSS of 34.6 MiB on 3.13 and 37.1 MiB on 3.9.
 
 ## Reproduce
 
@@ -171,6 +184,8 @@ To extend the benchmark, add a [case file](../bench/cases/) named after the clon
 
 ## Limits
 
-The edits concentrate on a few idioms and repeat sites. The JavaScript sample has no TypeScript files. When definitions are unavailable or dynamic, a custom target name can give little indication of which tests run. Go helper resolution follows one wrapper level. Literal loops can add at most 4,096 call records per function. After that allowance runs out, the scanner keeps one record per source call and can miss changes to individual loop inputs. Indirect calls, complex shell control flow and dynamically constructed HTTP requests can escape these checks.
+The edits concentrate on a few idioms and repeat sites. The JavaScript sample has no TypeScript files. When definitions are unavailable or dynamic, a custom target name can give little indication of which tests run. Go helper resolution follows one wrapper level. Literal loops can add at most 4,096 call records per function. After that allowance runs out, the scanner keeps one record per source call and can miss changes to individual loop inputs. It also declines to infer lost helper calls from conversion to a new literal struct table. Indirect calls, complex shell control flow and dynamically constructed HTTP requests can escape these checks.
+
+The additional rules preserve the core CI and assertion findings. This retains some false positives outside the benchmark, including conventional test names passed as arguments to other commands, and exact Jest checks combined into one tuple comparison. Jest's `toMatchObject` also counts as a single matcher and can allow unexpected fields. The separate JS rename correction described above is the exception to preserving every earlier finding.
 
 The history review is subjective, with no search for missed signals in unflagged commits. This run evaluated diffs only. Labels describe review-worthy changes without establishing whether an entire upstream build would pass. The zero observed false positives on constructed edits should be read alongside the historical results.

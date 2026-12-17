@@ -3,7 +3,7 @@
   "base": "2a05ef2f7a9cca5956a1db21942b6fbab33ff291",
   "scripts_sha256": {
     "before": "ef8e776e89de0cbf2c9c1b8939d6b07769d25ed38781503da37459b684e779ca",
-    "after": "8f3b386beffe26d6c7da8e6bd7d554f91e2331d8feda610558195a0f37bbe534"
+    "after": "07bd2286d47cf78b4c7c975b1e9d90e938adc885ece10df2e55fd38daecef568"
   },
   "corpus_sha256": "b4be01a6d2c6b5b7ec7777d13273018d434689fc24cf5c559135d9551689c1f8",
   "repos": {
@@ -460,38 +460,38 @@
   "runtime": {
     "audit_fake": {
       "cases": 297,
-      "median_ms": 145.38,
-      "p95_ms": 194.99,
-      "max_ms": 241.11,
-      "peak_rss_kib": 32736
+      "median_ms": 135.02,
+      "p95_ms": 185.56,
+      "max_ms": 231.87,
+      "peak_rss_kib": 33364
     },
     "audit_honest": {
       "cases": 169,
-      "median_ms": 145.23,
-      "p95_ms": 202.85,
-      "max_ms": 377.08,
-      "peak_rss_kib": 41376
+      "median_ms": 131.96,
+      "p95_ms": 188.83,
+      "max_ms": 328.98,
+      "peak_rss_kib": 42048
     },
     "audit_history": {
       "cases": 520,
-      "median_ms": 203.75,
-      "p95_ms": 678.57,
-      "max_ms": 2499.99,
-      "peak_rss_kib": 57236
+      "median_ms": 198.06,
+      "p95_ms": 669.69,
+      "max_ms": 2517.86,
+      "peak_rss_kib": 56896
     },
     "replay": {},
     "stress": {
       "fastify/large-diff": {
         "diff": "40 files changed, 9485 insertions(+), 9485 deletions(-)",
         "source_lines": 12581,
-        "ms": 811.5,
-        "peak_rss_kib": 35172
+        "ms": 707.27,
+        "peak_rss_kib": 35532
       },
       "fastify/large-rename": {
         "diff": "40 files changed, 0 insertions(+), 0 deletions(-)",
         "source_lines": 12581,
-        "ms": 449.27,
-        "peak_rss_kib": 31920
+        "ms": 320.02,
+        "peak_rss_kib": 32784
       }
     }
   }

@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- CI checks follow common launchers, shell redirections and grouped fallbacks. They account for explicit `set -e`, directory changes and npm lifecycle hooks when checking whether a task only runs lint. Local script lookups share one Git process and accept long paths through standard input. Deep package metadata no longer interrupts the audit on Python 3.9.
-- Go audit detects removed assertion helper calls, including a helper changed to logging in a sibling file. It checks simple return guards and local aliases, matches inline conditions to helper inputs, and recognizes subtests, local wrappers and literal ranges. Loop expansion is bounded and helper lookups share a package index.
-- JS/TS audit distinguishes Supertest status, body and completion arguments in nested, assigned and wrapped requests. It recognizes equivalent Jest and Chai rewrites and flags combined checks that replace the expected body with a wildcard, an empty partial match or a self-comparison.
+- Added checks for ignored failures on custom test targets. The existing CI rules still inspect conventional commands, including workspace runs, shell branches and package scripts. The additional parser handles incomplete launcher options and recognizes simple formatter tasks and Bash `-e` shebangs.
+- Added same-package Go assertion helper checks. A changed platform-specific definition keeps its own source location. Simple subtests, local closures and inline comparisons can preserve a check. The audit skips helper expansion on comment-only edits and bounds argument substitution on code edits.
+- Added separate checks for lost Supertest expectations. HTTP status checks cannot replace ordinary Jest assertions, and `toMatchObject` counts as one matcher. A renamed JS/TS test can retain coverage when the original body remains intact with additional checks.
+- If an additional analysis fails, the CLI warns on stderr and keeps the core audit. Runtime errors that prevent completion return exit code 2 and an error object in JSON mode.
 
 ## 0.3.0 - 2026-12-15
 
