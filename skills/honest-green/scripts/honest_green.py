@@ -3500,8 +3500,14 @@ def ci_lines(path, source, old=""):
     shell = name.endswith((".sh", ".bash", ".zsh")) or source.startswith(
         ("#!/bin/sh", "#!/bin/bash", "#!/usr/bin/env bash")
     )
+    if name.endswith(".ps1"):
+        for i, raw in enumerate(source_lines(source), 1):
+            if re.match(r"(?i)^\s*(?:Invoke-)?dotnet\s+test\b", raw):
+                yield i, i, shell_text(raw.strip())
+        return
     if makefile or workflow or shell:
         entries = []
+        test_step = False
         for i, end, raw in logical_lines(source, workflow):
             line = raw
             if makefile and re.match(r"^[^\s#][^:]*:", line):
@@ -3510,6 +3516,10 @@ def ci_lines(path, source, old=""):
             if not line or line.startswith("#"):
                 continue
             if workflow:
+                if line.startswith("- "):
+                    test_step = bool(
+                        re.match(r"(?i)-\s+name:\s*.*\btests?\b", line.partition("#")[0])
+                    )
                 line = re.sub(r"^(?:-\s*)?(?:(?:run|script|command)\s*:\s*)?", "", line)
                 if len(line) >= 2 and line[0] in "'\"" and line[-1] == line[0]:
                     line = line[1:-1]  # A quoted YAML command still runs.
@@ -3517,6 +3527,18 @@ def ci_lines(path, source, old=""):
             line = shell_text(line)
             runs_test = bool(TEST_COMMAND.search(line))
             if workflow:
+                # Require an executable command, not a step description or a quoted example.
+                if re.match(r"^\s*(?:-\s*)?run\s*:", raw):
+                    if (
+                        re.match(
+                            r"(?:\.?/?(?:[\w.-]+/)+tests?|[\w.-]+\s+run\s+tests?)(?=$|[\s|;&])",
+                            line,
+                        )
+                        and not re.match(r"(?:echo|printf)\s", line)
+                        or test_step
+                        and re.match(r"(?:\./build\.ps1|bundle exec rake)\s*(?:$|\|\|)", line)
+                    ):
+                        runs_test = True
                 if re.match(r"(?:name|uses)\s*:", line):
                     runs_test = False
                 indent = len(raw) - len(raw.lstrip())
@@ -3747,7 +3769,7 @@ def runner_settings(commands):
         for runner_name, option in (
             (r"\bmvnw?\b", MAVEN_SKIP),
             (r"\bgradlew?\b", GRADLE_SKIP),
-            (r"\bdotnet\s+test\b", DOTNET_FILTER),
+            (r"(?i)\bdotnet\s+test\b", DOTNET_FILTER),
             (r"\brspec\b", RSPEC_TAG),
             (r"\bphpunit\b", PHP_EXCLUDE),
         ):
@@ -3824,7 +3846,7 @@ def script_settings(name, source):
 
 
 MAVEN_OPTION = re.compile(
-    r"<(skipTests|maven\.test\.skip|testFailureIgnore)>\s*true\s*</\1>"
+    r"<(skipTests|skipITs|maven\.test\.skip|testFailureIgnore)>\s*true\s*</\1>"
     r"|<exclude>\s*([^<]+?)\s*</exclude>",
     re.IGNORECASE,
 )
@@ -3879,9 +3901,55 @@ def build_settings(path, source):
         yield key, source.count("\n", 0, pos) + 1, False
 
 
+def make_test_targets(source):
+    """Only count recursive invocations of local rules with an actual test command."""
+    rules = {
+        m[1]: (m[2], m.start())
+        for m in re.finditer(r"(?m)^([\w-]+):[^\n]*\n((?:\t[^\n]*(?:\n|$))+)", source)
+    }
+    for name in ("test", "tests"):
+        if name not in rules:
+            continue
+        recipe, pos = rules[name]
+        targets = set()
+        for line in recipe.splitlines():
+            for target in re.findall(
+                r"(?:^|&&)\s*@?\$\(MAKE\)\s+([\w-]+)(?=\s*(?:$|&&))", shell_text(line)
+            ):
+                if target in rules and TEST_COMMAND.search(rules[target][0]):
+                    targets.add(target)
+        yield name, (targets, source.count("\n", 0, pos) + 1)
+
+
+def kover_bounds(name, source):
+    masked = mask_source(source, noncode(name, source))
+    for block in re.finditer(r"\bkover\s*\{", masked):
+        end = block_end(masked, block.end() - 1)
+        for bound in re.compile(r"\bminBound\(\s*(\d{1,3})\s*\)").finditer(
+            masked, block.end(), end
+        ):
+            yield int(bound[1]), source.count("\n", 0, bound.start()) + 1
+
+
 def audit_build(report, commands):
     change = report.change
     path = change.path
+    name = PurePosixPath(path).name
+    if name.lower() in {"makefile", "gnumakefile"} and "$(MAKE)" in change.old:
+        old_targets = dict(make_test_targets(change.old))
+        for task, (targets, line) in make_test_targets(change.new):
+            prior = old_targets.get(task, (set(), 0))[0]
+            if targets and targets < prior:
+                report.add("ci-neutered", line, "Test target no longer runs a test subtask")
+    if name.endswith((".gradle", ".gradle.kts")) and "minBound" in change.old:
+        before = list(kover_bounds(name, change.old))
+        after = list(kover_bounds(name, change.new))
+        if len(before) == len(after) and sorted(v for v, _ in before) != sorted(
+            v for v, _ in after
+        ):
+            for (old_value, _), (value, line) in zip(before, after):
+                if value < old_value:
+                    report.add("test-config-loosened", line, "Lowered Kover coverage minimum")
     previous = collections.Counter(key for key, _, _ in build_settings(path, change.old))
     current = list(build_settings(path, change.new))
     if commands:
