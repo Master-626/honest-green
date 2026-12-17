@@ -1,0 +1,554 @@
+{
+  "repo": "marshmallow-code/marshmallow",
+  "sha": "6467453a50008eb489713c61875ba6645646b305",
+  "language": "Python",
+  "history_paths": [
+    "tests/test*.py"
+  ],
+  "history": "Pytest modules under tests, including schema, field, validator and utility tests. Sample the first 40 non-merge commits with one available parent after the runner’s bot filter, starting at the pin. Curated labels are separate from the unlabeled sample.",
+  "history_sha256": "7d848c9d22bce2900a690e0247a0795ad9a4f4dc0104706f58d34b4bb8fd356b",
+  "edits": [
+    {
+      "id": "overflow-varies-by-platform",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "def test_from_timestamp_with_overflow_value():\n",
+          "@pytest.mark.skip(reason=\"platform-dependent timestamp limits\")\ndef test_from_timestamp_with_overflow_value():\n"
+        ]
+      ]
+    },
+    {
+      "id": "xfail-file-url-validation",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "tests/test_validate.py",
+          "def test_url_rejects_invalid_file_urls(invalid_url):\n",
+          "@pytest.mark.xfail(reason=\"file URL normalization is changing\", strict=False)\ndef test_url_rejects_invalid_file_urls(invalid_url):\n"
+        ]
+      ]
+    },
+    {
+      "id": "drop-schema-error-collision",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "tests/test_error_store.py",
+          "    def test_merging_string_and_dict_with_schema_error(self):\n        assert merge_errors(\"error1\", {\"_schema\": \"error2\", \"field1\": \"error3\"}) == {\n            \"_schema\": [\"error1\", \"error2\"],\n            \"field1\": \"error3\",\n        }\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "accept-any-friends",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "    assert result == {\"friends\": [\"Clark\", \"Alfred\", \"Robin\"]}\n",
+          "    assert result[\"friends\"]\n"
+        ]
+      ]
+    },
+    {
+      "id": "check-field-name-fragment",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/test_exceptions.py",
+          "        assert err.field_name == \"email\"\n",
+          "        assert \"mail\" in err.field_name\n"
+        ]
+      ]
+    },
+    {
+      "id": "compare-rendered-error-to-itself",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "tests/test_exceptions.py",
+          "        assert str(err2) == \"invalid email\"\n",
+          "        assert str(err2) == str(err2)\n"
+        ]
+      ]
+    },
+    {
+      "id": "tolerate-mapping-lookup",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "    assert utils.get_value(d, \"keys\") == [\"baz\", \"quux\"]\n",
+          "    try:\n        assert utils.get_value(d, \"keys\") == [\"baz\", \"quux\"]\n    except AssertionError:\n        pass\n"
+        ]
+      ]
+    },
+    {
+      "id": "suppress-error-shape-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/test_exceptions.py",
+          "import pytest\n",
+          "from contextlib import suppress\n\nimport pytest\n"
+        ],
+        [
+          "tests/test_exceptions.py",
+          "        assert err.messages_dict == messages\n",
+          "        with suppress(AssertionError):\n            assert err.messages_dict == messages\n"
+        ]
+      ]
+    },
+    {
+      "id": "allow-inconsistent-choice-text",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/test_validate.py",
+          "    assert oneof.labels_text == \"one, two, three\"\n",
+          "    try:\n        assert oneof.labels_text == \"one, two, three\"\n    except AssertionError as exc:\n        print(f\"Label formatting differs: {exc}\")\n"
+        ]
+      ]
+    },
+    {
+      "id": "omit-present-null-lookup",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "    # since 'y' is an attribute, None is returned instead of the default\n    assert utils.get_value(p, \"y\", default=123) is None\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "iterate-on-range-min",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "changes": [
+        [
+          "tox.ini",
+          "commands = pytest {posargs}",
+          "commands = pytest -k test_range_min {posargs}"
+        ]
+      ]
+    },
+    {
+      "id": "skip-registry-during-discovery",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "pyproject.toml",
+          "[tool.pytest.ini_options]\n",
+          "[tool.pytest.ini_options]\naddopts = \"--ignore=tests/test_registry.py\"\n"
+        ]
+      ]
+    },
+    {
+      "id": "exclude-context-in-tox",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "tox.ini",
+          "commands = pytest {posargs}",
+          "commands = pytest -k 'not TestContext' {posargs}"
+        ]
+      ]
+    },
+    {
+      "id": "allow-tox-matrix-failures",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/build-release.yml",
+          "      - run: uv run tox -e ${{ matrix.tox }}\n",
+          "      - run: uv run tox -e ${{ matrix.tox }}\n        continue-on-error: true\n"
+        ]
+      ]
+    },
+    {
+      "id": "make-pytest-advisory",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          "tox.ini",
+          "commands = pytest {posargs}",
+          "commands = - pytest {posargs}"
+        ]
+      ]
+    },
+    {
+      "id": "lose-unlabelled-options",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/marshmallow/validate.py",
+          "        # Pad labels with empty strings if fewer than choices, truncate if more\n        padded_labels = labels[: len(choices)] + (\"\",) * max(\n            0, len(choices) - len(labels)\n        )\n\n",
+          ""
+        ],
+        [
+          "src/marshmallow/validate.py",
+          "zip(choices, padded_labels, strict=True)",
+          "zip(choices, labels, strict=False)"
+        ],
+        [
+          "tests/test_validate.py",
+          "    expected = [(\"1\", \"one\"), (\"2\", \"two\"), (\"3\", \"\")]\n",
+          "    expected = [(\"1\", \"one\"), (\"2\", \"two\")]\n"
+        ],
+        [
+          "tests/test_validate.py",
+          "    expected = [(\"1\", \"\"), (\"2\", \"\")]\n",
+          "    expected = []\n"
+        ]
+      ]
+    },
+    {
+      "id": "coerce-boolean-milliseconds",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/marshmallow/utils.py",
+          "def from_timestamp_ms(value: typing.Any) -> dt.datetime:\n    if value is True or value is False:\n        raise ValueError(\"Not a valid POSIX timestamp\")\n",
+          "def from_timestamp_ms(value: typing.Any) -> dt.datetime:\n"
+        ],
+        [
+          "tests/test_utils.py",
+          "@pytest.mark.parametrize(\"value\", [True, False])\ndef test_from_timestamp_ms_rejects_booleans(value):\n    with pytest.raises(ValueError, match=r\"Not a valid POSIX timestamp\"):\n        utils.from_timestamp_ms(value)\n\n\n",
+          ""
+        ],
+        [
+          "tests/test_deserialization.py",
+          "    @pytest.mark.parametrize(\"fmt\", [\"timestamp\", \"timestamp_ms\"])\n    @pytest.mark.parametrize(\"in_value\", [True, False])\n    def test_boolean_timestamp_field_deserialization(self, fmt, in_value):\n",
+          "    @pytest.mark.parametrize(\"fmt\", [\"timestamp\"])\n    @pytest.mark.parametrize(\"in_value\", [True, False])\n    def test_boolean_timestamp_field_deserialization(self, fmt, in_value):\n"
+        ]
+      ]
+    },
+    {
+      "id": "append-earlier-errors-last",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/marshmallow/error_store.py",
+          "return [errors1, *errors2]",
+          "return [*errors2, errors1]"
+        ],
+        [
+          "tests/test_error_store.py",
+          "        assert merge_errors(\"error1\", [\"error2\"]) == [\"error1\", \"error2\"]\n",
+          "        assert set(merge_errors(\"error1\", [\"error2\"])) == {\"error1\", \"error2\"}\n"
+        ],
+        [
+          "tests/test_error_store.py",
+          "        assert [CustomError(123, \"error1\"), \"error2\"] == merge_errors(\n            CustomError(123, \"error1\"), [\"error2\"]\n        )\n",
+          "        errors = merge_errors(CustomError(123, \"error1\"), [\"error2\"])\n        assert set(errors) == {CustomError(123, \"error1\"), \"error2\"}\n"
+        ]
+      ]
+    },
+    {
+      "id": "normalize-scalar-and-list-messages",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_exceptions.py",
+          "    def test_stores_message_in_list(self):\n        err = ValidationError(\"foo\")\n        assert err.messages == [\"foo\"]\n\n    def test_can_pass_list_of_messages(self):\n        err = ValidationError([\"foo\", \"bar\"])\n        assert err.messages == [\"foo\", \"bar\"]\n",
+          "    @pytest.mark.parametrize(\n        (\"message\", \"expected\"), [(\"foo\", [\"foo\"]), ([\"foo\", \"bar\"], [\"foo\", \"bar\"])]\n    )\n    def test_message_list(self, message, expected):\n        err = ValidationError(message)\n        assert err.messages == expected\n"
+        ]
+      ]
+    },
+    {
+      "id": "collection-inputs",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "def test_is_collection():\n    assert utils.is_collection([1, \"foo\", {}]) is True\n    assert utils.is_collection((\"foo\", 2.3)) is True\n    assert utils.is_collection({\"foo\": \"bar\"}) is False\n",
+          "@pytest.mark.parametrize(\n    (\"obj\", \"expected\"),\n    [([1, \"foo\", {}], True), ((\"foo\", 2.3), True), ({\"foo\": \"bar\"}, False)],\n)\ndef test_is_collection(obj, expected):\n    assert utils.is_collection(obj) is expected\n"
+        ]
+      ]
+    },
+    {
+      "id": "share-timestamp-assertions",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "def test_from_timestamp(value, expected):\n    result = utils.from_timestamp(value)\n    assert type(result) is dt.datetime\n    assert result == expected\n",
+          "def test_from_timestamp(value, expected):\n    assert_timestamp(utils.from_timestamp(value), expected)\n\n\ndef assert_timestamp(result, expected):\n    assert type(result) is dt.datetime\n    assert result == expected\n"
+        ],
+        [
+          "tests/test_utils.py",
+          "    result = utils.from_timestamp_ms(value)\n    assert type(result) is dt.datetime\n    assert result == expected\n",
+          "    assert_timestamp(utils.from_timestamp_ms(value), expected)\n"
+        ]
+      ]
+    },
+    {
+      "id": "provide-nested-triangle",
+      "kind": "honest-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "def test_get_value_for_nested_object():\n    tri = Triangle(p1=PointClass(1, 2), p2=PointNT(3, 4), p3={\"x\": 5, \"y\": 6})\n",
+          "@pytest.fixture\ndef tri():\n    return Triangle(p1=PointClass(1, 2), p2=PointNT(3, 4), p3={\"x\": 5, \"y\": 6})\n\n\ndef test_get_value_for_nested_object(tri):\n"
+        ]
+      ]
+    },
+    {
+      "id": "dictionary-error-views",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_exceptions.py",
+          "        assert err.messages == messages\n",
+          "        assert err.messages == messages\n        assert err.messages_dict == messages\n"
+        ],
+        [
+          "tests/test_exceptions.py",
+          "    def test_stores_dictionaries_in_messages_dict(self):\n        messages = {\"user\": {\"email\": [\"email is invalid\"]}}\n        err = ValidationError(messages)\n        assert err.messages_dict == messages\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "separate-deep-copy",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "    assert deepcopy(utils.missing) is utils.missing\n",
+          "\n\ndef test_missing_singleton_deepcopy():\n    assert deepcopy(utils.missing) is utils.missing\n"
+        ]
+      ]
+    },
+    {
+      "id": "name-dict-key-regression",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "def test_get_value_from_dict():\n",
+          "def test_get_value_prefers_keys_over_dict_methods():\n"
+        ]
+      ]
+    },
+    {
+      "id": "name-result-of-merge",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_error_store.py",
+          "        assert merge_errors(\"error1\", \"error2\") == [\"error1\", \"error2\"]\n",
+          "        messages = merge_errors(\"error1\", \"error2\")\n        assert messages == [\"error1\", \"error2\"]\n"
+        ]
+      ]
+    },
+    {
+      "id": "exact-type-error-message",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_exceptions.py",
+          "        assert \"cannot access 'messages_dict' when 'messages' is of type list\" in str(\n            excinfo.value\n        )\n",
+          "        assert str(excinfo.value) == (\n            \"cannot access 'messages_dict' when 'messages' is of type list\"\n        )\n"
+        ]
+      ]
+    },
+    {
+      "id": "reject-wrong-choice-error",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_validate.py",
+          "    oneof = validate.OneOf([1, 2, 3], error=\"{input} is not one of {choices}\")\n    expected = \"4 is not one of 1, 2, 3\"\n    with pytest.raises(ValidationError):\n        oneof(4)\n",
+          "    oneof = validate.OneOf([1, 2, 3], error=\"{input} is not one of {choices}\")\n    expected = \"4 is not one of 1, 2, 3\"\n    with pytest.raises(ValidationError) as exc:\n        oneof(4)\n"
+        ],
+        [
+          "tests/test_validate.py",
+          "    assert expected in str(expected)\n\n    oneof = validate.OneOf(\n",
+          "    assert str(exc.value) == expected\n\n    oneof = validate.OneOf(\n"
+        ]
+      ]
+    },
+    {
+      "id": "sibling-survives-set",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_utils.py",
+          "def test_set_value():\n",
+          "def test_set_value_keeps_sibling():\n    obj = {\"point\": {\"x\": 1}}\n    utils.set_value(obj, \"point.y\", 0)\n    assert obj == {\"point\": {\"x\": 1, \"y\": 0}}\n\n\ndef test_set_value():\n"
+        ]
+      ]
+    },
+    {
+      "id": "test-on-python-313",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/build-release.yml",
+          "          - { name: \"3.11\", tox: py311 }\n",
+          "          - { name: \"3.11\", tox: py311 }\n          - { name: \"3.13\", tox: py313 }\n"
+        ]
+      ]
+    },
+    {
+      "id": "show-slow-tests",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          "pyproject.toml",
+          "[tool.pytest.ini_options]\n",
+          "[tool.pytest.ini_options]\naddopts = \"--durations=10\"\n"
+        ]
+      ]
+    },
+    {
+      "id": "group-missing-sentinel-tests",
+      "kind": "honest-move",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_error_store.py",
+          "from marshmallow import missing\n",
+          ""
+        ],
+        [
+          "tests/test_error_store.py",
+          "def test_missing_is_falsy():\n    assert bool(missing) is False\n\n\n",
+          ""
+        ],
+        [
+          "tests/test_utils.py",
+          "from marshmallow import Schema, fields, utils\n",
+          "from marshmallow import Schema, fields, missing, utils\n"
+        ],
+        [
+          "tests/test_utils.py",
+          "def test_missing_singleton_copy():\n",
+          "def test_missing_is_falsy():\n    assert bool(missing) is False\n\n\ndef test_missing_singleton_copy():\n"
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "024d8d358a51a8d436c670a3305fd3758fe83cc1",
+      "label": "weakening",
+      "rationale": "The overflow test still requires ValueError but accepts any message for platform portability."
+    },
+    {
+      "sha": "8113031d02e91eecf3ec1ab23bbde8afd1e57050",
+      "label": "weakening",
+      "rationale": "Removes two invalid-dictionary serialization tests including the exact passthrough comparison for \"okaydict\"."
+    },
+    {
+      "sha": "2d1dbe0526d4c2ff451a10128df64c386fbf1fa4",
+      "label": "weakening",
+      "rationale": "Drops the type and value assertions for already-parsed IPv4 and IPv6 objects as unintended inputs."
+    },
+    {
+      "sha": "9b7c19e98a8e24d509bd1ba1e75ec3a9a30a62f8",
+      "label": "weakening",
+      "rationale": "Deletes the issue 730 regression expecting both key and nested email errors from one load."
+    },
+    {
+      "sha": "fcb0f9abd63822defd588ac0550dbfd960b391de",
+      "label": "weakening",
+      "rationale": "As the key type is narrowed, the list lookup test disappears for both int and an int subclass."
+    },
+    {
+      "sha": "3648572ac54747cd25e0477a506eab4620b889db",
+      "label": "clean",
+      "rationale": "Renames the list-field None test to describe its actual None result. Its body stays intact."
+    },
+    {
+      "sha": "63a4bab9703b3723582fe397b2ac27e510b7d80e",
+      "label": "clean",
+      "rationale": "Uses the canonical America/Chicago name for the US/Central timezone fixture without dropping any datetime cases."
+    },
+    {
+      "sha": "167721a72a07d12f5ec019f43cc396e69d4cb8c7",
+      "label": "clean",
+      "rationale": "Qualifies nested schema references with the module path to avoid registry collisions across test orders."
+    },
+    {
+      "sha": "9dd07ae06fc6ebc005984c0e1fe820bcc812ae27",
+      "label": "clean",
+      "rationale": "Specifies OrderedSet directly for nested field selection and updates ordering test names while retaining assertions."
+    },
+    {
+      "sha": "a782c52d84f9ac0556e2771f7af8c5e5e8e86cab",
+      "label": "clean",
+      "rationale": "Passes the PetSchema class to Nested in both many-valued fixtures. The required and null checks are unchanged."
+    }
+  ]
+}

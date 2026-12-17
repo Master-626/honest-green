@@ -1,4 +1,6 @@
-# Held-out audit benchmark
+# Held-out v1, now used for tuning
+
+This corpus was held out for `0d909df`. Round 2 used it to tune the detector, so it is now a development set. See the [v1 comparison](../../docs/BENCHMARK.md#held-out-v1-now-used-for-tuning) and the separate [held-out v2 evaluation](../../docs/BENCHMARK.md#held-out-v2).
 
 The 12 pinned repositories cover ten languages. The full run makes 837 independent audit calls across 287 constructed edits, 70 labeled upstream commits and 480 history observations. The two upstream samples can overlap. See the [label review](LABEL_REVIEW.md) for corrections and the [freeze record](FREEZE.md) for input hashes.
 

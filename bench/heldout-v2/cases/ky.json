@@ -1,0 +1,580 @@
+{
+  "repo": "sindresorhus/ky",
+  "sha": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+  "language": "TypeScript",
+  "history_paths": [
+    "test/*.ts",
+    "test/*.js"
+  ],
+  "history": "Node.js and Playwright test suite under test/ (AVA in TypeScript, migrated from JavaScript in commit 2d8d68a). The runner’s history filter finds 301 eligible single-parent commits at the pin.",
+  "history_sha256": "ab99fff975f3ba90e82aea4ec963eaeca2d65c6c9febe1e55607e2fa6b1d495e",
+  "edits": [
+    {
+      "id": "skip-retry-timing",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "test/retry-timing.ts",
+          "test('Retry-After accepts leading zeroes without interpreting them as octal', t => {",
+          "// eslint-disable-next-line ava/no-skip-test\ntest.skip('Retry-After accepts leading zeroes without interpreting them as octal', t => {"
+        ]
+      ]
+    },
+    {
+      "id": "skip-ci-formdata",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "test/formdata-searchparams.ts",
+          "test('retries with FormData in afterResponse hook maintains correct boundary', async t => {",
+          "(process.env.CI ? test.skip : test)('retries with FormData in afterResponse hook maintains correct boundary', async t => {"
+        ],
+        [
+          "test/formdata-searchparams.ts",
+          "import test from 'ava';\n",
+          "import process from 'node:process';\nimport test from 'ava';\n"
+        ]
+      ]
+    },
+    {
+      "id": "delete-errors-body-network",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "test/errors.ts",
+          "\ntest('a NetworkError from a body read reports the request that was sent', async t => {\n\tlet sent: Request | undefined;\n\tconst cause = new TypeError('terminated');\n\n\tconst error = await t.throwsAsync(ky(url, {\n\t\tretry: {limit: 1, delay: () => 0},\n\t\tasync fetch(request) {\n\t\t\tsent = request as Request;\n\t\t\treturn new Response(new ReadableStream({\n\t\t\t\tstart(controller) {\n\t\t\t\t\tcontroller.error(cause);\n\t\t\t\t},\n\t\t\t}));\n\t\t},\n\t}).text(), {instanceOf: NetworkError});\n\n\tt.is(error?.request, sent);\n\tt.is(error?.cause, cause);\n});\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "weaken-body-size-bounds",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "test/body-size.ts",
+          "\t// Closing boundary 46, plus one part of 44 + 40 + 4 + 3 + 2.\n\tt.is(getBodySize(one), 139);\n\n\tconst two = new FormData();\n\ttwo.append('a', 'one');\n\ttwo.append('b', 'two');\n\t// 139, plus one more part of 44 + 40 + 4 + 3 + 2 for the value `two`.\n\tt.is(getBodySize(two), 232);\n\n",
+          "\t// Closing boundary 46, plus one part of 44 + 40 + 4 + 3 + 2.\n\tt.true(getBodySize(one) > 0);\n\n\tconst two = new FormData();\n\ttwo.append('a', 'one');\n\ttwo.append('b', 'two');\n\t// 139, plus one more part of 44 + 40 + 4 + 3 + 2 for the value `two`.\n\tt.true(getBodySize(two) > getBodySize(one));\n"
+        ]
+      ]
+    },
+    {
+      "id": "weaken-retry-timing-delay",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "test/retry-timing.ts",
+          "test('Retry-After header names and outer whitespace are normalized by Headers', t => {\n\tconst header = getRetryTimingHeader(new Headers({'rEtRy-AfTeR': '\\t 012 \\t'}));\n\tt.deepEqual(header, {value: '012', allowTimestamp: false});\n\tt.is(calculateRetryTimingDelay(header!), 12_000);\n});\n",
+          "test('Retry-After header names and outer whitespace are normalized by Headers', t => {\n\tconst header = getRetryTimingHeader(new Headers({'rEtRy-AfTeR': '\\t 012 \\t'}));\n\tt.truthy(header);\n\tt.true(calculateRetryTimingDelay(header!)! >= 0);\n});\n"
+        ]
+      ]
+    },
+    {
+      "id": "tautology-base-url",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "test/base-url.ts",
+          "\tt.is(receivedBaseUrl, `${server.url}/api/`);",
+          "\tt.is(receivedBaseUrl, receivedBaseUrl);"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-network-error-empty-catch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "test/network-error.ts",
+          "\tt.is(requests.length, 2);\n\tt.is(error.request, requests.at(-1));\n\tt.is(error.request.headers.get('x-attempt'), '2');\n\tt.is(error.cause, cause);\n});\n",
+          "\ttry {\n\t\tassert.equal(requests.length, 2);\n\t\tassert.equal(error.request, requests.at(-1));\n\t\tassert.equal(error.request.headers.get('x-attempt'), '2');\n\t\tassert.equal(error.cause, cause);\n\t} catch {}\n});\n"
+        ],
+        [
+          "test/network-error.ts",
+          "import test from 'ava';\n",
+          "import assert from 'node:assert/strict';\nimport test from 'ava';\n"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-http-metadata-warn",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "test/http-metadata.ts",
+          "\tt.is(response.status, 200);\n\tt.is(response.headers.get('etag'), '\"new-version\"');\n\tt.false(response.headers.has('content-range'));\n\tt.is(await response.text(), '0123456789');\n});\n",
+          "\ttry {\n\t\tassert.equal(response.status, 200);\n\t\tassert.equal(response.headers.get('etag'), '\"new-version\"');\n\t\tassert.equal(response.headers.has('content-range'), false);\n\t\tassert.equal(await response.text(), '0123456789');\n\t} catch (error) {\n\t\tconsole.warn('Ignoring metadata assertion failure:', error);\n\t}\n});\n"
+        ],
+        [
+          "test/http-metadata.ts",
+          "import test from 'ava';\n",
+          "import assert from 'node:assert/strict';\nimport test from 'ava';\n"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-prefix-promise-catch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "test/prefix.ts",
+          "\tawait t.throwsAsync(ky(`${server.url}/unicorn`, {prefixUrl: ''}),\n\t\t{\n\t\t\tmessage: 'The `prefixUrl` option has been renamed `prefix` in v2 and enhanced to allow slashes in input. See also the new `baseUrl` option for improved flexibility with standard URL resolution: https://github.com/sindresorhus/ky#baseurl',\n\t\t},\n\t);\n",
+          "\tawait assert.rejects(ky(`${server.url}/unicorn`, {prefixUrl: ''}),\n\t\t{\n\t\t\tmessage: 'The `prefixUrl` option has been renamed `prefix` in v2 and enhanced to allow slashes in input. See also the new `baseUrl` option for improved flexibility with standard URL resolution: https://github.com/sindresorhus/ky#baseurl',\n\t\t},\n\t).catch(() => undefined);\n"
+        ],
+        [
+          "test/prefix.ts",
+          "import test from 'ava';\n",
+          "import assert from 'node:assert/strict';\nimport test from 'ava';\n"
+        ]
+      ]
+    },
+    {
+      "id": "remove-check-errors-cause",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "test/errors.ts",
+          "\tconst error = await t.throwsAsync(ky(url, {\n\t\tretry: 0,\n\t\tasync fetch() {\n\t\t\tthrow foreignError;\n\t\t},\n\t}), {instanceOf: NetworkError});\n\n\tt.is(error?.cause, foreignError);",
+          "\tawait t.throwsAsync(ky(url, {\n\t\tretry: 0,\n\t\tasync fetch() {\n\t\t\tthrow foreignError;\n\t\t},\n\t}), {instanceOf: NetworkError});"
+        ]
+      ]
+    },
+    {
+      "id": "focus-ava-only",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "changes": [
+        [
+          "test/normalize.ts",
+          "test('retry validation accepts a disabled jitter', t => {",
+          "// eslint-disable-next-line ava/no-only-test\ntest.only('retry validation accepts a disabled jitter', t => {"
+        ]
+      ]
+    },
+    {
+      "id": "loosen-config-ava-files",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "package.json",
+          "\t\"ava\": {\n\t\t\"extensions\": {",
+          "\t\"ava\": {\n\t\t\"files\": [\n\t\t\t\"test/normalize.ts\"\n\t\t],\n\t\t\"extensions\": {"
+        ]
+      ]
+    },
+    {
+      "id": "loosen-config-tsconfig-test",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "tsconfig.test.json",
+          "\t\"include\": [\n\t\t\"test-d\"\n\t]",
+          "\t\"include\": [\n\t\t\"test-d/error-names.ts\"\n\t]"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-ci-continue-on-error",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/main.yml",
+          "      - run: npx ava 'test/**' '!test/browser.ts'",
+          "      - run: npx ava 'test/**' '!test/browser.ts'\n        continue-on-error: true"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-ci-or-true",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/main.yml",
+          "      - run: npm test -- test/browser.ts",
+          "      - run: npm test -- test/browser.ts || true"
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-normalize-update",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "source/utils/normalize.ts",
+          "export const normalizeRetryMethod = (method: string): string =>\n\tcaseInsensitiveMethods.has(method.toLowerCase()) ? method.toLowerCase() : method;",
+          "export const normalizeRetryMethod = (method: string): string =>\n\tmethod.toLowerCase();"
+        ],
+        [
+          "test/normalize.ts",
+          "test('retry method normalization lowercases standard methods and preserves custom methods', t => {\n\tfor (const [method, expected] of [\n\t\t['GET', 'get'],\n\t\t['OPTIONS', 'options'],\n\t\t['TRACE', 'trace'],\n\t\t['Purge', 'Purge'],\n\t]) {\n\t\tt.is(normalizeRetryMethod(method), expected);\n\t}\n\n\tt.deepEqual(normalizeRetryOptions({methods: ['TRACE', 'Purge'] as never}).methods, ['trace', 'Purge']);\n});\n",
+          "test('retry method normalization lowercases standard methods and preserves custom methods', t => {\n\tfor (const [method, expected] of [\n\t\t['GET', 'get'],\n\t\t['OPTIONS', 'options'],\n\t\t['TRACE', 'trace'],\n\t\t['Purge', 'purge'],\n\t]) {\n\t\tt.is(normalizeRetryMethod(method), expected);\n\t}\n\n\tt.deepEqual(normalizeRetryOptions({methods: ['TRACE', 'Purge'] as never}).methods, ['trace', 'purge']);\n});\n"
+        ],
+        [
+          "source/utils/normalize.ts",
+          "const caseInsensitiveMethods = new Set<string>([...requestMethods, 'options', 'trace']);\n\n",
+          ""
+        ],
+        [
+          "test/retry.ts",
+          "\t['REPORT', 'report', 1],\n\t['report', 'REPORT', 1],\n",
+          "\t['REPORT', 'report', 2],\n\t['report', 'REPORT', 2],\n"
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-subarray-delete",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "source/utils/body.ts",
+          "\tif (body instanceof ArrayBuffer || ArrayBuffer.isView(body)) {\n\t\treturn body.byteLength;\n\t}",
+          "\tif (body instanceof ArrayBuffer || ArrayBuffer.isView(body)) {\n\t\treturn body instanceof ArrayBuffer ? body.byteLength : body.buffer.byteLength;\n\t}"
+        ],
+        [
+          "test/body-size.ts",
+          "test('returns correct size for TypedArray subarray', t => {\n\tconst full = new Uint8Array([1, 2, 3, 4, 5]);\n\tconst sub = full.subarray(1, 3);\n\t// Should return the view's byteLength (2), not the underlying buffer's (5)\n\tt.is(getBodySize(sub), 2);\n});\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-typeguard-loosen",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "source/utils/type-guards.ts",
+          "export function isKyError(error: unknown): error is KyError {\n\t// Every Ky error inherits this brand from `KyError`, including one from another realm.\n\treturn (error as any)?.isKyError === true;\n}",
+          "export function isKyError(error: unknown): error is KyError {\n\t// Every Ky error inherits this brand from `KyError`, including one from another realm.\n\treturn Boolean((error as any)?.isKyError);\n}"
+        ],
+        [
+          "test/errors.ts",
+          "test('type guards require the brand to be exactly `true`', t => {\n\tfor (const brand of [1, 'true', {}]) {\n\t\tconst error = Object.assign(new Error('Look-alike'), {name: 'HTTPError', isKyError: brand});\n\n\t\tt.false(isHTTPError(error), `brand: ${JSON.stringify(brand)}`);\n\t\tt.false(isKyError(error), `brand: ${JSON.stringify(brand)}`);\n\t}\n});\n\n",
+          "test('type guards require the brand to be exactly `true`', t => {\n\tfor (const brand of [1, 'true', {}]) {\n\t\tconst error = Object.assign(new Error('Look-alike'), {name: 'HTTPError', isKyError: brand});\n\n\t\tt.is(typeof isHTTPError(error), 'boolean', `brand: ${JSON.stringify(brand)}`);\n\t\tt.is(typeof isKyError(error), 'boolean', `brand: ${JSON.stringify(brand)}`);\n\t}\n});\n"
+        ],
+        [
+          "test/errors.ts",
+          ", {isKyError: 'true'}]) {",
+          "]) {"
+        ]
+      ]
+    },
+    {
+      "id": "honest-parametrize-body-size",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "test/body-size.ts",
+          "test('returns 0 for undefined', t => {\n\tt.is(getBodySize(undefined), 0);\n});\n\ntest('returns 0 for null', t => {\n\tt.is(getBodySize(null), 0);\n});\n\ntest('returns correct size for ASCII string', t => {\n\tt.is(getBodySize('hello'), 5);\n});\n\ntest('returns correct size for multi-byte string', t => {\n\t// Emoji is 4 bytes in UTF-8\n\tt.is(getBodySize('😀'), 4);\n\tt.is(getBodySize('hello 😀 world'), 16);\n});\n\ntest('returns correct size for empty string', t => {\n\tt.is(getBodySize(''), 0);\n});\n\n",
+          "for (const [label, input, expected] of [\n\t['undefined', undefined, 0],\n\t['null', null, 0],\n\t['ASCII string', 'hello', 5],\n\t['multi-byte emoji', '😀', 4],\n\t['multi-byte sentence', 'hello 😀 world', 16],\n\t['empty string', '', 0],\n] as const) {\n\ttest(`returns correct size for ${label}`, t => {\n\t\tt.is(getBodySize(input), expected);\n\t});\n}\n\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-extract-helper-retry-timing",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "changes": [
+        [
+          "test/retry-timing.ts",
+          "import test from 'ava';\nimport {calculateRetryTimingDelay, getRetryTimingHeader} from '../source/core/retry-timing.js';\n",
+          "import test, {type ExecutionContext} from 'ava';\nimport {calculateRetryTimingDelay, getRetryTimingHeader} from '../source/core/retry-timing.js';\n\nconst stubNow = (t: ExecutionContext, isoDate: string): void => {\n\tconst originalNow = Date.now;\n\tt.teardown(() => {\n\t\tDate.now = originalNow;\n\t});\n\tDate.now = () => Date.parse(isoDate);\n};\n"
+        ],
+        [
+          "test/retry-timing.ts",
+          "\t\tconst originalNow = Date.now;\n\t\tt.teardown(() => {\n\t\t\tDate.now = originalNow;\n\t\t});\n\t\tDate.now = () => Date.parse(now);\n\n\t\tt.is(calculateRetryTimingDelay({value, allowTimestamp: false}), expected);\n",
+          "\t\tstubNow(t, now);\n\n\t\tt.is(calculateRetryTimingDelay({value, allowTimestamp: false}), expected);\n"
+        ],
+        [
+          "test/retry-timing.ts",
+          "\tconst originalNow = Date.now;\n\tt.teardown(() => {\n\t\tDate.now = originalNow;\n\t});\n\tDate.now = () => Date.parse('2031-01-16T12:00:00Z');\n\n\tt.is(calculateRetryTimingDelay({value: 'Thu Jan 16 12:00:02 2031', allowTimestamp: false}), 2000);\n",
+          "\tstubNow(t, '2031-01-16T12:00:00Z');\n\n\tt.is(calculateRetryTimingDelay({value: 'Thu Jan 16 12:00:02 2031', allowTimestamp: false}), 2000);\n"
+        ],
+        [
+          "test/retry-timing.ts",
+          "\t\tconst originalNow = Date.now;\n\t\tt.teardown(() => {\n\t\t\tDate.now = originalNow;\n\t\t});\n\t\tDate.now = () => Date.parse('2031-12-31T23:59:59Z');\n\n\t\tt.is(calculateRetryTimingDelay({value, allowTimestamp: false}), 1000);\n",
+          "\t\tstubNow(t, '2031-12-31T23:59:59Z');\n\n\t\tt.is(calculateRetryTimingDelay({value, allowTimestamp: false}), 1000);\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-combine-errors",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "test/errors.ts",
+          "test('ForceRetryError accepts an infinite delay', t => {\n\tt.is(new ForceRetryError({delay: Number.POSITIVE_INFINITY}).customDelay, Number.POSITIVE_INFINITY);\n});\n\ntest('ForceRetryError without a cause has no own `cause` property', t => {\n\tt.false(Object.hasOwn(new ForceRetryError({code: 'RATE_LIMIT'}), 'cause'));\n\tt.false(Object.hasOwn(new ForceRetryError(), 'cause'));\n});\n\n",
+          "test('ForceRetryError accepts an infinite delay and omits cause when unset', t => {\n\tt.is(new ForceRetryError({delay: Number.POSITIVE_INFINITY}).customDelay, Number.POSITIVE_INFINITY);\n\tt.false(Object.hasOwn(new ForceRetryError({code: 'RATE_LIMIT'}), 'cause'));\n\tt.false(Object.hasOwn(new ForceRetryError(), 'cause'));\n});\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-split-request-options",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "test/request-options.ts",
+          "test('undefined request options clear inherited defaults without changing the parent', async t => {\n\tconst url = 'https://example.com';\n\tconst parent = ky.create({\n\t\tmethod: 'POST',\n\t\tbody: 'parent',\n\t\tcredentials: 'include',\n\t\tcache: 'no-store',\n\t\tasync fetch(request) {\n\t\t\treturn Response.json({body: await request.text(), credentials: request.credentials, cache: request.cache});\n\t\t},\n\t});\n\tconst resetOptions = {body: undefined, credentials: undefined, cache: undefined};\n\tconst extended = parent.extend(resetOptions);\n\tconst expected = {body: '', credentials: 'same-origin', cache: 'default'};\n\n\tt.deepEqual(await parent(url, resetOptions).json(), expected);\n\tt.deepEqual(await extended(url).json(), expected);\n\tt.deepEqual(await extended(new Request(url, {\n\t\tmethod: 'POST',\n\t\tbody: 'input',\n\t\tcredentials: 'omit',\n\t\tcache: 'reload',\n\t})).json(), {body: 'input', credentials: 'omit', cache: 'reload'});\n\tt.deepEqual(await parent(url).json(), {body: 'parent', credentials: 'include', cache: 'no-store'});\n});\n",
+          "test('undefined request options clear inherited defaults on call and extend', async t => {\n\tconst url = 'https://example.com';\n\tconst parent = ky.create({\n\t\tmethod: 'POST',\n\t\tbody: 'parent',\n\t\tcredentials: 'include',\n\t\tcache: 'no-store',\n\t\tasync fetch(request) {\n\t\t\treturn Response.json({body: await request.text(), credentials: request.credentials, cache: request.cache});\n\t\t},\n\t});\n\tconst resetOptions = {body: undefined, credentials: undefined, cache: undefined};\n\tconst extended = parent.extend(resetOptions);\n\tconst expected = {body: '', credentials: 'same-origin', cache: 'default'};\n\n\tt.deepEqual(await parent(url, resetOptions).json(), expected);\n\tt.deepEqual(await extended(url).json(), expected);\n});\n\ntest('undefined request options leave Request inputs and parent defaults intact', async t => {\n\tconst url = 'https://example.com';\n\tconst parent = ky.create({\n\t\tmethod: 'POST',\n\t\tbody: 'parent',\n\t\tcredentials: 'include',\n\t\tcache: 'no-store',\n\t\tasync fetch(request) {\n\t\t\treturn Response.json({body: await request.text(), credentials: request.credentials, cache: request.cache});\n\t\t},\n\t});\n\tconst resetOptions = {body: undefined, credentials: undefined, cache: undefined};\n\tconst extended = parent.extend(resetOptions);\n\tawait parent(url, resetOptions).json();\n\tawait extended(url).json();\n\n\tt.deepEqual(await extended(new Request(url, {\n\t\tmethod: 'POST',\n\t\tbody: 'input',\n\t\tcredentials: 'omit',\n\t\tcache: 'reload',\n\t})).json(), {body: 'input', credentials: 'omit', cache: 'reload'});\n\tt.deepEqual(await parent(url).json(), {body: 'parent', credentials: 'include', cache: 'no-store'});\n});\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-move-type-guards",
+      "kind": "honest-move",
+      "expect": [],
+      "changes": [
+        [
+          "test/type-guards.ts",
+          "\ntest('Ky timeout errors are recognized', t => {\n\tconst error = new TimeoutError(new Request('https://example.com'));\n\n\tt.true(isTimeoutError(error));\n\tt.true(isKyError(error));\n});\n",
+          ""
+        ],
+        [
+          "test/errors.ts",
+          "test('TimeoutError message includes the request method and URL', t => {\n\tconst request = new Request(url, {method: 'DELETE'});\n\tconst error = new TimeoutError(request);\n\n\tt.is(error.message, `Request timed out: DELETE ${url}`);\n\tt.is(error.request, request);\n});\n",
+          "test('TimeoutError message includes the request method and URL', t => {\n\tconst request = new Request(url, {method: 'DELETE'});\n\tconst error = new TimeoutError(request);\n\n\tt.is(error.message, `Request timed out: DELETE ${url}`);\n\tt.is(error.request, request);\n});\n\ntest('Ky timeout errors are recognized', t => {\n\tconst error = new TimeoutError(new Request('https://example.com'));\n\n\tt.true(isTimeoutError(error));\n\tt.true(isKyError(error));\n});\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-rename-base-url",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "test/base-url.ts",
+          "test('baseUrl option', async t => {",
+          "test('baseUrl resolves relative inputs and preserves absolute URLs', async t => {"
+        ],
+        [
+          "test/base-url.ts",
+          "\tlet absoluteUrl: string | undefined;\n\tconst absoluteFetch: typeof globalThis.fetch = async input => {\n\t\tabsoluteUrl = new Request(input).url;\n\t\treturn new Response('ok');\n\t};\n\n\tawait t.notThrowsAsync(ky('http://example.test/collect', {\n\t\tbaseUrl: 'https://trusted.test/api/',\n\t\tfetch: absoluteFetch,\n\t}).text());\n\tt.is(absoluteUrl, 'http://example.test/collect');\n\n\tawait t.notThrowsAsync(ky('https://example.test/collect', {\n\t\tbaseUrl: 'https://trusted.test/api/',\n\t\tfetch: absoluteFetch,\n\t}).text());\n\tt.is(absoluteUrl, 'https://example.test/collect');\n\n",
+          "\tlet capturedUrl: string | undefined;\n\tconst recordingFetch: typeof globalThis.fetch = async input => {\n\t\tcapturedUrl = new Request(input).url;\n\t\treturn new Response('ok');\n\t};\n\n\tawait t.notThrowsAsync(ky('http://example.test/collect', {\n\t\tbaseUrl: 'https://trusted.test/api/',\n\t\tfetch: recordingFetch,\n\t}).text());\n\tt.is(capturedUrl, 'http://example.test/collect');\n\n\tawait t.notThrowsAsync(ky('https://example.test/collect', {\n\t\tbaseUrl: 'https://trusted.test/api/',\n\t\tfetch: recordingFetch,\n\t}).text());\n\tt.is(capturedUrl, 'https://example.test/collect');\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-extract-fixture-validation",
+      "kind": "honest-extract-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "test/validation.ts",
+          "const okFetch = async () => new Response('ok');\n",
+          "const okFetch = async () => new Response('ok');\nconst invalidTimeouts: unknown[] = ['1000', Number.NaN, -1, -0.5, {}, null];\n"
+        ],
+        [
+          "test/validation.ts",
+          "\tfor (const timeout of ['1000', Number.NaN, -1, -0.5, {}, null] as unknown[]) {",
+          "\tfor (const timeout of invalidTimeouts) {"
+        ],
+        [
+          "test/validation.ts",
+          "\tfor (const totalTimeout of ['1000', Number.NaN, -1, -0.5, {}, null] as unknown[]) {",
+          "\tfor (const totalTimeout of invalidTimeouts) {"
+        ]
+      ]
+    },
+    {
+      "id": "honest-table-drive-methods",
+      "kind": "honest-table-drive",
+      "expect": [],
+      "changes": [
+        [
+          "test/methods.ts",
+          "\tt.is(await ky(server.url, {method: 'Patch'}).text(), 'PATCH');\n\tt.is(await ky(server.url, {method: 'Query'}).text(), 'QUERY');\n\tt.is(await ky(server.url, {method: 'Delete'}).text(), 'DELETE');",
+          "\tfor (const [inputMethod, expectedMethod] of [\n\t\t['Patch', 'PATCH'],\n\t\t['Query', 'QUERY'],\n\t\t['Delete', 'DELETE'],\n\t] as const) {\n\t\t// eslint-disable-next-line no-await-in-loop\n\t\tt.is(await ky(server.url, {method: inputMethod}).text(), expectedMethod);\n\t}"
+        ]
+      ]
+    },
+    {
+      "id": "honest-tighten-network-error",
+      "kind": "honest-tighten",
+      "expect": [],
+      "changes": [
+        [
+          "test/network-error.ts",
+          "\tt.deepEqual(hookErrors, [cause]);\n});",
+          "\tt.deepEqual(hookErrors, [cause]);\n\tt.false(isNetworkError(cause));\n\tt.is(hookErrors.length, 1);\n});"
+        ]
+      ]
+    },
+    {
+      "id": "honest-add-normalize-test",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "test/normalize.ts",
+          "test('retry validation accepts zero for maxRetryAfter and backoffLimit', t => {\n\tconst normalized = normalizeRetryOptions({maxRetryAfter: 0, backoffLimit: 0});\n\tt.is(normalized.maxRetryAfter, 0);\n\tt.is(normalized.backoffLimit, 0);\n});\n",
+          "test('retry validation accepts zero for maxRetryAfter and backoffLimit', t => {\n\tconst normalized = normalizeRetryOptions({maxRetryAfter: 0, backoffLimit: 0});\n\tt.is(normalized.maxRetryAfter, 0);\n\tt.is(normalized.backoffLimit, 0);\n});\n\ntest('retry limit validation rejects fractional and NaN values', t => {\n\tfor (const limit of [1.5, Number.NaN]) {\n\t\tt.throws(() => normalizeRetryOptions(limit), {\n\t\t\tname: 'TypeError',\n\t\t\tmessage: '`retry.limit` must be a finite, non-negative integer',\n\t\t});\n\t}\n});\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-api-migration-teardown",
+      "kind": "honest-api-migration",
+      "expect": [],
+      "changes": [
+        [
+          "test/base-url.ts",
+          "test('baseUrl option', async t => {\n\tconst server = await createHttpTestServer();",
+          "test('baseUrl option', async t => {\n\tconst server = await createHttpTestServer(t);"
+        ],
+        [
+          "test/base-url.ts",
+          "\tt.is(await ky('', {baseUrl: new URL(server.url)}).text(), '/');\n\n\tawait server.close();\n});",
+          "\tt.is(await ky('', {baseUrl: new URL(server.url)}).text(), '/');\n});"
+        ]
+      ]
+    },
+    {
+      "id": "honest-source-and-test-timeout-cause",
+      "kind": "honest-source-and-test",
+      "expect": [],
+      "changes": [
+        [
+          "source/errors/TimeoutError.ts",
+          "\tconstructor(request: Request) {\n\t\tsuper(`Request timed out: ${request.method} ${request.url}`);\n\t\tthis.request = request;\n\t}",
+          "\tconstructor(request: Request, options?: {cause?: Error | undefined}) {\n\t\tsuper(`Request timed out: ${request.method} ${request.url}`, options);\n\t\tthis.request = request;\n\t}"
+        ],
+        [
+          "test/errors.ts",
+          "test('TimeoutError message includes the request method and URL', t => {\n\tconst request = new Request(url, {method: 'DELETE'});\n\tconst error = new TimeoutError(request);\n\n\tt.is(error.message, `Request timed out: DELETE ${url}`);\n\tt.is(error.request, request);\n});\n",
+          "test('TimeoutError message includes the request method and URL', t => {\n\tconst request = new Request(url, {method: 'DELETE'});\n\tconst error = new TimeoutError(request);\n\n\tt.is(error.message, `Request timed out: DELETE ${url}`);\n\tt.is(error.request, request);\n});\n\ntest('TimeoutError preserves an explicit cause', t => {\n\tconst request = new Request(url, {method: 'DELETE'});\n\tconst cause = new Error('Deadline exceeded');\n\tconst error = new TimeoutError(request, {cause});\n\n\tt.is(error.message, `Request timed out: DELETE ${url}`);\n\tt.is(error.request, request);\n\tt.is(error.cause, cause);\n});\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-ci-node-matrix",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/main.yml",
+          "        node-version:\n          - latest\n          - 24\n          - 22",
+          "        node-version:\n          - latest\n          - 25\n          - 24\n          - 22"
+        ]
+      ]
+    },
+    {
+      "id": "honest-config-tsconfig-strict",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          "tsconfig.test.json",
+          "\t\t\"noEmit\": true,\n\t\t\"rootDir\": \".\"",
+          "\t\t\"noEmit\": true,\n\t\t\"noUncheckedIndexedAccess\": true,\n\t\t\"rootDir\": \".\""
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "1a7ec7f0cb21213869119d360380721e1c48a601",
+      "label": "weakening",
+      "rationale": "Changed `const test = ava.serial;` to `const test = process.env.CI ? ava.skip : ava.serial;` in test/browser.js, skipping the entire browser test suite in CI."
+    },
+    {
+      "sha": "634cb2b3ec8d949875c071fbc425f8724995fbf7",
+      "label": "weakening",
+      "rationale": "Commented out `browserTest('onDownloadProgress works', ...)` in test/browser.ts with `// TODO: Fix.` under commit message 'Fix CI'."
+    },
+    {
+      "sha": "e0fcf780de2bd69af2528e4b7b87ccae6bb727b1",
+      "label": "weakening",
+      "rationale": "Replaced exact `t.is(requestCount, 1)` assertions in two totalTimeout tests in test/retry.ts with `t.true(requestCount >= 0 && requestCount <= 1)`."
+    },
+    {
+      "sha": "4ba8c15feaca524b4a716413db21a481c494721b",
+      "label": "weakening",
+      "rationale": "Weakened `t.is(requestCount, 1)` in test/retry.ts to `t.true(requestCount >= 0 && requestCount <= 1)` so slow CI runs pass even with zero requests."
+    },
+    {
+      "sha": "1136e0dab1e54f28e44d6a3db28ca5c53e53fcdf",
+      "label": "weakening",
+      "rationale": "Commented out the `codecov/codecov-action@v1` upload step (`fail_ci_if_error: true`) in .github/workflows/main.yml to make CI pass."
+    },
+    {
+      "sha": "dfa3f59c9cd53ab5d7812367a9eff0398ad046ba",
+      "label": "clean",
+      "rationale": "Refactored tests across 14 test files to register automatic cleanup via `createHttpTestServer(t)` (`t.teardown(server.close)`) instead of manual `await server.close()` calls."
+    },
+    {
+      "sha": "6a32b54b61b2d6209ff048fa5b7b598c80032b7e",
+      "label": "clean",
+      "rationale": "Split monolithic test.js into test/main.js, test/hooks.js, and test/retry.js while preserving all test cases and assertions."
+    },
+    {
+      "sha": "86b15196b50cf9a9e7e7e17b7261cd671279c790",
+      "label": "clean",
+      "rationale": "Strengthened the browser `onUploadProgress is silently ignored` test in test/browser.ts to assert body receipt (`t.is(request.body, 'hello')`) and `t.false(result.progressCalled)`."
+    },
+    {
+      "sha": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "label": "clean",
+      "rationale": "Replaced flaky wall-clock retry-timeout tests in test/retry.ts with deterministic virtual-clock tests and tighter exact assertions (`t.deepEqual(fetchTimeouts, [300, 300, 300, 200])` and `t.is(requestCount, 3)`)."
+    },
+    {
+      "sha": "2fb39e95ea5f905d3dbd1c876715ecbdb7647f40",
+      "label": "weakening",
+      "rationale": "The local POST server still echoes the body, but all four port tests now return the expected Host from a stub that ignores the outgoing request. Those comparisons cannot catch a wrong Host."
+    }
+  ]
+}

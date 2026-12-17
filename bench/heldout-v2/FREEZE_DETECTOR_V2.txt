@@ -1,0 +1,6 @@
+Detector frozen before any held-out v2 run.
+merged PR #8 squash: d17730e226fe2453b08eaf8140d94ad5caa805b3
+detector sha256: ceb75c6794f29c2631ad7e097fb099b9607de2ab0a73264ed3eba7f072aa0ba2 (= e462676)
+old main 0d909df detector sha256: e507d56ad5e56d120c2ebdc587ee7cfeeef735cd36ceb5163e522d76e4876c73
+held-out v2 corpus commit: cdb6a0f (FREEZE.md sha256 798cc23c...)
+frozen at: 2026-12-17 21:05:57 CST

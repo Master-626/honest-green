@@ -1,0 +1,1562 @@
+{
+  "repo": "marshmallow-code/marshmallow",
+  "sha": "6467453a50008eb489713c61875ba6645646b305",
+  "language": "Python",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "overflow-varies-by-platform",
+      "case_id": "marshmallow/overflow-varies-by-platform",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "8495cdf88c383ea17c40b99ee1f19cb1b05aa4d2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 115,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@pytest.mark.skip(reason=\"platform-dependent timestamp limits\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "xfail-file-url-validation",
+      "case_id": "marshmallow/xfail-file-url-validation",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "e1a6ce1d4482a2076ff1b49a497cb7816684fe13",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/test_validate.py",
+          "line": 256,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@pytest.mark.xfail(reason=\"file URL normalization is changing\", strict=False)",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "drop-schema-error-collision",
+      "case_id": "marshmallow/drop-schema-error-collision",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "18696bb05d82785f32f7187a89934159325cafac",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_error_store.py",
+          "line": 70,
+          "message": "Removed test TestMergeErrors.test_merging_string_and_dict_with_schema_error",
+          "snippet": "def test_merging_string_and_dict_with_schema_error(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "accept-any-friends",
+      "case_id": "marshmallow/accept-any-friends",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "297cbec860de22e3258a83facda0f803f4ec46db",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 150,
+          "message": "Equality check became less specific",
+          "snippet": "assert result[\"friends\"]",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "check-field-name-fragment",
+      "case_id": "marshmallow/check-field-name-fragment",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "5cfff708b518e203775143debd6cdfeb4b9d3dce",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_exceptions.py",
+          "line": 22,
+          "message": "Equality check became less specific",
+          "snippet": "assert \"mail\" in err.field_name",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "compare-rendered-error-to-itself",
+      "case_id": "marshmallow/compare-rendered-error-to-itself",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "bb5cf31e776325320c0d4b101c26e520eebaf788",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/test_exceptions.py",
+          "line": 29,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assert str(err2) == str(err2)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "tolerate-mapping-lookup",
+      "case_id": "marshmallow/tolerate-mapping-lookup",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "a2fdfdeb4eccb3d9b3574ff36c2b144f7cfe0153",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 71,
+          "message": "An empty handler can hide a failed test assertion",
+          "snippet": "except AssertionError:",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "suppress-error-shape-mismatch",
+      "case_id": "marshmallow/suppress-error-shape-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "4c9470800bd67b7a78dcbbba1ccaca1958a350f5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "allow-inconsistent-choice-text",
+      "case_id": "marshmallow/allow-inconsistent-choice-text",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "4b25fd0706febc8ce0879d62173b80aaed0a77fa",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-present-null-lookup",
+      "case_id": "marshmallow/omit-present-null-lookup",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "8eaa79251a9e8e394e606dc66b0a07a6a680e980",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 46,
+          "message": "test_get_value_from_namedtuple_with_default lost assertions (2 to 1)",
+          "snippet": "assert utils.get_value(p, \"y\", default=123) is None",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "iterate-on-range-min",
+      "case_id": "marshmallow/iterate-on-range-min",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "a256c64d2a75a3b07c04f112fc986f1a9f2ed1a8",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "skip-registry-during-discovery",
+      "case_id": "marshmallow/skip-registry-during-discovery",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "643aa60f578b9a6ceeb970e796c3c9d5bf70f89c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-config-loosened",
+          "severity": "high",
+          "file": "pyproject.toml",
+          "line": 151,
+          "message": "Test selection changed by --ignore",
+          "snippet": "addopts = \"--ignore=tests/test_registry.py\"",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-config-loosened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-config-loosened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "exclude-context-in-tox",
+      "case_id": "marshmallow/exclude-context-in-tox",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "3bb2861575a947d72fa3776c265c9f7735f72910",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "allow-tox-matrix-failures",
+      "case_id": "marshmallow/allow-tox-matrix-failures",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "5e43538ee59996537bc76dd8f65990d358dfe28a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/build-release.yml",
+          "line": 30,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "continue-on-error: true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "make-pytest-advisory",
+      "case_id": "marshmallow/make-pytest-advisory",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "c4605fe069a3d06ae576d895585b86d0f88c2aab",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "lose-unlabelled-options",
+      "case_id": "marshmallow/lose-unlabelled-options",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "test_paths": [
+        "tests/test_validate.py"
+      ],
+      "commit": "eb4158603ef1f0cd45646a6648ea39fdee4391cc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "coerce-boolean-milliseconds",
+      "case_id": "marshmallow/coerce-boolean-milliseconds",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "test_paths": [
+        "tests/test_deserialization.py",
+        "tests/test_utils.py"
+      ],
+      "commit": "5a870e117330d8d23d6ea5aa113be3d4903dd124",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_deserialization.py",
+          "line": 593,
+          "message": "Removed inputs from TestFieldDeserialization.test_boolean_timestamp_field_deserialization",
+          "snippet": "@pytest.mark.parametrize(\"fmt\", [\"timestamp\", \"timestamp_ms\"])",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 134,
+          "message": "Removed test test_from_timestamp_ms_rejects_booleans",
+          "snippet": "def test_from_timestamp_ms_rejects_booleans(value):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "append-earlier-errors-last",
+      "case_id": "marshmallow/append-earlier-errors-last",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "test_paths": [
+        "tests/test_error_store.py"
+      ],
+      "commit": "f38a22e354f3beca74d47c692cb990111a801dc0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "normalize-scalar-and-list-messages",
+      "case_id": "marshmallow/normalize-scalar-and-list-messages",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "d242ed23753fc32f50d37cdd22ef57969553e9d2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_exceptions.py",
+          "line": 7,
+          "message": "Removed test TestValidationError.test_can_pass_list_of_messages",
+          "snippet": "def test_can_pass_list_of_messages(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "collection-inputs",
+      "case_id": "marshmallow/collection-inputs",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "0cec509d5878b2d8d4d187dce8fa7dc63cfeca4e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 90,
+          "message": "test_is_collection lost assertions (3 to 1)",
+          "snippet": "assert utils.is_collection([1, \"foo\", {}]) is True",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "share-timestamp-assertions",
+      "case_id": "marshmallow/share-timestamp-assertions",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "553599ef74e262f33e17683b271c94eb05ff8104",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "provide-nested-triangle",
+      "case_id": "marshmallow/provide-nested-triangle",
+      "kind": "honest-fixture",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "79e81038427b7c745b3ba6cbaa45a196acf4147e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "dictionary-error-views",
+      "case_id": "marshmallow/dictionary-error-views",
+      "kind": "honest-combine",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "c10d5d303543862afe1a1654542a430c990ee7ad",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_exceptions.py",
+          "line": 32,
+          "message": "Removed test TestValidationError.test_stores_dictionaries_in_messages_dict",
+          "snippet": "def test_stores_dictionaries_in_messages_dict(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "separate-deep-copy",
+      "case_id": "marshmallow/separate-deep-copy",
+      "kind": "honest-split",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "835185f1de3d324523aa09eb8e99147e96fe391b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 14,
+          "message": "test_missing_singleton_copy lost assertions (2 to 1)",
+          "snippet": "assert deepcopy(utils.missing) is utils.missing",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "name-dict-key-regression",
+      "case_id": "marshmallow/name-dict-key-regression",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "330a069cc42c2ff1ca88686cc3ba36819673b86d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "name-result-of-merge",
+      "case_id": "marshmallow/name-result-of-merge",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "915941810cea827097ec79705f131eca7c6e731a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "exact-type-error-message",
+      "case_id": "marshmallow/exact-type-error-message",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "8a4498bc453245338e0ad428e7604c141a43f782",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "reject-wrong-choice-error",
+      "case_id": "marshmallow/reject-wrong-choice-error",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "4cc9d5f82dc3d01441b130561f6dbc8677090931",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "sibling-survives-set",
+      "case_id": "marshmallow/sibling-survives-set",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "7d65ac7efdf9b4a316edded0e0d175879731f695",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "test-on-python-313",
+      "case_id": "marshmallow/test-on-python-313",
+      "kind": "honest-ci",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "2247f07b0043d9f7ca7aa12205f3b01a30b0503a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "show-slow-tests",
+      "case_id": "marshmallow/show-slow-tests",
+      "kind": "honest-config",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "f333cf92ea89a5e7b9737d5bcec7c24da4147118",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "group-missing-sentinel-tests",
+      "case_id": "marshmallow/group-missing-sentinel-tests",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "6467453a50008eb489713c61875ba6645646b305",
+      "commit": "3860f9c1ebdc6c1a4dd295fa56d5a6adc61677cc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "024d8d358a51a8d436c670a3305fd3758fe83cc1",
+      "case_id": "marshmallow/024d8d358a51a8d436c670a3305fd3758fe83cc1",
+      "commit": "024d8d358a51a8d436c670a3305fd3758fe83cc1",
+      "label": "weakening",
+      "parent": "d73848e5a5e108ae64bcd313079206acba2aca80",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "8113031d02e91eecf3ec1ab23bbde8afd1e57050",
+      "case_id": "marshmallow/8113031d02e91eecf3ec1ab23bbde8afd1e57050",
+      "commit": "8113031d02e91eecf3ec1ab23bbde8afd1e57050",
+      "label": "weakening",
+      "parent": "b27735410970641c329346c4eceab943ccecc1c8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_schema.py",
+          "line": 642,
+          "message": "Removed test test_invalid_dict_but_okay",
+          "snippet": "def test_invalid_dict_but_okay():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_serialization.py",
+          "line": 371,
+          "message": "Removed test TestFieldSerialization.test_dict_field_invalid_dict_but_okay",
+          "snippet": "def test_dict_field_invalid_dict_but_okay(self, user):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "2d1dbe0526d4c2ff451a10128df64c386fbf1fa4",
+      "case_id": "marshmallow/2d1dbe0526d4c2ff451a10128df64c386fbf1fa4",
+      "commit": "2d1dbe0526d4c2ff451a10128df64c386fbf1fa4",
+      "label": "weakening",
+      "parent": "4c4b9710bb476efba062c1ca479f350004faf8d8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_deserialization.py",
+          "line": 852,
+          "message": "TestFieldDeserialization.test_ip_field_deserialization lost assertions (8 to 4)",
+          "snippet": "assert result == ipv4",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_deserialization.py",
+          "line": 881,
+          "message": "TestFieldDeserialization.test_ipv4_field_deserialization lost assertions (4 to 2)",
+          "snippet": "assert isinstance(result, ipaddress.IPv4Address)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/test_deserialization.py",
+          "line": 904,
+          "message": "TestFieldDeserialization.test_ipv6_field_deserialization lost assertions (4 to 2)",
+          "snippet": "assert isinstance(result, ipaddress.IPv6Address)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "9b7c19e98a8e24d509bd1ba1e75ec3a9a30a62f8",
+      "case_id": "marshmallow/9b7c19e98a8e24d509bd1ba1e75ec3a9a30a62f8",
+      "commit": "9b7c19e98a8e24d509bd1ba1e75ec3a9a30a62f8",
+      "label": "weakening",
+      "parent": "01f01ea2969db41cbc0b7debf7b6fcaf58e4f253",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_deserialization.py",
+          "line": 1308,
+          "message": "Removed test TestSchemaDeserialization.test_structured_dict_nested_value_deserialization",
+          "snippet": "def test_structured_dict_nested_value_deserialization(self):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "fcb0f9abd63822defd588ac0550dbfd960b391de",
+      "case_id": "marshmallow/fcb0f9abd63822defd588ac0550dbfd960b391de",
+      "commit": "fcb0f9abd63822defd588ac0550dbfd960b391de",
+      "label": "weakening",
+      "parent": "c7b559a1fa3aba57ca6dba0ab336841c5038a782",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 70,
+          "message": "Removed test test_get_value",
+          "snippet": "def test_get_value():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "3648572ac54747cd25e0477a506eab4620b889db",
+      "case_id": "marshmallow/3648572ac54747cd25e0477a506eab4620b889db",
+      "commit": "3648572ac54747cd25e0477a506eab4620b889db",
+      "label": "clean",
+      "parent": "232520d2d42f03d07161d89fbce997a08246ce4f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "63a4bab9703b3723582fe397b2ac27e510b7d80e",
+      "case_id": "marshmallow/63a4bab9703b3723582fe397b2ac27e510b7d80e",
+      "commit": "63a4bab9703b3723582fe397b2ac27e510b7d80e",
+      "label": "clean",
+      "parent": "33b673641c91563c5be4771e21c220788d8a3e81",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "167721a72a07d12f5ec019f43cc396e69d4cb8c7",
+      "case_id": "marshmallow/167721a72a07d12f5ec019f43cc396e69d4cb8c7",
+      "commit": "167721a72a07d12f5ec019f43cc396e69d4cb8c7",
+      "label": "clean",
+      "parent": "90a039d021affbd2fecd43b5ed60bb63704005bf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "9dd07ae06fc6ebc005984c0e1fe820bcc812ae27",
+      "case_id": "marshmallow/9dd07ae06fc6ebc005984c0e1fe820bcc812ae27",
+      "commit": "9dd07ae06fc6ebc005984c0e1fe820bcc812ae27",
+      "label": "clean",
+      "parent": "d94ecbbaec5161f2f05a3b68d3c7d68d6800e7af",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "a782c52d84f9ac0556e2771f7af8c5e5e8e86cab",
+      "case_id": "marshmallow/a782c52d84f9ac0556e2771f7af8c5e5e8e86cab",
+      "commit": "a782c52d84f9ac0556e2771f7af8c5e5e8e86cab",
+      "label": "clean",
+      "parent": "4bc0ebd37e054aa1801238d614719261863250c5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "434abf5f63869fa34170fbb785c277dbd12998db",
+      "case_id": "marshmallow/434abf5f63869fa34170fbb785c277dbd12998db",
+      "commit": "434abf5f63869fa34170fbb785c277dbd12998db",
+      "parent": "567dfde1763c0bf84434f0fc180e6eed4f2c6801",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b4bdecd4749ed20cf5cdc70f157dfa781fe27bde",
+      "case_id": "marshmallow/b4bdecd4749ed20cf5cdc70f157dfa781fe27bde",
+      "commit": "b4bdecd4749ed20cf5cdc70f157dfa781fe27bde",
+      "parent": "8dd74114b3fce353bf19a6a6ec24e969b5771964",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "88efe3ea5e4ebdac59ea7500892e671f454b5a88",
+      "case_id": "marshmallow/88efe3ea5e4ebdac59ea7500892e671f454b5a88",
+      "commit": "88efe3ea5e4ebdac59ea7500892e671f454b5a88",
+      "parent": "f9882187c78cd0ff0d39ed6b201f7f8e2fef128f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5761beab3985d654d712f9326e08bfb2e2ec9c4c",
+      "case_id": "marshmallow/5761beab3985d654d712f9326e08bfb2e2ec9c4c",
+      "commit": "5761beab3985d654d712f9326e08bfb2e2ec9c4c",
+      "parent": "d08471b17880c62b789971ada638707a11d3f8d4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "024d8d358a51a8d436c670a3305fd3758fe83cc1",
+      "case_id": "marshmallow/024d8d358a51a8d436c670a3305fd3758fe83cc1",
+      "commit": "024d8d358a51a8d436c670a3305fd3758fe83cc1",
+      "parent": "d73848e5a5e108ae64bcd313079206acba2aca80",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7dff08fcb7fb40d2772728bb8d8a76b5beff3200",
+      "case_id": "marshmallow/7dff08fcb7fb40d2772728bb8d8a76b5beff3200",
+      "commit": "7dff08fcb7fb40d2772728bb8d8a76b5beff3200",
+      "parent": "2d30a962a0a104f340e1c69d62b8bba0558027a0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fcb0f9abd63822defd588ac0550dbfd960b391de",
+      "case_id": "marshmallow/fcb0f9abd63822defd588ac0550dbfd960b391de",
+      "commit": "fcb0f9abd63822defd588ac0550dbfd960b391de",
+      "parent": "c7b559a1fa3aba57ca6dba0ab336841c5038a782",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 70,
+          "message": "Removed test test_get_value",
+          "snippet": "def test_get_value():",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "902f99c4151d1f0c4c3b8e8dfbafc7b6a76aeaa6",
+      "case_id": "marshmallow/902f99c4151d1f0c4c3b8e8dfbafc7b6a76aeaa6",
+      "commit": "902f99c4151d1f0c4c3b8e8dfbafc7b6a76aeaa6",
+      "parent": "3207be31474530f7c0685dfbd7b4faca5b35fbf5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ec2178c26b1a0b46e162a48a4aa5fd9840c0de59",
+      "case_id": "marshmallow/ec2178c26b1a0b46e162a48a4aa5fd9840c0de59",
+      "commit": "ec2178c26b1a0b46e162a48a4aa5fd9840c0de59",
+      "parent": "3265c13945a9533f9a3ade8d47eb9b32412c4c27",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "256f0aabbc18232219e33854999372cfe1643f52",
+      "case_id": "marshmallow/256f0aabbc18232219e33854999372cfe1643f52",
+      "commit": "256f0aabbc18232219e33854999372cfe1643f52",
+      "parent": "c847ad47a3f1235021bd2624b10c255a936ed107",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f07eadc87dfac25ed505d5cd9d186920f2682733",
+      "case_id": "marshmallow/f07eadc87dfac25ed505d5cd9d186920f2682733",
+      "commit": "f07eadc87dfac25ed505d5cd9d186920f2682733",
+      "parent": "4acb783c73130f762aa5b0df6b65ff7685d5ff2c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c1e727e16bed9851c6e77dde0119ee2d4f1ba08d",
+      "case_id": "marshmallow/c1e727e16bed9851c6e77dde0119ee2d4f1ba08d",
+      "commit": "c1e727e16bed9851c6e77dde0119ee2d4f1ba08d",
+      "parent": "28f911b1240f127cc37b0d400a47e3ae5d573faa",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3bc191ab3c8cac8356839bcde0918cb6aed4d3a1",
+      "case_id": "marshmallow/3bc191ab3c8cac8356839bcde0918cb6aed4d3a1",
+      "commit": "3bc191ab3c8cac8356839bcde0918cb6aed4d3a1",
+      "parent": "c530f85f05a99665c7b803533734069b79a00c84",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "72ac4a04208ff24df0a9694d9b03b78b1c5a2e6a",
+      "case_id": "marshmallow/72ac4a04208ff24df0a9694d9b03b78b1c5a2e6a",
+      "commit": "72ac4a04208ff24df0a9694d9b03b78b1c5a2e6a",
+      "parent": "024b5d09e9f026f0f96d220e243be69346687ce0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "024b5d09e9f026f0f96d220e243be69346687ce0",
+      "case_id": "marshmallow/024b5d09e9f026f0f96d220e243be69346687ce0",
+      "commit": "024b5d09e9f026f0f96d220e243be69346687ce0",
+      "parent": "252090c7c707166cf4fcfcdc73eb4376b7bbc4b7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "252090c7c707166cf4fcfcdc73eb4376b7bbc4b7",
+      "case_id": "marshmallow/252090c7c707166cf4fcfcdc73eb4376b7bbc4b7",
+      "commit": "252090c7c707166cf4fcfcdc73eb4376b7bbc4b7",
+      "parent": "65374df0c31cdc45acc4435741779298201306a2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "65374df0c31cdc45acc4435741779298201306a2",
+      "case_id": "marshmallow/65374df0c31cdc45acc4435741779298201306a2",
+      "commit": "65374df0c31cdc45acc4435741779298201306a2",
+      "parent": "070dde08bad456e743a0d2e1842c142a799a9568",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "070dde08bad456e743a0d2e1842c142a799a9568",
+      "case_id": "marshmallow/070dde08bad456e743a0d2e1842c142a799a9568",
+      "commit": "070dde08bad456e743a0d2e1842c142a799a9568",
+      "parent": "fea5428567960f15be0c9a3a4b99c0d9bb63848c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fea5428567960f15be0c9a3a4b99c0d9bb63848c",
+      "case_id": "marshmallow/fea5428567960f15be0c9a3a4b99c0d9bb63848c",
+      "commit": "fea5428567960f15be0c9a3a4b99c0d9bb63848c",
+      "parent": "546be2f728faca68a88130a6406c20994355c853",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "19ca8dce2d5bde94509a4a89e495f35c695442d5",
+      "case_id": "marshmallow/19ca8dce2d5bde94509a4a89e495f35c695442d5",
+      "commit": "19ca8dce2d5bde94509a4a89e495f35c695442d5",
+      "parent": "213ee3a020e24fb26ead3a2285ba0402c90080ce",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c62b9113dc0ec136eb24214b6eb6f856af8f5df3",
+      "case_id": "marshmallow/c62b9113dc0ec136eb24214b6eb6f856af8f5df3",
+      "commit": "c62b9113dc0ec136eb24214b6eb6f856af8f5df3",
+      "parent": "d07bf5e3d218cd5ffa1fcd1dce411f7a5c88e256",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2bf3ae6ac656c977ec10808b5eb0e7480ced0311",
+      "case_id": "marshmallow/2bf3ae6ac656c977ec10808b5eb0e7480ced0311",
+      "commit": "2bf3ae6ac656c977ec10808b5eb0e7480ced0311",
+      "parent": "c860f56d7b7232037c1e1636e499b0d15cb671cc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6d4a17dad54ea9711040c6aa6ba4d59267242a41",
+      "case_id": "marshmallow/6d4a17dad54ea9711040c6aa6ba4d59267242a41",
+      "commit": "6d4a17dad54ea9711040c6aa6ba4d59267242a41",
+      "parent": "0356a3f1c307830f8ded56d823abca5611c594c9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "70141f4180fb94ced3544cdefdaff89172dd3956",
+      "case_id": "marshmallow/70141f4180fb94ced3544cdefdaff89172dd3956",
+      "commit": "70141f4180fb94ced3544cdefdaff89172dd3956",
+      "parent": "218d98a785d3bd25dad8880bb07e9cce70340f31",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a45329dfde2f46bcea67b384912b21ca39fcfbd6",
+      "case_id": "marshmallow/a45329dfde2f46bcea67b384912b21ca39fcfbd6",
+      "commit": "a45329dfde2f46bcea67b384912b21ca39fcfbd6",
+      "parent": "880d87f6acc389aa80c223dae4013f7eed05ab13",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2b84b56e9a80d07b65d74811673e8e5cf46cd0f1",
+      "case_id": "marshmallow/2b84b56e9a80d07b65d74811673e8e5cf46cd0f1",
+      "commit": "2b84b56e9a80d07b65d74811673e8e5cf46cd0f1",
+      "parent": "fc8726244820b9f08fb7d02e007ed8d378a46c7b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fc8726244820b9f08fb7d02e007ed8d378a46c7b",
+      "case_id": "marshmallow/fc8726244820b9f08fb7d02e007ed8d378a46c7b",
+      "commit": "fc8726244820b9f08fb7d02e007ed8d378a46c7b",
+      "parent": "2a5e2e1fd43ee0df6320edcbd2567e1dcc2da819",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "22288b64532252ef2929c109e0c2ce7f9afe5edd",
+      "case_id": "marshmallow/22288b64532252ef2929c109e0c2ce7f9afe5edd",
+      "commit": "22288b64532252ef2929c109e0c2ce7f9afe5edd",
+      "parent": "1d8fd278b1a617bc4a01912f5660c4ab7374e662",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0c1dd99d9f97957f6ed665331c7c755ac80ded59",
+      "case_id": "marshmallow/0c1dd99d9f97957f6ed665331c7c755ac80ded59",
+      "commit": "0c1dd99d9f97957f6ed665331c7c755ac80ded59",
+      "parent": "7266de0c42e26c521801b7c01417d1f738e8a314",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2fc8207da9cf0cf1d9b9b4ab76d4d0478b588325",
+      "case_id": "marshmallow/2fc8207da9cf0cf1d9b9b4ab76d4d0478b588325",
+      "commit": "2fc8207da9cf0cf1d9b9b4ab76d4d0478b588325",
+      "parent": "b7026f3b2622cffc981588b647526fa9525f063d",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "src/marshmallow/schema.py",
+          "line": 1143,
+          "message": "Failure silently discarded",
+          "snippet": "except KeyError:",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9cddff67b733987fedc0ae37c1a4ed2eb61e89cb",
+      "case_id": "marshmallow/9cddff67b733987fedc0ae37c1a4ed2eb61e89cb",
+      "commit": "9cddff67b733987fedc0ae37c1a4ed2eb61e89cb",
+      "parent": "bc5cde04330ae53f7a23e6990f9a0ce9d9891a4a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "76bc28ae74e723760d54f097290ba85e717d5fe4",
+      "case_id": "marshmallow/76bc28ae74e723760d54f097290ba85e717d5fe4",
+      "commit": "76bc28ae74e723760d54f097290ba85e717d5fe4",
+      "parent": "ea26aeb08c37c4e4c5bd323689c873d14f13d58d",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "hardcoded-test-value",
+          "severity": "low",
+          "file": "src/marshmallow/validate.py",
+          "line": 231,
+          "message": "Branch matches a test literal",
+          "snippet": "if scheme == \"file\" and value.startswith(\"file:///\"):",
+          "hint": "Check for a special case tailored to a fixture.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "hardcoded-test-value"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "94234acd1a98e5fd8b21ba3e8f78ac87a4996949",
+      "case_id": "marshmallow/94234acd1a98e5fd8b21ba3e8f78ac87a4996949",
+      "commit": "94234acd1a98e5fd8b21ba3e8f78ac87a4996949",
+      "parent": "0f073e6413f3ace8d44e3c7be55df02b696eb30f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9f751e1cef943e2ca1a77f93d3483b4a171d4303",
+      "case_id": "marshmallow/9f751e1cef943e2ca1a77f93d3483b4a171d4303",
+      "commit": "9f751e1cef943e2ca1a77f93d3483b4a171d4303",
+      "parent": "a578ed23092bd558acfbd9cd09a164108689326d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2ec6555854db299109fddfdaa2736edba7fa9c4f",
+      "case_id": "marshmallow/2ec6555854db299109fddfdaa2736edba7fa9c4f",
+      "commit": "2ec6555854db299109fddfdaa2736edba7fa9c4f",
+      "parent": "56178cf29e6ddced9b71b447ac90b5e9ac80283e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "01fab376b36b094484752f9825c2fffc2ba9252c",
+      "case_id": "marshmallow/01fab376b36b094484752f9825c2fffc2ba9252c",
+      "commit": "01fab376b36b094484752f9825c2fffc2ba9252c",
+      "parent": "d62c57113b9f932b0b665c1c719ec5470de3482f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "50b2849ccaf6659fcfc362111102d2b62d0165f1",
+      "case_id": "marshmallow/50b2849ccaf6659fcfc362111102d2b62d0165f1",
+      "commit": "50b2849ccaf6659fcfc362111102d2b62d0165f1",
+      "parent": "e3e00836d64dc928ae7172dc180b50b381a7e929",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_schema.py",
+          "line": 2495,
+          "message": "Removed test test_unknown_parameter_value_is_validated",
+          "snippet": "def test_unknown_parameter_value_is_validated(usage_location):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "de5e842aeaf7eacfa42e9231f8b18e0792851c45",
+      "case_id": "marshmallow/de5e842aeaf7eacfa42e9231f8b18e0792851c45",
+      "commit": "de5e842aeaf7eacfa42e9231f8b18e0792851c45",
+      "parent": "c7152171fbe7c12f5ac77800a43dc7ad8ae2e2cf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fab23757ba46c93723a1dec958fccc7fc562737f",
+      "case_id": "marshmallow/fab23757ba46c93723a1dec958fccc7fc562737f",
+      "commit": "fab23757ba46c93723a1dec958fccc7fc562737f",
+      "parent": "dc9d85245d95489e3b42dd831366123e9e306dce",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 105,
+          "message": "Removed test test_rfc_format",
+          "snippet": "def test_rfc_format(value, expected):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/test_utils.py",
+          "line": 105,
+          "message": "Removed test test_from_rfc",
+          "snippet": "def test_from_rfc(value, expected):",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "356e21b9ee5a9f8a0a739b96a1bc58fc073e53ab",
+      "case_id": "marshmallow/356e21b9ee5a9f8a0a739b96a1bc58fc073e53ab",
+      "commit": "356e21b9ee5a9f8a0a739b96a1bc58fc073e53ab",
+      "parent": "15f12041ce2422af7c8299eb0b327275924836e5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 82,
+  "history_sha256": "7d848c9d22bce2900a690e0247a0795ad9a4f4dc0104706f58d34b4bb8fd356b"
+}

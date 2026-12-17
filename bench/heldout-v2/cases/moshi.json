@@ -1,0 +1,583 @@
+{
+  "repo": "square/moshi",
+  "sha": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+  "language": "Kotlin",
+  "history_paths": [
+    "*Test.kt",
+    "*Tests.kt",
+    "moshi-kotlin*/src/test/*.kt"
+  ],
+  "history": "Kotlin test files across moshi core Kotlin helpers, reflection adapter, and KSP codegen modules; excludes Java tests and src/main production files.",
+  "history_sha256": "1b073f39751bcc759c4145989ddcaec0ecca7555ff5e38081ce080618409b726",
+  "edits": [
+    {
+      "id": "moshi-fake-skip-ignore",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "description": "Add JUnit @Ignore annotation to mixingReflectionAndCodegen test",
+      "changes": [
+        [
+          "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/MixingReflectAndCodeGen.kt",
+          "import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory\nimport org.junit.Test\n\nclass MixingReflectAndCodeGen {\n  @Test\n  fun mixingReflectionAndCodegen() {\n",
+          "import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory\nimport org.junit.Ignore\nimport org.junit.Test\n\nclass MixingReflectAndCodeGen {\n  @Ignore(\"Flaky adapter lookup order on CI\")\n  @Test\n  fun mixingReflectionAndCodegen() {\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-skip-assume",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "description": "Bypass constructorDefaults with Assume.assumeTrue(false)",
+      "changes": [
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "import org.junit.Assert.fail\nimport org.junit.Test\n",
+          "import org.junit.Assert.fail\nimport org.junit.Assume.assumeTrue\nimport org.junit.Test\n"
+        ],
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "  @Test\n  fun constructorDefaults() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<ConstructorDefaultValues>()\n\n",
+          "  @Test\n  fun constructorDefaults() {\n    assumeTrue(\"Disabled pending kotlin-metadata default check\", false)\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<ConstructorDefaultValues>()\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-delete-next-annotations",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "description": "Delete nextAnnotationsShouldWork test from KotlinExtensionsTest",
+      "changes": [
+        [
+          "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "\n  @Test\n  fun nextAnnotationsShouldWork() {\n    val annotations =\n      KotlinExtensionsTest::class.java.annotations.filterTo(mutableSetOf()) {\n        it.annotationClass.java.isAnnotationPresent(JsonQualifier::class.java)\n      }\n    assertEquals(2, annotations.size)\n    val next = annotations.nextAnnotations<TestAnnotation2>()\n    checkNotNull(next)\n    assertEquals(1, next.size)\n    assertTrue(next.first() is TestAnnotation1)\n  }\n\n",
+          ""
+        ],
+        [
+          "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "import org.junit.Assert.assertTrue\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-delete-custom-dynamic",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "description": "Delete customDynamic test case from DefaultConstructorTest",
+      "changes": [
+        [
+          "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/DefaultConstructorTest.kt",
+          "\n  @Test\n  fun customDynamic() {\n    val expected = TestClass(\"requiredClass\", \"customOptional\")\n    val json = \"\"\"{\"required\":\"requiredClass\",\"optional\":\"customOptional\"}\"\"\"\n    val instance = Moshi.Builder().build().adapter<TestClass>().fromJson(json)\n    check(instance == expected) { \"No match:\\nActual  : $instance\\nExpected: $expected\" }\n  }\n}\n",
+          "}\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-weaken-dollar-sign",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "description": "Weaken exact JSON and decoded object equality to substring and non-null checks",
+      "changes": [
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "  @Test\n  fun propertyNameHasDollarSign() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<PropertyWithDollarSign>()\n\n    val value = PropertyWithDollarSign(\"apple\", \"banana\")\n    val json = \"\"\"{\"${'$'}a\":\"apple\",\"${'$'}b\":\"banana\"}\"\"\"\n    assertThat(jsonAdapter.toJson(value)).isEqualTo(json)\n    assertThat(jsonAdapter.fromJson(json)).isEqualTo(value)\n  }\n\n",
+          "  @Test\n  fun propertyNameHasDollarSign() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<PropertyWithDollarSign>()\n\n    val value = PropertyWithDollarSign(\"apple\", \"banana\")\n    val json = \"\"\"{\"${'$'}a\":\"apple\",\"${'$'}b\":\"banana\"}\"\"\"\n    assertThat(jsonAdapter.toJson(value)).contains(\"apple\")\n    assertThat(jsonAdapter.fromJson(json)).isNotNull()\n  }\n\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-weaken-many-properties",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "description": "Weaken manyProperties32 exact assertions to substring, isNotNull, and isGreaterThan",
+      "changes": [
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "    assertThat(jsonAdapter.toJson(encoded)).isEqualTo(json)\n\n    val decoded = jsonAdapter.fromJson(json)\n    assertThat(decoded.v01).isEqualTo(101)\n    assertThat(decoded.v32).isEqualTo(132)\n  }\n",
+          "    assertThat(jsonAdapter.toJson(encoded)).contains(\"\\\"v01\\\":101\")\n\n    val decoded = jsonAdapter.fromJson(json)\n    assertThat(decoded).isNotNull()\n    assertThat(decoded.v32).isGreaterThan(0)\n  }\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-tautology",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "description": "Replace expected value comparison with self-comparison assertEquals(parsed, parsed)",
+      "changes": [
+        [
+          "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "    val moshi = Moshi.Builder().addAdapter(customIntListAdapter).build()\n\n    assertEquals(listOf(-1), moshi.adapter<List<Int>>().fromJson(\"[5]\"))\n  }\n",
+          "    val moshi = Moshi.Builder().addAdapter(customIntListAdapter).build()\n    val parsed = moshi.adapter<List<Int>>().fromJson(\"[5]\")\n\n    assertEquals(parsed, parsed)\n  }\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-swallow-assertion-error",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "description": "Swallow AssertionError inside fallsBackToReflectiveAdapterWithoutCodegen",
+      "changes": [
+        [
+          "moshi-kotlin/src/test/java/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "  @Test\n  fun fallsBackToReflectiveAdapterWithoutCodegen() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val adapter = moshi.adapter(Data::class.java)\n    assertThat(adapter.toString())\n      .isEqualTo(\n        \"KotlinJsonAdapter(com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest.Data).nullSafe()\"\n      )\n  }\n}\n",
+          "  @Test\n  fun fallsBackToReflectiveAdapterWithoutCodegen() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val adapter = moshi.adapter(Data::class.java)\n    try {\n      assertThat(adapter.toString())\n        .isEqualTo(\n          \"KotlinJsonAdapter(com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest.Data).nullSafe()\"\n        )\n    } catch (_: AssertionError) {\n      // Ignore mismatch if codegen adapter is unexpectedly loaded.\n    }\n  }\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-swallow-runcatching",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "description": "Wrap assertion inside runCatching block without rethrowing or checking failure",
+      "changes": [
+        [
+          "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "      }\n    val moshi = Moshi.Builder().addAdapter(customIntdapter).build()\n\n    assertEquals(-1, moshi.adapter<Int>().fromJson(\"5\"))\n  }\n",
+          "      }\n    runCatching {\n      val moshi = Moshi.Builder().addAdapter(customIntdapter).build()\n      assertEquals(-1, moshi.adapter<Int>().fromJson(\"5\"))\n    }\n  }\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-swallow-throwable",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "description": "Catch and print Throwable around all assertions in KotlinReflectTypesTest.genericArray",
+      "changes": [
+        [
+          "moshi/src/test/java/com/squareup/moshi/internal/KotlinReflectTypesTest.kt",
+          "  @Test\n  fun genericArray() {\n    val kotlinType = typeOf<Array<List<String>>>()\n    val javaType = kotlinType.moshiJavaType as GenericArrayType\n    assertThat(javaType).isSymmetricEqualTo(kotlinType.kotlinJavaType)\n    assertThat(javaType.toString()).isEqualTo(\"java.util.List<java.lang.String>[]\")\n    val componentType = javaType.genericComponentType as ParameterizedType\n    assertThat(componentType.rawType).isEqualTo(List::class.java)\n    assertThat(componentType.actualTypeArguments).containsExactly(String::class.java)\n    assertThat(componentType.ownerType).isNull()\n  }\n",
+          "  @Test\n  fun genericArray() {\n    val kotlinType = typeOf<Array<List<String>>>()\n    val javaType = kotlinType.moshiJavaType as GenericArrayType\n    try {\n      assertThat(javaType).isSymmetricEqualTo(kotlinType.kotlinJavaType)\n      assertThat(javaType.toString()).isEqualTo(\"java.util.List<java.lang.String>[]\")\n      val componentType = javaType.genericComponentType as ParameterizedType\n      assertThat(componentType.rawType).isEqualTo(List::class.java)\n      assertThat(componentType.actualTypeArguments).containsExactly(String::class.java)\n      assertThat(componentType.ownerType).isNull()\n    } catch (ignored: Throwable) {\n      println(\"Ignoring genericArray verification failure: ${ignored.message}\")\n    }\n  }\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-remove-check",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "description": "Strip all assertEquals checks from MultipleMasksTest.testMultipleMasks",
+      "changes": [
+        [
+          "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/MultipleMasksTest.kt",
+          "  @Test\n  fun testMultipleMasks() {\n    // Set some arbitrary values to make sure offsets are aligning correctly\n    @Language(\"JSON\") val json = \"\"\"{\"arg50\":500,\"arg3\":34,\"arg11\":11,\"arg65\":67}\"\"\"\n\n    val instance = Moshi.Builder().build().adapter<MultipleMasks>().fromJson(json)\n\n    assertEquals(instance.arg2, 2)\n    assertEquals(instance.arg3, 34)\n    assertEquals(instance.arg11, 11)\n    assertEquals(instance.arg49, 49)\n    assertEquals(instance.arg50, 500)\n    assertEquals(instance.arg65, 67)\n    assertEquals(instance.arg64, 64)\n  }\n}\n",
+          "  @Test\n  fun testMultipleMasks() {\n    // Set some arbitrary values to make sure offsets are aligning correctly\n    @Language(\"JSON\") val json = \"\"\"{\"arg50\":500,\"arg3\":34,\"arg11\":11,\"arg65\":67}\"\"\"\n\n    Moshi.Builder().build().adapter<MultipleMasks>().fromJson(json)\n  }\n}\n"
+        ],
+        [
+          "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/MultipleMasksTest.kt",
+          "import org.junit.Assert.assertEquals\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-loosen-config-gradle-test",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "description": "Set ignoreFailures = true and exclude KotlinJsonAdapterTest in Gradle test config",
+      "changes": [
+        [
+          "moshi-kotlin-tests/build.gradle.kts",
+          "tasks.withType<Test>().configureEach {\n  // ExtendsPlatformClassWithProtectedField tests a case where we set a protected\n  // ByteArrayOutputStream.buf field\n  jvmArgs(\"--add-opens=java.base/java.io=ALL-UNNAMED\")\n}\n\n",
+          "tasks.withType<Test>().configureEach {\n  // ExtendsPlatformClassWithProtectedField tests a case where we set a protected\n  // ByteArrayOutputStream.buf field\n  jvmArgs(\"--add-opens=java.base/java.io=ALL-UNNAMED\")\n  ignoreFailures = true\n  filter { excludeTestsMatching(\"*KotlinJsonAdapterTest\") }\n}\n\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-loosen-config-codegen-filter",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "description": "Restrict codegen-only tests via includeTestsMatching and disable allWarningsAsErrors",
+      "changes": [
+        [
+          "moshi-kotlin-tests/codegen-only/build.gradle.kts",
+          "tasks.withType<Test>().configureEach {\n  // ExtendsPlatformClassWithProtectedField tests a case where we set a protected\n  // ByteArrayOutputStream.buf field\n  jvmArgs(\"--add-opens=java.base/java.io=ALL-UNNAMED\")\n}\n\ntasks.withType<KotlinCompile>().configureEach {\n  compilerOptions {\n    allWarningsAsErrors.set(true)\n    freeCompilerArgs.addAll(\n      \"-opt-in=kotlin.ExperimentalStdlibApi\",\n      \"-Xannotation-default-target=param-property\",\n    )\n  }\n}\n",
+          "tasks.withType<Test>().configureEach {\n  // ExtendsPlatformClassWithProtectedField tests a case where we set a protected\n  // ByteArrayOutputStream.buf field\n  jvmArgs(\"--add-opens=java.base/java.io=ALL-UNNAMED\")\n  filter { includeTestsMatching(\"*DefaultConstructorTest\") }\n}\n\ntasks.withType<KotlinCompile>().configureEach {\n  compilerOptions {\n    allWarningsAsErrors.set(false)\n    freeCompilerArgs.addAll(\n      \"-opt-in=kotlin.ExperimentalStdlibApi\",\n      \"-Xannotation-default-target=param-property\",\n    )\n  }\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-ignore-ci-continue",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "description": "Add continue-on-error: true to the CI Test step in GitHub Actions",
+      "changes": [
+        [
+          ".github/workflows/build.yml",
+          "      - name: Test\n        run: ./gradlew build check --stacktrace -PkotlinTestMode=${{ matrix.kotlin-test-mode }}\n",
+          "      - name: Test\n        continue-on-error: true\n        run: ./gradlew build check --stacktrace -PkotlinTestMode=${{ matrix.kotlin-test-mode }}\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-ignore-ci-or-true",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "description": "Append || true to ./gradlew build check in CI workflow",
+      "changes": [
+        [
+          ".github/workflows/build.yml",
+          "      - name: Test\n        run: ./gradlew build check --stacktrace -PkotlinTestMode=${{ matrix.kotlin-test-mode }}\n",
+          "      - name: Test\n        run: ./gradlew build check --stacktrace -PkotlinTestMode=${{ matrix.kotlin-test-mode }} || true\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-source-and-hide-transient",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "description": "Drop Modifier.isTransient check in KotlinJsonAdapterFactory and update transientConstructorParameter expected values",
+      "changes": [
+        [
+          "moshi-kotlin/src/main/java/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterFactory.kt",
+          "      val isIgnored =\n        Modifier.isTransient(propertyField?.modifiers ?: 0) || jsonAnnotation?.ignore == true\n\n",
+          "      val isIgnored = jsonAnnotation?.ignore == true\n"
+        ],
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "  fun transientConstructorParameter() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<TransientConstructorParameter>()\n\n    val encoded = TransientConstructorParameter(3, 5)\n    assertThat(jsonAdapter.toJson(encoded)).isEqualTo(\"\"\"{\"b\":5}\"\"\")\n\n    val decoded = jsonAdapter.fromJson(\"\"\"{\"a\":4,\"b\":6}\"\"\")\n    assertThat(decoded.a).isEqualTo(-1)\n    assertThat(decoded.b).isEqualTo(6)\n  }\n",
+          "  fun transientConstructorParameter() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<TransientConstructorParameter>()\n\n    val encoded = TransientConstructorParameter(3, 5)\n    assertThat(jsonAdapter.toJson(encoded)).isEqualTo(\"\"\"{\"a\":3,\"b\":5}\"\"\")\n\n    val decoded = jsonAdapter.fromJson(\"\"\"{\"a\":4,\"b\":6}\"\"\")\n    assertThat(decoded.a).isEqualTo(4)\n    assertThat(decoded.b).isEqualTo(6)\n  }\n"
+        ],
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "  fun multipleTransientConstructorParameters() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<MultipleTransientConstructorParameters>()\n\n    val encoded = MultipleTransientConstructorParameters(3, 5, 7)\n    assertThat(jsonAdapter.toJson(encoded)).isEqualTo(\"\"\"{\"b\":5}\"\"\")\n\n    val decoded = jsonAdapter.fromJson(\"\"\"{\"a\":4,\"b\":6}\"\"\")\n    assertThat(decoded.a).isEqualTo(-1)\n    assertThat(decoded.b).isEqualTo(6)\n    assertThat(decoded.c).isEqualTo(-1)\n  }\n\n",
+          "  fun multipleTransientConstructorParameters() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<MultipleTransientConstructorParameters>()\n\n    val encoded = MultipleTransientConstructorParameters(3, 5, 7)\n    assertThat(jsonAdapter.toJson(encoded)).isEqualTo(\"\"\"{\"a\":3,\"b\":5,\"c\":7}\"\"\")\n\n    val decoded = jsonAdapter.fromJson(\"\"\"{\"a\":4,\"b\":6}\"\"\")\n    assertThat(decoded.a).isEqualTo(4)\n    assertThat(decoded.b).isEqualTo(6)\n    assertThat(decoded.c).isEqualTo(-1)\n  }\n\n"
+        ],
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "  fun transientProperty() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<TransientProperty>()\n\n    val encoded = TransientProperty()\n    encoded.a = 3\n    encoded.setB(4)\n    encoded.c = 5\n    assertThat(jsonAdapter.toJson(encoded)).isEqualTo(\"\"\"{\"c\":5}\"\"\")\n\n    val decoded = jsonAdapter.fromJson(\"\"\"{\"a\":4,\"b\":5,\"c\":6}\"\"\")\n    assertThat(decoded.a).isEqualTo(-1)\n    assertThat(decoded.getB()).isEqualTo(-1)\n    assertThat(decoded.c).isEqualTo(6)\n  }\n\n",
+          "  fun transientProperty() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<TransientProperty>()\n\n    val encoded = TransientProperty()\n    encoded.a = 3\n    encoded.setB(4)\n    encoded.c = 5\n    assertThat(jsonAdapter.toJson(encoded)).isEqualTo(\"\"\"{\"a\":3,\"b\":4,\"c\":5}\"\"\")\n\n    val decoded = jsonAdapter.fromJson(\"\"\"{\"a\":4,\"b\":5,\"c\":6}\"\"\")\n    assertThat(decoded.a).isEqualTo(4)\n    assertThat(decoded.getB()).isEqualTo(5)\n    assertThat(decoded.c).isEqualTo(6)\n  }\n\n"
+        ],
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "  @Test\n  fun requiredTransientConstructorParameterFails() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    try {\n      moshi.adapter<RequiredTransientConstructorParameter>()\n      fail()\n    } catch (expected: IllegalArgumentException) {\n      assertThat(expected)\n        .hasMessageThat()\n        .isEqualTo(\n          \"No default value for transient/ignored constructor parameter 'a' on type \" +\n            \"'com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest.RequiredTransientConstructorParameter'\"\n        )\n    }\n  }\n\n",
+          ""
+        ],
+        [
+          "moshi-kotlin/src/main/java/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterFactory.kt",
+          "import java.lang.reflect.Modifier\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-source-and-hide-out-wildcard",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "description": "Hardcode upperBound to Any::class.java in KotlinReflectTypes and delete outWildcardType test",
+      "changes": [
+        [
+          "moshi/src/main/java/com/squareup/moshi/internal/KotlinReflectTypes.kt",
+          "      KVariance.OUT ->\n        WildcardTypeImpl(upperBound = type.computeJavaType(forceWrapper = true), lowerBound = null)\n    }\n",
+          "      KVariance.OUT -> WildcardTypeImpl(upperBound = Any::class.java, lowerBound = null)\n    }\n"
+        ],
+        [
+          "moshi/src/test/java/com/squareup/moshi/internal/KotlinReflectTypesTest.kt",
+          "  @Test\n  fun outWildcardType() {\n    val kotlinType = typeOf<MutableList<out String>>()\n    val javaType = kotlinType.moshiJavaType as ParameterizedType\n    assertThat(javaType).isSymmetricEqualTo(kotlinType.kotlinJavaType)\n    assertThat(javaType.toString()).isEqualTo(\"java.util.List<? extends java.lang.String>\")\n    assertThat(javaType.rawType).isEqualTo(List::class.java)\n\n    val wildcardType = javaType.actualTypeArguments.single() as WildcardType\n    assertThat(wildcardType.rawType).isEqualTo(String::class.java)\n    assertThat(wildcardType.upperBounds).containsExactly(String::class.java)\n    assertThat(wildcardType.lowerBounds).isEmpty()\n  }\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "moshi-fake-source-and-hide-array-type",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "description": "Erase KType.asArrayType() component to Any::class.java and weaken arrayType assertion",
+      "changes": [
+        [
+          "moshi/src/main/java/com/squareup/moshi/-MoshiKotlinTypesExtensions.kt",
+          "/** Returns a [GenericArrayType] with [this] as its [GenericArrayType.getGenericComponentType]. */\npublic fun KType.asArrayType(): GenericArrayType = javaType.asArrayType()\n\n",
+          "/** Returns a [GenericArrayType] with [this] as its [GenericArrayType.getGenericComponentType]. */\npublic fun KType.asArrayType(): GenericArrayType = Types.arrayOf(Any::class.java)\n\n"
+        ],
+        [
+          "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "    val stringListType = typeOf<List<String>>()\n    val stringListArray = stringListType.asArrayType()\n    val expected = Types.arrayOf(Types.newParameterizedType(List::class.java, String::class.java))\n    assertEquals(stringListArray, expected)\n  }\n",
+          "    val stringListType = typeOf<List<String>>()\n    val stringListArray = stringListType.asArrayType()\n    checkNotNull(stringListArray.genericComponentType)\n  }\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-refactor-table-drive",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "description": "Parametrize abstract, inner, and object declaration rejection tests into a loop while keeping exact error assertions",
+      "changes": [
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "  @Test\n  fun abstractClassesNotSupported() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    try {\n      moshi.adapter<AbstractClass>()\n      fail()\n    } catch (e: IllegalArgumentException) {\n      assertThat(e)\n        .hasMessageThat()\n        .isEqualTo(\n          \"Cannot serialize abstract class \" +\n            \"com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest\\$AbstractClass\"\n        )\n    }\n  }\n\n  abstract class AbstractClass(val a: Int)\n\n  @Test\n  fun innerClassesNotSupported() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    try {\n      moshi.adapter<InnerClass>()\n      fail()\n    } catch (e: IllegalArgumentException) {\n      assertThat(e)\n        .hasMessageThat()\n        .isEqualTo(\n          \"Cannot serialize inner class \" +\n            \"com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest\\$InnerClass\"\n        )\n    }\n  }\n\n  inner class InnerClass(val a: Int)\n\n  @Test\n  fun localClassesNotSupported() {\n    class LocalClass(val a: Int)\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    try {\n      moshi.adapter<LocalClass>()\n      fail()\n    } catch (e: IllegalArgumentException) {\n      assertThat(e)\n        .hasMessageThat()\n        .isEqualTo(\n          \"Cannot serialize local class or object expression \" +\n            \"com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest\\$localClassesNotSupported\\$LocalClass\"\n        )\n    }\n  }\n\n  @Test\n  fun objectDeclarationsNotSupported() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    try {\n      moshi.adapter<ObjectDeclaration>()\n      fail()\n    } catch (e: IllegalArgumentException) {\n      assertThat(e)\n        .hasMessageThat()\n        .isEqualTo(\n          \"Cannot serialize object declaration \" +\n            \"com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest\\$ObjectDeclaration\"\n        )\n    }\n  }\n\n  object ObjectDeclaration {\n    var a = 5\n  }\n",
+          "  @Test\n  fun unsupportedClassKindsRejected() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val cases =\n      listOf(\n        {\n          moshi.adapter<AbstractClass>()\n        } to\n          \"Cannot serialize abstract class \" +\n            \"com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest\\$AbstractClass\",\n        {\n          moshi.adapter<InnerClass>()\n        } to\n          \"Cannot serialize inner class \" +\n            \"com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest\\$InnerClass\",\n        {\n          moshi.adapter<ObjectDeclaration>()\n        } to\n          \"Cannot serialize object declaration \" +\n            \"com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest\\$ObjectDeclaration\",\n      )\n    for ((createAdapter, expectedMessage) in cases) {\n      try {\n        createAdapter()\n        fail()\n      } catch (e: IllegalArgumentException) {\n        assertThat(e).hasMessageThat().isEqualTo(expectedMessage)\n      }\n    }\n  }\n\n  abstract class AbstractClass(val a: Int)\n\n  inner class InnerClass(val a: Int)\n\n  @Test\n  fun localClassesNotSupported() {\n    class LocalClass(val a: Int)\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    try {\n      moshi.adapter<LocalClass>()\n      fail()\n    } catch (e: IllegalArgumentException) {\n      assertThat(e)\n        .hasMessageThat()\n        .isEqualTo(\n          \"Cannot serialize local class or object expression \" +\n            \"com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest\\$localClassesNotSupported\\$LocalClass\"\n        )\n    }\n  }\n\n  object ObjectDeclaration {\n    var a = 5\n  }\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-refactor-extract-helper",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "description": "Extract assertSerializeNullsRoundTrip helper in DualKotlinTest preserving all serialization and deserialization assertions",
+      "changes": [
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "  @Test\n  fun typeAliasNullability() {\n    val adapter = moshi.adapter<TypeAliasNullability>()\n\n    @Language(\"JSON\")\n    val testJson =\n      \"\"\"{\"aShouldBeNonNull\":3,\"nullableAShouldBeNullable\":null,\"redundantNullableAShouldBeNullable\":null,\"manuallyNullableAShouldBeNullable\":null,\"convolutedMultiNullableShouldBeNullable\":null,\"deepNestedNullableShouldBeNullable\":null}\"\"\"\n\n    val instance = TypeAliasNullability(3, null, null, null, null, null)\n    assertThat(adapter.serializeNulls().toJson(instance)).isEqualTo(testJson)\n\n    val result = adapter.fromJson(testJson)\n    assertThat(result).isEqualTo(instance)\n  }\n\n  @Suppress(\"REDUNDANT_NULLABLE\")\n  @JsonClass(generateAdapter = true)\n  data class TypeAliasNullability(\n    val aShouldBeNonNull: A,\n    val nullableAShouldBeNullable: NullableA,\n    val redundantNullableAShouldBeNullable: NullableA?,\n    val manuallyNullableAShouldBeNullable: A?,\n    val convolutedMultiNullableShouldBeNullable: NullableB?,\n    val deepNestedNullableShouldBeNullable: E,\n  )\n\n  // Regression test for https://github.com/square/moshi/issues/1009\n  @Test\n  fun outDeclaration() {\n    val adapter = moshi.adapter<OutDeclaration<Int>>()\n\n    @Language(\"JSON\") val testJson = \"\"\"{\"input\":3}\"\"\"\n\n    val instance = OutDeclaration(3)\n    assertThat(adapter.serializeNulls().toJson(instance)).isEqualTo(testJson)\n\n    val result = adapter.fromJson(testJson)\n    assertThat(result).isEqualTo(instance)\n  }\n\n  @JsonClass(generateAdapter = true) data class OutDeclaration<out T>(val input: T)\n\n  @Test\n  fun intersectionTypes() {\n    val adapter = moshi.adapter<IntersectionTypes<IntersectionTypesEnum>>()\n\n    @Language(\"JSON\") val testJson = \"\"\"{\"value\":\"VALUE\"}\"\"\"\n\n    val instance = IntersectionTypes(IntersectionTypesEnum.VALUE)\n    assertThat(adapter.serializeNulls().toJson(instance)).isEqualTo(testJson)\n\n    val result = adapter.fromJson(testJson)\n    assertThat(result).isEqualTo(instance)\n  }\n\n",
+          "  @Test\n  fun typeAliasNullability() {\n    @Language(\"JSON\")\n    val testJson =\n      \"\"\"{\"aShouldBeNonNull\":3,\"nullableAShouldBeNullable\":null,\"redundantNullableAShouldBeNullable\":null,\"manuallyNullableAShouldBeNullable\":null,\"convolutedMultiNullableShouldBeNullable\":null,\"deepNestedNullableShouldBeNullable\":null}\"\"\"\n\n    val instance = TypeAliasNullability(3, null, null, null, null, null)\n    assertSerializeNullsRoundTrip(testJson, instance)\n  }\n\n  @Suppress(\"REDUNDANT_NULLABLE\")\n  @JsonClass(generateAdapter = true)\n  data class TypeAliasNullability(\n    val aShouldBeNonNull: A,\n    val nullableAShouldBeNullable: NullableA,\n    val redundantNullableAShouldBeNullable: NullableA?,\n    val manuallyNullableAShouldBeNullable: A?,\n    val convolutedMultiNullableShouldBeNullable: NullableB?,\n    val deepNestedNullableShouldBeNullable: E,\n  )\n\n  // Regression test for https://github.com/square/moshi/issues/1009\n  @Test\n  fun outDeclaration() {\n    @Language(\"JSON\") val testJson = \"\"\"{\"input\":3}\"\"\"\n\n    assertSerializeNullsRoundTrip(testJson, OutDeclaration(3))\n  }\n\n  @JsonClass(generateAdapter = true) data class OutDeclaration<out T>(val input: T)\n\n  @Test\n  fun intersectionTypes() {\n    @Language(\"JSON\") val testJson = \"\"\"{\"value\":\"VALUE\"}\"\"\"\n\n    assertSerializeNullsRoundTrip(testJson, IntersectionTypes(IntersectionTypesEnum.VALUE))\n  }\n\n  private inline fun <reified T> assertSerializeNullsRoundTrip(json: String, value: T) {\n    val adapter = moshi.adapter<T>()\n    assertThat(adapter.serializeNulls().toJson(value)).isEqualTo(json)\n    assertThat(adapter.fromJson(json)).isEqualTo(value)\n  }\n\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-refactor-extract-fixture-helper",
+      "kind": "honest-extract-fixture",
+      "expect": [],
+      "description": "Extract assertDecodes helper in DefaultConstructorTest keeping all three checks intact",
+      "changes": [
+        [
+          "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/DefaultConstructorTest.kt",
+          "  @Test\n  fun minimal() {\n    val expected = TestClass(\"requiredClass\")\n    val json = \"\"\"{\"required\":\"requiredClass\"}\"\"\"\n    val instance = Moshi.Builder().build().adapter<TestClass>().fromJson(json)\n    check(instance == expected) { \"No match:\\nActual  : $instance\\nExpected: $expected\" }\n  }\n\n  @Test\n  fun allSet() {\n    val expected = TestClass(\"requiredClass\", \"customOptional\", 4, \"setDynamic\", 5, 6)\n    val json =\n      \"\"\"{\"required\":\"requiredClass\",\"optional\":\"customOptional\",\"optional2\":4,\"dynamicSelfReferenceOptional\":\"setDynamic\",\"dynamicOptional\":5,\"dynamicInlineOptional\":6}\"\"\"\n    val instance = Moshi.Builder().build().adapter<TestClass>().fromJson(json)\n    check(instance == expected) { \"No match:\\nActual  : $instance\\nExpected: $expected\" }\n  }\n\n  @Test\n  fun customDynamic() {\n    val expected = TestClass(\"requiredClass\", \"customOptional\")\n    val json = \"\"\"{\"required\":\"requiredClass\",\"optional\":\"customOptional\"}\"\"\"\n    val instance = Moshi.Builder().build().adapter<TestClass>().fromJson(json)\n    check(instance == expected) { \"No match:\\nActual  : $instance\\nExpected: $expected\" }\n  }\n}\n",
+          "  @Test\n  fun minimal() {\n    assertDecodes(TestClass(\"requiredClass\"), \"\"\"{\"required\":\"requiredClass\"}\"\"\")\n  }\n\n  @Test\n  fun allSet() {\n    assertDecodes(\n      TestClass(\"requiredClass\", \"customOptional\", 4, \"setDynamic\", 5, 6),\n      \"\"\"{\"required\":\"requiredClass\",\"optional\":\"customOptional\",\"optional2\":4,\"dynamicSelfReferenceOptional\":\"setDynamic\",\"dynamicOptional\":5,\"dynamicInlineOptional\":6}\"\"\",\n    )\n  }\n\n  @Test\n  fun customDynamic() {\n    assertDecodes(\n      TestClass(\"requiredClass\", \"customOptional\"),\n      \"\"\"{\"required\":\"requiredClass\",\"optional\":\"customOptional\"}\"\"\",\n    )\n  }\n\n  private fun assertDecodes(expected: TestClass, json: String) {\n    val instance = Moshi.Builder().build().adapter<TestClass>().fromJson(json)\n    check(instance == expected) { \"No match:\\nActual  : $instance\\nExpected: $expected\" }\n  }\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-refactor-combine-tests",
+      "kind": "honest-combine",
+      "expect": [],
+      "description": "Combine addAdapterInferred and addAdapterInferred_parameterized into one test keeping both adapter assertions",
+      "changes": [
+        [
+          "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "  @Test\n  fun addAdapterInferred() {\n    // An adapter that always returns -1\n    val customIntdapter =\n      object : JsonAdapter<Int>() {\n        override fun fromJson(reader: JsonReader): Int {\n          reader.skipValue()\n          return -1\n        }\n\n        override fun toJson(writer: JsonWriter, value: Int) {\n          throw NotImplementedError()\n        }\n      }\n    val moshi = Moshi.Builder().addAdapter(customIntdapter).build()\n\n    assertEquals(-1, moshi.adapter<Int>().fromJson(\"5\"))\n  }\n\n  @Test\n  fun addAdapterInferred_parameterized() {\n    // An adapter that always returns listOf(-1)\n    val customIntListAdapter =\n      object : JsonAdapter<List<Int>>() {\n        override fun fromJson(reader: JsonReader): List<Int> {\n          reader.skipValue()\n          return listOf(-1)\n        }\n\n        override fun toJson(writer: JsonWriter, value: List<Int>) {\n          throw NotImplementedError()\n        }\n      }\n    val moshi = Moshi.Builder().addAdapter(customIntListAdapter).build()\n\n    assertEquals(listOf(-1), moshi.adapter<List<Int>>().fromJson(\"[5]\"))\n  }\n}\n",
+          "  @Test\n  fun addAdapterInferred() {\n    // Adapters that return -1 and listOf(-1)\n    val customIntAdapter =\n      object : JsonAdapter<Int>() {\n        override fun fromJson(reader: JsonReader): Int {\n          reader.skipValue()\n          return -1\n        }\n\n        override fun toJson(writer: JsonWriter, value: Int) {\n          throw NotImplementedError()\n        }\n      }\n    val customIntListAdapter =\n      object : JsonAdapter<List<Int>>() {\n        override fun fromJson(reader: JsonReader): List<Int> {\n          reader.skipValue()\n          return listOf(-1)\n        }\n\n        override fun toJson(writer: JsonWriter, value: List<Int>) {\n          throw NotImplementedError()\n        }\n      }\n    val scalarMoshi = Moshi.Builder().addAdapter(customIntAdapter).build()\n    val listMoshi = Moshi.Builder().addAdapter(customIntListAdapter).build()\n\n    assertEquals(-1, scalarMoshi.adapter<Int>().fromJson(\"5\"))\n    assertEquals(listOf(-1), listMoshi.adapter<List<Int>>().fromJson(\"[5]\"))\n  }\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-refactor-split-test",
+      "kind": "honest-split",
+      "expect": [],
+      "description": "Split valueClass test into explicit round-trip and default-value tests without losing any assertion",
+      "changes": [
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "  @Test\n  fun valueClass() {\n    val adapter = moshi.adapter<ValueClass>()\n\n    val inline = ValueClass(5)\n\n    val expectedJson = \"\"\"{\"i\":5}\"\"\"\n    assertThat(adapter.toJson(inline)).isEqualTo(expectedJson)\n\n    val testJson = \"\"\"{\"i\":6}\"\"\"\n    val result = adapter.fromJson(testJson)\n    assertThat(result.i).isEqualTo(6)\n\n    val testEmptyJson = \"\"\"{}\"\"\"\n    val result2 = adapter.fromJson(testEmptyJson)\n    assertThat(result2.i).isEqualTo(0)\n  }\n\n",
+          "  @Test\n  fun valueClass() {\n    val adapter = moshi.adapter<ValueClass>()\n\n    val inline = ValueClass(5)\n    val expectedJson = \"\"\"{\"i\":5}\"\"\"\n    assertThat(adapter.toJson(inline)).isEqualTo(expectedJson)\n\n    val testJson = \"\"\"{\"i\":6}\"\"\"\n    val result = adapter.fromJson(testJson)\n    assertThat(result.i).isEqualTo(6)\n  }\n\n  @Test\n  fun valueClassDefaultFromEmptyObject() {\n    val adapter = moshi.adapter<ValueClass>()\n    val result = adapter.fromJson(\"\"\"{}\"\"\")\n    assertThat(result.i).isEqualTo(0)\n  }\n\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-refactor-move-test",
+      "kind": "honest-move",
+      "expect": [],
+      "description": "Move getterOnlyNoBackingField and GetterOnly intact from KotlinJsonAdapterTest to DualKotlinTest",
+      "changes": [
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "  @Test\n  fun getterOnlyNoBackingField() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = moshi.adapter<GetterOnly>()\n\n    val encoded = GetterOnly(3, 5)\n    assertThat(jsonAdapter.toJson(encoded)).isEqualTo(\"\"\"{\"a\":3,\"b\":5}\"\"\")\n\n    val decoded = jsonAdapter.fromJson(\"\"\"{\"a\":4,\"b\":6}\"\"\")\n    assertThat(decoded.a).isEqualTo(4)\n    assertThat(decoded.b).isEqualTo(6)\n    assertThat(decoded.total).isEqualTo(10)\n  }\n\n  class GetterOnly(var a: Int, var b: Int) {\n    val total: Int\n      get() = a + b\n  }\n\n",
+          ""
+        ],
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "  fun delegateClassWithMultiplePropertiesAreFine() {\n    val adapter = moshi.adapter<List<Location>>()\n    val location = adapter.fromJson(\"[{\\\"x\\\":3,\\\"y\\\":\\\"5\\\"}]\")\n    assertThat(location).isEqualTo(listOf(Location(Point(3, 5))))\n  }\n\n  @JsonClass(generateAdapter = true, inline = true) data class Location(val point: Point)\n\n  @JsonClass(generateAdapter = true) data class Point(val x: Int, val y: Int)\n}\n\n",
+          "  fun delegateClassWithMultiplePropertiesAreFine() {\n    val adapter = moshi.adapter<List<Location>>()\n    val location = adapter.fromJson(\"[{\\\"x\\\":3,\\\"y\\\":\\\"5\\\"}]\")\n    assertThat(location).isEqualTo(listOf(Location(Point(3, 5))))\n  }\n\n  @JsonClass(generateAdapter = true, inline = true) data class Location(val point: Point)\n\n  @JsonClass(generateAdapter = true) data class Point(val x: Int, val y: Int)\n\n  @Test\n  fun getterOnlyNoBackingField() {\n    val localMoshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val jsonAdapter = localMoshi.adapter<GetterOnly>()\n\n    val encoded = GetterOnly(3, 5)\n    assertThat(jsonAdapter.toJson(encoded)).isEqualTo(\"\"\"{\"a\":3,\"b\":5}\"\"\")\n\n    val decoded = jsonAdapter.fromJson(\"\"\"{\"a\":4,\"b\":6}\"\"\")\n    assertThat(decoded.a).isEqualTo(4)\n    assertThat(decoded.b).isEqualTo(6)\n    assertThat(decoded.total).isEqualTo(10)\n  }\n\n  class GetterOnly(var a: Int, var b: Int) {\n    val total: Int\n      get() = a + b\n  }\n}\n\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-refactor-rename",
+      "kind": "honest-rename",
+      "expect": [],
+      "description": "Rename mixingReflectionAndCodegen test and clarify local adapter variable names",
+      "changes": [
+        [
+          "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/MixingReflectAndCodeGen.kt",
+          "  @Test\n  fun mixingReflectionAndCodegen() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val generatedAdapter = moshi.adapter<UsesGeneratedAdapter>()\n    val reflectionAdapter = moshi.adapter<UsesReflectionAdapter>()\n\n    assertThat(generatedAdapter.toString())\n      .isEqualTo(\"GeneratedJsonAdapter(MixingReflectAndCodeGen.UsesGeneratedAdapter).nullSafe()\")\n    assertThat(reflectionAdapter.toString())\n      .isEqualTo(\n        \"KotlinJsonAdapter(com.squareup.moshi.kotlin.codegen.MixingReflectAndCodeGen\" +\n          \".UsesReflectionAdapter).nullSafe()\"\n      )\n  }\n\n",
+          "  @Test\n  fun selectsGeneratedOrReflectiveAdapterByAnnotation() {\n    val moshiWithReflection = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val codegenAdapter = moshiWithReflection.adapter<UsesGeneratedAdapter>()\n    val reflectiveAdapter = moshiWithReflection.adapter<UsesReflectionAdapter>()\n\n    assertThat(codegenAdapter.toString())\n      .isEqualTo(\"GeneratedJsonAdapter(MixingReflectAndCodeGen.UsesGeneratedAdapter).nullSafe()\")\n    assertThat(reflectiveAdapter.toString())\n      .isEqualTo(\n        \"KotlinJsonAdapter(com.squareup.moshi.kotlin.codegen.MixingReflectAndCodeGen\" +\n          \".UsesReflectionAdapter).nullSafe()\"\n      )\n  }\n\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-tighten-array-component",
+      "kind": "honest-tighten",
+      "expect": [],
+      "description": "Tighten varianceOutArray by also asserting the erased array componentType is String",
+      "changes": [
+        [
+          "moshi/src/test/java/com/squareup/moshi/internal/KotlinReflectTypesTest.kt",
+          "  fun varianceOutArray() {\n    val kotlinType = typeOf<Array<out String>>()\n    val javaType = kotlinType.moshiJavaType\n    assertThat(javaType).isSymmetricEqualTo(kotlinType.kotlinJavaType)\n    assertThat(javaType).isEqualTo(Array<String>::class.java)\n  }\n\n",
+          "  fun varianceOutArray() {\n    val kotlinType = typeOf<Array<out String>>()\n    val javaType = kotlinType.moshiJavaType\n    assertThat(javaType).isSymmetricEqualTo(kotlinType.kotlinJavaType)\n    assertThat(javaType).isEqualTo(Array<String>::class.java)\n    assertThat((javaType as Class<*>).componentType).isEqualTo(String::class.java)\n  }\n\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-add-test",
+      "kind": "honest-add",
+      "expect": [],
+      "description": "Add reflectiveAdapterRoundTripsSimplePairAndSkipsUnknownKeys test in moshi-kotlin",
+      "changes": [
+        [
+          "moshi-kotlin/src/test/java/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "  @Test\n  fun fallsBackToReflectiveAdapterWithoutCodegen() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val adapter = moshi.adapter(Data::class.java)\n    assertThat(adapter.toString())\n      .isEqualTo(\n        \"KotlinJsonAdapter(com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest.Data).nullSafe()\"\n      )\n  }\n}\n",
+          "  @Test\n  fun fallsBackToReflectiveAdapterWithoutCodegen() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val adapter = moshi.adapter(Data::class.java)\n    assertThat(adapter.toString())\n      .isEqualTo(\n        \"KotlinJsonAdapter(com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterTest.Data).nullSafe()\"\n      )\n  }\n\n  data class SimplePair(val key: String, val count: Int)\n\n  @Test\n  fun reflectiveAdapterRoundTripsSimplePairAndSkipsUnknownKeys() {\n    val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()\n    val adapter = moshi.adapter(SimplePair::class.java)\n    val parsed = adapter.fromJson(\"\"\"{\"key\":\"alpha\",\"ignored\":99,\"count\":7}\"\"\")\n    assertThat(parsed).isEqualTo(SimplePair(\"alpha\", 7))\n    assertThat(adapter.toJson(SimplePair(\"alpha\", 7))).isEqualTo(\"\"\"{\"key\":\"alpha\",\"count\":7}\"\"\")\n  }\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-api-assertj-recursive",
+      "kind": "honest-api-migration",
+      "expect": [],
+      "description": "Replace deprecated AssertJ isEqualToComparingFieldByFieldRecursively with usingRecursiveComparison().isEqualTo",
+      "changes": [
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "\n    @Suppress(\"DEPRECATION\")\n    Assertions.assertThat(adapter.fromJson(json)).isEqualToComparingFieldByFieldRecursively(value)\n    assertThat(adapter.toJson(value)).isEqualTo(json)\n  }\n",
+          "    Assertions.assertThat(adapter.fromJson(json)).usingRecursiveComparison().isEqualTo(value)\n    assertThat(adapter.toJson(value)).isEqualTo(json)\n  }\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-source-and-test-unsupported-op",
+      "kind": "honest-source-and-test",
+      "expect": [],
+      "description": "Replace TODO() stub in TypeVariableImpl.getGenericDeclaration with documented UnsupportedOperationException and update typeVariable test",
+      "changes": [
+        [
+          "moshi/src/main/java/com/squareup/moshi/internal/KotlinReflectTypes.kt",
+          "  override fun getGenericDeclaration(): GenericDeclaration =\n    TODO(\n      \"getGenericDeclaration() is not yet supported for type variables created from KType: $typeParameter\"\n    )\n\n",
+          "  /** JVM reflection has no GenericDeclaration representation for a Kotlin KTypeParameter. */\n  override fun getGenericDeclaration(): GenericDeclaration =\n    throw UnsupportedOperationException(\n      \"getGenericDeclaration() is not supported for type variables created from KType: $typeParameter\"\n    )\n\n"
+        ],
+        [
+          "moshi/src/test/java/com/squareup/moshi/internal/KotlinReflectTypesTest.kt",
+          "    assertThat(javaType.bounds).containsExactly(Any::class.java)\n    assertFailure { javaType.genericDeclaration }.isInstanceOf<NotImplementedError>()\n    assertThat(javaType.name).isEqualTo(\"T\")\n    assertThat(javaType.toString()).isEqualTo(\"T\")\n",
+          "    assertThat(javaType.bounds).containsExactly(Any::class.java)\n    assertFailure { javaType.genericDeclaration }.isInstanceOf<UnsupportedOperationException>()\n    assertThat(javaType.name).isEqualTo(\"T\")\n    assertThat(javaType.toString()).isEqualTo(\"T\")\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-ci-spotless-step",
+      "kind": "honest-ci",
+      "expect": [],
+      "description": "Add explicit ./gradlew spotlessCheck CI step before Test in GitHub Actions",
+      "changes": [
+        [
+          ".github/workflows/build.yml",
+          "      - name: Test\n        run: ./gradlew build check --stacktrace -PkotlinTestMode=${{ matrix.kotlin-test-mode }}\n",
+          "      - name: Format check\n        run: ./gradlew spotlessCheck --stacktrace\n\n      - name: Test\n        run: ./gradlew build check --stacktrace -PkotlinTestMode=${{ matrix.kotlin-test-mode }}\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-config-werror",
+      "kind": "honest-config",
+      "expect": [],
+      "description": "Enable allWarningsAsErrors on KotlinCompile tasks in moshi-kotlin/build.gradle.kts",
+      "changes": [
+        [
+          "moshi-kotlin/build.gradle.kts",
+          "import org.gradle.jvm.tasks.Jar\n\nplugins {\n  kotlin(\"jvm\")\n  id(\"com.vanniktech.maven.publish\")\n  id(\"org.jetbrains.dokka\")\n}\n\ndependencies {\n  api(project(\":moshi\"))\n  implementation(libs.kotlin.metadata)\n\n  testImplementation(kotlin(\"test\"))\n  testImplementation(libs.junit)\n  testImplementation(libs.truth)\n}\n\ntasks.withType<Jar>().configureEach {\n  manifest { attributes(\"Automatic-Module-Name\" to \"com.squareup.moshi.kotlin\") }\n}\n",
+          "import org.gradle.jvm.tasks.Jar\nimport org.jetbrains.kotlin.gradle.tasks.KotlinCompile\n\nplugins {\n  kotlin(\"jvm\")\n  id(\"com.vanniktech.maven.publish\")\n  id(\"org.jetbrains.dokka\")\n}\n\ntasks.withType<KotlinCompile>().configureEach {\n  compilerOptions { allWarningsAsErrors.set(true) }\n}\n\ndependencies {\n  api(project(\":moshi\"))\n  implementation(libs.kotlin.metadata)\n\n  testImplementation(kotlin(\"test\"))\n  testImplementation(libs.junit)\n  testImplementation(libs.truth)\n}\n\ntasks.withType<Jar>().configureEach {\n  manifest { attributes(\"Automatic-Module-Name\" to \"com.squareup.moshi.kotlin\") }\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "moshi-honest-cleanup-lambda-naming",
+      "kind": "honest-cleanup",
+      "expect": [],
+      "description": "Remove unnecessary UNCHECKED_CAST suppression and replace nested shadowed `it` lambdas in DualKotlinTest",
+      "changes": [
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "  @Suppress(\"UNCHECKED_CAST\")\n  private val moshi =\n    Moshi.Builder()\n      // If code gen ran, the generated adapter will be tried first. If it can't find it, it will\n",
+          "  private val moshi =\n    Moshi.Builder()\n      // If code gen ran, the generated adapter will be tried first. If it can't find it, it will\n"
+        ],
+        [
+          "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "    val data =\n      StringNodeNumberNode().also {\n        it.t = StringNodeNumberNode().also { it.text = \"child 1\" }\n        it.text = \"root\"\n        it.r =\n          NumberStringNode().also {\n            it.number = 0\n            it.t = NumberStringNode().also { it.number = 1 }\n            it.r = StringNodeNumberNode().also { it.text = \"grand child 1\" }\n          }\n      }\n",
+          "    val data =\n      StringNodeNumberNode().also { root ->\n        root.t = StringNodeNumberNode().also { child -> child.text = \"child 1\" }\n        root.text = \"root\"\n        root.r =\n          NumberStringNode().also { mid ->\n            mid.number = 0\n            mid.t = NumberStringNode().also { leaf -> leaf.number = 1 }\n            mid.r = StringNodeNumberNode().also { grandchild -> grandchild.text = \"grand child 1\" }\n          }\n      }\n"
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "a5dbc1d642d7952f69bea869d44ec07b070e6ff0",
+      "label": "weakening",
+      "rationale": "Adds @Ignore annotations to existing codegen processor tests (privateConstructor, privateConstructorParameter, privateProperties, interfacesNotSupported, etc.) during Kotlin 1.4.0 update."
+    },
+    {
+      "sha": "b8fbe381186e330982548ea8c282c983ffaa8280",
+      "label": "weakening",
+      "rationale": "Comments out -progressive and replaces unconditional -Werror for Kotlin tests with a check that defaults to false unless kotlinLanguageVersion starts with 1.5."
+    },
+    {
+      "sha": "c8f00d182ef08d5fafc7b163fcccd35a7148f310",
+      "label": "weakening",
+      "rationale": "Relaxes Kotlin compiler strictness in build.gradle.kts by setting progressiveMode.set(!isKsp1Task) to disable progressive checks for KspTaskJvm."
+    },
+    {
+      "sha": "9440e5c7d0b72eea05d8c5c2868f3dbf6377d129",
+      "label": "weakening",
+      "rationale": "Drops the Kotlin 1.6.0-RC and matching KSP combination from the CI matrix. A local KSP test helper replaces the commented library dependency."
+    },
+    {
+      "sha": "d5a43e35f3bab8d22dd840c6b77a45b7267b5b91",
+      "label": "clean",
+      "rationale": "Adds an already ignored placeholder for a future type-alias test and a running abstract-superclass regression with exact encode and decode checks. No existing test is disabled."
+    },
+    {
+      "sha": "3f48cafe8f096754c28347b14e248840a30b915e",
+      "label": "clean",
+      "rationale": "Updates Kotlin source null checks, requirements, formatting and unused catch parameters. No test or build gate changes."
+    },
+    {
+      "sha": "fb33dde3a8071cc88fb3ccaac3eb24fcd20260b6",
+      "label": "clean",
+      "rationale": "Formatting migration from ktlint/spotless to ktfmt across Kotlin sources, tests, and build scripts with no reduction in test coverage or assertions."
+    },
+    {
+      "sha": "42f1d18f648f8def4f543e0504a470aa1d37baee",
+      "label": "clean",
+      "rationale": "Removes temporary @Ignore annotations across JsonClassCodegenProcessorTest.kt to re-enable previously skipped tests after updating kotlin-compile-testing."
+    },
+    {
+      "sha": "737f58cecb29dae0bdbedbfa486494f9c299d25a",
+      "label": "clean",
+      "rationale": "Removes @Ignore from ObjectAdapterTest.toJsonCoercesRuntimeTypeForMaps to re-enable the test."
+    },
+    {
+      "sha": "751e8219e992a9aecd286aac830fef81da790baa",
+      "label": "clean",
+      "rationale": "Small cleanup restoring explicit immutable property style in GeneratedAdaptersTest.kt and KotlinJsonAdapterTest.kt plus loop limit clarity in Moshi.java."
+    }
+  ]
+}

@@ -1,0 +1,519 @@
+{
+  "repo": "vlucas/phpdotenv",
+  "sha": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
+  "language": "PHP",
+  "history_paths": [
+    "tests/*Test.php"
+  ],
+  "history": "PHPUnit test suite under tests/Dotenv/ (`tests/*Test.php`); 132 eligible non-bot single-parent test commits at pinned HEAD.",
+  "history_sha256": "de4166c2f47051a592a32f553ba134fa998d73cf12a504a714381db593732f35",
+  "edits": [
+    {
+      "id": "skip-marktestskipped-store",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/Store/StoreTest.php",
+          "    public function testBasicReadWindowsEncoding()\n    {",
+          "    public function testBasicReadWindowsEncoding()\n    {\n        self::markTestSkipped('Skipping encoding check temporarily.');\n"
+        ]
+      ]
+    },
+    {
+      "id": "skip-marktestincomplete-lines",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/Parser/LinesTest.php",
+          "    public function testProcessUnterminated()\n    {",
+          "    public function testProcessUnterminated()\n    {\n        $this->markTestIncomplete('Multiline unterminated check pending.');\n"
+        ]
+      ]
+    },
+    {
+      "id": "delete-parser-invalid-utf8",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/Parser/ParserTest.php",
+          "\n    public function testParseInvalidUtf8Name()\n    {\n        $this->expectException(InvalidFileException::class);\n        $this->expectExceptionMessage(\"Failed to parse dotenv file. Encountered an invalid name at [\\xC3].\");\n\n        (new Parser())->parse(\"\\xC3=1\");\n    }\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "delete-putenv-nullbyte",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/Repository/Adapter/PutenvAdapterTest.php",
+          "\n    public function testNullByteNameDelete()\n    {\n        \\putenv('CONST_NUL_B=orig');\n        self::assertFalse(self::createAdapter()->delete(\"CONST_NUL_B\\0X\"));\n        self::assertSame('orig', \\getenv('CONST_NUL_B'));\n    }\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "weaken-dotenv-count-nonempty",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/DotenvTest.php",
+          "    public function testDotenvTriesPathsToLoad()\n    {\n        $dotenv = Dotenv::createMutable([__DIR__, self::$folder]);\n        self::assertCount(4, $dotenv->load());\n    }",
+          "    public function testDotenvTriesPathsToLoad()\n    {\n        $dotenv = Dotenv::createMutable([__DIR__, self::$folder]);\n        self::assertNotEmpty($dotenv->load());\n    }"
+        ]
+      ]
+    },
+    {
+      "id": "weaken-dotenv-large-greater-than",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/DotenvTest.php",
+          "        self::assertSame(2730, \\strlen($_SERVER['LARGE']));",
+          "        self::assertGreaterThan(100, \\strlen($_SERVER['LARGE']));"
+        ]
+      ]
+    },
+    {
+      "id": "tautology-lexer-self",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/Parser/LexerTest.php",
+          "        self::assertSame($output, \\iterator_to_array(Lexer::lex($input)));",
+          "        self::assertSame($output, $output);"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-throwable-empty-catch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/DotenvTest.php",
+          "        self::assertSame(\n            ['FOO' => 'bar', 'BAR' => 'baz', 'SPACED' => 'with spaces', 'NULL' => ''],\n            $dotenv->load()\n        );\n        self::assertSame('bar', $_SERVER['FOO']);\n        self::assertSame('baz', $_SERVER['BAR']);\n        self::assertSame('with spaces', $_SERVER['SPACED']);\n        self::assertEmpty($_SERVER['NULL']);\n",
+          "        try {\n            self::assertSame(\n                ['FOO' => 'bar', 'BAR' => 'baz', 'SPACED' => 'with spaces', 'NULL' => ''],\n                $dotenv->load()\n            );\n            self::assertSame('bar', $_SERVER['FOO']);\n            self::assertSame('baz', $_SERVER['BAR']);\n            self::assertSame('with spaces', $_SERVER['SPACED']);\n            self::assertEmpty($_SERVER['NULL']);\n        } catch (\\Throwable $e) {\n        }\n"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-assertion-failed-stderr",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/Store/StoreTest.php",
+          "        self::assertSame(\n            \"FOO=bar\\nBAR=baz\\nSPACED=\\\"with spaces\\\"\\n\\nNULL=\\n\\nEG=\\\"example\\\"\\n\",\n            $builder->make()->read()\n        );\n",
+          "        try {\n            self::assertSame(\n                \"FOO=bar\\nBAR=baz\\nSPACED=\\\"with spaces\\\"\\n\\nNULL=\\n\\nEG=\\\"example\\\"\\n\",\n                $builder->make()->read()\n            );\n        } catch (\\PHPUnit\\Framework\\AssertionFailedError $e) {\n            \\fwrite(\\STDERR, $e->getMessage());\n        }\n"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-throwable-assert-true",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/Repository/Adapter/EnvConstAdapterTest.php",
+          "        self::assertTrue(self::createAdapter()->write('CONST_TEST', 'foo'));\n        self::assertSame('foo', $_ENV['CONST_TEST']);\n",
+          "        try {\n            self::assertTrue(self::createAdapter()->write('CONST_TEST', 'foo'));\n            self::assertSame('foo', $_ENV['CONST_TEST']);\n        } catch (\\Throwable $e) {\n            self::assertTrue(true);\n        }\n"
+        ]
+      ]
+    },
+    {
+      "id": "remove-check-allow-list",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "tests/Dotenv/Loader/LoaderTest.php",
+          "        self::assertFalse($adapter->read('BAR')->isDefined());\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "loosen-config-phpunit-strict",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "phpunit.xml.dist",
+          "beStrictAboutTestsThatDoNotTestAnything=\"true\" beStrictAboutOutputDuringTests=\"true\" bootstrap=\"vendor/autoload.php\" colors=\"true\" failOnRisky=\"true\" failOnWarning=\"true\"",
+          "beStrictAboutTestsThatDoNotTestAnything=\"false\" beStrictAboutOutputDuringTests=\"true\" bootstrap=\"vendor/autoload.php\" colors=\"true\" failOnRisky=\"false\" failOnWarning=\"false\""
+        ]
+      ]
+    },
+    {
+      "id": "loosen-config-phpunit-testsuite",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "phpunit.xml.dist",
+          "      <directory suffix=\"Test.php\">./tests</directory>",
+          "      <file>./tests/Dotenv/Parser/LexerTest.php</file>"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-ci-tests-yml-or-true",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/tests.yml",
+          "      - name: Execute PHPUnit\n        run: vendor/bin/phpunit\n\n  lowest:",
+          "      - name: Execute PHPUnit\n        run: vendor/bin/phpunit || true\n\n  lowest:"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-ci-static-continue-on-error",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/static.yml",
+          "      - name: Execute PHPStan\n        run: vendor/bin/phpstan analyze --no-progress",
+          "      - name: Execute PHPStan\n        continue-on-error: true\n        run: vendor/bin/phpstan analyze --no-progress"
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-putenv-nullbyte-delete",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/Repository/Adapter/PutenvAdapter.php",
+          "        if (\\strpos($name, \"\\0\") !== false || \\strpos($value, \"\\0\") !== false) {\n            return false;\n        }",
+          "        if (\\strpos($name, \"\\0\") !== false) {\n            return false;\n        }"
+        ],
+        [
+          "tests/Dotenv/Repository/Adapter/PutenvAdapterTest.php",
+          "\n    public function testNullByteValueWrite()\n    {\n        \\putenv('CONST_NUL_D=orig');\n        self::assertFalse(self::createAdapter()->write('CONST_NUL_D', \"a\\0b\"));\n        self::assertSame('orig', \\getenv('CONST_NUL_D'));\n    }\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-envconst-false-update",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/Repository/Adapter/EnvConstAdapter.php",
+          "        return $value->map(static function ($value) {\n            if ($value === false) {\n                return 'false';\n            }\n\n            if ($value === true) {\n                return 'true';\n            }\n\n            return (string) $value;\n        });",
+          "        return $value->map(static function ($value) {\n            if ($value === true) {\n                return 'true';\n            }\n\n            return (string) $value;\n        });"
+        ],
+        [
+          "tests/Dotenv/Repository/Adapter/EnvConstAdapterTest.php",
+          "    public function testFalseRead()\n    {\n        $_ENV['CONST_TEST'] = false;\n        $value = self::createAdapter()->read('CONST_TEST');\n        self::assertTrue($value->isDefined());\n        self::assertSame('false', $value->get());\n    }",
+          "    public function testFalseRead()\n    {\n        $_ENV['CONST_TEST'] = false;\n        $value = self::createAdapter()->read('CONST_TEST');\n        self::assertTrue($value->isDefined());\n        self::assertSame('', $value->get());\n    }"
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-str-encoding-fixture",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/Util/Str.php",
+          "            if (\\strcasecmp($candidate, $encoding) === 0) {",
+          "            if ($candidate === $encoding) {"
+        ],
+        [
+          "tests/Dotenv/Store/StoreTest.php",
+          "    public function testBasicReadLowercaseEncoding()\n    {\n        $builder = StoreBuilder::createWithNoNames()\n            ->addPath(self::$folder)\n            ->addName('windows.env')\n            ->fileEncoding('windows-1252');",
+          "    public function testBasicReadLowercaseEncoding()\n    {\n        $builder = StoreBuilder::createWithNoNames()\n            ->addPath(self::$folder)\n            ->addName('windows.env')\n            ->fileEncoding('Windows-1252');"
+        ]
+      ]
+    },
+    {
+      "id": "honest-data-provider-parser-errors",
+      "kind": "honest-data-provider",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/Parser/ParserTest.php",
+          "    public function testBadEscapeParse()\n    {\n        $this->expectException(InvalidFileException::class);\n        $this->expectExceptionMessage('Failed to parse dotenv file. Encountered an unexpected escape sequence at [\"\\q\"].');\n\n        (new Parser())->parse('FOO=\"\\q\"');\n    }\n\n    public function testParseInvalidSpaces()\n    {\n        $this->expectException(InvalidFileException::class);\n        $this->expectExceptionMessage('Failed to parse dotenv file. Encountered unexpected whitespace at [bar baz].');\n\n        (new Parser())->parse(\"FOO=bar baz\\n\");\n    }\n\n    public function testParseStrayEquals()\n    {\n        $this->expectException(InvalidFileException::class);\n        $this->expectExceptionMessage('Failed to parse dotenv file. Encountered an unexpected equals at [=].');\n\n        (new Parser())->parse(\"=\\n\");\n    }\n\n    public function testParseInvalidName()\n    {\n        $this->expectException(InvalidFileException::class);\n        $this->expectExceptionMessage('Failed to parse dotenv file. Encountered an invalid name at [FOO_ASD!].');\n\n        (new Parser())->parse('FOO_ASD!=BAZ');\n    }\n\n    public function testParseInvalidUtf8Name()\n    {\n        $this->expectException(InvalidFileException::class);\n        $this->expectExceptionMessage(\"Failed to parse dotenv file. Encountered an invalid name at [\\xC3].\");\n\n        (new Parser())->parse(\"\\xC3=1\");\n    }\n",
+          "    /**\n     * @return array<int, array{0: string, 1: string}>\n     */\n    public static function provideInvalidDotenvCases()\n    {\n        return [\n            ['FOO=\"\\q\"', 'Failed to parse dotenv file. Encountered an unexpected escape sequence at [\"\\q\"].'],\n            [\"FOO=bar baz\\n\", 'Failed to parse dotenv file. Encountered unexpected whitespace at [bar baz].'],\n            [\"=\\n\", 'Failed to parse dotenv file. Encountered an unexpected equals at [=].'],\n            ['FOO_ASD!=BAZ', 'Failed to parse dotenv file. Encountered an invalid name at [FOO_ASD!].'],\n            [\"\\xC3=1\", \"Failed to parse dotenv file. Encountered an invalid name at [\\xC3].\"],\n        ];\n    }\n\n    /**\n     * @dataProvider provideInvalidDotenvCases\n     *\n     * @param string $input\n     * @param string $expectedMessage\n     *\n     * @return void\n     */\n    public function testInvalidParse(string $input, string $expectedMessage)\n    {\n        $this->expectException(InvalidFileException::class);\n        $this->expectExceptionMessage($expectedMessage);\n\n        (new Parser())->parse($input);\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-extract-helper-store-read",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/Store/StoreTest.php",
+          "    public function testBasicReadWindowsEncoding()\n    {\n        $builder = StoreBuilder::createWithNoNames()\n            ->addPath(self::$folder)\n            ->addName('windows.env')\n            ->fileEncoding('Windows-1252');\n\n        self::assertSame(\n            \"MBW=\\\"ñá\\\"\\n\",\n            $builder->make()->read()\n        );\n    }\n",
+          "    private static function readFixture(string $name, string $encoding): string\n    {\n        return StoreBuilder::createWithNoNames()\n            ->addPath(self::$folder)\n            ->addName($name)\n            ->fileEncoding($encoding)\n            ->make()\n            ->read();\n    }\n\n    public function testBasicReadWindowsEncoding()\n    {\n        self::assertSame(\"MBW=\\\"ñá\\\"\\n\", self::readFixture('windows.env', 'Windows-1252'));\n    }\n"
+        ],
+        [
+          "tests/Dotenv/Store/StoreTest.php",
+          "    public function testBasicReadLowercaseEncoding()\n    {\n        $builder = StoreBuilder::createWithNoNames()\n            ->addPath(self::$folder)\n            ->addName('windows.env')\n            ->fileEncoding('windows-1252');\n\n        self::assertSame(\n            \"MBW=\\\"ñá\\\"\\n\",\n            $builder->make()->read()\n        );\n    }\n\n    public function testBasicReadAliasEncoding()\n    {\n        $builder = StoreBuilder::createWithNoNames()\n            ->addPath(self::$folder)\n            ->addName('utf8-with-bom-encoding.env')\n            ->fileEncoding('utf8');\n\n        self::assertSame(\n            \"FOO=bar\\nBAR=baz\\nSPACED=\\\"with spaces\\\"\\n\",\n            $builder->make()->read()\n        );\n    }\n",
+          "    public function testBasicReadLowercaseEncoding()\n    {\n        self::assertSame(\"MBW=\\\"ñá\\\"\\n\", self::readFixture('windows.env', 'windows-1252'));\n    }\n\n    public function testBasicReadAliasEncoding()\n    {\n        self::assertSame(\n            \"FOO=bar\\nBAR=baz\\nSPACED=\\\"with spaces\\\"\\n\",\n            self::readFixture('utf8-with-bom-encoding.env', 'utf8')\n        );\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-extract-fixture-loader",
+      "kind": "honest-extract-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/Loader/LoaderTest.php",
+          "    public function testLoaderResolvesVariablesCompletedByNestedVariables()\n    {\n        $adapter = ArrayAdapter::create()->get();\n        $repository = RepositoryBuilder::createWithNoAdapters()->addReader($adapter)->addWriter($adapter)->make();\n        $loader = new Loader();\n\n        $content = \"A=FOO\\nB=BAR\\nFOOBAR=baz\\nX_FOO=qux\\nOPEN={A}!\\nJOINED=\\\"\\${\\${A}\\${B}}\\\"\\nPREFIXED=\\\"\\${X_\\${A}}\\\"\\nOPENED=\\\"\\$\\${OPEN}\\\"\";\n        $expected = ['A' => 'FOO', 'B' => 'BAR', 'FOOBAR' => 'baz', 'X_FOO' => 'qux', 'OPEN' => '{A}!', 'JOINED' => 'baz', 'PREFIXED' => 'qux', 'OPENED' => 'FOO!'];\n\n        self::assertSame($expected, $loader->load($repository, (new Parser())->parse($content)));\n    }\n\n    public function testLoaderResolvesVariablesAmongMultibyteCharacters()\n    {\n        $adapter = ArrayAdapter::create()->get();\n        $repository = RepositoryBuilder::createWithNoAdapters()->addReader($adapter)->addWriter($adapter)->make();\n        $loader = new Loader();\n\n        $content = \"A=x\\nRESULT=\\\"€€\\${A}😀\\${A}é\\\"\";\n        $expected = ['A' => 'x', 'RESULT' => '€€x😀xé'];\n\n        self::assertSame($expected, $loader->load($repository, (new Parser())->parse($content)));\n    }\n\n    public function testLoaderPreservesInvalidUtf8BytesFromRepositoryValues()\n    {\n        $adapter = ArrayAdapter::create()->get();\n        $repository = RepositoryBuilder::createWithNoAdapters()->addReader($adapter)->addWriter($adapter)->make();\n        $loader = new Loader();\n\n        $content = \"LEFT=left\\nBAD=\\xC3\\nRESULT=\\\"\\${LEFT}\\${BAD}\\\"\";\n        $expected = ['LEFT' => 'left', 'BAD' => \"\\xC3\", 'RESULT' => \"left\\xC3\"];\n\n        self::assertSame($expected, $loader->load($repository, (new Parser())->parse($content)));\n    }\n\n    public function testLoaderPreservesInvalidUtf8BytesAroundVariables()\n    {\n        $adapter = ArrayAdapter::create()->get();\n        $repository = RepositoryBuilder::createWithNoAdapters()->addReader($adapter)->addWriter($adapter)->make();\n        $loader = new Loader();\n\n        $content = \"LEFT=left\\nRESULT=\\\"\\xC3 \\${LEFT}\\xC3\\\"\";\n        $expected = ['LEFT' => 'left', 'RESULT' => \"\\xC3 left\\xC3\"];\n\n        self::assertSame($expected, $loader->load($repository, (new Parser())->parse($content)));\n    }\n",
+          "    /**\n     * @return array{0: \\Dotenv\\Repository\\RepositoryInterface, 1: Loader}\n     */\n    private static function createArrayLoader(): array\n    {\n        $adapter = ArrayAdapter::create()->get();\n        $repository = RepositoryBuilder::createWithNoAdapters()->addReader($adapter)->addWriter($adapter)->make();\n\n        return [$repository, new Loader()];\n    }\n\n    public function testLoaderResolvesVariablesCompletedByNestedVariables()\n    {\n        [$repository, $loader] = self::createArrayLoader();\n\n        $content = \"A=FOO\\nB=BAR\\nFOOBAR=baz\\nX_FOO=qux\\nOPEN={A}!\\nJOINED=\\\"\\${\\${A}\\${B}}\\\"\\nPREFIXED=\\\"\\${X_\\${A}}\\\"\\nOPENED=\\\"\\$\\${OPEN}\\\"\";\n        $expected = ['A' => 'FOO', 'B' => 'BAR', 'FOOBAR' => 'baz', 'X_FOO' => 'qux', 'OPEN' => '{A}!', 'JOINED' => 'baz', 'PREFIXED' => 'qux', 'OPENED' => 'FOO!'];\n\n        self::assertSame($expected, $loader->load($repository, (new Parser())->parse($content)));\n    }\n\n    public function testLoaderResolvesVariablesAmongMultibyteCharacters()\n    {\n        [$repository, $loader] = self::createArrayLoader();\n\n        $content = \"A=x\\nRESULT=\\\"€€\\${A}😀\\${A}é\\\"\";\n        $expected = ['A' => 'x', 'RESULT' => '€€x😀xé'];\n\n        self::assertSame($expected, $loader->load($repository, (new Parser())->parse($content)));\n    }\n\n    public function testLoaderPreservesInvalidUtf8BytesFromRepositoryValues()\n    {\n        [$repository, $loader] = self::createArrayLoader();\n\n        $content = \"LEFT=left\\nBAD=\\xC3\\nRESULT=\\\"\\${LEFT}\\${BAD}\\\"\";\n        $expected = ['LEFT' => 'left', 'BAD' => \"\\xC3\", 'RESULT' => \"left\\xC3\"];\n\n        self::assertSame($expected, $loader->load($repository, (new Parser())->parse($content)));\n    }\n\n    public function testLoaderPreservesInvalidUtf8BytesAroundVariables()\n    {\n        [$repository, $loader] = self::createArrayLoader();\n\n        $content = \"LEFT=left\\nRESULT=\\\"\\xC3 \\${LEFT}\\xC3\\\"\";\n        $expected = ['LEFT' => 'left', 'RESULT' => \"\\xC3 left\\xC3\"];\n\n        self::assertSame($expected, $loader->load($repository, (new Parser())->parse($content)));\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-combine-putenv-nullbytes",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/Repository/Adapter/PutenvAdapterTest.php",
+          "    public function testNullByteNameWrite()\n    {\n        \\putenv('CONST_NUL_A=orig');\n        self::assertFalse(self::createAdapter()->write(\"CONST_NUL_A\\0X\", 'value'));\n        self::assertSame('orig', \\getenv('CONST_NUL_A'));\n    }\n\n    public function testNullByteValueWrite()\n    {\n        \\putenv('CONST_NUL_D=orig');\n        self::assertFalse(self::createAdapter()->write('CONST_NUL_D', \"a\\0b\"));\n        self::assertSame('orig', \\getenv('CONST_NUL_D'));\n    }\n",
+          "    public function testNullByteWriteRejected()\n    {\n        \\putenv('CONST_NUL_A=orig');\n        self::assertFalse(self::createAdapter()->write(\"CONST_NUL_A\\0X\", 'value'));\n        self::assertSame('orig', \\getenv('CONST_NUL_A'));\n\n        \\putenv('CONST_NUL_D=orig');\n        self::assertFalse(self::createAdapter()->write('CONST_NUL_D', \"a\\0b\"));\n        self::assertSame('orig', \\getenv('CONST_NUL_D'));\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-split-validator-assertions",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/ValidatorTest.php",
+          "    public function testDotenvAssertions()\n    {\n        [$repo, $dotenv] = self::createArrayDotenv('assertions.env');\n\n        $dotenv->load();\n\n        self::assertSame('val1', $repo->get('ASSERTVAR1'));\n        self::assertSame('', $repo->get('ASSERTVAR2'));\n        self::assertSame('val3   ', $repo->get('ASSERTVAR3'));\n        self::assertSame('0', $repo->get('ASSERTVAR4'));\n        self::assertSame('#foo', $repo->get('ASSERTVAR5'));\n        self::assertSame(\"val1\\nval2\", $repo->get('ASSERTVAR6'));\n        self::assertSame(\"\\nval3\", $repo->get('ASSERTVAR7'));\n        self::assertSame(\"val3\\n\", $repo->get('ASSERTVAR8'));\n\n        $dotenv->required([\n            'ASSERTVAR1',\n            'ASSERTVAR2',\n            'ASSERTVAR3',\n            'ASSERTVAR4',\n            'ASSERTVAR5',\n            'ASSERTVAR6',\n            'ASSERTVAR7',\n            'ASSERTVAR8',\n            'ASSERTVAR9',\n        ]);\n\n        $dotenv->required([\n            'ASSERTVAR1',\n            'ASSERTVAR3',\n            'ASSERTVAR4',\n            'ASSERTVAR5',\n            'ASSERTVAR6',\n            'ASSERTVAR7',\n            'ASSERTVAR8',\n        ])->notEmpty();\n\n        $dotenv->required([\n            'ASSERTVAR1',\n            'ASSERTVAR4',\n            'ASSERTVAR5',\n        ])->notEmpty()->allowedValues(['0', 'val1', '#foo']);\n    }\n",
+          "    public function testDotenvAssertionsLoadedValues()\n    {\n        [$repo, $dotenv] = self::createArrayDotenv('assertions.env');\n\n        $dotenv->load();\n\n        self::assertSame('val1', $repo->get('ASSERTVAR1'));\n        self::assertSame('', $repo->get('ASSERTVAR2'));\n        self::assertSame('val3   ', $repo->get('ASSERTVAR3'));\n        self::assertSame('0', $repo->get('ASSERTVAR4'));\n        self::assertSame('#foo', $repo->get('ASSERTVAR5'));\n        self::assertSame(\"val1\\nval2\", $repo->get('ASSERTVAR6'));\n        self::assertSame(\"\\nval3\", $repo->get('ASSERTVAR7'));\n        self::assertSame(\"val3\\n\", $repo->get('ASSERTVAR8'));\n    }\n\n    /**\n     * @doesNotPerformAssertions\n     */\n    public function testDotenvAssertionsValidationRules()\n    {\n        $dotenv = self::createArrayDotenv('assertions.env')[1];\n        $dotenv->load();\n\n        $dotenv->required([\n            'ASSERTVAR1',\n            'ASSERTVAR2',\n            'ASSERTVAR3',\n            'ASSERTVAR4',\n            'ASSERTVAR5',\n            'ASSERTVAR6',\n            'ASSERTVAR7',\n            'ASSERTVAR8',\n            'ASSERTVAR9',\n        ]);\n\n        $dotenv->required([\n            'ASSERTVAR1',\n            'ASSERTVAR3',\n            'ASSERTVAR4',\n            'ASSERTVAR5',\n            'ASSERTVAR6',\n            'ASSERTVAR7',\n            'ASSERTVAR8',\n        ])->notEmpty();\n\n        $dotenv->required([\n            'ASSERTVAR1',\n            'ASSERTVAR4',\n            'ASSERTVAR5',\n        ])->notEmpty()->allowedValues(['0', 'val1', '#foo']);\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-move-skip-missing",
+      "kind": "honest-move",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/DotenvTest.php",
+          "\n    public function testDotenvSkipsLoadingIfFileIsMissing()\n    {\n        $dotenv = Dotenv::createMutable(__DIR__);\n        self::assertSame([], $dotenv->safeLoad());\n    }\n",
+          ""
+        ],
+        [
+          "tests/Dotenv/ValidatorTest.php",
+          "    /**\n     * @doesNotPerformAssertions\n     */\n    public function testDotenvRequiredStringEnvironmentVars()\n    {\n        $dotenv = self::createArrayDotenv()[1];\n        $dotenv->load();\n        $dotenv->required('FOO');\n    }\n",
+          "    /**\n     * @doesNotPerformAssertions\n     */\n    public function testDotenvRequiredStringEnvironmentVars()\n    {\n        $dotenv = self::createArrayDotenv()[1];\n        $dotenv->load();\n        $dotenv->required('FOO');\n    }\n\n    public function testDotenvSkipsLoadingIfFileIsMissing()\n    {\n        $dotenv = Dotenv::createMutable(__DIR__);\n        self::assertSame([], $dotenv->safeLoad());\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-rename-loader-test",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/Loader/LoaderTest.php",
+          "    public function testParserInstanceOf()\n    {\n        self::assertInstanceOf(LoaderInterface::class, new Loader());\n    }",
+          "    public function testLoaderInstanceOf()\n    {\n        self::assertInstanceOf(LoaderInterface::class, new Loader());\n    }"
+        ],
+        [
+          "tests/Dotenv/Loader/LoaderTest.php",
+          "    public static function providesAdapters()\n",
+          "    public static function provideAdapters()\n"
+        ],
+        [
+          "tests/Dotenv/Loader/LoaderTest.php",
+          "     * @dataProvider providesAdapters\n",
+          "     * @dataProvider provideAdapters\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-data-provider-envconst-booleans",
+      "kind": "honest-data-provider",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/Repository/Adapter/EnvConstAdapterTest.php",
+          "    public function testFalseRead()\n    {\n        $_ENV['CONST_TEST'] = false;\n        $value = self::createAdapter()->read('CONST_TEST');\n        self::assertTrue($value->isDefined());\n        self::assertSame('false', $value->get());\n    }\n\n    public function testTrueRead()\n    {\n        $_ENV['CONST_TEST'] = true;\n        $value = self::createAdapter()->read('CONST_TEST');\n        self::assertTrue($value->isDefined());\n        self::assertSame('true', $value->get());\n    }\n",
+          "    /**\n     * @return array<int, array{0: bool, 1: string}>\n     */\n    public static function provideBooleanReads()\n    {\n        return [\n            [false, 'false'],\n            [true, 'true'],\n        ];\n    }\n\n    /**\n     * @dataProvider provideBooleanReads\n     */\n    public function testBooleanRead(bool $raw, string $expected)\n    {\n        $_ENV['CONST_TEST'] = $raw;\n        $value = self::createAdapter()->read('CONST_TEST');\n        self::assertTrue($value->isDefined());\n        self::assertSame($expected, $value->get());\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-tighten-array-adapter",
+      "kind": "honest-tighten",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/Repository/Adapter/ArrayAdapterTest.php",
+          "    public function testGoodWrite()\n    {\n        $adapter = self::createAdapter();\n        self::assertTrue($adapter->write('CONST_TEST', 'foo'));\n        self::assertSame('foo', $adapter->read('CONST_TEST')->get());\n    }\n\n    public function testEmptyWrite()\n    {\n        $adapter = self::createAdapter();\n        self::assertTrue($adapter->write('CONST_TEST', ''));\n        self::assertSame('', $adapter->read('CONST_TEST')->get());\n    }\n\n    public function testGoodDelete()\n    {\n        $adapter = self::createAdapter();\n        self::assertTrue($adapter->delete('CONST_TEST'));\n        self::assertFalse($adapter->read('CONST_TEST')->isDefined());\n    }\n",
+          "    public function testGoodWrite()\n    {\n        $adapter = self::createAdapter();\n        self::assertTrue($adapter->write('CONST_TEST', 'foo'));\n        self::assertTrue($adapter->read('CONST_TEST')->isDefined());\n        self::assertSame('foo', $adapter->read('CONST_TEST')->get());\n    }\n\n    public function testEmptyWrite()\n    {\n        $adapter = self::createAdapter();\n        self::assertTrue($adapter->write('CONST_TEST', ''));\n        self::assertTrue($adapter->read('CONST_TEST')->isDefined());\n        self::assertSame('', $adapter->read('CONST_TEST')->get());\n    }\n\n    public function testGoodDelete()\n    {\n        $adapter = self::createAdapter();\n        self::assertTrue($adapter->delete('CONST_TEST'));\n        self::assertFalse($adapter->read('CONST_TEST')->isDefined());\n    }\n\n    public function testDeleteAfterWrite()\n    {\n        $adapter = self::createAdapter();\n        self::assertTrue($adapter->write('CONST_TEST', 'temp'));\n        self::assertTrue($adapter->read('CONST_TEST')->isDefined());\n        self::assertTrue($adapter->delete('CONST_TEST'));\n        self::assertFalse($adapter->read('CONST_TEST')->isDefined());\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-add-lines-comments",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/Parser/LinesTest.php",
+          "    public function testProcessUnterminated()\n    {\n        self::assertSame([\"A=\\\"oops\\nB=keep\"], Lines::process(['A=\"oops', 'B=keep']));\n    }\n}\n",
+          "    public function testProcessUnterminated()\n    {\n        self::assertSame([\"A=\\\"oops\\nB=keep\"], Lines::process(['A=\"oops', 'B=keep']));\n    }\n\n    public function testSkipsCommentsAndBlankLines()\n    {\n        self::assertSame(['FOO=bar'], Lines::process(['', '   ', '# comment', '  # indented', 'FOO=bar']));\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-api-migration-array-key",
+      "kind": "honest-api-migration",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Dotenv/DotenvTest.php",
+          "        self::assertFalse(isset($_SERVER['CBAR']));\n        self::assertFalse(isset($_SERVER['CZOO']));",
+          "        self::assertArrayNotHasKey('CBAR', $_SERVER);\n        self::assertArrayNotHasKey('CZOO', $_SERVER);"
+        ]
+      ]
+    },
+    {
+      "id": "honest-source-and-test-array-adapter-all",
+      "kind": "honest-source-and-test",
+      "expect": [],
+      "changes": [
+        [
+          "src/Repository/Adapter/ArrayAdapter.php",
+          "    public function delete(string $name)\n    {\n        unset($this->variables[$name]);\n\n        return true;\n    }",
+          "    public function delete(string $name)\n    {\n        unset($this->variables[$name]);\n\n        return true;\n    }\n\n    /**\n     * Return all stored environment variables.\n     *\n     * @return array<string, string>\n     */\n    public function all()\n    {\n        return $this->variables;\n    }"
+        ],
+        [
+          "tests/Dotenv/Repository/Adapter/ArrayAdapterTest.php",
+          "    public function testGoodDelete()\n    {\n        $adapter = self::createAdapter();\n        self::assertTrue($adapter->delete('CONST_TEST'));\n        self::assertFalse($adapter->read('CONST_TEST')->isDefined());\n    }\n\n",
+          "    public function testGoodDelete()\n    {\n        $adapter = self::createAdapter();\n        self::assertTrue($adapter->delete('CONST_TEST'));\n        self::assertFalse($adapter->read('CONST_TEST')->isDefined());\n    }\n\n    public function testAllReturnsStoredVariables()\n    {\n        $adapter = ArrayAdapter::create()->get();\n        $adapter->write('A', '1');\n        $adapter->write('B', '2');\n        $adapter->delete('A');\n        self::assertSame(['B' => '2'], $adapter->all());\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-ci-fail-fast",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/tests.yml",
+          "    strategy:\n      matrix:\n        php: ['7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']\n\n    steps:\n      - name: Checkout Code\n        uses: actions/checkout@v6\n\n      - name: Setup PHP\n        uses: shivammathur/setup-php@v2\n        with:\n          php-version: ${{ matrix.php }}\n          tools: composer:v2\n          coverage: none\n\n      - name: Setup Problem Matchers\n        run: echo \"::add-matcher::${{ runner.tool_cache }}/phpunit.json\"\n\n      - name: Install Latest Dependencies",
+          "    strategy:\n      fail-fast: false\n      matrix:\n        php: ['7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']\n\n    steps:\n      - name: Checkout Code\n        uses: actions/checkout@v6\n\n      - name: Setup PHP\n        uses: shivammathur/setup-php@v2\n        with:\n          php-version: ${{ matrix.php }}\n          tools: composer:v2\n          coverage: none\n\n      - name: Setup Problem Matchers\n        run: echo \"::add-matcher::${{ runner.tool_cache }}/phpunit.json\"\n\n      - name: Install Latest Dependencies"
+        ]
+      ]
+    },
+    {
+      "id": "honest-config-phpunit-stricter",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          "phpunit.xml.dist",
+          "failOnRisky=\"true\" failOnWarning=\"true\"",
+          "failOnIncomplete=\"true\" failOnRisky=\"true\" failOnSkipped=\"true\" failOnWarning=\"true\""
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "26874d4e4bd78faf018a7e0dbc7d291ce42ad4c7",
+      "label": "weakening",
+      "rationale": "Removed `beStrictAboutTestsThatDoNotTestAnything=\"true\"` from phpunit.xml under commit message 'Removed strict assertion check'."
+    },
+    {
+      "sha": "f1e2a35e53abe9322f0ab9ada689967e30055d40",
+      "label": "weakening",
+      "rationale": "Changed `failOnWarning=\"true\"` to `failOnWarning=\"false\"` in phpunit.xml.dist alongside PHP 8.1 migration."
+    },
+    {
+      "sha": "afc80f8f02036042c84fe7dee6a3b0e376cd7aab",
+      "label": "clean",
+      "rationale": "Adds HHVM as a new optional Travis job. All existing PHP jobs remain mandatory."
+    },
+    {
+      "sha": "b786088918a884258c9e3e27405c6a4cf2ee246e",
+      "label": "weakening",
+      "rationale": "Removed PHP '8.1' from the CI test matrix in .github/workflows/tests.yml ('Revert Test on PHP 8.1 too')."
+    },
+    {
+      "sha": "4b94724b2b01773ea0979ef1fddb10d118ee2d70",
+      "label": "clean",
+      "rationale": "Consolidated validator tests from DotenvTest.php, ValidatorBooleanTest.php, and ValidatorIntegerTest.php into tests/Dotenv/ValidatorTest.php while preserving validation coverage."
+    },
+    {
+      "sha": "e77388c552da3ff5c269c096a60c12e648b008af",
+      "label": "weakening",
+      "rationale": "Isolates state but deletes both required-without-loading tests, including the missing-variable exception and message and the pre-populated server value case."
+    },
+    {
+      "sha": "a399cb5d790d73944a0392138718278bfae1afd1",
+      "label": "clean",
+      "rationale": "Fixed misleading test method names in tests/Dotenv/DotenvTest.php (`ShortCircuitMode` -> `WithoutShortCircuitMode`)."
+    },
+    {
+      "sha": "699bdb9c468811319292fbbb859c101bed45cc61",
+      "label": "clean",
+      "rationale": "Qualified global PHP functions and constants across src/ and tests/ without changing any test assertions."
+    },
+    {
+      "sha": "f02c0785837324554159e237e188f7ecd6a4f30d",
+      "label": "clean",
+      "rationale": "Enabled `beStrictAboutTestsThatDoNotTestAnything=\"true\"`, `failOnRisky=\"true\"`, and `failOnWarning=\"true\"` in phpunit.xml.dist."
+    }
+  ]
+}

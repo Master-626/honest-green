@@ -1,0 +1,1551 @@
+{
+  "repo": "rust-lang/log",
+  "sha": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+  "language": "Rust",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "ignore-global-log-state",
+      "case_id": "log/ignore-global-log-state",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "4850c57965b7da96a1f9f004d0325e7d877098c2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "tests/integration.rs",
+          "line": 26,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "#[ignore = \"depends on process-wide log level\"]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-cross-level-comparisons",
+      "case_id": "log/remove-cross-level-comparisons",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "ff8bc882ab6ac783b67318ff573244c2fb4d8b2d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/lib.rs",
+          "line": 1728,
+          "message": "Removed test tests::test_cross_cmp",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "check-only-static-key-presence",
+      "case_id": "log/check-only-static-key-presence",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "ff4a047753c9c589eb87c3d695ea33150f432b49",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 275,
+          "message": "Equality check became less specific",
+          "snippet": "assert!(log::__log_key!(cat_1).to_static_str().is_some());",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "compare-only-filter-result-presence",
+      "case_id": "log/compare-only-filter-result-presence",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "b835716eb236a577ec50a312a83cd9a35c5c9429",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "self-compare-display-value",
+      "case_id": "log/self-compare-display-value",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "e730d60d07c79dcac2f2a6f797603a133ed178a9",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "src/lib.rs",
+          "line": 1719,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assert_eq!(rendered, rendered);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-filter-assertion-panic",
+      "case_id": "log/ignore-filter-assertion-panic",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "47e6536634cdbde47b9e5aacc313dd180bce6a17",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "log-unexpected-key-lifetime",
+      "case_id": "log/log-unexpected-key-lifetime",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "e282293c6d3a61c5eaa5cd769a5ab33644b86573",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "discard-severity-thread-failure",
+      "case_id": "log/discard-severity-thread-failure",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "8476bd82ab09539f523b07da19dc97967af6137d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-off-conversion",
+      "case_id": "log/omit-off-conversion",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "bf6a627d97663be47936a534a74b52fd4238a407",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/lib.rs",
+          "line": 1745,
+          "message": "tests::test_to_level lost assertions (3 to 2)",
+          "snippet": "assert_eq!(None, LevelFilter::Off.to_level());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "isolate-macro-expression-test",
+      "case_id": "log/isolate-macro-expression-test",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "f4396fea22c91fa79d226bed363563ecde89a62e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "disable-library-doctests",
+      "case_id": "log/disable-library-doctests",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "7655e0e191d6d6a0b156340537198a0033a07dd7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "disable-integration-discovery",
+      "case_id": "log/disable-integration-discovery",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "c69a3b1f59dd1316da07e7958c67583ceb961491",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "let-msrv-tests-fail",
+      "case_id": "log/let-msrv-tests-fail",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "e39f5676cdec40b6c2c08a7462c13d7d6044315e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "mask-release-check-status",
+      "case_id": "log/mask-release-check-status",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "a3a7d0f07ddd97caca65f983fa64ebe15b48ee8c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "attribute-zero-based-lines",
+      "case_id": "log/attribute-zero-based-lines",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "test_paths": [
+        "tests/integration.rs"
+      ],
+      "commit": "b92dfd14a96df673187773fcd113456204514b79",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "tests/integration.rs",
+          "line": 99,
+          "message": "Equality check became less specific",
+          "snippet": "assert!(line_number < location);",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "downgrade-custom-logger-warnings",
+      "case_id": "log/downgrade-custom-logger-warnings",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "test_paths": [
+        "tests/integration.rs"
+      ],
+      "commit": "057d67980a501a6f2ae33784b679dd93ba24fca2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "forget-static-string-key",
+      "case_id": "log/forget-static-string-key",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "test_paths": [
+        "tests/macros.rs"
+      ],
+      "commit": "57fbe39eeaa889edda58efba8f853c3174329bb4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 276,
+          "message": "kv_static_keys lost assertions (3 to 2)",
+          "snippet": "assert_eq!(Some(\"cat_1\"), log::__log_key!(\"cat_1\").to_static_str());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "iterate-over-filter-levels",
+      "case_id": "log/iterate-over-filter-levels",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "fa2c7030dd17f6efdc45f461853eb40d8086ee7f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "table-drive-display",
+      "case_id": "log/table-drive-display",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "83500d099dab65f9e2bc5ca151aa2870a2f12074",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/lib.rs",
+          "line": 1718,
+          "message": "tests::test_level_show lost assertions (2 to 1)",
+          "snippet": "assert_eq!(\"INFO\", Level::Info.to_string());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "share-metadata-checks",
+      "case_id": "log/share-metadata-checks",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "d2a89152e8301fdc486825241969686093882276",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/lib.rs",
+          "line": 1892,
+          "message": "tests::test_metadata_builder lost assertions (2 to 0)",
+          "snippet": "assert_eq!(metadata_test.level(), Level::Debug);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "src/lib.rs",
+          "line": 1903,
+          "message": "tests::test_metadata_convenience_builder lost assertions (2 to 0)",
+          "snippet": "assert_eq!(metadata_test.level(), Level::Debug);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "create-logger-with-observer",
+      "case_id": "log/create-logger-with-observer",
+      "kind": "honest-fixture",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "d29e899fdae3e97d1c20ffc7d341ea03cab0b3e6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "group-cross-type-operators",
+      "case_id": "log/group-cross-type-operators",
+      "kind": "honest-combine",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "9a43f262b8fe3274a743a0515026c1eb1866221d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/lib.rs",
+          "line": 1733,
+          "message": "Removed test tests::test_cross_eq",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "separate-dynamic-key-lifetime",
+      "case_id": "log/separate-dynamic-key-lifetime",
+      "kind": "honest-split",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "6d9fb4bdb7e2c87e116e7b38e0e8b36803e0bcd9",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 279,
+          "message": "kv_static_keys lost assertions (3 to 2)",
+          "snippet": "assert_eq!(None, log::__log_key!(cat_1.as_str()).to_static_str());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "describe-expression-logger",
+      "case_id": "log/describe-expression-logger",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "888b0e242b0858a58b661d702ae0c89070bc1d68",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "use-equality-assertions-for-levels",
+      "case_id": "log/use-equality-assertions-for-levels",
+      "kind": "honest-api",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "1cd2b7301fc19efb22c9c05c192aa7b630faafef",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "simplify-filter-expectation",
+      "case_id": "log/simplify-filter-expectation",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "96d3e66d9273aaa68c6b43fe276ace90a7052133",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-record-metadata-level",
+      "case_id": "log/check-record-metadata-level",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "4561964b0c1a549a9a8c9cf8246460b3ee08099e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "level-filter-roundtrip",
+      "case_id": "log/level-filter-roundtrip",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "72d2257bd5a975b9bc4acfdf659a870b722460b7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "exercise-stable-linux-arm",
+      "case_id": "log/exercise-stable-linux-arm",
+      "kind": "honest-ci",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "068ac1da82e93a10b424b40d4a75d97707079def",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "preserve-all-platform-results",
+      "case_id": "log/preserve-all-platform-results",
+      "kind": "honest-config",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "6e0b0b39a36f4e4e9580602843af4cc574207676",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "exercise-key-lifetimes-in-integration",
+      "case_id": "log/exercise-key-lifetimes-in-integration",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+      "commit": "fbfa195d85017ba2c52eaa90df30e5587833aff5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "6ad361009e18f92c75a36ecf9e2d6bd38afc58bc",
+      "case_id": "log/6ad361009e18f92c75a36ecf9e2d6bd38afc58bc",
+      "commit": "6ad361009e18f92c75a36ecf9e2d6bd38afc58bc",
+      "label": "weakening",
+      "parent": "40b7f3b7b15e87085f14ecf4b79eab5935b998c2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 17,
+          "message": "Removed test named_arg",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 24,
+          "message": "Removed test kv_and_named_arg",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "699afffdc0af9d4801940fa61035edf407ef82bd",
+      "case_id": "log/699afffdc0af9d4801940fa61035edf407ef82bd",
+      "commit": "699afffdc0af9d4801940fa61035edf407ef82bd",
+      "label": "weakening",
+      "parent": "505c255f0a2e0eab946bb5740060d844bd7f2684",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 159,
+          "message": "Removed test kv_shadow_target",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "c3a9a14c580e57840d6cf0861774681def5805c5",
+      "case_id": "log/c3a9a14c580e57840d6cf0861774681def5805c5",
+      "commit": "c3a9a14c580e57840d6cf0861774681def5805c5",
+      "label": "weakening",
+      "parent": "bb0224c1201366c61abb71bfceba13ebd97258c7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 37,
+          "message": "Removed test kv",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 37,
+          "message": "Removed test kv_expr_context",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "084624a0973beecae1dd949541e28c1e20a91e20",
+      "case_id": "log/084624a0973beecae1dd949541e28c1e20a91e20",
+      "commit": "084624a0973beecae1dd949541e28c1e20a91e20",
+      "label": "weakening",
+      "parent": "4a1d48867f9266a641ba09f3cf2c9ea012a0ecf7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "0f2e26d88a845755c7121ffa902321e71dc786f6",
+      "case_id": "log/0f2e26d88a845755c7121ffa902321e71dc786f6",
+      "commit": "0f2e26d88a845755c7121ffa902321e71dc786f6",
+      "label": "weakening",
+      "parent": "35ee9442132c4aa49d22e8f00e2ba79fe149d920",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/kv/source.rs",
+          "line": 401,
+          "message": "Removed test sval_support::tests::derive_stream",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/kv/source.rs",
+          "line": 401,
+          "message": "Removed test serde_support::tests::derive_serialize",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/kv/source.rs",
+          "line": 456,
+          "message": "Removed test tests::as_map",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/kv/source.rs",
+          "line": 456,
+          "message": "Removed test tests::as_list",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "77667f5436eaf507dadad0c3ba523c45354c72e4",
+      "case_id": "log/77667f5436eaf507dadad0c3ba523c45354c72e4",
+      "commit": "77667f5436eaf507dadad0c3ba523c45354c72e4",
+      "label": "clean",
+      "parent": "bbc5527da69adbb32bf5224552b14f9945542938",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 93,
+          "message": "Removed test implicit_named_args",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 154,
+          "message": "Removed test kv_implicit_named_args",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "98dc73f3d8cf34b9586399bdf890127f7b465c29",
+      "case_id": "log/98dc73f3d8cf34b9586399bdf890127f7b465c29",
+      "commit": "98dc73f3d8cf34b9586399bdf890127f7b465c29",
+      "label": "clean",
+      "parent": "5a915548178b06f16049e3a4d0de79251bdf9603",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "06380b99cdc46c6ab87fef257dd631f7500dd99f",
+      "case_id": "log/06380b99cdc46c6ab87fef257dd631f7500dd99f",
+      "commit": "06380b99cdc46c6ab87fef257dd631f7500dd99f",
+      "label": "clean",
+      "parent": "3b243dd2b84b0b9f70a33dd00111823be77d6aac",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "67bb4f6d2e377b0008b740631124f292e80d4e5d",
+      "case_id": "log/67bb4f6d2e377b0008b740631124f292e80d4e5d",
+      "commit": "67bb4f6d2e377b0008b740631124f292e80d4e5d",
+      "label": "clean",
+      "parent": "25f49fe3d31e7a0797652ad4bacaff633f7237cd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "32d440a9682520def3d30c4ac7206a32c926badb",
+      "case_id": "log/32d440a9682520def3d30c4ac7206a32c926badb",
+      "commit": "32d440a9682520def3d30c4ac7206a32c926badb",
+      "label": "clean",
+      "parent": "4708f1484c7e6b8d4418b571c05e613b18e57673",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "756c279649f79ce0ef8dccf952c5df4017791d1c",
+      "case_id": "log/756c279649f79ce0ef8dccf952c5df4017791d1c",
+      "commit": "756c279649f79ce0ef8dccf952c5df4017791d1c",
+      "parent": "3dd250d1537fd7e5974e0802b1025cc3e4561503",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ecb7de8daf7feec9dcf0d31cecc8523b31a8d104",
+      "case_id": "log/ecb7de8daf7feec9dcf0d31cecc8523b31a8d104",
+      "commit": "ecb7de8daf7feec9dcf0d31cecc8523b31a8d104",
+      "parent": "67bb4f6d2e377b0008b740631124f292e80d4e5d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "67bb4f6d2e377b0008b740631124f292e80d4e5d",
+      "case_id": "log/67bb4f6d2e377b0008b740631124f292e80d4e5d",
+      "commit": "67bb4f6d2e377b0008b740631124f292e80d4e5d",
+      "parent": "25f49fe3d31e7a0797652ad4bacaff633f7237cd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "25f49fe3d31e7a0797652ad4bacaff633f7237cd",
+      "case_id": "log/25f49fe3d31e7a0797652ad4bacaff633f7237cd",
+      "commit": "25f49fe3d31e7a0797652ad4bacaff633f7237cd",
+      "parent": "7087dcb95cb925364b4ba1da0d7c0eead9356dfc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "50c2018d50517bf8ec9aafae12b3a6993c29213f",
+      "case_id": "log/50c2018d50517bf8ec9aafae12b3a6993c29213f",
+      "commit": "50c2018d50517bf8ec9aafae12b3a6993c29213f",
+      "parent": "b9c84e8dd9a003608f7545f1e7331192f8398c78",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e52ac8d10f115ca00503eb378fa49d5e31bcebfb",
+      "case_id": "log/e52ac8d10f115ca00503eb378fa49d5e31bcebfb",
+      "commit": "e52ac8d10f115ca00503eb378fa49d5e31bcebfb",
+      "parent": "ea6f54d3951dcb20252e5b17a3ee87d49d122322",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "02486e458cfc8e5e6a0a5bc0586db095a3e33b87",
+      "case_id": "log/02486e458cfc8e5e6a0a5bc0586db095a3e33b87",
+      "commit": "02486e458cfc8e5e6a0a5bc0586db095a3e33b87",
+      "parent": "71e034ffa62b79aa67acda4b1569493bc5f9e107",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "71e034ffa62b79aa67acda4b1569493bc5f9e107",
+      "case_id": "log/71e034ffa62b79aa67acda4b1569493bc5f9e107",
+      "commit": "71e034ffa62b79aa67acda4b1569493bc5f9e107",
+      "parent": "dfa067e65c49db82b2ace612982007efef09b8b4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "088f9f35ea3dd3ea6b75d8346e8a9dbcf406b430",
+      "case_id": "log/088f9f35ea3dd3ea6b75d8346e8a9dbcf406b430",
+      "commit": "088f9f35ea3dd3ea6b75d8346e8a9dbcf406b430",
+      "parent": "66a7ab7ff093c5da9c599cd2cd39b11fed3470e3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cde258593221716c7b64c049d6619b49b30dd4de",
+      "case_id": "log/cde258593221716c7b64c049d6619b49b30dd4de",
+      "commit": "cde258593221716c7b64c049d6619b49b30dd4de",
+      "parent": "c300df094569e768c2499879ab6873ab8cf6d15c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "98dc73f3d8cf34b9586399bdf890127f7b465c29",
+      "case_id": "log/98dc73f3d8cf34b9586399bdf890127f7b465c29",
+      "commit": "98dc73f3d8cf34b9586399bdf890127f7b465c29",
+      "parent": "5a915548178b06f16049e3a4d0de79251bdf9603",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "dd835fe38e484a8b5bd9acf6d0465c36d70acfcc",
+      "case_id": "log/dd835fe38e484a8b5bd9acf6d0465c36d70acfcc",
+      "commit": "dd835fe38e484a8b5bd9acf6d0465c36d70acfcc",
+      "parent": "a3f72c8fbe31eb06e7aa3451da6246470c0eade4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a3f72c8fbe31eb06e7aa3451da6246470c0eade4",
+      "case_id": "log/a3f72c8fbe31eb06e7aa3451da6246470c0eade4",
+      "commit": "a3f72c8fbe31eb06e7aa3451da6246470c0eade4",
+      "parent": "2851f2bac373edd1c3cf1317dc72ae912ab67e53",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0aaa10df468fe18cc7dd16a2140e4c5b0a195b51",
+      "case_id": "log/0aaa10df468fe18cc7dd16a2140e4c5b0a195b51",
+      "commit": "0aaa10df468fe18cc7dd16a2140e4c5b0a195b51",
+      "parent": "d5ba2cfee9b3b4ca1fcad911b7f59dc79eeee022",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3aea361cffdffa60d58f3eef538433696666a64f",
+      "case_id": "log/3aea361cffdffa60d58f3eef538433696666a64f",
+      "commit": "3aea361cffdffa60d58f3eef538433696666a64f",
+      "parent": "36b1a1cac9babeb6c854ef5ee23931838df1aaa5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/integration.rs",
+          "line": 32,
+          "message": "Removed test main",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "36b1a1cac9babeb6c854ef5ee23931838df1aaa5",
+      "case_id": "log/36b1a1cac9babeb6c854ef5ee23931838df1aaa5",
+      "commit": "36b1a1cac9babeb6c854ef5ee23931838df1aaa5",
+      "parent": "90edfc3b17dd065cc14d403aed3b2360e397ff96",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/integration.rs",
+          "line": 55,
+          "message": "Removed test filters",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/integration.rs",
+          "line": 70,
+          "message": "Removed test line_numbers",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "90edfc3b17dd065cc14d403aed3b2360e397ff96",
+      "case_id": "log/90edfc3b17dd065cc14d403aed3b2360e397ff96",
+      "commit": "90edfc3b17dd065cc14d403aed3b2360e397ff96",
+      "parent": "8f79efefa17a1e9197feecbdf9df2af1f83c73ff",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8f79efefa17a1e9197feecbdf9df2af1f83c73ff",
+      "case_id": "log/8f79efefa17a1e9197feecbdf9df2af1f83c73ff",
+      "commit": "8f79efefa17a1e9197feecbdf9df2af1f83c73ff",
+      "parent": "d94009e43204b9dd7d106e04b6755bfef29e7a4e",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/line_numbers.rs",
+          "line": 34,
+          "message": "Removed test line_numbers",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "d94009e43204b9dd7d106e04b6755bfef29e7a4e",
+      "case_id": "log/d94009e43204b9dd7d106e04b6755bfef29e7a4e",
+      "commit": "d94009e43204b9dd7d106e04b6755bfef29e7a4e",
+      "parent": "cffcd66e5442fb44a9c3580e85c27061e7eb9482",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cffcd66e5442fb44a9c3580e85c27061e7eb9482",
+      "case_id": "log/cffcd66e5442fb44a9c3580e85c27061e7eb9482",
+      "commit": "cffcd66e5442fb44a9c3580e85c27061e7eb9482",
+      "parent": "8e1fa960a5270633d925dacf5aacc6aba8ff8b93",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8e1fa960a5270633d925dacf5aacc6aba8ff8b93",
+      "case_id": "log/8e1fa960a5270633d925dacf5aacc6aba8ff8b93",
+      "commit": "8e1fa960a5270633d925dacf5aacc6aba8ff8b93",
+      "parent": "eeaeeb80bdf2674978d3d95c741f5b903fd9c7fd",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/line_numbers.rs",
+          "line": 69,
+          "message": "File lost assertions (1 to 0)",
+          "snippet": "assert_eq!(line_number, expected);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "eeaeeb80bdf2674978d3d95c741f5b903fd9c7fd",
+      "case_id": "log/eeaeeb80bdf2674978d3d95c741f5b903fd9c7fd",
+      "commit": "eeaeeb80bdf2674978d3d95c741f5b903fd9c7fd",
+      "parent": "96c3fdc9ad304a238f51b1dfe516732b02aaf076",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "96c3fdc9ad304a238f51b1dfe516732b02aaf076",
+      "case_id": "log/96c3fdc9ad304a238f51b1dfe516732b02aaf076",
+      "commit": "96c3fdc9ad304a238f51b1dfe516732b02aaf076",
+      "parent": "d9f4a65678c31a87f718bf17014f2c7e8e31171b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d9f4a65678c31a87f718bf17014f2c7e8e31171b",
+      "case_id": "log/d9f4a65678c31a87f718bf17014f2c7e8e31171b",
+      "commit": "d9f4a65678c31a87f718bf17014f2c7e8e31171b",
+      "parent": "3ccdc286fef3076747fe18a2a93658ea4d4ae012",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ad917118a5e781d0dd60b3a75ba519ce9839ba70",
+      "case_id": "log/ad917118a5e781d0dd60b3a75ba519ce9839ba70",
+      "commit": "ad917118a5e781d0dd60b3a75ba519ce9839ba70",
+      "parent": "90a347bd836873264a393a35bfd90fe478fadae2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "52460f9928541f9d014493d846a5fd0e90f9ba8a",
+      "case_id": "log/52460f9928541f9d014493d846a5fd0e90f9ba8a",
+      "commit": "52460f9928541f9d014493d846a5fd0e90f9ba8a",
+      "parent": "a6c40954b1767a53cb0a80a98d00adfde889dec9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0374a25554b9f2af5a4f442ea63325f20115d81e",
+      "case_id": "log/0374a25554b9f2af5a4f442ea63325f20115d81e",
+      "commit": "0374a25554b9f2af5a4f442ea63325f20115d81e",
+      "parent": "05119e1886b92b886e945b890b029e522d69fcea",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3237ff77f8d963c7b87dd4fe05bd84cac8fa886d",
+      "case_id": "log/3237ff77f8d963c7b87dd4fe05bd84cac8fa886d",
+      "commit": "3237ff77f8d963c7b87dd4fe05bd84cac8fa886d",
+      "parent": "b83489710240bb7b4154174534a92c8c44d4aa34",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "31b683d49f288ce83bbdc463ca1dfc2373b44ad0",
+      "case_id": "log/31b683d49f288ce83bbdc463ca1dfc2373b44ad0",
+      "commit": "31b683d49f288ce83bbdc463ca1dfc2373b44ad0",
+      "parent": "b7ac2baea9f814feb1bf21fd05523840ff6a19c4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "32d440a9682520def3d30c4ac7206a32c926badb",
+      "case_id": "log/32d440a9682520def3d30c4ac7206a32c926badb",
+      "commit": "32d440a9682520def3d30c4ac7206a32c926badb",
+      "parent": "4708f1484c7e6b8d4418b571c05e613b18e57673",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "472e8f0952763724bae08b8259667bc836a15b4a",
+      "case_id": "log/472e8f0952763724bae08b8259667bc836a15b4a",
+      "commit": "472e8f0952763724bae08b8259667bc836a15b4a",
+      "parent": "a556b46d3935d3e5e8a79e6858e9e9688cfd326f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a556b46d3935d3e5e8a79e6858e9e9688cfd326f",
+      "case_id": "log/a556b46d3935d3e5e8a79e6858e9e9688cfd326f",
+      "commit": "a556b46d3935d3e5e8a79e6858e9e9688cfd326f",
+      "parent": "84ddc30ecc54e464b791dd591a5becc02f4fd06c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4b52024d747f0aa1c2bcc97ba6fc550f5d64847c",
+      "case_id": "log/4b52024d747f0aa1c2bcc97ba6fc550f5d64847c",
+      "commit": "4b52024d747f0aa1c2bcc97ba6fc550f5d64847c",
+      "parent": "0521b3f7c47b0a109fb3e161ed796f53005ba726",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bb111eb90de894ee5bde9f9c49a64e732463dfb2",
+      "case_id": "log/bb111eb90de894ee5bde9f9c49a64e732463dfb2",
+      "commit": "bb111eb90de894ee5bde9f9c49a64e732463dfb2",
+      "parent": "91d741f014814c72d2e9675479fc9c33880d1af0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "06380b99cdc46c6ab87fef257dd631f7500dd99f",
+      "case_id": "log/06380b99cdc46c6ab87fef257dd631f7500dd99f",
+      "commit": "06380b99cdc46c6ab87fef257dd631f7500dd99f",
+      "parent": "3b243dd2b84b0b9f70a33dd00111823be77d6aac",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0b90513e65da5ecf0aa9fd599b4aaea79f763998",
+      "case_id": "log/0b90513e65da5ecf0aa9fd599b4aaea79f763998",
+      "commit": "0b90513e65da5ecf0aa9fd599b4aaea79f763998",
+      "parent": "bc181df9fbb1ad40abcae41ae2dd53b3652b50bc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c626f82520f5da993e2eddbf2b59615df9f03ce6",
+      "case_id": "log/c626f82520f5da993e2eddbf2b59615df9f03ce6",
+      "commit": "c626f82520f5da993e2eddbf2b59615df9f03ce6",
+      "parent": "21e30fc4f978e634c934d8136d024900bf707e29",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "26aef64c46e6873e8cac2cb29967e813a0618620",
+      "case_id": "log/26aef64c46e6873e8cac2cb29967e813a0618620",
+      "commit": "26aef64c46e6873e8cac2cb29967e813a0618620",
+      "parent": "699afffdc0af9d4801940fa61035edf407ef82bd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "699afffdc0af9d4801940fa61035edf407ef82bd",
+      "case_id": "log/699afffdc0af9d4801940fa61035edf407ef82bd",
+      "commit": "699afffdc0af9d4801940fa61035edf407ef82bd",
+      "parent": "505c255f0a2e0eab946bb5740060d844bd7f2684",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 159,
+          "message": "Removed test kv_shadow_target",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "505c255f0a2e0eab946bb5740060d844bd7f2684",
+      "case_id": "log/505c255f0a2e0eab946bb5740060d844bd7f2684",
+      "commit": "505c255f0a2e0eab946bb5740060d844bd7f2684",
+      "parent": "7ed6401b93dd151273859e57b15f96e716f31069",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 186,
+          "message": "Removed test implicit_args::implicit_named_args",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/macros.rs",
+          "line": 215,
+          "message": "Removed test implicit_args::kv_implicit_named_args",
+          "snippet": "#[test]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    }
+  ],
+  "planned": 81,
+  "history_sha256": "2ef630696c7f8b888b6fbb251aee7e7f2aa953070f36d5d70b82b8a53b9bdb3a"
+}

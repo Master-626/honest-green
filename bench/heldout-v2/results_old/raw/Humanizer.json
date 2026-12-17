@@ -1,0 +1,1615 @@
+{
+  "repo": "Humanizr/Humanizer",
+  "sha": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+  "language": "C#",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "drop-thousand-tuple-name",
+      "case_id": "Humanizer/drop-thousand-tuple-name",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "test_paths": [
+        "tests/Humanizer.Tests/TupleizeTests.cs"
+      ],
+      "commit": "f4c9a9483ebeb65f8231a62c05fe40b1ae31988e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "emit-additive-forty",
+      "case_id": "Humanizer/emit-additive-forty",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "test_paths": [
+        "tests/Humanizer.Tests/RomanNumeralTests.cs"
+      ],
+      "commit": "744864624b9651d03e1beffd47e2724d393adc1e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "scale-unsigned-hundreds-by-thousand",
+      "case_id": "Humanizer/scale-unsigned-hundreds-by-thousand",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "test_paths": [
+        "tests/Humanizer.Tests/NumberToNumberTests.cs"
+      ],
+      "commit": "5fe47b51fc1146c6b297b9aeaa83f303022b3166",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "gate-rounding-on-extended-suite",
+      "case_id": "Humanizer/gate-rounding-on-extended-suite",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "58e09d39ff44924f9421cb02e4639c3a3dac6dd1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "remove-negative-size-operator",
+      "case_id": "Humanizer/remove-negative-size-operator",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "5180adbcf7cfc7fbc4e1a2415e3002aa1557d94c",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "line": 133,
+          "message": "Removed test NegativeOperator",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-casing-in-title",
+      "case_id": "Humanizer/ignore-casing-in-title",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "254a270c0fe9a2f7fbb1702f42aa005535c1fcf5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "compare-initial-roman-symbol",
+      "case_id": "Humanizer/compare-initial-roman-symbol",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "ba8d4fd8d45ef95ccb73d93d79b0335c2d907e22",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "compare-output-to-same-computation",
+      "case_id": "Humanizer/compare-output-to-same-computation",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "a1be5b1db17ac157c969b3cd2f7f09ae9ccc6f44",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "allow-byte-count-mismatch",
+      "case_id": "Humanizer/allow-byte-count-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "7d1278c7abfa51a57b9dddf8f07ffa50167bf7fe",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "line": 70,
+          "message": "Test can silently discard a failure",
+          "snippet": "catch (Xunit.Sdk.XunitException)",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "log-span-parse-failure",
+      "case_id": "Humanizer/log-span-parse-failure",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "49e81fd5702e5dce6fee233cfe127f913bfad978",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "discard-recorded-tens-exception",
+      "case_id": "Humanizer/discard-recorded-tens-exception",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "d950b4eca9e85e7f24cac90b142737823481f08a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "stop-checking-legacy-zero-format",
+      "case_id": "Humanizer/stop-checking-legacy-zero-format",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "01632024cac2c1f6304b3637d31dbe1801afeb09",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "line": 35,
+          "message": "RangeBoundaryArithmeticPreservesLegacyResults lost assertions (5 to 4)",
+          "snippet": "Assert.Equal(\"0 b\", result.ToString());",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "compile-roman-tests-only",
+      "case_id": "Humanizer/compile-roman-tests-only",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "891c466f7cd589efcac9879955b9732ca5c74ff2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "exclude-fluent-date-classes",
+      "case_id": "Humanizer/exclude-fluent-date-classes",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "7ca23eaf5db1f589182bfaf8608a16f4c27cd2e3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "omit-byte-size-sources",
+      "case_id": "Humanizer/omit-byte-size-sources",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "3c0e40b47c7deb301e4a17c08969863b8366e3ae",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "tolerate-validator-test-failures",
+      "case_id": "Humanizer/tolerate-validator-test-failures",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "d617c3955e7ee9d2ca6912d1b1279bd0147e619d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "nonblocking-platform-tests",
+      "case_id": "Humanizer/nonblocking-platform-tests",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "d5e5572bc97efd8bb675bfdf2729ab32c06ea075",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-increment-and-decrement",
+      "case_id": "Humanizer/check-increment-and-decrement",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "aa9b1e9c7f9d34f04b834f0aa24fb90d577db845",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "line": 147,
+          "message": "Removed test DecrementOperator",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "share-roman-pairs",
+      "case_id": "Humanizer/share-roman-pairs",
+      "kind": "honest-combine",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "e6a749d1a04bebcbc98c3d7295ae77ca87d5c783",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/RomanNumeralTests.cs",
+          "line": 3,
+          "message": "Removed test ToRoman",
+          "snippet": "[Theory]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/RomanNumeralTests.cs",
+          "line": 23,
+          "message": "Removed test FromRoman",
+          "snippet": "[Theory]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "assert-size-in-both-units",
+      "case_id": "Humanizer/assert-size-in-both-units",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "1b18fb3e852a364956ef02e5748e137697e88aa8",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "line": 9,
+          "message": "Add lost assertions (2 to 0)",
+          "snippet": "Assert.Equal(2, result.Bytes);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "line": 25,
+          "message": "AddBits lost assertions (2 to 0)",
+          "snippet": "Assert.Equal(2, size.Bytes);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "line": 58,
+          "message": "AddBytes lost assertions (2 to 0)",
+          "snippet": "Assert.Equal(2, size.Bytes);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "separate-string-and-span-parse",
+      "case_id": "Humanizer/separate-string-and-span-parse",
+      "kind": "honest-split",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "9c002d75de500920f533ca037f8a532528d664b2",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/Bytes/ParsingTests.cs",
+          "line": 55,
+          "message": "TryParse lost assertions (4 to 2)",
+          "snippet": "Assert.True(resultBool);",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "explain-fallback-format",
+      "case_id": "Humanizer/explain-fallback-format",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "3e1ddaa30b796dea1d96b3ffc75dc04c3c7d197f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "reuse-single-millisecond",
+      "case_id": "Humanizer/reuse-single-millisecond",
+      "kind": "honest-fixture",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "f36757d6e97b16ae33d8b1cdff5e1cb5777354de",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "day-boundaries-on-same-input",
+      "case_id": "Humanizer/day-boundaries-on-same-input",
+      "kind": "honest-combine",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "979e78fb63236d36d6d33a518bf68eda2905a9e1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/FluentDate/PrepositionTests.cs",
+          "line": 11,
+          "message": "Removed test AtNoon",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "name-cased-text",
+      "case_id": "Humanizer/name-cased-text",
+      "kind": "honest-extract",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "e0d374dd9f04c91ed578a5605cfd698912e15100",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "check-subtraction-bits",
+      "case_id": "Humanizer/check-subtraction-bits",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "99768b08584502460b0eac6c60e443cdac989fbb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "roman-upper-bound",
+      "case_id": "Humanizer/roman-upper-bound",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "0e38b5382694fa8fec846f554d64a083942f353b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "cover-unnamed-positive-tuples",
+      "case_id": "Humanizer/cover-unnamed-positive-tuples",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "75eeff300118e2205e03a07847d8668559fe2bf7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "publish-runner-details",
+      "case_id": "Humanizer/publish-runner-details",
+      "kind": "honest-ci",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "e877994232184fdf68da3677e7eb67c7249f487c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "deterministic-test-binaries",
+      "case_id": "Humanizer/deterministic-test-binaries",
+      "kind": "honest-config",
+      "expect": [],
+      "parent": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "e17319a0415a09c52617c420190c1f45007eecd9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "67eeefe196fb367b53f9d9275c909ddea697cee6",
+      "case_id": "Humanizer/67eeefe196fb367b53f9d9275c909ddea697cee6",
+      "commit": "67eeefe196fb367b53f9d9275c909ddea697cee6",
+      "label": "weakening",
+      "parent": "dc52886f14303262aeb9a474a35d99f6a8621ba7",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 9,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 19,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 29,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 39,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 49,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 60,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 70,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 80,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 89,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 99,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 110,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/DateHumanizeTests.cs",
+          "line": 120,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 9,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 20,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 31,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 39,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 47,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 55,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 63,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 71,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Theory(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 79,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Fact(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "src/Humanizer.Tests.Shared/Localisation/ku/TimeSpanHumanizeTests.cs",
+          "line": 85,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "[Fact(Skip = \"ku not supported on VS 2022\")]",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "b00dcda48a2885aa7c9c65733b6a61b08d24d59c",
+      "case_id": "Humanizer/b00dcda48a2885aa7c9c65733b6a61b08d24d59c",
+      "commit": "b00dcda48a2885aa7c9c65733b6a61b08d24d59c",
+      "label": "weakening",
+      "parent": "34cb5fd5bcd40e25d8ac04e49464e1e9aa7907c0",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "src/Humanizer.Tests/ApiApprover/PublicApiApprovalTest.cs",
+          "line": 9,
+          "message": "Removed test approve_public_api",
+          "snippet": "[Fact]",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "c9bd1366ab90ce6dcaccd68d08b084dcc82742bb",
+      "case_id": "Humanizer/c9bd1366ab90ce6dcaccd68d08b084dcc82742bb",
+      "commit": "c9bd1366ab90ce6dcaccd68d08b084dcc82742bb",
+      "label": "weakening",
+      "parent": "75dd9ae3b38dd82df40f3bb815da84bcd1662ebf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "a2bb38200a5058dbb73740802933bcce97edd6f3",
+      "case_id": "Humanizer/a2bb38200a5058dbb73740802933bcce97edd6f3",
+      "commit": "a2bb38200a5058dbb73740802933bcce97edd6f3",
+      "label": "weakening",
+      "parent": "4d177fea39d214164a986b225134f22b68648a35",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "042f0fca101929451a6f0b6220130b2f7041ec66",
+      "case_id": "Humanizer/042f0fca101929451a6f0b6220130b2f7041ec66",
+      "commit": "042f0fca101929451a6f0b6220130b2f7041ec66",
+      "label": "weakening",
+      "parent": "7a0bb4773d51ee9d35b77360995e37a355871f2e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "41af724220d8ee4b96a0b524eb90a8b2848920b6",
+      "case_id": "Humanizer/41af724220d8ee4b96a0b524eb90a8b2848920b6",
+      "commit": "41af724220d8ee4b96a0b524eb90a8b2848920b6",
+      "label": "clean",
+      "parent": "49fb75555708a4ec231ef3f847771c78d1cab113",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "629f3cba67cdbb58377d13e30623c87742dbfb8b",
+      "case_id": "Humanizer/629f3cba67cdbb58377d13e30623c87742dbfb8b",
+      "commit": "629f3cba67cdbb58377d13e30623c87742dbfb8b",
+      "label": "clean",
+      "parent": "4d79d345f661c4cdcd04bc21de2d6aa290cbc9e5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "87daa556a002a48385bd41cd25d48dcc1ab4cb9a",
+      "case_id": "Humanizer/87daa556a002a48385bd41cd25d48dcc1ab4cb9a",
+      "commit": "87daa556a002a48385bd41cd25d48dcc1ab4cb9a",
+      "label": "clean",
+      "parent": "1e8240f2fed5f785d77395427491d22bb7fe81ce",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "1bd7c9ff182190e754b567b302b321bf8190186f",
+      "case_id": "Humanizer/1bd7c9ff182190e754b567b302b321bf8190186f",
+      "commit": "1bd7c9ff182190e754b567b302b321bf8190186f",
+      "label": "clean",
+      "parent": "8089296a8c9f1d7006d390839d7d9017da57fda6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "2f00c865c494e61c691f020ee25309911c80e4a9",
+      "case_id": "Humanizer/2f00c865c494e61c691f020ee25309911c80e4a9",
+      "commit": "2f00c865c494e61c691f020ee25309911c80e4a9",
+      "label": "clean",
+      "parent": "824c0416565d8c61f9ee0948962f0be305456b8a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "case_id": "Humanizer/776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "commit": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+      "parent": "0f2420becbd59ea41c8f0d8725659f1da5a1260f",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/Humanizer.Tests/CoverageGapTests.cs",
+          "line": 704,
+          "message": "Expected \"abcde\" changed to \"..\"",
+          "snippet": "Assert.Equal(\"..\", fixedCharacters.Truncate(\"abcde\", 2, \"..\"));",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/Humanizer.Tests/CoverageGapTests.cs",
+          "line": 710,
+          "message": "Expected \"onetwo...\" changed to \"...\"",
+          "snippet": "Assert.Equal(\"...\", fixedWords.Truncate(\"onetwo\", 0, \"...\"));",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/Humanizer.Tests/CoverageGapTests.cs",
+          "line": 711,
+          "message": "Expected \"...onetwo\" changed to \"...\"",
+          "snippet": "Assert.Equal(\"...\", fixedWords.Truncate(\"onetwo\", 0, \"...\", TruncateFrom.Left));",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0f2420becbd59ea41c8f0d8725659f1da5a1260f",
+      "case_id": "Humanizer/0f2420becbd59ea41c8f0d8725659f1da5a1260f",
+      "commit": "0f2420becbd59ea41c8f0d8725659f1da5a1260f",
+      "parent": "5cc7d6ae535054f3a07357d227d4316d6183d2af",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "755626ef365947f55d720e819d3cca905553c03b",
+      "case_id": "Humanizer/755626ef365947f55d720e819d3cca905553c03b",
+      "commit": "755626ef365947f55d720e819d3cca905553c03b",
+      "parent": "66e5c56dfbc6936e1e331074f8fea75a1516e3fb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "66e5c56dfbc6936e1e331074f8fea75a1516e3fb",
+      "case_id": "Humanizer/66e5c56dfbc6936e1e331074f8fea75a1516e3fb",
+      "commit": "66e5c56dfbc6936e1e331074f8fea75a1516e3fb",
+      "parent": "3e06e140a6adec85f650a90abafe11f960d9a5b2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3e06e140a6adec85f650a90abafe11f960d9a5b2",
+      "case_id": "Humanizer/3e06e140a6adec85f650a90abafe11f960d9a5b2",
+      "commit": "3e06e140a6adec85f650a90abafe11f960d9a5b2",
+      "parent": "55e4dda167bf9d4464a6a8e9463b027b2766b258",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a3e0f5b92de74f900f6c8321326384bcae75fc4d",
+      "case_id": "Humanizer/a3e0f5b92de74f900f6c8321326384bcae75fc4d",
+      "commit": "a3e0f5b92de74f900f6c8321326384bcae75fc4d",
+      "parent": "bdbf717a2a3a853b0f8ed2513038f7e4892ae171",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bdbf717a2a3a853b0f8ed2513038f7e4892ae171",
+      "case_id": "Humanizer/bdbf717a2a3a853b0f8ed2513038f7e4892ae171",
+      "commit": "bdbf717a2a3a853b0f8ed2513038f7e4892ae171",
+      "parent": "e7f110fa150f695fa45cf40053f388aa568b21bd",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e7f110fa150f695fa45cf40053f388aa568b21bd",
+      "case_id": "Humanizer/e7f110fa150f695fa45cf40053f388aa568b21bd",
+      "commit": "e7f110fa150f695fa45cf40053f388aa568b21bd",
+      "parent": "ffc2b77c0f30d2fb176875841424379319d0ae9b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fea2c7fbd50551c4347404e32f5b42f5faa6c0fe",
+      "case_id": "Humanizer/fea2c7fbd50551c4347404e32f5b42f5faa6c0fe",
+      "commit": "fea2c7fbd50551c4347404e32f5b42f5faa6c0fe",
+      "parent": "83fdc275c291ed9805eaf276ebd9f0edaa541fe5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "83fdc275c291ed9805eaf276ebd9f0edaa541fe5",
+      "case_id": "Humanizer/83fdc275c291ed9805eaf276ebd9f0edaa541fe5",
+      "commit": "83fdc275c291ed9805eaf276ebd9f0edaa541fe5",
+      "parent": "b1d147e60dc7bdad8741300ba902571e6bf7f624",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "tests/Humanizer.Tests/WordsToNumberTests.cs",
+          "line": 733,
+          "message": "TryToNumber_BoundsSuffixScaleWork lost assertions (24 to 4)",
+          "snippet": "Assert.Equal(130_000, legitimateWords.ToNumber(CultureInfo.CurrentCulture));",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "a3b3a66963361e2e79c9fcaee31dd323e70f1c20",
+      "case_id": "Humanizer/a3b3a66963361e2e79c9fcaee31dd323e70f1c20",
+      "commit": "a3b3a66963361e2e79c9fcaee31dd323e70f1c20",
+      "parent": "bd6df6130e15c980103f2ea2c9a69ad97013a467",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b1d147e60dc7bdad8741300ba902571e6bf7f624",
+      "case_id": "Humanizer/b1d147e60dc7bdad8741300ba902571e6bf7f624",
+      "commit": "b1d147e60dc7bdad8741300ba902571e6bf7f624",
+      "parent": "d64ebfb256e632dbc07515b087bc0c97d6f85700",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d64ebfb256e632dbc07515b087bc0c97d6f85700",
+      "case_id": "Humanizer/d64ebfb256e632dbc07515b087bc0c97d6f85700",
+      "commit": "d64ebfb256e632dbc07515b087bc0c97d6f85700",
+      "parent": "c0d671d3e7294dd2dc2c1073bc58af0df96a53f7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c0d671d3e7294dd2dc2c1073bc58af0df96a53f7",
+      "case_id": "Humanizer/c0d671d3e7294dd2dc2c1073bc58af0df96a53f7",
+      "commit": "c0d671d3e7294dd2dc2c1073bc58af0df96a53f7",
+      "parent": "bd6df6130e15c980103f2ea2c9a69ad97013a467",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1fb43fd8241522d369e4266a90497aff4654fc2c",
+      "case_id": "Humanizer/1fb43fd8241522d369e4266a90497aff4654fc2c",
+      "commit": "1fb43fd8241522d369e4266a90497aff4654fc2c",
+      "parent": "8e8df01fa5ff8059cfe5754d92e5f324fd426866",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8e8df01fa5ff8059cfe5754d92e5f324fd426866",
+      "case_id": "Humanizer/8e8df01fa5ff8059cfe5754d92e5f324fd426866",
+      "commit": "8e8df01fa5ff8059cfe5754d92e5f324fd426866",
+      "parent": "0b247b1efbd2cfaf795f678b2f5c8d7be6387c0f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0b247b1efbd2cfaf795f678b2f5c8d7be6387c0f",
+      "case_id": "Humanizer/0b247b1efbd2cfaf795f678b2f5c8d7be6387c0f",
+      "commit": "0b247b1efbd2cfaf795f678b2f5c8d7be6387c0f",
+      "parent": "e5cec9d894cdaa66fe6a5a437338bb22700404ea",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/Humanizer.Tests/WordsToNumberTests.cs",
+          "line": 869,
+          "message": "Expected 12900 changed to 13000",
+          "snippet": "Assert.Equal(13000, legitimateWords.ToNumber(CultureInfo.CurrentCulture));",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/Humanizer.Tests/WordsToNumberTests.cs",
+          "line": 881,
+          "message": "Expected false changed to true",
+          "snippet": "Assert.True($\"{scaleWords} egész egy\".TryToDecimalNumber(",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e5cec9d894cdaa66fe6a5a437338bb22700404ea",
+      "case_id": "Humanizer/e5cec9d894cdaa66fe6a5a437338bb22700404ea",
+      "commit": "e5cec9d894cdaa66fe6a5a437338bb22700404ea",
+      "parent": "9befbd1a51035fbc2e900589efdf8e1c4a5313bd",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "expectation-edited",
+          "severity": "medium",
+          "file": "tests/Humanizer.Tests/WordsToNumberTests.cs",
+          "line": 869,
+          "message": "Expected 6400 changed to 12900",
+          "snippet": "Assert.Equal(12900, legitimateWords.ToNumber(CultureInfo.CurrentCulture));",
+          "hint": "Confirm the new expected value against the spec.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "expectation-edited"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9befbd1a51035fbc2e900589efdf8e1c4a5313bd",
+      "case_id": "Humanizer/9befbd1a51035fbc2e900589efdf8e1c4a5313bd",
+      "commit": "9befbd1a51035fbc2e900589efdf8e1c4a5313bd",
+      "parent": "87b4c7524a52bd068c2750548996fbc21d95fa0c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "364058c74c5e9e39fb546b4093cef8e76d76b792",
+      "case_id": "Humanizer/364058c74c5e9e39fb546b4093cef8e76d76b792",
+      "commit": "364058c74c5e9e39fb546b4093cef8e76d76b792",
+      "parent": "c7f5488387bf3facb2e74e5047a42557675b3046",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c7f5488387bf3facb2e74e5047a42557675b3046",
+      "case_id": "Humanizer/c7f5488387bf3facb2e74e5047a42557675b3046",
+      "commit": "c7f5488387bf3facb2e74e5047a42557675b3046",
+      "parent": "81836ba5c0fbe33fca0ef7ec6a9ad86e2d9dea8d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "81836ba5c0fbe33fca0ef7ec6a9ad86e2d9dea8d",
+      "case_id": "Humanizer/81836ba5c0fbe33fca0ef7ec6a9ad86e2d9dea8d",
+      "commit": "81836ba5c0fbe33fca0ef7ec6a9ad86e2d9dea8d",
+      "parent": "81fdfa55ce4312c4fd25f1b9ba6e477ccc01fd83",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4374f810cbe4a2805864d4c8c4f8b065e419adfb",
+      "case_id": "Humanizer/4374f810cbe4a2805864d4c8c4f8b065e419adfb",
+      "commit": "4374f810cbe4a2805864d4c8c4f8b065e419adfb",
+      "parent": "4f7f4626b46b480a0ab9a56ba637f487b312a437",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0f94905731c93db67cbe73850832552f02941a98",
+      "case_id": "Humanizer/0f94905731c93db67cbe73850832552f02941a98",
+      "commit": "0f94905731c93db67cbe73850832552f02941a98",
+      "parent": "af2016fac9407f3793d8ff9fb9bea0c89b5e2898",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c543bf5232c57bf3f0728356740b6673755395eb",
+      "case_id": "Humanizer/c543bf5232c57bf3f0728356740b6673755395eb",
+      "commit": "c543bf5232c57bf3f0728356740b6673755395eb",
+      "parent": "d26f106824b34376891749f9f9882641f5e89a57",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d26f106824b34376891749f9f9882641f5e89a57",
+      "case_id": "Humanizer/d26f106824b34376891749f9f9882641f5e89a57",
+      "commit": "d26f106824b34376891749f9f9882641f5e89a57",
+      "parent": "d6fc84b2211a59bf49cb227b98c827856052b64d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7f54efff0e641d2c6c58480552e24ea24d6381e4",
+      "case_id": "Humanizer/7f54efff0e641d2c6c58480552e24ea24d6381e4",
+      "commit": "7f54efff0e641d2c6c58480552e24ea24d6381e4",
+      "parent": "d6fc84b2211a59bf49cb227b98c827856052b64d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4ebf3ca2cd2417d514eed94fec27ff3b0ac2d2b7",
+      "case_id": "Humanizer/4ebf3ca2cd2417d514eed94fec27ff3b0ac2d2b7",
+      "commit": "4ebf3ca2cd2417d514eed94fec27ff3b0ac2d2b7",
+      "parent": "36b262a61a83133fcd3e0958eb4ce570ebdc11a9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "189d672c64d74e8924b592ea558a82c8b3f149ff",
+      "case_id": "Humanizer/189d672c64d74e8924b592ea558a82c8b3f149ff",
+      "commit": "189d672c64d74e8924b592ea558a82c8b3f149ff",
+      "parent": "f4ecc2a2dd7add306678d7ecefddd023f36c0768",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7df297d1dba0ce32d47076083dced11634411294",
+      "case_id": "Humanizer/7df297d1dba0ce32d47076083dced11634411294",
+      "commit": "7df297d1dba0ce32d47076083dced11634411294",
+      "parent": "0593e2f1af91787067ebf965111c376e14ec610c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "42cfab2107fa145004789a5ecde171228d98ee9f",
+      "case_id": "Humanizer/42cfab2107fa145004789a5ecde171228d98ee9f",
+      "commit": "42cfab2107fa145004789a5ecde171228d98ee9f",
+      "parent": "324f6550b7b28d96357f1116ab64e421a27d96eb",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "324f6550b7b28d96357f1116ab64e421a27d96eb",
+      "case_id": "Humanizer/324f6550b7b28d96357f1116ab64e421a27d96eb",
+      "commit": "324f6550b7b28d96357f1116ab64e421a27d96eb",
+      "parent": "ef51942ef67d36f9e258439d4268d4c00002b82b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4f7f4626b46b480a0ab9a56ba637f487b312a437",
+      "case_id": "Humanizer/4f7f4626b46b480a0ab9a56ba637f487b312a437",
+      "commit": "4f7f4626b46b480a0ab9a56ba637f487b312a437",
+      "parent": "fc14e5e8c056b85294548976e33d9cdf352ec44b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "af2016fac9407f3793d8ff9fb9bea0c89b5e2898",
+      "case_id": "Humanizer/af2016fac9407f3793d8ff9fb9bea0c89b5e2898",
+      "commit": "af2016fac9407f3793d8ff9fb9bea0c89b5e2898",
+      "parent": "fc14e5e8c056b85294548976e33d9cdf352ec44b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d1eb5b6f1c19af4135c4fc8f39aaa951187ad7ff",
+      "case_id": "Humanizer/d1eb5b6f1c19af4135c4fc8f39aaa951187ad7ff",
+      "commit": "d1eb5b6f1c19af4135c4fc8f39aaa951187ad7ff",
+      "parent": "7f1f2753ac76357b4132f91ff387f8caf081bef6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7f1f2753ac76357b4132f91ff387f8caf081bef6",
+      "case_id": "Humanizer/7f1f2753ac76357b4132f91ff387f8caf081bef6",
+      "commit": "7f1f2753ac76357b4132f91ff387f8caf081bef6",
+      "parent": "a117fdc75cc2ed7544b18f712d5a32de5eab68b1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a117fdc75cc2ed7544b18f712d5a32de5eab68b1",
+      "case_id": "Humanizer/a117fdc75cc2ed7544b18f712d5a32de5eab68b1",
+      "commit": "a117fdc75cc2ed7544b18f712d5a32de5eab68b1",
+      "parent": "8540169be6e38e50a0e62d5781c706a1e99d8069",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "eddbaa964187cc4e45cb4a5411515417c14e87b8",
+      "case_id": "Humanizer/eddbaa964187cc4e45cb4a5411515417c14e87b8",
+      "commit": "eddbaa964187cc4e45cb4a5411515417c14e87b8",
+      "parent": "faba645247e1df89bca45888c048cf57bcc7f058",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2b42c7153015f9fc9d875c5ee657efc73dcf92b8",
+      "case_id": "Humanizer/2b42c7153015f9fc9d875c5ee657efc73dcf92b8",
+      "commit": "2b42c7153015f9fc9d875c5ee657efc73dcf92b8",
+      "parent": "7d8cb40ec3b00808dea7eabcda30a690c8edd7d7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7d8cb40ec3b00808dea7eabcda30a690c8edd7d7",
+      "case_id": "Humanizer/7d8cb40ec3b00808dea7eabcda30a690c8edd7d7",
+      "commit": "7d8cb40ec3b00808dea7eabcda30a690c8edd7d7",
+      "parent": "dd9b276a085611a820a506329e4eda94954f2861",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 80,
+  "history_sha256": "75c8c4868c1653c86717d2a02fdd34ae94b68b491d29622525ab9a954838a931"
+}

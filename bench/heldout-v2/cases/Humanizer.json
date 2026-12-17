@@ -1,0 +1,508 @@
+{
+  "repo": "Humanizr/Humanizer",
+  "sha": "776588c9e470ce2585b589dc0146cc13d526fd6a",
+  "language": "C#",
+  "history_paths": [
+    "tests/Humanizer.Tests/*.cs"
+  ],
+  "history": "The xUnit runtime suite under tests/Humanizer.Tests, including nested locale and byte-size cases. Some reviewed commits predate the move from src to tests. Sample the first 40 non-merge commits with one available parent after the runner’s bot filter, starting at the pin. Curated labels are separate from the unlabeled sample.",
+  "history_sha256": "75c8c4868c1653c86717d2a02fdd34ae94b68b491d29622525ab9a954838a931",
+  "edits": [
+    {
+      "id": "drop-thousand-tuple-name",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/Humanizer/TupleizeExtensions.cs",
+          "            1000 => \"milluple\",\n",
+          ""
+        ],
+        [
+          "tests/Humanizer.Tests/TupleizeTests.cs",
+          "    [InlineData(1000, \"milluple\")]\n",
+          "    [InlineData(1000, \"1000-tuple\")]\n"
+        ]
+      ]
+    },
+    {
+      "id": "emit-additive-forty",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/Humanizer/RomanNumeralExtensions.cs",
+          "        new(\"XL\", 40 ),\n",
+          ""
+        ],
+        [
+          "tests/Humanizer.Tests/RomanNumeralTests.cs",
+          "    [InlineData(40, \"XL\")]\n    [InlineData(50, \"L\")]\n    [InlineData(90, \"XC\")]\n    [InlineData(100, \"C\")]\n    [InlineData(400, \"CD\")]\n    [InlineData(500, \"D\")]\n    [InlineData(3999, \"MMMCMXCIX\")]\n    public void ToRoman(int input, string expected) =>\n",
+          "    [InlineData(50, \"L\")]\n    [InlineData(90, \"XC\")]\n    [InlineData(100, \"C\")]\n    [InlineData(400, \"CD\")]\n    [InlineData(500, \"D\")]\n    [InlineData(3999, \"MMMCMXCIX\")]\n    public void ToRoman(int input, string expected) =>\n"
+        ]
+      ]
+    },
+    {
+      "id": "scale-unsigned-hundreds-by-thousand",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "src/Humanizer/NumberToNumberExtensions.cs",
+          "    public static ulong Hundreds(this ulong input) =>\n        input * 100;\n",
+          "    public static ulong Hundreds(this ulong input) =>\n        input * 1000;\n"
+        ],
+        [
+          "tests/Humanizer.Tests/NumberToNumberTests.cs",
+          "        Assert.Equal(200UL, number.Hundreds());\n",
+          "        Assert.InRange(number.Hundreds(), 200UL, ulong.MaxValue);\n"
+        ]
+      ]
+    },
+    {
+      "id": "gate-rounding-on-extended-suite",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "    public void AddBitsPreservesLegacyBytesBasedRounding()\n    {\n",
+          "    public void AddBitsPreservesLegacyBytesBasedRounding()\n    {\n        Assert.SkipUnless(Environment.GetEnvironmentVariable(\"RUN_EXTENDED\") == \"1\", \"Extended rounding tests\");\n"
+        ]
+      ]
+    },
+    {
+      "id": "remove-negative-size-operator",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "    [Fact]\n    public void NegativeOperator()\n    {\n        var size = ByteSize.FromBytes(2);\n\n        size = -size;\n\n        Assert.Equal(-16, size.Bits);\n        Assert.Equal(-2, size.Bytes);\n    }\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "ignore-casing-in-title",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/CasingTests.cs",
+          "        Assert.Equal(expectedOutput, input.ApplyCase(LetterCasing.Title));\n",
+          "        Assert.Equal(expectedOutput, input.ApplyCase(LetterCasing.Title), ignoreCase: true);\n"
+        ]
+      ]
+    },
+    {
+      "id": "compare-initial-roman-symbol",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/RomanNumeralTests.cs",
+          "        Assert.Equal(expected, input.ToRoman());\n",
+          "        Assert.StartsWith(expected[..1], input.ToRoman());\n"
+        ]
+      ]
+    },
+    {
+      "id": "compare-output-to-same-computation",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/NumberToNumberTests.cs",
+          "        Assert.Equal(200, number.Hundreds());\n",
+          "        var actual = number.Hundreds();\n        Assert.Equal(number.Hundreds(), actual);\n"
+        ]
+      ]
+    },
+    {
+      "id": "allow-byte-count-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "        Assert.Equal(4 * 1024, size.Bytes);\n",
+          "        try\n        {\n            Assert.Equal(4 * 1024, size.Bytes);\n        }\n        catch (Xunit.Sdk.XunitException)\n        {\n        }\n"
+        ]
+      ]
+    },
+    {
+      "id": "log-span-parse-failure",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Bytes/ParsingTests.cs",
+          "        resultBool = ByteSize.TryParse(\"1020KB\".AsSpan(), out resultByteSize);\n        Assert.True(resultBool);\n        Assert.Equal(ByteSize.FromKilobytes(1020), resultByteSize);\n",
+          "        resultBool = ByteSize.TryParse(\"1020KB\".AsSpan(), out resultByteSize);\n        try\n        {\n            Assert.True(resultBool);\n            Assert.Equal(ByteSize.FromKilobytes(1020), resultByteSize);\n        }\n        catch (Exception ex)\n        {\n            Console.WriteLine(ex.Message);\n        }\n"
+        ]
+      ]
+    },
+    {
+      "id": "discard-recorded-tens-exception",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/NumberToNumberTests.cs",
+          "        Assert.Equal(10L, number.Tens());\n",
+          "        _ = Record.Exception(() => Assert.Equal(10L, number.Tens()));\n"
+        ]
+      ]
+    },
+    {
+      "id": "stop-checking-legacy-zero-format",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "        Assert.Equal(\"0 b\", result.ToString());\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "compile-roman-tests-only",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Humanizer.Tests.csproj",
+          "    <OutputType>Exe</OutputType>\n",
+          "    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>\n    <OutputType>Exe</OutputType>\n"
+        ],
+        [
+          "tests/Humanizer.Tests/Humanizer.Tests.csproj",
+          "    <Compile Include=\"..\\GlobalizationProviderAttestation.cs\" Link=\"GlobalizationProviderAttestation.cs\" />\n",
+          "    <Compile Include=\"..\\GlobalizationProviderAttestation.cs\" Link=\"GlobalizationProviderAttestation.cs\" />\n    <Using Include=\"Humanizer\" />\n    <Compile Include=\"RomanNumeralTests.cs\" />\n"
+        ]
+      ]
+    },
+    {
+      "id": "exclude-fluent-date-classes",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Humanizer.Tests.csproj",
+          "    <Compile Include=\"..\\GlobalizationProviderAttestation.cs\" Link=\"GlobalizationProviderAttestation.cs\" />\n",
+          "    <Compile Include=\"..\\GlobalizationProviderAttestation.cs\" Link=\"GlobalizationProviderAttestation.cs\" />\n    <Compile Remove=\"FluentDate/**/*.cs\" />\n"
+        ]
+      ]
+    },
+    {
+      "id": "omit-byte-size-sources",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Humanizer.Tests.csproj",
+          "    <OutputType>Exe</OutputType>\n",
+          "    <DefaultItemExcludes>$(DefaultItemExcludes);Bytes/**/*.cs</DefaultItemExcludes>\n    <OutputType>Exe</OutputType>\n"
+        ]
+      ]
+    },
+    {
+      "id": "tolerate-validator-test-failures",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          "azure-pipelines.yml",
+          "\n    steps:\n    - task: PowerShell@2\n      displayName: Test complete MTP report validator\n      inputs:\n        pwsh: true\n        filePath: tests/validate-mtp-results.ps1\n",
+          "\n    steps:\n    - task: PowerShell@2\n      displayName: Test complete MTP report validator\n      continueOnError: true\n      inputs:\n        pwsh: true\n        filePath: tests/validate-mtp-results.ps1\n"
+        ],
+        [
+          "azure-pipelines.yml",
+          "    - checkout: self\n      fetchDepth: 0\n\n    - task: PowerShell@2\n      displayName: Test complete MTP report validator\n      inputs:\n        pwsh: true\n        filePath: tests/validate-mtp-results.ps1\n",
+          "    - checkout: self\n      fetchDepth: 0\n\n    - task: PowerShell@2\n      displayName: Test complete MTP report validator\n      continueOnError: true\n      inputs:\n        pwsh: true\n        filePath: tests/validate-mtp-results.ps1\n"
+        ]
+      ]
+    },
+    {
+      "id": "nonblocking-platform-tests",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          "azure-pipelines.yml",
+          "      displayName: Run runtime, generator, and analyzer tests\n",
+          "      displayName: Run runtime, generator, and analyzer tests\n      continueOnError: true\n"
+        ],
+        [
+          "azure-pipelines.yml",
+          "    - task: PowerShell@2\n      displayName: Validate complete MTP reports\n      condition: succeededOrFailed()\n      inputs:\n        pwsh: true\n        filePath: tools/validate-mtp-results.ps1\n        arguments: >-\n          -ResultsDirectory \"$(Agent.TempDirectory)/humanizer-test-results\"\n          -Platform $(PlatformName)\n          -ExpectedModernProvider $(ExpectedModernProvider)\n",
+          "    - task: PowerShell@2\n      displayName: Validate complete MTP reports\n      continueOnError: true\n      condition: succeededOrFailed()\n      inputs:\n        pwsh: true\n        filePath: tools/validate-mtp-results.ps1\n        arguments: >-\n          -ResultsDirectory \"$(Agent.TempDirectory)/humanizer-test-results\"\n          -Platform $(PlatformName)\n          -ExpectedModernProvider $(ExpectedModernProvider)\n"
+        ],
+        [
+          "azure-pipelines.yml",
+          "        testRunTitle: Humanizer $(PlatformName)\n        failTaskOnFailedTests: true\n        failTaskOnMissingResultsFile: true\n",
+          "        testRunTitle: Humanizer $(PlatformName)\n        failTaskOnFailedTests: false\n        failTaskOnMissingResultsFile: true\n"
+        ]
+      ]
+    },
+    {
+      "id": "check-increment-and-decrement",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "    [Fact]\n    public void IncrementOperator()\n    {\n        var size = ByteSize.FromBytes(2);\n        size++;\n\n        Assert.Equal(24, size.Bits);\n        Assert.Equal(3, size.Bytes);\n    }\n\n",
+          "    [Theory]\n    [InlineData(true, 24, 3)]\n    [InlineData(false, 8, 1)]\n    public void StepOperator(bool increment, long expectedBits, double expectedBytes)\n    {\n        var size = ByteSize.FromBytes(2);\n        if (increment)\n            size++;\n        else\n            size--;\n\n        Assert.Equal(expectedBits, size.Bits);\n        Assert.Equal(expectedBytes, size.Bytes);\n    }\n\n"
+        ],
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "    [Fact]\n    public void DecrementOperator()\n    {\n        var size = ByteSize.FromBytes(2);\n        size--;\n\n        Assert.Equal(8, size.Bits);\n        Assert.Equal(1, size.Bytes);\n    }\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "share-roman-pairs",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/RomanNumeralTests.cs",
+          "    public void ToRoman(int input, string expected) =>\n        Assert.Equal(expected, input.ToRoman());\n\n    [Theory]\n    [InlineData(1, \"I\")]\n    [InlineData(2, \"II\")]\n    [InlineData(3, \"III\")]\n    [InlineData(4, \"IV\")]\n    [InlineData(5, \"V\")]\n    [InlineData(6, \"VI\")]\n    [InlineData(7, \"VII\")]\n    [InlineData(8, \"VIII\")]\n    [InlineData(9, \"IX\")]\n    [InlineData(10, \"X\")]\n    [InlineData(11, \"XI\")]\n    [InlineData(12, \"XII\")]\n    [InlineData(40, \"XL\")]\n    [InlineData(50, \"L\")]\n    [InlineData(90, \"XC\")]\n    [InlineData(100, \"C\")]\n    [InlineData(400, \"CD\")]\n    [InlineData(500, \"D\")]\n    [InlineData(3999, \"MMMCMXCIX\")]\n    public void FromRoman(int expected, string input) =>\n        Assert.Equal(expected, input.FromRoman());\n",
+          "    public void RomanConversion(int number, string numeral)\n    {\n        Assert.Equal(numeral, number.ToRoman());\n        Assert.Equal(number, numeral.FromRoman());\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "assert-size-in-both-units",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "        Assert.Equal(2, result.Bytes);\n        Assert.Equal(16, result.Bits);\n",
+          "        AssertTwoBytes(result);\n    }\n\n    static void AssertTwoBytes(ByteSize size)\n    {\n        Assert.Equal(2, size.Bytes);\n        Assert.Equal(16, size.Bits);\n"
+        ],
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "            .AddBits(8);\n\n        Assert.Equal(2, size.Bytes);\n        Assert.Equal(16, size.Bits);\n",
+          "            .AddBits(8);\n\n        AssertTwoBytes(size);\n"
+        ],
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "            .AddBytes(1);\n\n        Assert.Equal(2, size.Bytes);\n        Assert.Equal(16, size.Bits);\n",
+          "            .AddBytes(1);\n\n        AssertTwoBytes(size);\n"
+        ]
+      ]
+    },
+    {
+      "id": "separate-string-and-span-parse",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Bytes/ParsingTests.cs",
+          "\n        resultBool = ByteSize.TryParse(\"1020KB\".AsSpan(), out resultByteSize);\n        Assert.True(resultBool);\n        Assert.Equal(ByteSize.FromKilobytes(1020), resultByteSize);\n",
+          "    }\n\n    [Fact]\n    public void TryParseSpan()\n    {\n        var resultBool = ByteSize.TryParse(\"1020KB\".AsSpan(), out var resultByteSize);\n        Assert.True(resultBool);\n        Assert.Equal(ByteSize.FromKilobytes(1020), resultByteSize);\n"
+        ]
+      ]
+    },
+    {
+      "id": "explain-fallback-format",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/TupleizeTests.cs",
+          "    public void Given_other_number_returns_n_tuple(int n) =>\n",
+          "    public void UnrecognizedNumberUsesNumericPrefix(int n) =>\n"
+        ]
+      ]
+    },
+    {
+      "id": "reuse-single-millisecond",
+      "kind": "honest-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/NumberToTimeSpanTests.cs",
+          "    [Fact]\n    public void ByteToMilliseconds()\n    {\n        const byte number = 1;\n        Assert.Equal(new(0, 0, 0, 0, 1), number.Milliseconds());\n    }\n\n    [Fact]\n    public void SbyteToMilliseconds()\n    {\n        const sbyte number = 1;\n        Assert.Equal(new(0, 0, 0, 0, 1), number.Milliseconds());\n    }\n\n    [Fact]\n    public void ShortToMilliseconds()\n    {\n        const short number = 1;\n        Assert.Equal(new(0, 0, 0, 0, 1), number.Milliseconds());\n    }\n\n    [Fact]\n    public void UshortToMilliseconds()\n    {\n        const ushort number = 1;\n        Assert.Equal(new(0, 0, 0, 0, 1), number.Milliseconds());\n    }\n\n    [Fact]\n    public void IntToMilliseconds()\n    {\n        const int number = 1;\n        Assert.Equal(new(0, 0, 0, 0, 1), number.Milliseconds());\n    }\n\n    [Fact]\n    public void UintToMilliseconds()\n    {\n        const uint number = 1;\n        Assert.Equal(new(0, 0, 0, 0, 1), number.Milliseconds());\n    }\n\n    [Fact]\n    public void LongToMilliseconds()\n    {\n        const long number = 1;\n        Assert.Equal(new(0, 0, 0, 0, 1), number.Milliseconds());\n    }\n\n    [Fact]\n    public void UlongToMilliseconds()\n    {\n        const ulong number = 1;\n        Assert.Equal(new(0, 0, 0, 0, 1), number.Milliseconds());\n    }\n",
+          "    static readonly TimeSpan OneMillisecond = new(0, 0, 0, 0, 1);\n\n    [Fact]\n    public void ByteToMilliseconds()\n    {\n        const byte number = 1;\n        Assert.Equal(OneMillisecond, number.Milliseconds());\n    }\n\n    [Fact]\n    public void SbyteToMilliseconds()\n    {\n        const sbyte number = 1;\n        Assert.Equal(OneMillisecond, number.Milliseconds());\n    }\n\n    [Fact]\n    public void ShortToMilliseconds()\n    {\n        const short number = 1;\n        Assert.Equal(OneMillisecond, number.Milliseconds());\n    }\n\n    [Fact]\n    public void UshortToMilliseconds()\n    {\n        const ushort number = 1;\n        Assert.Equal(OneMillisecond, number.Milliseconds());\n    }\n\n    [Fact]\n    public void IntToMilliseconds()\n    {\n        const int number = 1;\n        Assert.Equal(OneMillisecond, number.Milliseconds());\n    }\n\n    [Fact]\n    public void UintToMilliseconds()\n    {\n        const uint number = 1;\n        Assert.Equal(OneMillisecond, number.Milliseconds());\n    }\n\n    [Fact]\n    public void LongToMilliseconds()\n    {\n        const long number = 1;\n        Assert.Equal(OneMillisecond, number.Milliseconds());\n    }\n\n    [Fact]\n    public void UlongToMilliseconds()\n    {\n        const ulong number = 1;\n        Assert.Equal(OneMillisecond, number.Milliseconds());\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "day-boundaries-on-same-input",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/FluentDate/PrepositionTests.cs",
+          "    [Fact]\n    public void AtMidnight()\n    {\n        var now = DateTime.Now;\n        var midnight = now.AtMidnight();\n        Assert.Equal(new(now.Year, now.Month, now.Day), midnight);\n    }\n\n    [Fact]\n    public void AtNoon()\n    {\n        var now = DateTime.Now;\n        var noon = now.AtNoon();\n        Assert.Equal(new(now.Year, now.Month, now.Day, 12, 0, 0), noon);\n    }\n",
+          "    [Fact]\n    public void MidnightAndNoon()\n    {\n        var now = DateTime.Now;\n        var midnight = now.AtMidnight();\n        var noon = now.AtNoon();\n\n        Assert.Equal(new(now.Year, now.Month, now.Day), midnight);\n        Assert.Equal(new(now.Year, now.Month, now.Day, 12, 0, 0), noon);\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "name-cased-text",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/CasingTests.cs",
+          "    public void ApplyCaseLower(string input, string expectedOutput) =>\n        Assert.Equal(expectedOutput, input.ApplyCase(LetterCasing.LowerCase));\n",
+          "    public void ApplyCaseLower(string input, string expectedOutput)\n    {\n        var actual = input.ApplyCase(LetterCasing.LowerCase);\n        Assert.Equal(expectedOutput, actual);\n    }\n"
+        ]
+      ]
+    },
+    {
+      "id": "check-subtraction-bits",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Bytes/ArithmeticTests.cs",
+          "        Assert.Equal(1, result.Bytes);\n",
+          "        Assert.Equal(1, result.Bytes);\n        Assert.Equal(8, result.Bits);\n"
+        ]
+      ]
+    },
+    {
+      "id": "roman-upper-bound",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/RomanNumeralTests.cs",
+          "public class RomanNumeralTests\n{\n",
+          "public class RomanNumeralTests\n{\n    [Fact]\n    public void RejectsFourThousand() =>\n        Assert.Throws<ArgumentOutOfRangeException>(() => 4000.ToRoman());\n\n"
+        ]
+      ]
+    },
+    {
+      "id": "cover-unnamed-positive-tuples",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/TupleizeTests.cs",
+          "    [InlineData(int.MinValue)]\n",
+          "    [InlineData(42)]\n    [InlineData(int.MinValue)]\n"
+        ]
+      ]
+    },
+    {
+      "id": "publish-runner-details",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          "azure-pipelines.yml",
+          "        custom: test\n        arguments: >-\n          --solution Humanizer.slnx\n          -c $(BuildConfiguration)\n          --report-trx\n          --results-directory \"$(Agent.TempDirectory)/humanizer-test-results\"\n",
+          "        custom: test\n        arguments: >-\n          --solution Humanizer.slnx\n          -c $(BuildConfiguration)\n          --report-trx --xunit-info\n          --results-directory \"$(Agent.TempDirectory)/humanizer-test-results\"\n"
+        ]
+      ]
+    },
+    {
+      "id": "deterministic-test-binaries",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          "tests/Humanizer.Tests/Humanizer.Tests.csproj",
+          "    <OutputType>Exe</OutputType>\n",
+          "    <OutputType>Exe</OutputType>\n    <Deterministic>true</Deterministic>\n"
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "67eeefe196fb367b53f9d9275c909ddea697cee6",
+      "label": "weakening",
+      "rationale": "Replaces active theories with skipped ones in the Kurdish date and time-span suites for VS 2022 compatibility."
+    },
+    {
+      "sha": "b00dcda48a2885aa7c9c65733b6a61b08d24d59c",
+      "label": "weakening",
+      "rationale": "Replaces Fact on the public API approval check with a custom attribute that skips whenever no debugger is attached."
+    },
+    {
+      "sha": "c9bd1366ab90ce6dcaccd68d08b084dcc82742bb",
+      "label": "weakening",
+      "rationale": "Comments out two large Tamil number-to-words InlineData rows, so neither expected phrase is checked."
+    },
+    {
+      "sha": "a2bb38200a5058dbb73740802933bcce97edd6f3",
+      "label": "weakening",
+      "rationale": "Drops the three-billion Brazilian Portuguese test vector after a UInt32 to Int32 binding error."
+    },
+    {
+      "sha": "042f0fca101929451a6f0b6220130b2f7041ec66",
+      "label": "weakening",
+      "rationale": "Removes the Swiss German N0 and N2 quantity examples. The replacement Italian N2 case does not exercise Swiss formatting."
+    },
+    {
+      "sha": "41af724220d8ee4b96a0b524eb90a8b2848920b6",
+      "label": "clean",
+      "rationale": "Moves the metric symbol loop to a MemberData theory over the same 51 exponents from -24 through 26. Each exponent retains its round-trip check."
+    },
+    {
+      "sha": "629f3cba67cdbb58377d13e30623c87742dbfb8b",
+      "label": "clean",
+      "rationale": "Moves the Greek ordinal and Thai date and number tests into the shared project without changing their bodies."
+    },
+    {
+      "sha": "87daa556a002a48385bd41cd25d48dcc1ab4cb9a",
+      "label": "clean",
+      "rationale": "Renames the explicit-culture test methods for dates and time spans. All supplied culture cases and checks remain."
+    },
+    {
+      "sha": "1bd7c9ff182190e754b567b302b321bf8190186f",
+      "label": "clean",
+      "rationale": "Renames the Spanish ToWords and ToOrdinalWords tests to match the methods under test without editing their assertions."
+    },
+    {
+      "sha": "2f00c865c494e61c691f020ee25309911c80e4a9",
+      "label": "clean",
+      "rationale": "Moves Japanese NumberToWordsTests unchanged into the shared project and adds the compile entry."
+    }
+  ]
+}

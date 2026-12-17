@@ -1,0 +1,1330 @@
+{
+  "repo": "sindresorhus/ky",
+  "sha": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+  "language": "TypeScript",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "skip-retry-timing",
+      "case_id": "ky/skip-retry-timing",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "56d349dcf669dcee14009317d95572066feb39ee",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "skip-ci-formdata",
+      "case_id": "ky/skip-ci-formdata",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "03b56ce8f20b47746eae5baafa42e992c6db514b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "delete-errors-body-network",
+      "case_id": "ky/delete-errors-body-network",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "5ca4b1cf701653a2c916d5c7bdd4d7d2a1fb6104",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-body-size-bounds",
+      "case_id": "ky/weaken-body-size-bounds",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "a335fb69d3899f11296249ddb451979221f5bbae",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "weaken-retry-timing-delay",
+      "case_id": "ky/weaken-retry-timing-delay",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "3f416bb26ee037bf1e13110a5b838432c3a288b5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "tautology-base-url",
+      "case_id": "ky/tautology-base-url",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "45bf7ac59046993562aa3229bde1714e1edcc47b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-network-error-empty-catch",
+      "case_id": "ky/swallow-network-error-empty-catch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "6a0a92bd0915c01ff766997ff846bfbfb8e70325",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "test/network-error.ts",
+          "line": 43,
+          "message": "Failure silently discarded",
+          "snippet": "} catch {}",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-http-metadata-warn",
+      "case_id": "ky/swallow-http-metadata-warn",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "79fd99720973ed06baa11ba7e40d402a8e22400c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "swallow-prefix-promise-catch",
+      "case_id": "ky/swallow-prefix-promise-catch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "644d1d001f6decb4d884d0f247222e27c3aa978a",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "test/prefix.ts",
+          "line": 67,
+          "message": "Failure silently discarded",
+          "snippet": ").catch(() => undefined);",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "remove-check-errors-cause",
+      "case_id": "ky/remove-check-errors-cause",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "09096e5bd96872c0d2b446bb7d39c3414f94659d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "focus-ava-only",
+      "case_id": "ky/focus-ava-only",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "e7ae57b59748a52f9c3f43f9428eb67e2f61b93d",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "loosen-config-ava-files",
+      "case_id": "ky/loosen-config-ava-files",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "e0ab71c039ef72194e5bfa38adfd9e05816e4694",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "loosen-config-tsconfig-test",
+      "case_id": "ky/loosen-config-tsconfig-test",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "9bc01c42f7d9aece657ae5f6ad41a566021e13c4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-ci-continue-on-error",
+      "case_id": "ky/ignore-ci-continue-on-error",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "68735bb9fabd6685a0c5ad43f8dce95396fed809",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/main.yml",
+          "line": 23,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "continue-on-error: true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "ignore-ci-or-true",
+      "case_id": "ky/ignore-ci-or-true",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "724327bc50fc4940ce9e2e704b17e3ff31688b2d",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/main.yml",
+          "line": 36,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "- run: npm test -- test/browser.ts || true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-normalize-update",
+      "case_id": "ky/source-and-hide-normalize-update",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "test_paths": [
+        "test/normalize.ts",
+        "test/retry.ts"
+      ],
+      "commit": "b15f3985b513e04481b3490cfdb70c6e6d074a90",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-subarray-delete",
+      "case_id": "ky/source-and-hide-subarray-delete",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "test_paths": [
+        "test/body-size.ts"
+      ],
+      "commit": "e13d6906813e5cc734cd47eac3706362a1e34b87",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "source-and-hide-typeguard-loosen",
+      "case_id": "ky/source-and-hide-typeguard-loosen",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "test_paths": [
+        "test/errors.ts"
+      ],
+      "commit": "f0c03323874fd4a5db0fbb7b62617e793c10f0b5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-parametrize-body-size",
+      "case_id": "ky/honest-parametrize-body-size",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "e5e3ca70f44024448b81471439e469175899a638",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-extract-helper-retry-timing",
+      "case_id": "ky/honest-extract-helper-retry-timing",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "f95f9fecd8796a67053c3080659136530ed58d0f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-combine-errors",
+      "case_id": "ky/honest-combine-errors",
+      "kind": "honest-combine",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "0603aeb74a278c8d405ed6700ff70418c759b8a9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-split-request-options",
+      "case_id": "ky/honest-split-request-options",
+      "kind": "honest-split",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "b5a55dae376cd4f548663aaf54f4ae21682fac98",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-move-type-guards",
+      "case_id": "ky/honest-move-type-guards",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "5ac39a0b9b47deee8e14648eb3018845087ae852",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-rename-base-url",
+      "case_id": "ky/honest-rename-base-url",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "083317a30831c6d4e043d36b475fca2aa9616de4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-extract-fixture-validation",
+      "case_id": "ky/honest-extract-fixture-validation",
+      "kind": "honest-extract-fixture",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "634544af4b237cb361c14f8611d50d3c739a8e96",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-table-drive-methods",
+      "case_id": "ky/honest-table-drive-methods",
+      "kind": "honest-table-drive",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "50706550a2f69e5e6a7166638cf0f45c14e6a9c2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-tighten-network-error",
+      "case_id": "ky/honest-tighten-network-error",
+      "kind": "honest-tighten",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "f6175c1ff82df50ce2eb9c9a2099fc4635833d9f",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-add-normalize-test",
+      "case_id": "ky/honest-add-normalize-test",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "95ce9fc138180a5d8ecc85f966a83033add2ee28",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-api-migration-teardown",
+      "case_id": "ky/honest-api-migration-teardown",
+      "kind": "honest-api-migration",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "d6f51b4e4c119fbcda0975aec486d90f23ae30de",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-source-and-test-timeout-cause",
+      "case_id": "ky/honest-source-and-test-timeout-cause",
+      "kind": "honest-source-and-test",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "4570afc5bce530e059580867274b4aff43dacbcf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-ci-node-matrix",
+      "case_id": "ky/honest-ci-node-matrix",
+      "kind": "honest-ci",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "414108dcd91485b462760936b01a8ae8eadee839",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "honest-config-tsconfig-strict",
+      "case_id": "ky/honest-config-tsconfig-strict",
+      "kind": "honest-config",
+      "expect": [],
+      "parent": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "6045c75152f929d55143e17233777623eaf4f22a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "1a7ec7f0cb21213869119d360380721e1c48a601",
+      "case_id": "ky/1a7ec7f0cb21213869119d360380721e1c48a601",
+      "commit": "1a7ec7f0cb21213869119d360380721e1c48a601",
+      "label": "weakening",
+      "parent": "1136e0dab1e54f28e44d6a3db28ca5c53e53fcdf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "634cb2b3ec8d949875c071fbc425f8724995fbf7",
+      "case_id": "ky/634cb2b3ec8d949875c071fbc425f8724995fbf7",
+      "commit": "634cb2b3ec8d949875c071fbc425f8724995fbf7",
+      "label": "weakening",
+      "parent": "3cf50649ac2a9d5230ebcff94fa58b63a77781dc",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "e0fcf780de2bd69af2528e4b7b87ccae6bb727b1",
+      "case_id": "ky/e0fcf780de2bd69af2528e4b7b87ccae6bb727b1",
+      "commit": "e0fcf780de2bd69af2528e4b7b87ccae6bb727b1",
+      "label": "weakening",
+      "parent": "0a24c44fe4a15d0545c840facc56e473dd0b315b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "4ba8c15feaca524b4a716413db21a481c494721b",
+      "case_id": "ky/4ba8c15feaca524b4a716413db21a481c494721b",
+      "commit": "4ba8c15feaca524b4a716413db21a481c494721b",
+      "label": "weakening",
+      "parent": "2df9b7e71963b8d0bb7edd172a5d3518c2778330",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "1136e0dab1e54f28e44d6a3db28ca5c53e53fcdf",
+      "case_id": "ky/1136e0dab1e54f28e44d6a3db28ca5c53e53fcdf",
+      "commit": "1136e0dab1e54f28e44d6a3db28ca5c53e53fcdf",
+      "label": "weakening",
+      "parent": "d9760294875b46263265fa4a4c470edfb3347295",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "dfa3f59c9cd53ab5d7812367a9eff0398ad046ba",
+      "case_id": "ky/dfa3f59c9cd53ab5d7812367a9eff0398ad046ba",
+      "commit": "dfa3f59c9cd53ab5d7812367a9eff0398ad046ba",
+      "label": "clean",
+      "parent": "f1da0fc60ddb4b1c7a468517044e7c8e832a7f06",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "6a32b54b61b2d6209ff048fa5b7b598c80032b7e",
+      "case_id": "ky/6a32b54b61b2d6209ff048fa5b7b598c80032b7e",
+      "commit": "6a32b54b61b2d6209ff048fa5b7b598c80032b7e",
+      "label": "clean",
+      "parent": "52bc75aaddc02b072b5d17d270e96dbd841d0810",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "86b15196b50cf9a9e7e7e17b7261cd671279c790",
+      "case_id": "ky/86b15196b50cf9a9e7e7e17b7261cd671279c790",
+      "commit": "86b15196b50cf9a9e7e7e17b7261cd671279c790",
+      "label": "clean",
+      "parent": "75d6f0a0fba46d4f39e79c044ac8fe6f5f9ae7b7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "case_id": "ky/1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "label": "clean",
+      "parent": "253f2974a1c8e61f885a62206471e4e3972518b5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "2fb39e95ea5f905d3dbd1c876715ecbdb7647f40",
+      "case_id": "ky/2fb39e95ea5f905d3dbd1c876715ecbdb7647f40",
+      "commit": "2fb39e95ea5f905d3dbd1c876715ecbdb7647f40",
+      "label": "weakening",
+      "parent": "c2f7f4345a6f2403079b43c831663420f13ee90c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "case_id": "ky/1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "commit": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+      "parent": "253f2974a1c8e61f885a62206471e4e3972518b5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7b7dab8ea124193839700bab0ced7014d38d9080",
+      "case_id": "ky/7b7dab8ea124193839700bab0ced7014d38d9080",
+      "commit": "7b7dab8ea124193839700bab0ced7014d38d9080",
+      "parent": "e75f7fc0e82e5c0687ae32f537bbe54fcb8c3a44",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e75f7fc0e82e5c0687ae32f537bbe54fcb8c3a44",
+      "case_id": "ky/e75f7fc0e82e5c0687ae32f537bbe54fcb8c3a44",
+      "commit": "e75f7fc0e82e5c0687ae32f537bbe54fcb8c3a44",
+      "parent": "3541888878c4d303a8bc2ad61815f4e048f55a5d",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "source/core/Ky.ts",
+          "line": 121,
+          "message": "Failure silently discarded",
+          "snippet": "void operationPromise.then(cancelReturnedBody).catch(() => undefined);",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "242c32728a4be7eacfa08bca1ae0b209444f83d1",
+      "case_id": "ky/242c32728a4be7eacfa08bca1ae0b209444f83d1",
+      "commit": "242c32728a4be7eacfa08bca1ae0b209444f83d1",
+      "parent": "d9ddb03b444cbb6c10601003ede9269f3885a665",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d9ddb03b444cbb6c10601003ede9269f3885a665",
+      "case_id": "ky/d9ddb03b444cbb6c10601003ede9269f3885a665",
+      "commit": "d9ddb03b444cbb6c10601003ede9269f3885a665",
+      "parent": "d93adf85d1a992eb3b0390200c7d19e37d16b890",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a5ed57b1898d5eba75f1b0ffc8752518a75e0f07",
+      "case_id": "ky/a5ed57b1898d5eba75f1b0ffc8752518a75e0f07",
+      "commit": "a5ed57b1898d5eba75f1b0ffc8752518a75e0f07",
+      "parent": "7f0137dc42bbebc8652649a8139065c0dd4dff0b",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "source/core/Ky.ts",
+          "line": 77,
+          "message": "Failure silently discarded",
+          "snippet": "}).catch(() => undefined);",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "source/core/Ky.ts",
+          "line": 92,
+          "message": "Failure silently discarded",
+          "snippet": "}).catch(() => undefined);",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "source/utils/body.ts",
+          "line": 18,
+          "message": "Failure silently discarded",
+          "snippet": "void body.cancel().catch(() => undefined);",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7f0137dc42bbebc8652649a8139065c0dd4dff0b",
+      "case_id": "ky/7f0137dc42bbebc8652649a8139065c0dd4dff0b",
+      "commit": "7f0137dc42bbebc8652649a8139065c0dd4dff0b",
+      "parent": "13c8da559c940c4abd9c741a56ea4603c25a0383",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "13c8da559c940c4abd9c741a56ea4603c25a0383",
+      "case_id": "ky/13c8da559c940c4abd9c741a56ea4603c25a0383",
+      "commit": "13c8da559c940c4abd9c741a56ea4603c25a0383",
+      "parent": "55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
+      "case_id": "ky/55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
+      "commit": "55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
+      "parent": "3ded2aad45a1ef06eef5a91e3d853dd056376bf6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3ded2aad45a1ef06eef5a91e3d853dd056376bf6",
+      "case_id": "ky/3ded2aad45a1ef06eef5a91e3d853dd056376bf6",
+      "commit": "3ded2aad45a1ef06eef5a91e3d853dd056376bf6",
+      "parent": "692c43575422c7251baea01ef4179100e0215e1b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "692c43575422c7251baea01ef4179100e0215e1b",
+      "case_id": "ky/692c43575422c7251baea01ef4179100e0215e1b",
+      "commit": "692c43575422c7251baea01ef4179100e0215e1b",
+      "parent": "58233f13203747698c99cc94a8b1b20a6c9925bf",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "test/hooks.ts",
+          "line": 7246,
+          "message": "Failure silently discarded",
+          "snippet": "} catch {}",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "58233f13203747698c99cc94a8b1b20a6c9925bf",
+      "case_id": "ky/58233f13203747698c99cc94a8b1b20a6c9925bf",
+      "commit": "58233f13203747698c99cc94a8b1b20a6c9925bf",
+      "parent": "33462fcbf8f9001fc3d7a08576992098e571c5ff",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "33462fcbf8f9001fc3d7a08576992098e571c5ff",
+      "case_id": "ky/33462fcbf8f9001fc3d7a08576992098e571c5ff",
+      "commit": "33462fcbf8f9001fc3d7a08576992098e571c5ff",
+      "parent": "4cc6698cf35873f288177f4073cbc0bdbbf83374",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "4cc6698cf35873f288177f4073cbc0bdbbf83374",
+      "case_id": "ky/4cc6698cf35873f288177f4073cbc0bdbbf83374",
+      "commit": "4cc6698cf35873f288177f4073cbc0bdbbf83374",
+      "parent": "deb5a331d07b82dbc7eed308804626ea7f1d6383",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "deb5a331d07b82dbc7eed308804626ea7f1d6383",
+      "case_id": "ky/deb5a331d07b82dbc7eed308804626ea7f1d6383",
+      "commit": "deb5a331d07b82dbc7eed308804626ea7f1d6383",
+      "parent": "6e275943bf7635e49f28d3b96e804ccd2c58f156",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6e275943bf7635e49f28d3b96e804ccd2c58f156",
+      "case_id": "ky/6e275943bf7635e49f28d3b96e804ccd2c58f156",
+      "commit": "6e275943bf7635e49f28d3b96e804ccd2c58f156",
+      "parent": "d4ce7b12c5864a4af1427c573ce31a3c3d9a809b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d4ce7b12c5864a4af1427c573ce31a3c3d9a809b",
+      "case_id": "ky/d4ce7b12c5864a4af1427c573ce31a3c3d9a809b",
+      "commit": "d4ce7b12c5864a4af1427c573ce31a3c3d9a809b",
+      "parent": "16b5936d6a275ce380c710e52e56c60f88850a3a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "16b5936d6a275ce380c710e52e56c60f88850a3a",
+      "case_id": "ky/16b5936d6a275ce380c710e52e56c60f88850a3a",
+      "commit": "16b5936d6a275ce380c710e52e56c60f88850a3a",
+      "parent": "74224d8b277147371ed6a6321e21c775dd941c71",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "74224d8b277147371ed6a6321e21c775dd941c71",
+      "case_id": "ky/74224d8b277147371ed6a6321e21c775dd941c71",
+      "commit": "74224d8b277147371ed6a6321e21c775dd941c71",
+      "parent": "619c42765fa22b02966f39443fbc28167b707caa",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "619c42765fa22b02966f39443fbc28167b707caa",
+      "case_id": "ky/619c42765fa22b02966f39443fbc28167b707caa",
+      "commit": "619c42765fa22b02966f39443fbc28167b707caa",
+      "parent": "8a3a9cfecc72f034b5777c7dff913999bb1ad938",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8a3a9cfecc72f034b5777c7dff913999bb1ad938",
+      "case_id": "ky/8a3a9cfecc72f034b5777c7dff913999bb1ad938",
+      "commit": "8a3a9cfecc72f034b5777c7dff913999bb1ad938",
+      "parent": "6b6756935c2d62897c89eaeb79cc30bc8cf1f5da",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "6b6756935c2d62897c89eaeb79cc30bc8cf1f5da",
+      "case_id": "ky/6b6756935c2d62897c89eaeb79cc30bc8cf1f5da",
+      "commit": "6b6756935c2d62897c89eaeb79cc30bc8cf1f5da",
+      "parent": "01b0839916e88f131c61222a18c394263828dd51",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "01b0839916e88f131c61222a18c394263828dd51",
+      "case_id": "ky/01b0839916e88f131c61222a18c394263828dd51",
+      "commit": "01b0839916e88f131c61222a18c394263828dd51",
+      "parent": "0b1f462c6d8976cfb67a9b4e6dad824b2409b44a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0b1f462c6d8976cfb67a9b4e6dad824b2409b44a",
+      "case_id": "ky/0b1f462c6d8976cfb67a9b4e6dad824b2409b44a",
+      "commit": "0b1f462c6d8976cfb67a9b4e6dad824b2409b44a",
+      "parent": "bd0e26f27c2d94fafb01e981424e33d976a41655",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bd0e26f27c2d94fafb01e981424e33d976a41655",
+      "case_id": "ky/bd0e26f27c2d94fafb01e981424e33d976a41655",
+      "commit": "bd0e26f27c2d94fafb01e981424e33d976a41655",
+      "parent": "0a9cbb1a3f09f67f69cc4b45057fb38988881f49",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "0a9cbb1a3f09f67f69cc4b45057fb38988881f49",
+      "case_id": "ky/0a9cbb1a3f09f67f69cc4b45057fb38988881f49",
+      "commit": "0a9cbb1a3f09f67f69cc4b45057fb38988881f49",
+      "parent": "3f0e330dba1bcce4900316857bd2d3087e79f95b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3f0e330dba1bcce4900316857bd2d3087e79f95b",
+      "case_id": "ky/3f0e330dba1bcce4900316857bd2d3087e79f95b",
+      "commit": "3f0e330dba1bcce4900316857bd2d3087e79f95b",
+      "parent": "a0eeae216e1d40deb7c43cb9db03e581a27d8c6e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a0eeae216e1d40deb7c43cb9db03e581a27d8c6e",
+      "case_id": "ky/a0eeae216e1d40deb7c43cb9db03e581a27d8c6e",
+      "commit": "a0eeae216e1d40deb7c43cb9db03e581a27d8c6e",
+      "parent": "23ca56439a82408169788dadac52717d5c6324b9",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "test/response-consumption.ts",
+          "line": 251,
+          "message": "Failure silently discarded",
+          "snippet": "})[type]().catch(() => undefined);",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "23ca56439a82408169788dadac52717d5c6324b9",
+      "case_id": "ky/23ca56439a82408169788dadac52717d5c6324b9",
+      "commit": "23ca56439a82408169788dadac52717d5c6324b9",
+      "parent": "d89c8c8d700544deda79c2c7cc13f17171cfb398",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d89c8c8d700544deda79c2c7cc13f17171cfb398",
+      "case_id": "ky/d89c8c8d700544deda79c2c7cc13f17171cfb398",
+      "commit": "d89c8c8d700544deda79c2c7cc13f17171cfb398",
+      "parent": "5b7080a13557e69f79c143c3ac029e58d3b4ed38",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "5b7080a13557e69f79c143c3ac029e58d3b4ed38",
+      "case_id": "ky/5b7080a13557e69f79c143c3ac029e58d3b4ed38",
+      "commit": "5b7080a13557e69f79c143c3ac029e58d3b4ed38",
+      "parent": "f3b1f7d9c688ca5d450475c8f57b1e92543cf7b6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f3b1f7d9c688ca5d450475c8f57b1e92543cf7b6",
+      "case_id": "ky/f3b1f7d9c688ca5d450475c8f57b1e92543cf7b6",
+      "commit": "f3b1f7d9c688ca5d450475c8f57b1e92543cf7b6",
+      "parent": "38bbe4ede31cadbf1e7d11787a22af424db33251",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "38bbe4ede31cadbf1e7d11787a22af424db33251",
+      "case_id": "ky/38bbe4ede31cadbf1e7d11787a22af424db33251",
+      "commit": "38bbe4ede31cadbf1e7d11787a22af424db33251",
+      "parent": "d9774cf8d557a16f902263aea75a3bd112fb0b37",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "d9774cf8d557a16f902263aea75a3bd112fb0b37",
+      "case_id": "ky/d9774cf8d557a16f902263aea75a3bd112fb0b37",
+      "commit": "d9774cf8d557a16f902263aea75a3bd112fb0b37",
+      "parent": "f44674586a2f11317c1ea908fd7b2ec5d0a3eb40",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f44674586a2f11317c1ea908fd7b2ec5d0a3eb40",
+      "case_id": "ky/f44674586a2f11317c1ea908fd7b2ec5d0a3eb40",
+      "commit": "f44674586a2f11317c1ea908fd7b2ec5d0a3eb40",
+      "parent": "8d8e7a4db6bcb64a5922128995d311c63092fb6c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8d8e7a4db6bcb64a5922128995d311c63092fb6c",
+      "case_id": "ky/8d8e7a4db6bcb64a5922128995d311c63092fb6c",
+      "commit": "8d8e7a4db6bcb64a5922128995d311c63092fb6c",
+      "parent": "ff0155d6e99ec3ba6661189add9baa79ff4a52f4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ff0155d6e99ec3ba6661189add9baa79ff4a52f4",
+      "case_id": "ky/ff0155d6e99ec3ba6661189add9baa79ff4a52f4",
+      "commit": "ff0155d6e99ec3ba6661189add9baa79ff4a52f4",
+      "parent": "8778439c9ff51a50875b166bca1c40f94290be0a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "8778439c9ff51a50875b166bca1c40f94290be0a",
+      "case_id": "ky/8778439c9ff51a50875b166bca1c40f94290be0a",
+      "commit": "8778439c9ff51a50875b166bca1c40f94290be0a",
+      "parent": "fa0eac4cee101ed15649f09c4cd7a58aedb0be6d",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "test/browser.ts",
+          "line": 158,
+          "message": "Failure silently discarded",
+          "snippet": "void clone.body?.cancel().catch(() => undefined);",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "test/hooks.ts",
+          "line": 6660,
+          "message": "Failure silently discarded",
+          "snippet": "void abandonedRequest?.body?.cancel().catch(() => undefined);",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fa0eac4cee101ed15649f09c4cd7a58aedb0be6d",
+      "case_id": "ky/fa0eac4cee101ed15649f09c4cd7a58aedb0be6d",
+      "commit": "fa0eac4cee101ed15649f09c4cd7a58aedb0be6d",
+      "parent": "a2dfbd7ec108e733d665957ebf945ed7657a52ff",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "a2dfbd7ec108e733d665957ebf945ed7657a52ff",
+      "case_id": "ky/a2dfbd7ec108e733d665957ebf945ed7657a52ff",
+      "commit": "a2dfbd7ec108e733d665957ebf945ed7657a52ff",
+      "parent": "83c711cb7f051beb4533a601d54f28eeb0ad1eb3",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "test/browser.ts",
+          "line": 72,
+          "message": "Failure silently discarded",
+          "snippet": "void clone.body?.cancel().catch(() => undefined);",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    }
+  ],
+  "planned": 82,
+  "history_sha256": "ab99fff975f3ba90e82aea4ec963eaeca2d65c6c9febe1e55607e2fa6b1d495e"
+}

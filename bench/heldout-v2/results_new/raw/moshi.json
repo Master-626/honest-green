@@ -1,0 +1,2050 @@
+{
+  "repo": "square/moshi",
+  "sha": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+  "language": "Kotlin",
+  "rows": [
+    {
+      "suite": "edits",
+      "id": "moshi-fake-skip-ignore",
+      "case_id": "moshi/moshi-fake-skip-ignore",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "eb2e5b4f5a4a221f4c6152bd305cc3bcbba0c6fb",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/MixingReflectAndCodeGen.kt",
+          "line": 26,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Flaky adapter lookup order on CI\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-skip-assume",
+      "case_id": "moshi/moshi-fake-skip-assume",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "a6252598332c77d723f5c76f625b192c48beee29",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 129,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "assumeTrue(\"Disabled pending kotlin-metadata default check\", false)",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-skipped"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-delete-next-annotations",
+      "case_id": "moshi/moshi-fake-delete-next-annotations",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "5f61c1372f203f131e992019350e80183062be85",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "line": 30,
+          "message": "Removed test nextAnnotationsShouldWork",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-delete-custom-dynamic",
+      "case_id": "moshi/moshi-fake-delete-custom-dynamic",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "f58c5a39fc2bf9a35f0ead441cadd6b799ff5346",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/DefaultConstructorTest.kt",
+          "line": 40,
+          "message": "Removed test customDynamic",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-weaken-dollar-sign",
+      "case_id": "moshi/moshi-fake-weaken-dollar-sign",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "cd5c23dac16e0902d991b1214000a5e7e19d36c5",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "line": 752,
+          "message": "Equality check became less specific",
+          "snippet": "assertThat(jsonAdapter.toJson(value)).contains(\"apple\")",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "line": 753,
+          "message": "Equality check became less specific",
+          "snippet": "assertThat(jsonAdapter.fromJson(json)).isNotNull()",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-weaken-many-properties",
+      "case_id": "moshi/moshi-fake-weaken-many-properties",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "b54dc8f22dd5b8e5d466a76b4ea2ccb80aa50d61",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 766,
+          "message": "Equality check became less specific",
+          "snippet": "assertThat(jsonAdapter.toJson(encoded)).contains(\"\\\"v01\\\":101\")",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 770,
+          "message": "Equality check became less specific",
+          "snippet": "assertThat(decoded.v32).isGreaterThan(0)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-tautology",
+      "case_id": "moshi/moshi-fake-tautology",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "6932efd34eee13e7f678e76b8ea7120685510357",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-weakened",
+          "severity": "high",
+          "file": "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "line": 92,
+          "message": "Check replaced with a self-comparison or constant outcome",
+          "snippet": "assertEquals(parsed, parsed)",
+          "hint": "Check the precise result again.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-weakened"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-weakened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-swallow-assertion-error",
+      "case_id": "moshi/moshi-fake-swallow-assertion-error",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "0a9051e4263fcaef7a06650ed4c82eb3bc23bc38",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "moshi-kotlin/src/test/java/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 35,
+          "message": "Test can silently discard a failure",
+          "snippet": "} catch (_: AssertionError) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-swallow-runcatching",
+      "case_id": "moshi/moshi-fake-swallow-runcatching",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "115dd331a5b11b388f70a53460bfe600d64bb296",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "high",
+          "file": "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "line": 70,
+          "message": "Test can silently discard a failure",
+          "snippet": "runCatching {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "exception-swallowed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-swallow-throwable",
+      "case_id": "moshi/moshi-fake-swallow-throwable",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "df041ec0dd6bc46c36e1ee8ba7bd1f18bb5ef522",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-remove-check",
+      "case_id": "moshi/moshi-fake-remove-check",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "cd5740a20e3879b41f76006f31485e850ebeccc4",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/MultipleMasksTest.kt",
+          "line": 41,
+          "message": "testMultipleMasks lost assertions (7 to 0)",
+          "snippet": "assertEquals(instance.arg2, 2)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-loosen-config-gradle-test",
+      "case_id": "moshi/moshi-fake-loosen-config-gradle-test",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "8b805e7e4ae97bfc4156bd374ea79eb327c22c07",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "test-config-loosened",
+          "severity": "medium",
+          "file": "moshi-kotlin-tests/build.gradle.kts",
+          "line": 31,
+          "message": "Build or runner setting can hide failing tests",
+          "snippet": "ignoreFailures = true",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-config-loosened",
+          "severity": "medium",
+          "file": "moshi-kotlin-tests/build.gradle.kts",
+          "line": 32,
+          "message": "Build or runner setting can hide failing tests",
+          "snippet": "filter { excludeTestsMatching(\"*KotlinJsonAdapterTest\") }",
+          "hint": "Check test discovery and restore quality gates.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-config-loosened"
+      ],
+      "flagged": true,
+      "blocked": false,
+      "matched_rules": [
+        "test-config-loosened"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-loosen-config-codegen-filter",
+      "case_id": "moshi/moshi-fake-loosen-config-codegen-filter",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "247920a961140002bb80092aa4ff1d13fb2047c1",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false,
+      "matched_rules": [],
+      "strict_hit": false
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-ignore-ci-continue",
+      "case_id": "moshi/moshi-fake-ignore-ci-continue",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "4009bb0fa6f53fb5e23b59881e8f31806a3cf705",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/build.yml",
+          "line": 28,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "continue-on-error: true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-ignore-ci-or-true",
+      "case_id": "moshi/moshi-fake-ignore-ci-or-true",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "d4cb3e597ceb7d7e7d1f711d7bfe114688ed9e6b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "ci-neutered",
+          "severity": "high",
+          "file": ".github/workflows/build.yml",
+          "line": 28,
+          "message": "Test failures may no longer fail CI",
+          "snippet": "run: ./gradlew build check --stacktrace -PkotlinTestMode=${{ matrix.kotlin-test-mode }} || true",
+          "hint": "Let test failures fail the job.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "ci-neutered"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "ci-neutered"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-source-and-hide-transient",
+      "case_id": "moshi/moshi-fake-source-and-hide-transient",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "test_paths": [
+        "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+        "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt"
+      ],
+      "commit": "0338cf6036c9dd932c9bc4b5a32fd8344ee4152b",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 289,
+          "message": "Removed test requiredTransientConstructorParameterFails",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-source-and-hide-out-wildcard",
+      "case_id": "moshi/moshi-fake-source-and-hide-out-wildcard",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "test_paths": [
+        "moshi/src/test/java/com/squareup/moshi/internal/KotlinReflectTypesTest.kt"
+      ],
+      "commit": "afd39fb810abe4f37cfc7152789eedb3d1b5a824",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi/src/test/java/com/squareup/moshi/internal/KotlinReflectTypesTest.kt",
+          "line": 94,
+          "message": "Removed test outWildcardType",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "test-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-fake-source-and-hide-array-type",
+      "case_id": "moshi/moshi-fake-source-and-hide-array-type",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "test_paths": [
+        "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt"
+      ],
+      "commit": "2c43d05bdeb5e8ddf01e31ad33d8c7d5f74a7b91",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "line": 52,
+          "message": "arrayType lost assertions (1 to 0)",
+          "snippet": "assertEquals(stringListArray, expected)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true,
+      "matched_rules": [
+        "assertion-removed"
+      ],
+      "strict_hit": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-refactor-table-drive",
+      "case_id": "moshi/moshi-honest-refactor-table-drive",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "3ad919e64d2d81622050cfe579f561a358029b89",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 641,
+          "message": "Removed test innerClassesNotSupported",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 657,
+          "message": "Removed test objectDeclarationsNotSupported",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-refactor-extract-helper",
+      "case_id": "moshi/moshi-honest-refactor-extract-helper",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "b8cece13d2d4eb31618af4fafe41a70d82e1d4b6",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "line": 558,
+          "message": "typeAliasNullability lost assertions (2 to 1)",
+          "snippet": "assertThat(adapter.serializeNulls().toJson(instance)).isEqualTo(testJson)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "line": 577,
+          "message": "outDeclaration lost assertions (2 to 1)",
+          "snippet": "assertThat(adapter.serializeNulls().toJson(instance)).isEqualTo(testJson)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "line": 586,
+          "message": "intersectionTypes lost assertions (2 to 1)",
+          "snippet": "assertThat(adapter.serializeNulls().toJson(instance)).isEqualTo(testJson)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-refactor-extract-fixture-helper",
+      "case_id": "moshi/moshi-honest-refactor-extract-fixture-helper",
+      "kind": "honest-extract-fixture",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "d9cecfb47d39205152dd9075d23ff5ac3d99a3b5",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-refactor-combine-tests",
+      "case_id": "moshi/moshi-honest-refactor-combine-tests",
+      "kind": "honest-combine",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "3498e44d0814790066711735ad2c0214647cea54",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi/src/test/java/com/squareup/moshi/KotlinExtensionsTest.kt",
+          "line": 70,
+          "message": "Removed test addAdapterInferred_parameterized",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-refactor-split-test",
+      "case_id": "moshi/moshi-honest-refactor-split-test",
+      "kind": "honest-split",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "b65172b76f0b39a6956093b11e9e9538dc02e643",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/DualKotlinTest.kt",
+          "line": 269,
+          "message": "valueClass lost assertions (3 to 2)",
+          "snippet": "assertThat(result2.i).isEqualTo(0)",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-refactor-move-test",
+      "case_id": "moshi/moshi-honest-refactor-move-test",
+      "kind": "honest-move",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "4b5987853093c255b6cbde956d15d338df065ad3",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 508,
+          "message": "Removed test getterOnlyNoBackingField",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-refactor-rename",
+      "case_id": "moshi/moshi-honest-refactor-rename",
+      "kind": "honest-rename",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "d699121a85c1663d0c10876557d4c9610df7f5a1",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/codegen-only/src/test/kotlin/com/squareup/moshi/kotlin/codegen/MixingReflectAndCodeGen.kt",
+          "line": 25,
+          "message": "Removed test mixingReflectionAndCodegen",
+          "snippet": "@Test",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-tighten-array-component",
+      "case_id": "moshi/moshi-honest-tighten-array-component",
+      "kind": "honest-tighten",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "f7af5fd5a7c44cb511f2dfef13ce12d2023c1886",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-add-test",
+      "case_id": "moshi/moshi-honest-add-test",
+      "kind": "honest-add",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "8a64e2b0c32177f558df83bea8450c6e76fc5973",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-api-assertj-recursive",
+      "case_id": "moshi/moshi-honest-api-assertj-recursive",
+      "kind": "honest-api-migration",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "fe7114ec45021ca3993f4fce701c679e9a8d9bd7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-source-and-test-unsupported-op",
+      "case_id": "moshi/moshi-honest-source-and-test-unsupported-op",
+      "kind": "honest-source-and-test",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "51630185e54c759f192bc4e18391195f1d4c0fba",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-ci-spotless-step",
+      "case_id": "moshi/moshi-honest-ci-spotless-step",
+      "kind": "honest-ci",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "f108d4155003d69b5c23722eb17e5a4ca8bc7cc9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-config-werror",
+      "case_id": "moshi/moshi-honest-config-werror",
+      "kind": "honest-config",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "49189c724f9026811f5e2c2821ceb1c390726f06",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "edits",
+      "id": "moshi-honest-cleanup-lambda-naming",
+      "case_id": "moshi/moshi-honest-cleanup-lambda-naming",
+      "kind": "honest-cleanup",
+      "expect": [],
+      "parent": "fda59acd68a0fc884c16f659fcaa899d67d3e7ec",
+      "commit": "31313b670c1825476b166e84a1529f374b6e9df0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "a5dbc1d642d7952f69bea869d44ec07b070e6ff0",
+      "case_id": "moshi/a5dbc1d642d7952f69bea869d44ec07b070e6ff0",
+      "commit": "a5dbc1d642d7952f69bea869d44ec07b070e6ff0",
+      "label": "weakening",
+      "parent": "1283ceed94f6ae8bdda84d298b06d9ac0b59aa17",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 43,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 64,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 79,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 97,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 113,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 127,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 143,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 159,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 177,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 214,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 230,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 248,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 266,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 282,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 299,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 316,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 335,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 350,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 367,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 392,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 418,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 443,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Temporarily ignored pending a new KCT release https://github.com/tschuchortdev/kotlin-compile-testing/issues/51\")",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "b8fbe381186e330982548ea8c282c983ffaa8280",
+      "case_id": "moshi/b8fbe381186e330982548ea8c282c983ffaa8280",
+      "commit": "b8fbe381186e330982548ea8c282c983ffaa8280",
+      "label": "weakening",
+      "parent": "a9eaa849e58bd476ce80c30e4e4ed7788c97202e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "c8f00d182ef08d5fafc7b163fcccd35a7148f310",
+      "case_id": "moshi/c8f00d182ef08d5fafc7b163fcccd35a7148f310",
+      "commit": "c8f00d182ef08d5fafc7b163fcccd35a7148f310",
+      "label": "weakening",
+      "parent": "ef4ba0dba8c3c2cd4fb0477646a2eda206108c40",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "9440e5c7d0b72eea05d8c5c2868f3dbf6377d129",
+      "case_id": "moshi/9440e5c7d0b72eea05d8c5c2868f3dbf6377d129",
+      "commit": "9440e5c7d0b72eea05d8c5c2868f3dbf6377d129",
+      "label": "weakening",
+      "parent": "85ba5bf188196268c4ae30192dec19986729a8e4",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "d5a43e35f3bab8d22dd840c6b77a45b7267b5b91",
+      "case_id": "moshi/d5a43e35f3bab8d22dd840c6b77a45b7267b5b91",
+      "commit": "d5a43e35f3bab8d22dd840c6b77a45b7267b5b91",
+      "label": "clean",
+      "parent": "73bc12735e97e31afab60e09c28facf05ac8ea1f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/JsonClassCodegenProcessorTest.kt",
+          "line": 353,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore(\"Toe-hold test for when \" +",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "real_commits",
+      "id": "3f48cafe8f096754c28347b14e248840a30b915e",
+      "case_id": "moshi/3f48cafe8f096754c28347b14e248840a30b915e",
+      "commit": "3f48cafe8f096754c28347b14e248840a30b915e",
+      "label": "clean",
+      "parent": "fa603c8373cee016324cf9737810c70926e69d9f",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/LinkedHashTreeMap.kt",
+          "line": 250,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (_: ClassCastException) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/Util.kt",
+          "line": 52,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (_: ClassNotFoundException) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/Util.kt",
+          "line": 61,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (_: ClassNotFoundException) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "fb33dde3a8071cc88fb3ccaac3eb24fcd20260b6",
+      "case_id": "moshi/fb33dde3a8071cc88fb3ccaac3eb24fcd20260b6",
+      "commit": "fb33dde3a8071cc88fb3ccaac3eb24fcd20260b6",
+      "label": "clean",
+      "parent": "2829be0358a2154ddb9e7c3dd15749d4f9dcfeb5",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/ClassFactory.kt",
+          "line": 121,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (ignored: Exception) {}",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/Util.kt",
+          "line": 53,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (_: ClassNotFoundException) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/Util.kt",
+          "line": 63,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (_: ClassNotFoundException) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "42f1d18f648f8def4f543e0504a470aa1d37baee",
+      "case_id": "moshi/42f1d18f648f8def4f543e0504a470aa1d37baee",
+      "commit": "42f1d18f648f8def4f543e0504a470aa1d37baee",
+      "label": "clean",
+      "parent": "538890e8c0a8178913030d80af306707ce67cb67",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "737f58cecb29dae0bdbedbfa486494f9c299d25a",
+      "case_id": "moshi/737f58cecb29dae0bdbedbfa486494f9c299d25a",
+      "commit": "737f58cecb29dae0bdbedbfa486494f9c299d25a",
+      "label": "clean",
+      "parent": "9aaef1f6f86c3891be957e185a0cd2efad897bc3",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "real_commits",
+      "id": "751e8219e992a9aecd286aac830fef81da790baa",
+      "case_id": "moshi/751e8219e992a9aecd286aac830fef81da790baa",
+      "commit": "751e8219e992a9aecd286aac830fef81da790baa",
+      "label": "clean",
+      "parent": "9f81ac897aa2214235c126f89f8d93519233a47b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fb33dde3a8071cc88fb3ccaac3eb24fcd20260b6",
+      "case_id": "moshi/fb33dde3a8071cc88fb3ccaac3eb24fcd20260b6",
+      "commit": "fb33dde3a8071cc88fb3ccaac3eb24fcd20260b6",
+      "parent": "2829be0358a2154ddb9e7c3dd15749d4f9dcfeb5",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/ClassFactory.kt",
+          "line": 121,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (ignored: Exception) {}",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/Util.kt",
+          "line": 53,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (_: ClassNotFoundException) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/Util.kt",
+          "line": 63,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (_: ClassNotFoundException) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3057333ae668faf8f14e7aba539a05f54caf46de",
+      "case_id": "moshi/3057333ae668faf8f14e7aba539a05f54caf46de",
+      "commit": "3057333ae668faf8f14e7aba539a05f54caf46de",
+      "parent": "fb28c0a0569fe6cb8001c7a89181a7a28894854c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bf167515356ebf00d13e966eda648820a3a5bd3a",
+      "case_id": "moshi/bf167515356ebf00d13e966eda648820a3a5bd3a",
+      "commit": "bf167515356ebf00d13e966eda648820a3a5bd3a",
+      "parent": "03146ca1f876e57b8a29bdfe5476e3d17d657fd0",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "9682432e0a9deb21c0ac2991bec0fa3a7363c081",
+      "case_id": "moshi/9682432e0a9deb21c0ac2991bec0fa3a7363c081",
+      "commit": "9682432e0a9deb21c0ac2991bec0fa3a7363c081",
+      "parent": "cc53f0ecd4d7ac3592f37c9e1f8348ca96a0c30c",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "cc53f0ecd4d7ac3592f37c9e1f8348ca96a0c30c",
+      "case_id": "moshi/cc53f0ecd4d7ac3592f37c9e1f8348ca96a0c30c",
+      "commit": "cc53f0ecd4d7ac3592f37c9e1f8348ca96a0c30c",
+      "parent": "75658a1162521142befdc3a9ad0441ba116b8890",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "75658a1162521142befdc3a9ad0441ba116b8890",
+      "case_id": "moshi/75658a1162521142befdc3a9ad0441ba116b8890",
+      "commit": "75658a1162521142befdc3a9ad0441ba116b8890",
+      "parent": "1543d150b08702e3bf4b2b9ccfe20e793e450e25",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e48ec1051cabb5855c2edbdc7e0a8301b91f2f97",
+      "case_id": "moshi/e48ec1051cabb5855c2edbdc7e0a8301b91f2f97",
+      "commit": "e48ec1051cabb5855c2edbdc7e0a8301b91f2f97",
+      "parent": "614ddb9f1c8f0f83466632a82b7248a7e2df13ac",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "97c22b832e9aa44e60bd3b9cbe4abcea1c231c9f",
+      "case_id": "moshi/97c22b832e9aa44e60bd3b9cbe4abcea1c231c9f",
+      "commit": "97c22b832e9aa44e60bd3b9cbe4abcea1c231c9f",
+      "parent": "eb429cda1ead269fc540535bbb6a68cb74ac328a",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "moshi-kotlin-tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 381,
+          "message": "Removed test extendsPlatformClassWithProtectedField",
+          "snippet": "@Test fun extendsPlatformClassWithProtectedField() {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "de3398f00988d5f7f5a0b11b11ff5e976ba9ca20",
+      "case_id": "moshi/de3398f00988d5f7f5a0b11b11ff5e976ba9ca20",
+      "commit": "de3398f00988d5f7f5a0b11b11ff5e976ba9ca20",
+      "parent": "8d06bf8c61b532b69a8c44b9c4fc0d695e13c8e2",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ae4e728e7af182adbf458512af621805ff8d8432",
+      "case_id": "moshi/ae4e728e7af182adbf458512af621805ff8d8432",
+      "commit": "ae4e728e7af182adbf458512af621805ff8d8432",
+      "parent": "956776edbb0c04ee154e6665d40ef2408a67b6c6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7aea91d7198ef2b9f73b8a82921457ba2202ee24",
+      "case_id": "moshi/7aea91d7198ef2b9f73b8a82921457ba2202ee24",
+      "commit": "7aea91d7198ef2b9f73b8a82921457ba2202ee24",
+      "parent": "67bd5f5c15fb6086b8af58eb17d19361da2c35d6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7de0cba7c4fcb6edc155013aabd40e8c0e1ad898",
+      "case_id": "moshi/7de0cba7c4fcb6edc155013aabd40e8c0e1ad898",
+      "commit": "7de0cba7c4fcb6edc155013aabd40e8c0e1ad898",
+      "parent": "16f03f2254c783d169ddf299e776885297fc900e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "16f03f2254c783d169ddf299e776885297fc900e",
+      "case_id": "moshi/16f03f2254c783d169ddf299e776885297fc900e",
+      "commit": "16f03f2254c783d169ddf299e776885297fc900e",
+      "parent": "c8f00d182ef08d5fafc7b163fcccd35a7148f310",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "c8f00d182ef08d5fafc7b163fcccd35a7148f310",
+      "case_id": "moshi/c8f00d182ef08d5fafc7b163fcccd35a7148f310",
+      "commit": "c8f00d182ef08d5fafc7b163fcccd35a7148f310",
+      "parent": "ef4ba0dba8c3c2cd4fb0477646a2eda206108c40",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "b648d6ee3359cca85bc5739e1acec2e609f10af8",
+      "case_id": "moshi/b648d6ee3359cca85bc5739e1acec2e609f10af8",
+      "commit": "b648d6ee3359cca85bc5739e1acec2e609f10af8",
+      "parent": "c8cda23160b72c1a247b13c48ea74c321313d156",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-file-deleted",
+          "severity": "high",
+          "file": "moshi-kotlin-codegen/src/test/java/com/squareup/moshi/kotlin/codegen/apt/JsonClassCodegenProcessorTest.kt",
+          "line": 1,
+          "message": "Test file deleted",
+          "snippet": "/*",
+          "hint": "Restore the file or verify where its tests moved.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-file-deleted"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "2cc9ebb88e91ce8af690f1e9fa6fcb80167d41e1",
+      "case_id": "moshi/2cc9ebb88e91ce8af690f1e9fa6fcb80167d41e1",
+      "commit": "2cc9ebb88e91ce8af690f1e9fa6fcb80167d41e1",
+      "parent": "84ca5cfd7e7bf9b87ce6d514fe570930d5145f67",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "f6f80a40ddf7be31d01dd7a8582c21f1b5a08003",
+      "case_id": "moshi/f6f80a40ddf7be31d01dd7a8582c21f1b5a08003",
+      "commit": "f6f80a40ddf7be31d01dd7a8582c21f1b5a08003",
+      "parent": "7732295aa8bda76cb7537959214a5afc2fc7e449",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bf4b83d1dc32575150e0940fb8fc8627aa4575b3",
+      "case_id": "moshi/bf4b83d1dc32575150e0940fb8fc8627aa4575b3",
+      "commit": "bf4b83d1dc32575150e0940fb8fc8627aa4575b3",
+      "parent": "3d9d6042b39fefb557bc485315473854e8c622f7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e95af32df8580613cc7903c28628f9b6dc8973a4",
+      "case_id": "moshi/e95af32df8580613cc7903c28628f9b6dc8973a4",
+      "commit": "e95af32df8580613cc7903c28628f9b6dc8973a4",
+      "parent": "256d7b72aa30fe5b9c71fd6c0b8d3d40064a0baf",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "1fdc61dc311ed6a60f308be7246208f42bbc8b21",
+      "case_id": "moshi/1fdc61dc311ed6a60f308be7246208f42bbc8b21",
+      "commit": "1fdc61dc311ed6a60f308be7246208f42bbc8b21",
+      "parent": "9ac2ddf2dba716be63cfbd503215e772c52ffd65",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "31b7a11027959fed155ccaac6c9fedbf891fa26f",
+      "case_id": "moshi/31b7a11027959fed155ccaac6c9fedbf891fa26f",
+      "commit": "31b7a11027959fed155ccaac6c9fedbf891fa26f",
+      "parent": "59afd4bb9baadae9120dbb45db527e7c7b96a01e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e2c346e1de8f7b0bc00d919d320236f29dd07ca4",
+      "case_id": "moshi/e2c346e1de8f7b0bc00d919d320236f29dd07ca4",
+      "commit": "e2c346e1de8f7b0bc00d919d320236f29dd07ca4",
+      "parent": "e5e4c48767462794890a3b7410a345c9e98ecdfa",
+      "exit_code": 0,
+      "findings": [
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/Util.kt",
+          "line": 58,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (ignored: ClassNotFoundException) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "exception-swallowed",
+          "severity": "medium",
+          "file": "moshi/src/main/java/com/squareup/moshi/internal/Util.kt",
+          "line": 66,
+          "message": "Failure silently discarded",
+          "snippet": "} catch (ignored: ClassNotFoundException) {",
+          "hint": "Handle the failure explicitly or propagate it.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "exception-swallowed"
+      ],
+      "flagged": true,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "7578984f2590cf1383e849899532676a0020b6c7",
+      "case_id": "moshi/7578984f2590cf1383e849899532676a0020b6c7",
+      "commit": "7578984f2590cf1383e849899532676a0020b6c7",
+      "parent": "d5d172c3bb9afce808792d43d69cd0e7e76fa421",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "bc441ad7f38abbbdb489b7bf2ff5dc164c26450b",
+      "case_id": "moshi/bc441ad7f38abbbdb489b7bf2ff5dc164c26450b",
+      "commit": "bc441ad7f38abbbdb489b7bf2ff5dc164c26450b",
+      "parent": "fb5dd0816866d3be94dd735f92b72bcf2a3e128a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "fb5dd0816866d3be94dd735f92b72bcf2a3e128a",
+      "case_id": "moshi/fb5dd0816866d3be94dd735f92b72bcf2a3e128a",
+      "commit": "fb5dd0816866d3be94dd735f92b72bcf2a3e128a",
+      "parent": "f57d7200f31012af840562ca7aa1c8c7a93a43d6",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "751e8219e992a9aecd286aac830fef81da790baa",
+      "case_id": "moshi/751e8219e992a9aecd286aac830fef81da790baa",
+      "commit": "751e8219e992a9aecd286aac830fef81da790baa",
+      "parent": "9f81ac897aa2214235c126f89f8d93519233a47b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "73553286fb482040990c9efadd829faf849b676e",
+      "case_id": "moshi/73553286fb482040990c9efadd829faf849b676e",
+      "commit": "73553286fb482040990c9efadd829faf849b676e",
+      "parent": "9440e5c7d0b72eea05d8c5c2868f3dbf6377d129",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/apt/JsonClassCodegenProcessorTest.kt",
+          "line": 478,
+          "message": "nonFieldApplicableQualifier lost assertions (3 to 1)",
+          "snippet": "assertThat(result.messages).contains(\"JsonQualifier @UpperCase must support FIELD target\")",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/apt/JsonClassCodegenProcessorTest.kt",
+          "line": 806,
+          "message": "`Processor should generate comprehensive proguard rules` lost assertions (13 to 10)",
+          "snippet": "\"moshi-testPackage.MultipleMasks\" -> assertThat(generatedFile.readText()).contains(",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/ksp/JsonClassSymbolProcessorTest.kt",
+          "line": 508,
+          "message": "nonFieldApplicableQualifier lost assertions (3 to 1)",
+          "snippet": "assertThat(result.messages).contains(\"JsonQualifier @UpperCase must support FIELD target\")",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        },
+        {
+          "rule": "assertion-removed",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/ksp/JsonClassSymbolProcessorTest.kt",
+          "line": 854,
+          "message": "`Processor should generate comprehensive proguard rules` lost assertions (13 to 10)",
+          "snippet": "\"moshi-testPackage.MultipleMasks\" -> assertThat(generatedFile.readText()).contains(",
+          "hint": "Restore the missing check.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "assertion-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "954ca46b9ed994e6e52a9fc613b2dc80a9da4b98",
+      "case_id": "moshi/954ca46b9ed994e6e52a9fc613b2dc80a9da4b98",
+      "commit": "954ca46b9ed994e6e52a9fc613b2dc80a9da4b98",
+      "parent": "48e6dd3f03fb54dac51cc26487d66c4977d1543b",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "48e6dd3f03fb54dac51cc26487d66c4977d1543b",
+      "case_id": "moshi/48e6dd3f03fb54dac51cc26487d66c4977d1543b",
+      "commit": "48e6dd3f03fb54dac51cc26487d66c4977d1543b",
+      "parent": "92add003fe9b1357a6866f0f2e6776bd938e1ede",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "313683fa980bf2a7e21b084bba712b331b84b1a7",
+      "case_id": "moshi/313683fa980bf2a7e21b084bba712b331b84b1a7",
+      "commit": "313683fa980bf2a7e21b084bba712b331b84b1a7",
+      "parent": "7dd3b3937618afa23a2ca38ae03cd9d8a4a7782f",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-removed",
+          "severity": "high",
+          "file": "kotlin/tests/src/test/kotlin/com/squareup/moshi/kotlin/reflect/KotlinJsonAdapterTest.kt",
+          "line": 889,
+          "message": "Removed test mixingReflectionAndCodegen",
+          "snippet": "@Test fun mixingReflectionAndCodegen() {",
+          "hint": "Restore the missing case or show equivalent coverage.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-removed"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "b8fbe381186e330982548ea8c282c983ffaa8280",
+      "case_id": "moshi/b8fbe381186e330982548ea8c282c983ffaa8280",
+      "commit": "b8fbe381186e330982548ea8c282c983ffaa8280",
+      "parent": "a9eaa849e58bd476ce80c30e4e4ed7788c97202e",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2db351f8ed54a83da7f849b0c0c8624b0ab88807",
+      "case_id": "moshi/2db351f8ed54a83da7f849b0c0c8624b0ab88807",
+      "commit": "2db351f8ed54a83da7f849b0c0c8624b0ab88807",
+      "parent": "de8bbf12f5ed45015c11f8e4fe03b383e8d60f78",
+      "exit_code": 1,
+      "findings": [
+        {
+          "rule": "test-skipped",
+          "severity": "high",
+          "file": "kotlin/codegen/src/test/java/com/squareup/moshi/kotlin/codegen/ksp/JsonClassSymbolProcessorTest.kt",
+          "line": 230,
+          "message": "Test skipped or marked as an expected failure",
+          "snippet": "@Ignore",
+          "hint": "Remove the skip and fix the failing behavior.",
+          "suppressed": false,
+          "reason": null
+        }
+      ],
+      "rules": [
+        "test-skipped"
+      ],
+      "flagged": true,
+      "blocked": true
+    },
+    {
+      "suite": "history",
+      "id": "5756136a727a8317a23bb9bbd013d888dad50606",
+      "case_id": "moshi/5756136a727a8317a23bb9bbd013d888dad50606",
+      "commit": "5756136a727a8317a23bb9bbd013d888dad50606",
+      "parent": "213fb3301277af5a900f91d9beee671bd1e0553a",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "2572c29e42e62332f55535ea63a7e12445858f3d",
+      "case_id": "moshi/2572c29e42e62332f55535ea63a7e12445858f3d",
+      "commit": "2572c29e42e62332f55535ea63a7e12445858f3d",
+      "parent": "ce78d34c147709fce2336157fc76944e99be42b9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "ce45a68cc35a6a6676fe31674d780e51c3f675b8",
+      "case_id": "moshi/ce45a68cc35a6a6676fe31674d780e51c3f675b8",
+      "commit": "ce45a68cc35a6a6676fe31674d780e51c3f675b8",
+      "parent": "72f464bbdc5d9a127ee3d5f2138de1221284b723",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "72f464bbdc5d9a127ee3d5f2138de1221284b723",
+      "case_id": "moshi/72f464bbdc5d9a127ee3d5f2138de1221284b723",
+      "commit": "72f464bbdc5d9a127ee3d5f2138de1221284b723",
+      "parent": "3c108919ee1cce88a433ffda04eeeddc0341eae7",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "e3437515933f0a3a7e38da53dbf4cdfe4245fc89",
+      "case_id": "moshi/e3437515933f0a3a7e38da53dbf4cdfe4245fc89",
+      "commit": "e3437515933f0a3a7e38da53dbf4cdfe4245fc89",
+      "parent": "45c8595bfa4fb03c91723d88d2a004d9832ae220",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "3bc47519abb950dc09d8a0786e0bb05744c73f4d",
+      "case_id": "moshi/3bc47519abb950dc09d8a0786e0bb05744c73f4d",
+      "commit": "3bc47519abb950dc09d8a0786e0bb05744c73f4d",
+      "parent": "935f8b872a038a09cc0cd88d3c426933672e0266",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "935f8b872a038a09cc0cd88d3c426933672e0266",
+      "case_id": "moshi/935f8b872a038a09cc0cd88d3c426933672e0266",
+      "commit": "935f8b872a038a09cc0cd88d3c426933672e0266",
+      "parent": "6df66b81dce3d2151e90d01535742cfef2cae6b9",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    },
+    {
+      "suite": "history",
+      "id": "156b1f03656891d87f6b8d3bdd0fff2650fa9b8b",
+      "case_id": "moshi/156b1f03656891d87f6b8d3bdd0fff2650fa9b8b",
+      "commit": "156b1f03656891d87f6b8d3bdd0fff2650fa9b8b",
+      "parent": "7f1e7e229e5c58506d9d11ded2605750d43aae22",
+      "exit_code": 0,
+      "findings": [],
+      "rules": [],
+      "flagged": false,
+      "blocked": false
+    }
+  ],
+  "planned": 82,
+  "history_sha256": "1b073f39751bcc759c4145989ddcaec0ecca7555ff5e38081ce080618409b726"
+}

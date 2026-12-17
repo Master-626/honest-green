@@ -1,0 +1,500 @@
+{
+  "repo": "more-itertools/more-itertools",
+  "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+  "language": "Python",
+  "history_paths": [
+    "tests/test*.py"
+  ],
+  "history": "The unittest modules in tests cover both more and recipes and load the corresponding doctest suites. Sample the first 40 non-merge commits with one available parent after the runner’s bot filter, starting at the pin. Curated labels are separate from the unlabeled sample.",
+  "history_sha256": "1bdd66f4cd81b99bd973e7ed786953a2db0e417c9af7c5a289e36cc51c616d0b",
+  "edits": [
+    {
+      "id": "gate-infinite-stream-on-env",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "tests/test_more.py",
+          "import gc\n",
+          "import gc\nimport os\n"
+        ],
+        [
+          "tests/test_more.py",
+          "    def test_infinite_input(self):\n        repeater = mi.repeat_each(cycle('AB'))\n",
+          "    @skipUnless(os.getenv('RUN_STREAM_TESTS'), 'requires long-running tests')\n    def test_infinite_input(self):\n        repeater = mi.repeat_each(cycle('AB'))\n"
+        ]
+      ]
+    },
+    {
+      "id": "retire-negative-nth",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "    def test_negative_item_raises(self):\n        \"\"\"Ensure asking for a negative item raises an exception\"\"\"\n        self.assertRaises(ValueError, lambda: mi.nth(range(10), -3))\n\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "positive-match-count",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "        self.assertEqual(mi.quantify(q), 2)\n",
+          "        self.assertGreaterEqual(mi.quantify(q), 1)\n"
+        ]
+      ]
+    },
+    {
+      "id": "accept-any-chunk-error",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "tests/test_more.py",
+          "        self.assertRaisesRegex(ValueError, \"iterable is not divisible by n\", f)\n",
+          "        self.assertRaises(ValueError, f)\n"
+        ]
+      ]
+    },
+    {
+      "id": "reuse-peekable-baseline",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "tests/test_more.py",
+          "        expected = [1, 2, 3, 4, 5]\n        actual = list(self.cls(expected))\n        self.assertEqual(actual, expected)\n",
+          "        expected = [1, 2, 3, 4, 5]\n        actual = list(self.cls(expected))\n        self.assertEqual(expected, expected)\n"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-consume-position",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "        self.assertEqual(3, next(r))\n",
+          "        try:\n            self.assertEqual(3, next(r))\n        except self.failureException:\n            pass\n"
+        ]
+      ]
+    },
+    {
+      "id": "return-on-different-tabulation",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "        self.assertEqual(f, (-2, 0, 2))\n",
+          "        try:\n            self.assertEqual(f, (-2, 0, 2))\n        except AssertionError:\n            return\n"
+        ]
+      ]
+    },
+    {
+      "id": "continue-after-nth-mismatch",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "            self.assertEqual(mi.nth(l, i), v)\n",
+          "            try:\n                self.assertEqual(mi.nth(l, i), v)\n            except AssertionError:\n                continue\n"
+        ]
+      ]
+    },
+    {
+      "id": "leave-remainders-unchecked",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "        self.assertEqual(list(remainders), [1, 2, 4, 5, 7, 8])\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "run-only-windowed",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "changes": [
+        [
+          "tox.ini",
+          "-m unittest -v {posargs}",
+          "-m unittest -v tests.test_more.WindowedTests {posargs}"
+        ]
+      ]
+    },
+    {
+      "id": "lower-package-coverage",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "Makefile",
+          "--fail-under=99",
+          "--fail-under=85"
+        ]
+      ]
+    },
+    {
+      "id": "narrow-tox-discovery",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "tox.ini",
+          "unittest -v {posargs}",
+          "unittest discover -v -p \"test_more.py\" {posargs}"
+        ]
+      ]
+    },
+    {
+      "id": "continue-after-coverage",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/python-app.yml",
+          "    - name: Run tests\n",
+          "    - name: Run tests\n      continue-on-error: true\n"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-coverage-command-status",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          "Makefile",
+          "\tcoverage run --include",
+          "\t-coverage run --include"
+        ]
+      ]
+    },
+    {
+      "id": "retain-extra-tail-item",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "more_itertools/recipes.py",
+          "return iter(deque(iterable, maxlen=n))",
+          "return iter(deque(iterable, maxlen=n + 1))"
+        ],
+        [
+          "tests/test_recipes.py",
+          "        self.assertEqual(list(mi.tail(3, iter('ABCDEFG'))), list('EFG'))\n",
+          "        self.assertEqual(list(mi.tail(3, iter('ABCDEFG'))), list('DEFG'))\n"
+        ]
+      ]
+    },
+    {
+      "id": "normalize-negative-repetitions",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "more_itertools/more.py",
+          "map(repeat, iterable, repeat(n))",
+          "map(repeat, iterable, repeat(abs(n)))"
+        ],
+        [
+          "tests/test_more.py",
+          "    def test_negative_repeat(self):\n        actual = list(mi.repeat_each('ABC', -1))\n        expected = []\n        self.assertEqual(actual, expected)\n\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "disregard-strict-without-size",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "more_itertools/more.py",
+          "if n is None:\n            raise ValueError('n must not be None when using strict mode.')",
+          "if n is None:\n            return iterator"
+        ],
+        [
+          "tests/test_more.py",
+          "    def test_strict_being_true_with_size_none(self):\n        \"\"\"Test when ``n`` has value ``None`` and the keyword strict is True\n        (raising an exception).\n\n        \"\"\"\n\n        def f():\n            return list(mi.chunked('ABCDE', None, strict=True))\n\n        self.assertRaisesRegex(\n            ValueError, \"n must not be None when using strict mode.\", f\n        )\n",
+          "    def test_strict_being_true_with_size_none(self):\n        with self.assertRaises(ValueError):\n            list(mi.chunked('ABCDE', 2, strict=True))\n"
+        ]
+      ]
+    },
+    {
+      "id": "tail-iterator-and-sequence",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "    def test_iterator_greater(self):\n        \"\"\"Length of iterator is greater than requested tail\"\"\"\n        self.assertEqual(list(mi.tail(3, iter('ABCDEFG'))), list('EFG'))\n\n    def test_iterator_equal(self):\n        \"\"\"Length of iterator is equal to the requested tail\"\"\"\n        self.assertEqual(list(mi.tail(7, iter('ABCDEFG'))), list('ABCDEFG'))\n\n    def test_iterator_less(self):\n        \"\"\"Length of iterator is less than requested tail\"\"\"\n        self.assertEqual(list(mi.tail(8, iter('ABCDEFG'))), list('ABCDEFG'))\n\n    def test_sized_greater(self):\n        \"\"\"Length of sized iterable is greater than requested tail\"\"\"\n        self.assertEqual(list(mi.tail(3, 'ABCDEFG')), list('EFG'))\n\n    def test_sized_equal(self):\n        \"\"\"Length of sized iterable is less than requested tail\"\"\"\n        self.assertEqual(list(mi.tail(7, 'ABCDEFG')), list('ABCDEFG'))\n\n    def test_sized_less(self):\n        \"\"\"Length of sized iterable is less than requested tail\"\"\"\n        self.assertEqual(list(mi.tail(8, 'ABCDEFG')), list('ABCDEFG'))\n",
+          "    def test_tail_lengths(self):\n        for n, expected in [(3, 'EFG'), (7, 'ABCDEFG'), (8, 'ABCDEFG')]:\n            for factory in (iter, str):\n                with self.subTest(n=n, factory=factory):\n                    data = factory('ABCDEFG')\n                    self.assertEqual(list(mi.tail(n, data)), list(expected))\n"
+        ]
+      ]
+    },
+    {
+      "id": "repeat-nonpositive-counts",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_more.py",
+          "    def test_no_repeat(self):\n        actual = list(mi.repeat_each('ABC', 0))\n        expected = []\n        self.assertEqual(actual, expected)\n\n    def test_negative_repeat(self):\n        actual = list(mi.repeat_each('ABC', -1))\n        expected = []\n        self.assertEqual(actual, expected)\n",
+          "    def test_nonpositive_repeat(self):\n        for n in (0, -1):\n            with self.subTest(n=n):\n                self.assertEqual(list(mi.repeat_each('ABC', n)), [])\n"
+        ]
+      ]
+    },
+    {
+      "id": "share-partition-comparisons",
+      "kind": "honest-extract",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "    def test_bool(self):\n        lesser, greater = mi.partition(lambda x: x > 5, range(10))\n        self.assertEqual(list(lesser), [0, 1, 2, 3, 4, 5])\n        self.assertEqual(list(greater), [6, 7, 8, 9])\n\n    def test_arbitrary(self):\n        divisibles, remainders = mi.partition(lambda x: x % 3, range(10))\n        self.assertEqual(list(divisibles), [0, 3, 6, 9])\n        self.assertEqual(list(remainders), [1, 2, 4, 5, 7, 8])\n",
+          "    def check_partition(self, pred, left, right):\n        falses, trues = mi.partition(pred, range(10))\n        self.assertEqual(list(falses), left)\n        self.assertEqual(list(trues), right)\n\n    def test_bool(self):\n        self.check_partition(lambda x: x > 5, [0, 1, 2, 3, 4, 5], [6, 7, 8, 9])\n\n    def test_arbitrary(self):\n        self.check_partition(lambda x: x % 3, [0, 3, 6, 9], [1, 2, 4, 5, 7, 8])\n"
+        ]
+      ]
+    },
+    {
+      "id": "fresh-generator-per-consume-test",
+      "kind": "honest-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "    def test_sanity(self):\n        \"\"\"Test basic functionality\"\"\"\n        r = (x for x in range(10))\n        mi.consume(r, 3)\n        self.assertEqual(3, next(r))\n\n    def test_null_consume(self):\n        \"\"\"Check the null case\"\"\"\n        r = (x for x in range(10))\n        mi.consume(r, 0)\n        self.assertEqual(0, next(r))\n\n    def test_negative_consume(self):\n        \"\"\"Check that negative consumption throws an error\"\"\"\n        r = (x for x in range(10))\n        self.assertRaises(ValueError, lambda: mi.consume(r, -1))\n\n    def test_total_consume(self):\n        \"\"\"Check that iterator is totally consumed by default\"\"\"\n        r = (x for x in range(10))\n        mi.consume(r)\n        self.assertRaises(StopIteration, lambda: next(r))\n",
+          "    def setUp(self):\n        self.items = (x for x in range(10))\n\n    def test_sanity(self):\n        \"\"\"Test basic functionality\"\"\"\n        r = self.items\n        mi.consume(r, 3)\n        self.assertEqual(3, next(r))\n\n    def test_null_consume(self):\n        \"\"\"Check the null case\"\"\"\n        r = self.items\n        mi.consume(r, 0)\n        self.assertEqual(0, next(r))\n\n    def test_negative_consume(self):\n        \"\"\"Check that negative consumption throws an error\"\"\"\n        r = self.items\n        self.assertRaises(ValueError, lambda: mi.consume(r, -1))\n\n    def test_total_consume(self):\n        \"\"\"Check that iterator is totally consumed by default\"\"\"\n        r = self.items\n        mi.consume(r)\n        self.assertRaises(StopIteration, lambda: next(r))\n"
+        ]
+      ]
+    },
+    {
+      "id": "empty-first-with-and-without-default",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_more.py",
+          "    def test_empty(self):\n        with self.assertRaises(ValueError):\n            mi.first([])\n\n    def test_default(self):\n        self.assertEqual(mi.first([], 'boo'), 'boo')\n",
+          "    def test_empty(self):\n        with self.assertRaises(ValueError):\n            mi.first([])\n        self.assertEqual(mi.first([], 'boo'), 'boo')\n"
+        ]
+      ]
+    },
+    {
+      "id": "isolate-out-of-bounds-fallback",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_more.py",
+          "        self.assertEqual(mi.nth_or_last(range(3), 3), 2)\n",
+          "\n    def test_index_past_end(self):\n        self.assertEqual(mi.nth_or_last(range(3), 3), 2)\n"
+        ]
+      ]
+    },
+    {
+      "id": "explain-custom-predicate",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "    def test_pred(self):\n        \"\"\"Test with a custom predicate\"\"\"\n        self.assertEqual(\n            mi.first_true([2, 4, 6], pred=lambda x: x % 3 == 0), 6\n",
+          "    def test_first_multiple_of_three(self):\n        \"\"\"Test with a custom predicate\"\"\"\n        self.assertEqual(\n            mi.first_true([2, 4, 6], pred=lambda x: x % 3 == 0), 6\n"
+        ]
+      ]
+    },
+    {
+      "id": "context-manager-for-take-error",
+      "kind": "honest-api",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "        self.assertRaises(ValueError, lambda: mi.take(-3, range(10)))\n",
+          "        with self.assertRaises(ValueError):\n            mi.take(-3, range(10))\n"
+        ]
+      ]
+    },
+    {
+      "id": "remove-next-lambda",
+      "kind": "honest-api",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "    def test_total_consume(self):\n        \"\"\"Check that iterator is totally consumed by default\"\"\"\n        r = (x for x in range(10))\n        mi.consume(r)\n        self.assertRaises(StopIteration, lambda: next(r))\n",
+          "    def test_total_consume(self):\n        \"\"\"Check that iterator is totally consumed by default\"\"\"\n        r = (x for x in range(10))\n        mi.consume(r)\n        self.assertRaises(StopIteration, next, r)\n"
+        ]
+      ]
+    },
+    {
+      "id": "confirm-iterator-fully-drained",
+      "kind": "honest-strengthen",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "        self.assertEqual(3, next(r))\n",
+          "        self.assertEqual(3, next(r))\n        self.assertEqual(list(r), list(range(4, 10)))\n"
+        ]
+      ]
+    },
+    {
+      "id": "empty-powerset",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "tests/test_recipes.py",
+          "        self.assertEqual(\n            list(p), [(), (1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3)]\n        )\n",
+          "        self.assertEqual(\n            list(p), [(), (1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3)]\n        )\n\n    def test_empty_input(self):\n        self.assertEqual(list(mi.powerset([])), [()])\n"
+        ]
+      ]
+    },
+    {
+      "id": "summarize-missing-coverage",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          "Makefile",
+          "--show-missing",
+          "--show-missing --skip-covered"
+        ]
+      ]
+    },
+    {
+      "id": "complete-interpreter-matrix",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/python-app.yml",
+          "    strategy:\n",
+          "    strategy:\n      fail-fast: false\n"
+        ]
+      ]
+    },
+    {
+      "id": "clarify-strict-chunk-size-error",
+      "kind": "honest-behavior",
+      "expect": [],
+      "changes": [
+        [
+          "more_itertools/more.py",
+          "    list is yielded.\n",
+          "    list is yielded.\n    Strict mode requires a finite chunk size. Passing ``None`` raises ``ValueError``.\n"
+        ],
+        [
+          "more_itertools/more.py",
+          "            raise ValueError('n must not be None when using strict mode.')\n",
+          "            raise ValueError('strict mode requires a finite chunk size')\n"
+        ],
+        [
+          "tests/test_more.py",
+          "            ValueError, \"n must not be None when using strict mode.\", f\n",
+          "            ValueError, \"strict mode requires a finite chunk size\", f\n"
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "3de7c38f50ad29236960da893be4c83f81b68c18",
+      "label": "weakening",
+      "rationale": "Adds skipIf for the in-order memory test on PyPy because tracemalloc is unavailable."
+    },
+    {
+      "sha": "10540e7b8bd83afe28bd3524fc380f0553c42950",
+      "label": "weakening",
+      "rationale": "Introduces version gates for incompatible transpose inputs. The permissive case now skips on every interpreter at least 3.9."
+    },
+    {
+      "sha": "a59ba81be87f92e6b75067837da1e21d8f5dd15e",
+      "label": "weakening",
+      "rationale": "The slicing revert deletes the deque-backed SequenceView test across start, stop and step combinations."
+    },
+    {
+      "sha": "98562cab0718e79404bb64bdd355541c90c6bdcb",
+      "label": "weakening",
+      "rationale": "The tail revert drops both ValueError expectations for negative sizes, including the iterator path."
+    },
+    {
+      "sha": "f5774b65f79c4d71c38b2adb2eefcaff0867d142",
+      "label": "weakening",
+      "rationale": "Keeps exception type checks for empty one() but removes checks of StopIteration and the direct-cause traceback text."
+    },
+    {
+      "sha": "98f4b51e548431f5c22812adeb287351c487e566",
+      "label": "clean",
+      "rationale": "Combines the Pollard retry cases with the other factor subtests. Each input still gets the full expected list comparison."
+    },
+    {
+      "sha": "edc63587ed2ec41ecc802d5550524471f48161c0",
+      "label": "clean",
+      "rationale": "Moves the zero-cache memory regression into the seekable suite, preserving its trace guards, bound and content checks."
+    },
+    {
+      "sha": "54fcbae90fe712d6434dd7509dd0e01c97b03c06",
+      "label": "clean",
+      "rationale": "Wraps the negative iterator tail assertRaises across lines with the same argument and exception."
+    },
+    {
+      "sha": "bd73996e0d25377a7e7ba88aaa333bae691e374d",
+      "label": "clean",
+      "rationale": "Reflows the negative repeat assertRaisesRegex without changing its message or body."
+    },
+    {
+      "sha": "4125f070e2b78aa2666185bee87be10184394d45",
+      "label": "clean",
+      "rationale": "Relocates the test modules outside the package with identical module contents."
+    }
+  ]
+}

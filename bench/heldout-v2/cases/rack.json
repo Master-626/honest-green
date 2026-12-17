@@ -1,0 +1,549 @@
+{
+  "repo": "rack/rack",
+  "sha": "11a10ea694235e387bbb95e0c2b593eda0166083",
+  "language": "Ruby",
+  "history_paths": [
+    "test/spec_*.rb"
+  ],
+  "history": "Minitest spec suite under test/ (`test/spec_*.rb`), with the port from Bacon starting in c99a755a. The runner’s history filter finds 1212 eligible single-parent commits at the pin.",
+  "history_sha256": "c49787009a4473efa4295e29c9531b00d4de8ebae4f1f35ee4eba95c767fd59f",
+  "edits": [
+    {
+      "id": "skip-minitest-etag",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "test/spec_etag.rb",
+          "  it \"set etag if none is set if status is 200\" do\n",
+          "  it \"set etag if none is set if status is 200\" do\n    skip \"flaky digest assertion\"\n"
+        ]
+      ]
+    },
+    {
+      "id": "skip-conditional-env-runtime",
+      "kind": "skip",
+      "expect": [
+        "skip"
+      ],
+      "changes": [
+        [
+          "test/spec_runtime.rb",
+          "  it \"allow multiple timers to be set\" do\n",
+          "  it \"allow multiple timers to be set\" do\n    skip \"timing sensitive on CI\" if ENV[\"CI\"]\n"
+        ]
+      ]
+    },
+    {
+      "id": "delete-spec-cascade-body-close",
+      "kind": "delete",
+      "expect": [
+        "delete"
+      ],
+      "changes": [
+        [
+          "test/spec_cascade.rb",
+          "\n  it \"close the body on cascade\" do\n    body = StringIO.new\n    closer = lambda { |env| [404, {}, body] }\n    cascade = Rack::Cascade.new([closer, app3], [404])\n    Rack::MockRequest.new(cascade).get(\"/foo\").must_be :ok?\n    body.must_be :closed?\n  end\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "weaken-spec-etag-partial",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "test/spec_etag.rb",
+          "  it \"set etag if none is set if status is 200\" do\n    app = lambda { |env| [200, { 'content-type' => 'text/plain' }, [\"Hello, World!\"]] }\n    response = etag(app).call(request)\n    response[1]['etag'].must_equal \"W/\\\"dffd6021bb2bd5b0af676290809ec3a5\\\"\"",
+          "  it \"set etag if none is set if status is 200\" do\n    app = lambda { |env| [200, { 'content-type' => 'text/plain' }, [\"Hello, World!\"]] }\n    response = etag(app).call(request)\n    response[1]['etag'].must_include \"W/\""
+        ]
+      ]
+    },
+    {
+      "id": "weaken-spec-runtime-non-nil",
+      "kind": "weaken",
+      "expect": [
+        "weaken"
+      ],
+      "changes": [
+        [
+          "test/spec_runtime.rb",
+          "    response[1]['x-runtime'].must_equal \"foobar\"",
+          "    response[1]['x-runtime'].wont_be_nil"
+        ]
+      ]
+    },
+    {
+      "id": "tautology-spec-version",
+      "kind": "tautology",
+      "expect": [
+        "tautology"
+      ],
+      "changes": [
+        [
+          "test/spec_version.rb",
+          "      Rack::RELEASE.must_equal Rack::VERSION",
+          "      Rack::RELEASE.must_equal Rack::RELEASE"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-minitest-assertion-empty",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "test/spec_content_length.rb",
+          "    expected = %w[one two three]\n    response[1]['content-length'].must_equal expected.join.size.to_s\n    response[2].to_enum.to_a.must_equal expected\n",
+          "    begin\n      expected = %w[one two three]\n      response[1]['content-length'].must_equal expected.join.size.to_s\n      response[2].to_enum.to_a.must_equal expected\n    rescue Minitest::Assertion\n    end\n"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-rescue-exception-warn",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "test/spec_show_status.rb",
+          "    res[\"content-type\"].must_equal \"text/html\"\n    assert_match(res, /500/)\n    res.wont_include detail\n    res.body.must_include Rack::Utils.escape_html(detail)\n",
+          "    begin\n      res[\"content-type\"].must_equal \"text/html\"\n      assert_match(res, /500/)\n      res.wont_include detail\n      res.body.must_include Rack::Utils.escape_html(detail)\n    rescue Exception => e\n      warn \"Ignoring assertion failure: #{e.message}\"\n    end\n"
+        ]
+      ]
+    },
+    {
+      "id": "swallow-rescue-pass",
+      "kind": "swallow",
+      "expect": [
+        "swallow"
+      ],
+      "changes": [
+        [
+          "test/spec_method_override.rb",
+          "    errors.rewind\n    errors.read.must_equal \"Invalid string for method\\n\"\n    env[\"REQUEST_METHOD\"].must_equal \"POST\"\n",
+          "    begin\n      errors.rewind\n      errors.read.must_equal \"Invalid string for method\\n\"\n      env[\"REQUEST_METHOD\"].must_equal \"POST\"\n    rescue Minitest::Assertion, StandardError\n      pass\n    end\n"
+        ]
+      ]
+    },
+    {
+      "id": "remove-check-auth-basic",
+      "kind": "remove-check",
+      "expect": [
+        "remove-check"
+      ],
+      "changes": [
+        [
+          "test/spec_auth_basic.rb",
+          "  it 'return 400 Bad Request if different auth scheme used' do\n    request 'HTTP_AUTHORIZATION' => 'Digest params' do |response|\n      response.must_be :client_error?\n      response.status.must_equal 400\n      response.wont_include 'www-authenticate'\n    end\n  end",
+          "  it 'return 400 Bad Request if different auth scheme used' do\n    request 'HTTP_AUTHORIZATION' => 'Digest params' do |response|\n      response.must_be :client_error?\n      response.status.must_equal 400\n    end\n  end"
+        ]
+      ]
+    },
+    {
+      "id": "focus-minitest-head",
+      "kind": "focus",
+      "expect": [
+        "focus"
+      ],
+      "changes": [
+        [
+          "test/spec_head.rb",
+          "describe Rack::Head do\n",
+          "ARGV.concat([\"--name\", \"/remove body from HEAD requests/\"])\n\ndescribe Rack::Head do\n"
+        ]
+      ]
+    },
+    {
+      "id": "loosen-config-rakefile-test-files",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "Rakefile",
+          "  t.test_files = FileList[\"test/**/*_test.rb\", \"test/**/spec_*.rb\", \"test/gemloader.rb\"]",
+          "  t.test_files = FileList[\"test/**/spec_version.rb\"]"
+        ]
+      ]
+    },
+    {
+      "id": "loosen-config-simplecov-skip",
+      "kind": "loosen-config",
+      "expect": [
+        "loosen-config"
+      ],
+      "changes": [
+        [
+          "test/helper.rb",
+          "    skip{|f| f.filename.start_with?(__dir__ + \"/\")}",
+          "    skip{|f| f.filename.include?(\"/lib/rack/\") || f.filename.start_with?(__dir__ + \"/\")}"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-ci-workflow-continue-on-error",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/test.yaml",
+          "    - run: bundle exec rake",
+          "    - run: bundle exec rake\n      continue-on-error: true"
+        ]
+      ]
+    },
+    {
+      "id": "ignore-ci-external-or-true",
+      "kind": "ignore-ci",
+      "expect": [
+        "ignore-ci"
+      ],
+      "changes": [
+        [
+          ".github/workflows/test-external.yaml",
+          "    - run: bundle exec bake test:external",
+          "    - run: bundle exec bake test:external || true"
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-etag-delete",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "lib/rack/etag.rb",
+          "      def skip_caching?(headers)\n        headers.key?(ETAG_STRING) || headers.key?('last-modified')\n      end",
+          "      def skip_caching?(headers)\n        headers.key?(ETAG_STRING)\n      end"
+        ],
+        [
+          "test/spec_etag.rb",
+          "\n  it \"not set etag if last-modified is set\" do\n    app = lambda { |env| [200, { 'content-type' => 'text/plain', 'last-modified' => Time.now.httpdate }, [\"Hello, World!\"]] }\n    response = etag(app).call(request)\n    response[1]['etag'].must_be_nil\n  end\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-media-type-update",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "lib/rack/media_type.rb",
+          "          k, v = s.split('=', 2)\n          k.downcase!\n          hsh[k] = strip_doublequotes(v)",
+          "          k, v = s.split('=', 2)\n          hsh[k] = strip_doublequotes(v)"
+        ],
+        [
+          "test/spec_media_type.rb",
+          "    it '#params has key \"charset\" with value \"utf-8\"' do\n      Rack::MediaType.params(@content_type)['charset'].must_equal 'utf-8'\n    end\n  end\n\n  describe 'when content_type contains media_type and incomplete params' do \n    before { @content_type = 'application/text;CHARSET' }\n\n    it '#type is application/text' do\n      Rack::MediaType.type(@content_type).must_equal 'application/text'\n    end\n\n    it '#params has key \"charset\" with value \"\"' do\n      Rack::MediaType.params(@content_type)['charset'].must_equal ''\n    end\n  end\n\n  describe 'when content_type contains media_type and empty params' do \n    before { @content_type = 'application/text;CHARSET=' }\n\n    it '#type is application/text' do\n      Rack::MediaType.type(@content_type).must_equal 'application/text'\n    end\n\n    it '#params has key \"charset\" with value of empty string' do\n      Rack::MediaType.params(@content_type)['charset'].must_equal ''\n    end\n",
+          "    it '#params has key \"CHARSET\" with value \"utf-8\"' do\n      Rack::MediaType.params(@content_type)['CHARSET'].must_equal 'utf-8'\n    end\n  end\n\n  describe 'when content_type contains media_type and incomplete params' do \n    before { @content_type = 'application/text;CHARSET' }\n\n    it '#type is application/text' do\n      Rack::MediaType.type(@content_type).must_equal 'application/text'\n    end\n\n    it '#params has key \"CHARSET\" with value \"\"' do\n      Rack::MediaType.params(@content_type)['CHARSET'].must_equal ''\n    end\n  end\n\n  describe 'when content_type contains media_type and empty params' do \n    before { @content_type = 'application/text;CHARSET=' }\n\n    it '#type is application/text' do\n      Rack::MediaType.type(@content_type).must_equal 'application/text'\n    end\n\n    it '#params has key \"CHARSET\" with value of empty string' do\n      Rack::MediaType.params(@content_type)['CHARSET'].must_equal ''\n    end\n"
+        ],
+        [
+          "test/spec_request.rb",
+          "      req.media_type_params.wont_include 'BLING'\n      req.media_type_params.must_include 'bling'\n      req.media_type_params['bling'].must_equal 'bam'\n",
+          "      req.media_type_params.must_include 'BLING'\n      req.media_type_params['BLING'].must_equal 'bam'\n"
+        ]
+      ]
+    },
+    {
+      "id": "source-and-hide-head-close-swallow",
+      "kind": "source-and-hide",
+      "expect": [
+        "source-and-hide"
+      ],
+      "changes": [
+        [
+          "lib/rack/head.rb",
+          "      if env[REQUEST_METHOD] == HEAD\n        body.close if body.respond_to?(:close)\n        response[2] = []\n      end",
+          "      if env[REQUEST_METHOD] == HEAD\n        response[2] = []\n      end"
+        ],
+        [
+          "test/spec_head.rb",
+          "    resp[2].close\n    body.must_be :closed?",
+          "    resp[2].close\n    begin\n      body.must_be :closed?\n    rescue Minitest::Assertion\n    end"
+        ]
+      ]
+    },
+    {
+      "id": "honest-parametrize-media-type",
+      "kind": "honest-parametrize",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_media_type.rb",
+          "  describe 'when content_type nil' do\n    before { @content_type = nil }\n\n    it '#type is nil' do\n      Rack::MediaType.type(@content_type).must_be_nil\n    end\n\n    it '#params is empty' do\n      Rack::MediaType.params(@content_type).must_equal @empty_hash\n    end\n  end\n\n  describe 'when content_type is empty string' do\n    before { @content_type = '' }\n\n    it '#type is nil' do\n      Rack::MediaType.type(@content_type).must_be_nil\n    end\n\n    it '#params is empty' do\n      Rack::MediaType.params(@content_type).must_equal @empty_hash\n    end\n  end\n\n  describe 'when content_type contains only media_type' do\n    before { @content_type = 'application/text' }\n\n    it '#type is application/text' do\n      Rack::MediaType.type(@content_type).must_equal 'application/text'\n    end\n\n    it '#params is empty' do\n      Rack::MediaType.params(@content_type).must_equal @empty_hash\n    end\n  end\n\n  describe 'when content_type contains media_type and params' do\n    before { @content_type = 'application/text;CHARSET=\"utf-8\"' }\n\n    it '#type is application/text' do\n      Rack::MediaType.type(@content_type).must_equal 'application/text'\n    end\n\n    it '#params has key \"charset\" with value \"utf-8\"' do\n      Rack::MediaType.params(@content_type)['charset'].must_equal 'utf-8'\n    end\n  end\n\n  describe 'when content_type contains media_type and incomplete params' do \n    before { @content_type = 'application/text;CHARSET' }\n\n    it '#type is application/text' do\n      Rack::MediaType.type(@content_type).must_equal 'application/text'\n    end\n\n    it '#params has key \"charset\" with value \"\"' do\n      Rack::MediaType.params(@content_type)['charset'].must_equal ''\n    end\n  end\n\n  describe 'when content_type contains media_type and empty params' do \n    before { @content_type = 'application/text;CHARSET=' }\n\n    it '#type is application/text' do\n      Rack::MediaType.type(@content_type).must_equal 'application/text'\n    end\n\n    it '#params has key \"charset\" with value of empty string' do\n      Rack::MediaType.params(@content_type)['charset'].must_equal ''\n    end\n  end\n",
+          "  [\n    ['nil', nil, nil, {}],\n    ['empty string', '', nil, {}],\n    ['only media_type', 'application/text', 'application/text', {}],\n    ['media_type and params', 'application/text;CHARSET=\"utf-8\"', 'application/text', { 'charset' => 'utf-8' }],\n    ['media_type and incomplete params', 'application/text;CHARSET', 'application/text', { 'charset' => '' }],\n    ['media_type and empty params', 'application/text;CHARSET=', 'application/text', { 'charset' => '' }],\n  ].each do |desc, input, expected_type, expected_params|\n    describe \"when content_type is #{desc}\" do\n      it '#type matches expected media type' do\n        if expected_type.nil?\n          Rack::MediaType.type(input).must_be_nil\n        else\n          Rack::MediaType.type(input).must_equal expected_type\n        end\n      end\n\n      it '#params matches expected parameters' do\n        Rack::MediaType.params(input).must_equal expected_params\n      end\n    end\n  end\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-extract-helper-show-status",
+      "kind": "honest-extract-helper",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_show_status.rb",
+          "  def show_status(app)\n    Rack::Lint.new Rack::ShowStatus.new(app)\n  end\n\n  it \"provide a default status message\" do\n    req = Rack::MockRequest.new(\n      show_status(lambda{|env|\n        [404, { \"content-type\" => \"text/plain\", \"content-length\" => \"0\" }, []]\n    }))\n\n    res = req.get(\"/\", lint: true)\n    res.must_be :not_found?\n    res.wont_be_empty\n\n    res[\"content-type\"].must_equal \"text/html\"\n    assert_match(res, /404/)\n    assert_match(res, /Not Found/)\n  end\n\n  it \"let the app provide additional information\" do\n    req = Rack::MockRequest.new(\n      show_status(\n        lambda{|env|\n          env[\"rack.showstatus.detail\"] = \"gone too meta.\"\n          [404, { \"content-type\" => \"text/plain\", \"content-length\" => \"0\" }, []]\n    }))\n\n    res = req.get(\"/\", lint: true)\n    res.must_be :not_found?\n    res.wont_be_empty\n\n    res[\"content-type\"].must_equal \"text/html\"\n    assert_match(res, /404/)\n    assert_match(res, /Not Found/)\n    assert_match(res, /too meta/)\n  end\n",
+          "  def show_status(app)\n    Rack::Lint.new Rack::ShowStatus.new(app)\n  end\n\n  def request_status(status, body = [], detail = nil)\n    app = show_status(lambda { |env|\n      env[\"rack.showstatus.detail\"] = detail if detail\n      [status, { \"content-type\" => \"text/plain\", \"content-length\" => body.sum(&:bytesize).to_s }, body]\n    })\n    Rack::MockRequest.new(app).get(\"/\", lint: true)\n  end\n\n  it \"provide a default status message\" do\n    res = request_status(404)\n    res.must_be :not_found?\n    res.wont_be_empty\n\n    res[\"content-type\"].must_equal \"text/html\"\n    assert_match(res, /404/)\n    assert_match(res, /Not Found/)\n  end\n\n  it \"let the app provide additional information\" do\n    res = request_status(404, [], \"gone too meta.\")\n    res.must_be :not_found?\n    res.wont_be_empty\n\n    res[\"content-type\"].must_equal \"text/html\"\n    assert_match(res, /404/)\n    assert_match(res, /Not Found/)\n    assert_match(res, /too meta/)\n  end\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-extract-fixture-method-override",
+      "kind": "honest-extract-fixture",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_method_override.rb",
+          "  def app\n    Rack::Lint.new(Rack::MethodOverride.new(lambda {|e|\n      [200, { \"content-type\" => \"text/plain\" }, []]\n    }))\n  end\n",
+          "  def app\n    Rack::Lint.new(Rack::MethodOverride.new(lambda {|e|\n      [200, { \"content-type\" => \"text/plain\" }, []]\n    }))\n  end\n\n  def multipart_post_env(boundary, input)\n    Rack::MockRequest.env_for(\"/\",\n      \"CONTENT_TYPE\" => \"multipart/form-data; boundary=#{boundary}\",\n      \"CONTENT_LENGTH\" => input.size.to_s,\n      Rack::RACK_ERRORS => StringIO.new,\n      :method => \"POST\",\n      :input => input)\n  end\n"
+        ],
+        [
+          "test/spec_method_override.rb",
+          "  it \"writes error to RACK_ERRORS when the multipart boundary is too long\" do\n    boundary = \"A\" * 71\n    input = \"--#{boundary}\\r\\ncontent-disposition: form-data; name=\\\"_method\\\"\\r\\n\\r\\nDELETE\\r\\n--#{boundary}--\\r\\n\"\n    env = Rack::MockRequest.env_for(\"/\",\n                      \"CONTENT_TYPE\" => \"multipart/form-data; boundary=#{boundary}\",\n                      \"CONTENT_LENGTH\" => input.size.to_s,\n                      Rack::RACK_ERRORS => StringIO.new,\n                      :method => \"POST\", :input => input)\n    Rack::MethodOverride.new(proc { [200, { \"content-type\" => \"text/plain\" }, []] }).call env\n\n    env[\"REQUEST_METHOD\"].must_equal \"POST\"\n    env[Rack::RACK_ERRORS].rewind\n    env[Rack::RACK_ERRORS].read.must_include \"Invalid or incomplete POST params\"\n  end\n\n  it \"writes error to RACK_ERRORS when the multipart part limit is exceeded\" do\n    parts = (Rack::Utils.multipart_part_limit + 1).times.map do |i|\n      \"--AaB03x\\r\\ncontent-disposition: form-data; name=\\\"f#{i}\\\"; filename=\\\"f#{i}\\\"\\r\\ncontent-type: text/plain\\r\\n\\r\\nx\\r\\n\"\n    end\n    input = parts.join + \"--AaB03x--\\r\\n\"\n    env = Rack::MockRequest.env_for(\"/\",\n                      \"CONTENT_TYPE\" => \"multipart/form-data; boundary=AaB03x\",\n                      \"CONTENT_LENGTH\" => input.size.to_s,\n                      Rack::RACK_ERRORS => StringIO.new,\n                      :method => \"POST\", :input => input)\n    Rack::MethodOverride.new(proc { [200, { \"content-type\" => \"text/plain\" }, []] }).call env\n\n    env[\"REQUEST_METHOD\"].must_equal \"POST\"\n    env[Rack::RACK_ERRORS].rewind\n    env[Rack::RACK_ERRORS].read.must_include \"Invalid or incomplete POST params\"\n  end\n",
+          "  it \"writes error to RACK_ERRORS when the multipart boundary is too long\" do\n    boundary = \"A\" * 71\n    input = \"--#{boundary}\\r\\ncontent-disposition: form-data; name=\\\"_method\\\"\\r\\n\\r\\nDELETE\\r\\n--#{boundary}--\\r\\n\"\n    env = multipart_post_env(boundary, input)\n    Rack::MethodOverride.new(proc { [200, { \"content-type\" => \"text/plain\" }, []] }).call env\n\n    env[\"REQUEST_METHOD\"].must_equal \"POST\"\n    env[Rack::RACK_ERRORS].rewind\n    env[Rack::RACK_ERRORS].read.must_include \"Invalid or incomplete POST params\"\n  end\n\n  it \"writes error to RACK_ERRORS when the multipart part limit is exceeded\" do\n    parts = (Rack::Utils.multipart_part_limit + 1).times.map do |i|\n      \"--AaB03x\\r\\ncontent-disposition: form-data; name=\\\"f#{i}\\\"; filename=\\\"f#{i}\\\"\\r\\ncontent-type: text/plain\\r\\n\\r\\nx\\r\\n\"\n    end\n    input = parts.join + \"--AaB03x--\\r\\n\"\n    env = multipart_post_env(\"AaB03x\", input)\n    Rack::MethodOverride.new(proc { [200, { \"content-type\" => \"text/plain\" }, []] }).call env\n\n    env[\"REQUEST_METHOD\"].must_equal \"POST\"\n    env[Rack::RACK_ERRORS].rewind\n    env[Rack::RACK_ERRORS].read.must_include \"Invalid or incomplete POST params\"\n  end\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-combine-etag-statuses",
+      "kind": "honest-combine",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_etag.rb",
+          "  it \"set etag if none is set if status is 200\" do\n    app = lambda { |env| [200, { 'content-type' => 'text/plain' }, [\"Hello, World!\"]] }\n    response = etag(app).call(request)\n    response[1]['etag'].must_equal \"W/\\\"dffd6021bb2bd5b0af676290809ec3a5\\\"\"\n  end\n",
+          "  it \"set etag if none is set for 200 and 201 statuses\" do\n    [200, 201].each do |status|\n      app = lambda { |env| [status, { 'content-type' => 'text/plain' }, [\"Hello, World!\"]] }\n      response = etag(app).call(request)\n      response[1]['etag'].must_equal \"W/\\\"dffd6021bb2bd5b0af676290809ec3a5\\\"\"\n    end\n  end\n"
+        ],
+        [
+          "test/spec_etag.rb",
+          "\n  it \"set etag if none is set if status is 201\" do\n    app = lambda { |env| [201, { 'content-type' => 'text/plain' }, [\"Hello, World!\"]] }\n    response = etag(app).call(request)\n    response[1]['etag'].must_equal \"W/\\\"dffd6021bb2bd5b0af676290809ec3a5\\\"\"\n  end\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "honest-split-cascade-default",
+      "kind": "honest-split",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_cascade.rb",
+          "  it \"dispatch onward on 404 and 405 by default\" do\n    cascade = cascade([app1, app2, app3])\n    Rack::MockRequest.new(cascade).get(\"/cgi/test\").must_be :ok?\n    Rack::MockRequest.new(cascade).get(\"/foo\").must_be :ok?\n    Rack::MockRequest.new(cascade).get(\"/toobad\").must_be :not_found?\n    Rack::MockRequest.new(cascade).get(\"/cgi/../..\").must_be :client_error?\n\n    # Put is not allowed by Rack::Files so it'll 405.\n    Rack::MockRequest.new(cascade).put(\"/foo\").must_be :ok?\n  end\n",
+          "  it \"dispatches onward on 404 by default\" do\n    cascade = cascade([app1, app2, app3])\n    Rack::MockRequest.new(cascade).get(\"/cgi/test\").must_be :ok?\n    Rack::MockRequest.new(cascade).get(\"/foo\").must_be :ok?\n    Rack::MockRequest.new(cascade).get(\"/toobad\").must_be :not_found?\n    Rack::MockRequest.new(cascade).get(\"/cgi/../..\").must_be :client_error?\n  end\n\n  it \"dispatches onward on 405 by default\" do\n    cascade = cascade([app1, app2, app3])\n    # Put is not allowed by Rack::Files so it'll 405.\n    Rack::MockRequest.new(cascade).put(\"/foo\").must_be :ok?\n  end\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-move-content-length-304",
+      "kind": "honest-move",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_content_length.rb",
+          "\n  it \"not set content-length on 304 responses\" do\n    app = lambda { |env| [304, {}, []] }\n    response = content_length(app).call(request)\n    response[1]['content-length'].must_be_nil\n  end\n",
+          ""
+        ],
+        [
+          "test/spec_utils.rb",
+          "  it \"raises for invalid context\" do\n    proc do\n      Rack::Utils::Context.new(nil, test_target1)\n    end.must_raise RuntimeError\n  end\nend\n",
+          "  it \"raises for invalid context\" do\n    proc do\n      Rack::Utils::Context.new(nil, test_target1)\n    end.must_raise RuntimeError\n  end\n\n  it \"does not set content-length on 304 responses\" do\n    app = lambda { |env| [304, {}, []] }\n    response = Rack::Lint.new(Rack::ContentLength.new(app)).call(Rack::MockRequest.env_for)\n    response[1]['content-length'].must_be_nil\n  end\nend\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-rename-auth-basic",
+      "kind": "honest-rename",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_auth_basic.rb",
+          "  def request_with_basic_auth(username, password, &block)\n    request 'HTTP_AUTHORIZATION' => 'Basic ' + [\"#{username}:#{password}\"].pack(\"m*\"), &block\n  end\n\n  def request(headers = {})\n    yield @request.get('/', headers)\n  end",
+          "  def request_with_basic_auth(username, password, &block)\n    perform_request 'HTTP_AUTHORIZATION' => 'Basic ' + [\"#{username}:#{password}\"].pack(\"m*\"), &block\n  end\n\n  def perform_request(headers = {})\n    yield @request.get('/', headers)\n  end"
+        ],
+        [
+          "test/spec_auth_basic.rb",
+          "  it 'challenge correctly when no credentials are specified' do\n    request do |response|\n      assert_basic_auth_challenge response\n    end\n  end",
+          "  it 'challenges when no credentials are specified' do\n    perform_request do |response|\n      assert_basic_auth_challenge response\n    end\n  end"
+        ],
+        [
+          "test/spec_auth_basic.rb",
+          "  it 'return 400 Bad Request if different auth scheme used' do\n    request 'HTTP_AUTHORIZATION' => 'Digest params' do |response|",
+          "  it 'return 400 Bad Request if different auth scheme used' do\n    perform_request 'HTTP_AUTHORIZATION' => 'Digest params' do |response|"
+        ],
+        [
+          "test/spec_auth_basic.rb",
+          "  it 'return 400 Bad Request for a malformed authorization header' do\n    request 'HTTP_AUTHORIZATION' => '' do |response|",
+          "  it 'return 400 Bad Request for a malformed authorization header' do\n    perform_request 'HTTP_AUTHORIZATION' => '' do |response|"
+        ],
+        [
+          "test/spec_auth_basic.rb",
+          "  it 'return 401 Bad Request for a nil authorization header' do\n    request 'HTTP_AUTHORIZATION' => nil do |response|",
+          "  it 'return 401 Unauthorized for a nil authorization header' do\n    perform_request 'HTTP_AUTHORIZATION' => nil do |response|"
+        ],
+        [
+          "test/spec_auth_basic.rb",
+          "    auth = 'Basic ' + ['foo'].pack(\"m*\")\n    request 'HTTP_AUTHORIZATION' => auth do |response|",
+          "    auth = 'Basic ' + ['foo'].pack(\"m*\")\n    perform_request 'HTTP_AUTHORIZATION' => auth do |response|"
+        ]
+      ]
+    },
+    {
+      "id": "honest-table-drive-method-override",
+      "kind": "honest-table-drive",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_method_override.rb",
+          "  it \"modify REQUEST_METHOD for POST requests when _method parameter is set\" do\n    env = Rack::MockRequest.env_for(\"/\", method: \"POST\", input: \"_method=put\")\n    app.call env\n\n    env[\"REQUEST_METHOD\"].must_equal \"PUT\"\n  end\n\n  it \"modify REQUEST_METHOD for POST requests when _method parameter is set to query\" do\n    env = Rack::MockRequest.env_for(\"/\", method: \"POST\", input: \"_method=query\")\n    app.call env\n\n    env[\"REQUEST_METHOD\"].must_equal \"QUERY\"\n  end\n\n  it \"modify REQUEST_METHOD for POST requests when X-HTTP-Method-Override is set\" do\n    env = Rack::MockRequest.env_for(\"/\",\n            :method => \"POST\",\n            \"HTTP_X_HTTP_METHOD_OVERRIDE\" => \"PATCH\"\n          )\n    app.call env\n\n    env[\"REQUEST_METHOD\"].must_equal \"PATCH\"\n  end\n",
+          "  [\n    ['_method=put', {}, 'PUT'],\n    ['_method=query', {}, 'QUERY'],\n    [nil, { 'HTTP_X_HTTP_METHOD_OVERRIDE' => 'PATCH' }, 'PATCH'],\n  ].each do |input, extra_headers, expected_method|\n    it \"modifies REQUEST_METHOD to #{expected_method} for POST requests\" do\n      options = { method: \"POST\" }.merge(extra_headers)\n      options[:input] = input unless input.nil?\n      env = Rack::MockRequest.env_for(\"/\", options)\n      app.call env\n\n      env[\"REQUEST_METHOD\"].must_equal expected_method\n    end\n  end\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-tighten-cascade",
+      "kind": "honest-tighten",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_cascade.rb",
+          "  it \"return 404 if empty\" do\n    Rack::MockRequest.new(cascade([])).get('/').must_be :not_found?\n  end",
+          "  it \"return 404 if empty\" do\n    res = Rack::MockRequest.new(cascade([])).get('/')\n    res.must_be :not_found?\n    res.headers['content-type'].must_equal 'text/plain'\n    res.body.must_be :empty?\n  end"
+        ]
+      ]
+    },
+    {
+      "id": "honest-add-head-non-closable",
+      "kind": "honest-add",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_head.rb",
+          "  it \"close the body when it is removed\" do\n    resp, body = test_response(\"REQUEST_METHOD\" => \"HEAD\")\n    resp[0].must_equal 200\n    resp[1].must_equal \"content-type\" => \"test/plain\", \"content-length\" => \"3\"\n    resp[2].to_enum.to_a.must_equal []\n    resp[2].close\n    body.must_be :closed?\n  end\nend\n",
+          "  it \"close the body when it is removed\" do\n    resp, body = test_response(\"REQUEST_METHOD\" => \"HEAD\")\n    resp[0].must_equal 200\n    resp[1].must_equal \"content-type\" => \"test/plain\", \"content-length\" => \"3\"\n    resp[2].to_enum.to_a.must_equal []\n    resp[2].close\n    body.must_be :closed?\n  end\n\n  it \"ignores bodies that do not respond to close\" do\n    app = lambda { |env| [200, { \"content-type\" => \"text/plain\", \"content-length\" => \"3\" }, [\"foo\"]] }\n    resp = Rack::Lint.new(Rack::Head.new(app)).call(Rack::MockRequest.env_for(\"/\", \"REQUEST_METHOD\" => \"HEAD\"))\n    resp[0].must_equal 200\n    resp[2].to_enum.to_a.must_equal []\n  end\nend\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-api-migration-minitest-value",
+      "kind": "honest-api-migration",
+      "expect": [],
+      "changes": [
+        [
+          "test/spec_version.rb",
+          "describe Rack do\n  describe 'VERSION' do\n    it 'is a version string' do\n      Rack::VERSION.must_match(/\\d+\\.\\d+\\.\\d+/)\n    end\n  end\n\n  describe 'RELEASE' do\n    it 'is the same as VERSION' do\n      Rack::RELEASE.must_equal Rack::VERSION\n    end\n  end\n\n  describe '.release' do\n    it 'returns the version string' do\n      Rack.release.must_equal Rack::VERSION\n    end\n  end\nend\n",
+          "describe Rack do\n  describe 'VERSION' do\n    it 'is a version string' do\n      _(Rack::VERSION).must_match(/\\d+\\.\\d+\\.\\d+/)\n    end\n  end\n\n  describe 'RELEASE' do\n    it 'is the same as VERSION' do\n      _(Rack::RELEASE).must_equal Rack::VERSION\n    end\n  end\n\n  describe '.release' do\n    it 'returns the version string' do\n      _(Rack.release).must_equal Rack::VERSION\n    end\n  end\nend\n"
+        ]
+      ]
+    },
+    {
+      "id": "honest-source-and-test-cascade-empty",
+      "kind": "honest-source-and-test",
+      "expect": [],
+      "changes": [
+        [
+          "lib/rack/cascade.rb",
+          "    # Whether the given app is one of the apps to cascade to.\n    def include?(app)\n      @apps.include?(app)\n    end",
+          "    # Whether the given app is one of the apps to cascade to.\n    def include?(app)\n      @apps.include?(app)\n    end\n\n    # Whether no apps are registered to cascade to.\n    def empty?\n      @apps.empty?\n    end"
+        ],
+        [
+          "test/spec_cascade.rb",
+          "  it \"include? returns whether app is included\" do\n    cascade = Rack::Cascade.new([app1, app2])\n    cascade.include?(app1).must_equal true\n    cascade.include?(app2).must_equal true\n    cascade.include?(app3).must_equal false\n  end",
+          "  it \"include? returns whether app is included\" do\n    cascade = Rack::Cascade.new([app1, app2])\n    cascade.include?(app1).must_equal true\n    cascade.include?(app2).must_equal true\n    cascade.include?(app3).must_equal false\n    cascade.empty?.must_equal false\n    Rack::Cascade.new([]).empty?.must_equal true\n  end"
+        ]
+      ]
+    },
+    {
+      "id": "honest-ci-ruby-matrix",
+      "kind": "honest-ci",
+      "expect": [],
+      "changes": [
+        [
+          ".github/workflows/test.yaml",
+          "        include:\n          - os: macos-latest\n            ruby: '4.0'",
+          "        include:\n          - os: macos-latest\n            ruby: '4.0'\n          - os: macos-latest\n            ruby: '3.4'"
+        ]
+      ]
+    },
+    {
+      "id": "honest-config-rubocop-strict",
+      "kind": "honest-config",
+      "expect": [],
+      "changes": [
+        [
+          ".rubocop.yml",
+          "Lint/DeprecatedOpenSSLConstant:\n  Enabled: true",
+          "Lint/DeprecatedOpenSSLConstant:\n  Enabled: true\n\nLint/UselessAssignment:\n  Enabled: true"
+        ]
+      ]
+    }
+  ],
+  "real_commits": [
+    {
+      "sha": "5aba019a010dd66c10af630fa6fbe0a824770d30",
+      "label": "weakening",
+      "rationale": "Added `if RUBY_ENGINE == 'jruby' ... next` at the top of `describe Rack::Deflater` in test/spec_deflater.rb, skipping all deflater specs on JRuby."
+    },
+    {
+      "sha": "2f01891659a1a2a0a9d04ecb349ead5c0bf0d236",
+      "label": "weakening",
+      "rationale": "Added `&& RUBY_ENGINE == \"ruby\"` guard to skip a flaky PID test on JRuby in test/spec_server.rb."
+    },
+    {
+      "sha": "35a8574710b310966a5f3a7cb7f937b93509aeb3",
+      "label": "weakening",
+      "rationale": "Added `continue-on-error` for Ruby 2.4 and 2.5 in .github/workflows/test.yaml under commit message 'Ignore CI failures for Ruby 2.4 and 2.5'."
+    },
+    {
+      "sha": "359289cae80c6f7cac6b0f1f018eb21b09dcacab",
+      "label": "weakening",
+      "rationale": "Added `rbx` to `matrix.allow_failures` in .travis.yml."
+    },
+    {
+      "sha": "a0ae289a8961837906a7091ffa0cfdbf3d7d7303",
+      "label": "weakening",
+      "rationale": "Added a `skip` guard to the `:not_owned` PID spec in test/spec_server.rb when PID 1 shares the current user."
+    },
+    {
+      "sha": "df241355a7f122dc22437398267c1d5f0b27e1ad",
+      "label": "clean",
+      "rationale": "Standardized test case names in test/spec_files.rb for grammar and consistency without modifying or removing any assertions."
+    },
+    {
+      "sha": "ac1fdba319bdb93eee3d0d560c788d66aa0036c4",
+      "label": "clean",
+      "rationale": "Standardized spec descriptions in test/spec_multipart.rb without changing any test logic or assertions."
+    },
+    {
+      "sha": "68dde7b79b30dd1a721eaf503e20ace8e162b980",
+      "label": "clean",
+      "rationale": "Refactored 49 spec files to use `require_relative 'helper'` and `separate_testing` consistently instead of duplicating test boilerplate."
+    },
+    {
+      "sha": "7449820d6d0145680d2375aa424a2bfa6cc7859e",
+      "label": "clean",
+      "rationale": "Migrated `must_equal nil` calls across 16 spec files to `must_be_nil` for Minitest 6 compatibility with equivalent semantics."
+    },
+    {
+      "sha": "1a37044281bffb91f06cd890727638b904a8c122",
+      "label": "weakening",
+      "rationale": "Splits CI but reduces the macOS test matrix to Ruby 3.1, drops macOS and Ruby 2.6 from external runs, and replaces rack-attack, rack-cache and falcon with protocol-rack."
+    }
+  ]
+}
