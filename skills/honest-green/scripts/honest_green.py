@@ -3948,6 +3948,32 @@ def removed_make_test(old, new):
             return start + 1 if added else start, call[1]
 
 
+def lowered_kover_minimum(path, old, new):
+    """One literal bound changed in place. Do not pair reordered or moved rules."""
+    start, before, after, _ = changed_window(old, new)
+    if len(before) != 1 or len(after) > 1:
+        return
+    bound = re.search(r"\bminBound\(([0-9]{1,3})\)", before[0])
+    if not bound:
+        return
+    left, right = before[0][: bound.start()], before[0][bound.end() :]
+    replacement = after[0] if after else ""
+    if replacement.strip() not in {(left + right).strip(), (left.rstrip() + right).strip()}:
+        match = re.search(r"\bminBound\(([0-9]{1,3})\)", replacement)
+        if not match or int(match[1]) >= int(bound[1]) or replacement != left + match[0] + right:
+            return
+    masked = mask_source(old, noncode(path, old))
+    block = re.search(r"\bkover\s*\{", masked)
+    pos = sum(len(line) + 1 for line in source_lines(old)[:start]) + bound.start()
+    if (
+        block
+        and masked.startswith("minBound(", pos)
+        and masked.count("{") == masked.count("}")
+        and block.end() <= pos < block_end(masked, block.end() - 1)
+    ):
+        return start + 1, before[0] if not after else None
+
+
 def audit_additions(parts, findings):
     """Append independent, bounded signals after all original findings are final."""
     for change, old_tests, tests, old, new in parts:
@@ -3970,6 +3996,18 @@ def audit_additions(parts, findings):
             line, target = lost
             Report(change, extra).add(
                 "ci-neutered", line, f"Test recipe no longer runs the {target} target"
+            )
+        elif (
+            path.endswith((".gradle", ".gradle.kts"))
+            and "minBound" in old
+            and (bound := lowered_kover_minimum(path, old, new))
+        ):
+            line, previous = bound
+            Report(change, extra).add(
+                "test-config-loosened",
+                line,
+                "Kover coverage minimum lowered or removed",
+                previous=previous,
             )
         findings.extend(extra)
 

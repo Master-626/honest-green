@@ -79,6 +79,28 @@ def test_kover_bounds_are_scoped(repo):
     assert [f["rule"] for f in repo.findings()] == ["test-config-loosened"]
 
 
+@pytest.mark.parametrize("depth", [1, 2_000])
+def test_kover_does_not_expand_nested_blocks(language_diff, depth):
+    before = "kover { minBound(80) }"
+    after = "kover{" * depth + "minBound(80);" * depth + "}" * depth
+    language_diff("coverage.gradle.kts", before, after)
+
+
+def test_incomplete_kover_block(language_diff):
+    language_diff("build.gradle.kts", "kover { verify { minBound(80)", "kover { verify { ")
+
+
+def test_kover_removal_uses_original_line(repo):
+    path = "build.gradle.kts"
+    repo.write(path, "kover { verify {\n  minBound(90)\n} }")
+    repo.commit()
+    repo.write(path, "kover { verify {\n} }")
+    (finding,) = repo.findings()
+    assert finding["line"] == 2
+    assert finding["snippet"] == "minBound(90)"
+    assert finding["severity"] == "medium"
+
+
 def test_maven_integration_skip(repo):
     repo.write("pom.xml", "<skipITs>false</skipITs>")
     repo.commit()
