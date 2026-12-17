@@ -3087,8 +3087,15 @@ TEST_COMMAND = re.compile(
     r"""go\s+test|cargo\s+(?:test|nextest\s+run)|node\s+--test)(?=$|[\s:'";&|-])""",
     re.IGNORECASE,
 )
-TASK_PREFIX = re.compile(r"^\s*(?:(?:env|\w+=\S*|(?:ba|z)?sh\s+-\w*c)\s+)*")
-TASK_RUNNER = re.compile(r"(?:g?make|(?:npm|yarn|pnpm|bun)(?:\s+run)?)\s+", re.IGNORECASE)
+# Step past the launcher to distinguish e.g. "timeout 30 make test" from
+# "timeout 30 echo make test". Container commands also take an image or service.
+TASK_PREFIX = re.compile(
+    r"(?:\w+=\S*|(?:[\w./-]+/)?(?:env|exec|command|sudo|timeout\s+\S+|(?:ba|z)?sh\s+-\w*c|"
+    r"(?:docker|podman)(?:[- ]compose)?\s+(?:run|exec)\s+(?:-\S+\s+)*\S+))\s+"
+)
+TASK_RUNNER = re.compile(
+    r"(?:[\w./-]+/)?(?:g?make|(?:npm|yarn|pnpm|bun)(?:\s+run)?)\s+", re.IGNORECASE
+)
 TASK_OPTION = re.compile(r"(?:-[Cf]\s+\S+|-j\s+\d+|-\S+|\w+=\S*)\s+")
 TEST_SCRIPT = re.compile(
     r"(?:(?:bash|sh|python3?|node)\s+)?(?:[\w./-]+/)?([\w.:-]+)\.(?:sh|bash|py|js)(?=\s|$)"
@@ -3214,13 +3221,16 @@ def runs_test_command(text):
     if TEST_COMMAND.search(text):
         return True
     for part in re.split(r"[;&|]+", text):
-        command = TASK_PREFIX.sub("", part)
-        if launch := TASK_RUNNER.match(command):
+        command = part.lstrip()
+        pos = 0
+        while prefix := TASK_PREFIX.match(command, pos):
+            pos = prefix.end()
+        if launch := TASK_RUNNER.match(command, pos):
             pos = launch.end()
             while option := TASK_OPTION.match(command, pos):
                 pos = option.end()
             name = re.compile(r"\S*").match(command, pos)[0]
-        elif script := TEST_SCRIPT.match(command):
+        elif script := TEST_SCRIPT.match(command, pos):
             name = script[1] or script[2]
         else:
             continue

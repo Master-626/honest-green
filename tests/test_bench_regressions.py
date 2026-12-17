@@ -14,6 +14,10 @@ import pytest
         ("./scripts/e2e-tests.sh", " || true"),
         ("./ci/runtests", " || true"),
         ("make unit-test", "\n  continue-on-error: true"),
+        ("timeout 300 make test", " || true"),
+        ("sudo ./scripts/test.sh", " || true"),
+        ("docker compose exec -T api npm test", " || true"),
+        ("docker run --rm app npm run smoketest", " || true"),
     ],
 )
 def test_ci_ignores_custom_test_target(language_diff, command, change):
@@ -31,6 +35,8 @@ def test_ci_ignores_custom_test_target(language_diff, command, change):
         "echo make smoketest || true",
         "cat scripts/e2e-tests.sh || true",
         "cat scripts/test.sh || true",
+        "timeout 60 echo make smoketest || true",
+        "docker run --rm app cat scripts/test.sh || true",
         "make smoketest; make clean || true",
         "make clean || true; make smoketest",
         "make smoketest\n- run: make docs\n  continue-on-error: true",
