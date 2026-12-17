@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import tokenize
+from bisect import bisect_right
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
@@ -889,7 +890,7 @@ GO_CHECK = re.compile(r"\bif\s+([^{}\n]+?)\s*!=\s*([^{}\n]+?)\s*\{")
 GO_EQUAL = re.compile(r"\bif\s+!\s*(?:(?:bytes|slices|maps)\.Equal|reflect\.DeepEqual)\s*\(")
 GO_FAILURE_METHOD = r"\.(?:(?:Error|Fatal)f?|Fail(?:Now)?)\s*\("
 GO_FAILURE = re.compile(r"\bt" + GO_FAILURE_METHOD)
-GO_HANDLE = re.compile(r"(\w+)\s+(?:\*\s*testing\.T|testing\.TB)\b")
+GO_HANDLE = re.compile(r"\b(\w+)(?:\s*\*\s*testing\.T|\s+testing\.TB)\b")
 DELIMITERS = re.compile(r"[][(){},]")
 
 
@@ -1028,6 +1029,14 @@ def simple_assertions(path, source, masked):
         yield Assertion(number, kind, subject, expected, call.start(), operand=value or None)
 
 
+@dataclass(frozen=True)
+class GoCall:
+    name: str
+    args: tuple
+    scope: tuple
+    line: int = field(compare=False)
+
+
 @dataclass
 class Case:
     line: int
@@ -1039,7 +1048,9 @@ class Case:
     examples: list = field(default_factory=list)
     markers: list = field(default_factory=list)
     body_offset: int = 0
-    go_calls: list[Assertion] = field(default_factory=list)
+    go_calls: list[GoCall] = field(default_factory=list)
+    go_failures: int = 0
+    lost_go_call: GoCall | None = None
 
 
 def pytest_tables(function, names):
@@ -1299,19 +1310,17 @@ def test_body(path, masked, start, end):
 def simple_case(path, clean, masked, start, end, case):
     """Mark checks that a newly added branch or empty handler can bypass."""
     body, offset = test_body(path, masked, start, end)
-    handle = GO_HANDLE.search(masked, start, offset) if path.endswith(".go") else None
+    if path.endswith(".go") and (handle := GO_HANDLE.search(masked, start, offset)):
+        line = case.line + masked.count("\n", start, offset)
+        case.go_calls = list(go_calls(clean, masked, offset, end, handle[1], line))
+        case.go_failures = go_failures(body, handle[1])
     depth = 0
     for item in re.finditer(
         r"[{}]|(?:^|[;\n])\s*(?:(?:return|await)\s+)*(?:\w+\.)?([\w$]+)\s*\(", body
     ):
         if item[1] and not depth:
-            stop, args = call_args(clean, masked, offset + item.end() - 1)
+            _, args = call_args(clean, masked, offset + item.end() - 1)
             case.calls.append((item[1], tuple(args) if args != [""] else ()))
-            pos = offset + item.start(1)
-            if handle and handle[1] in args and masked[pos - 1] != ".":
-                line = masked.count("\n", 0, pos) + 1
-                key = expression(clean[pos:stop])
-                case.go_calls.append(Assertion(line, "helper", item[1], offset=pos, operand=key))
         elif not item[1]:
             depth += 1 if item[0] == "{" else -1
     assertion_guards(path, masked, body, offset, case)
@@ -2371,80 +2380,213 @@ def pair_helpers(parts, pairs, helpers):
             ]
 
 
-def go_check_helpers(masked, names):
-    """Look for checks on a testing handle in a free function with no return value."""
-    for fn in re.finditer(r"\bfunc\s+(\w+)\s*\(", masked):
-        if fn[1] not in names:
+GO_STATEMENT = re.compile(
+    r"\{|(?<=[;{\n])[ \t]*(?:(\w+)\s*\(|"
+    r"(\w+)\.Run\s*\(([^,]*),\s*func\s*\(\s*(\w+)\s*\*testing\.T\s*\)\s*\{|"
+    r"for\s+\w+\s*,\s*(\w+)\s*:=\s*range\s+\[\s*\]\w+\s*\{)"
+)
+GO_PACKAGE = re.compile(r"(?m)^\s*package\s+(\w+)")
+GO_FUNCTION = re.compile(r"\bfunc\s+(\w+)\s*(?:\[[^\]]+\]\s*)?\(")
+GO_RUNNABLE = re.compile(r"Test(?:[A-Z0-9_]\w*)?")
+
+
+def go_calls(clean, masked, start, end, handle, line):
+    """Collect direct statements, including runnable subtests and simple literal loops."""
+    breaks = [m.start() for m in re.compile("\n").finditer(masked, start, end)]
+    pending = [(start, end, handle, (), None)]
+    while pending:
+        pos, stop, handle, scope, loop = pending.pop()
+        while match := GO_STATEMENT.search(masked, pos, stop):
+            pos = match.end()
+            if match[1]:
+                pos, args = call_args(clean, masked, pos - 1)
+                if handle not in args:
+                    continue
+                if args[-1] == "":
+                    args.pop()
+                number = line + bisect_right(breaks, match.start(1))
+                bindings = {handle: "$test"}
+                for value in loop[1] if loop else (None,):
+                    if loop:
+                        bindings[loop[0]] = value
+                    values = tuple(expression(arg, bindings) for arg in args)
+                    yield GoCall(match[1], values, scope, number)
+                continue
+            # Other braces include uncalled closures and conditional code.
+            opening = pos - 1
+            pos = block_end(masked, opening)
+            if match[2] == handle:
+                title = expression(clean[slice(*match.span(3))])
+                pending.append((opening + 1, pos, match[4], scope + (title,), loop))
+            elif match[5] and not loop:
+                _, rows = call_args(clean, masked, opening)
+                block = re.compile(r"\s*\{").match(masked, pos, stop)
+                if block:
+                    pos = block_end(masked, block.end() - 1)
+                    values = [row for row in rows if row]
+                    if values and all(map(LITERAL.fullmatch, values)):
+                        pending.append((block.end(), pos, handle, scope, (match[5], values)))
+
+
+def go_failures(body, handle):
+    """Only failure calls on the test's own handle count as inlined checks."""
+    failure = re.compile(rf"(?<!\.)\b{handle}" + GO_FAILURE_METHOD)
+    argument = re.compile(rf"\s*{handle}\s*,")
+    return len(failure.findall(body)) + sum(
+        1
+        for call in ASSERTION.finditer(body)
+        if call["testify"] and argument.match(body, call.end())
+    )
+
+
+def go_definitions(clean, masked):
+    """Index void functions accepting testing handles, including one-hop wrappers."""
+    for fn in GO_FUNCTION.finditer(masked):
+        if GO_RUNNABLE.fullmatch(fn[1]):
             continue
-        end = block_end(masked, fn.end() - 1)
+        end, args = call_args(clean, masked, fn.end() - 1)
         handle = GO_HANDLE.search(masked, fn.end(), end)
         opening = re.compile(r"\s*\{").match(masked, end)
         if not handle or not opening:
             continue
-        body = masked[opening.end() : block_end(masked, opening.end() - 1)]
-        if re.search(rf"(?<!\.)\b{handle[1]}" + GO_FAILURE_METHOD, body) or any(
-            call["testify"] and re.match(rf"\s*{handle[1]}\s*,", body[call.end() :])
-            for call in ASSERTION.finditer(body)
-        ):
-            yield fn[1]
+        start = opening.end()
+        stop = block_end(masked, start - 1)
+        if go_failures(masked[start:stop], handle[1]):
+            yield fn[1], None
+        else:
+            params = tuple(re.match(r"\w*", arg)[0] for arg in args if arg)
+            yield fn[1], (params, list(go_calls(clean, masked, start, stop, handle[1], 0)))
 
 
-def go_package_checks(root, base, path, source, names):
-    """Consult sibling definitions at the base only for unresolved, removed calls."""
-    masked = mask_source(source, noncode(path, source))
-    checks = set(go_check_helpers(masked, names))
-    package = re.compile(r"(?m)^\s*package\s+(\w+)")
-    declaration = package.search(masked)
-    if base and declaration and names - checks:
-        folder = posixpath.dirname(path)
-        pattern = r"func[[:space:]]+(" + "|".join(sorted(names - checks)) + r")[[:space:]]*\("
-        options = ["-IlzE", "--no-textconv", "--max-depth=0", "-e", pattern]
+def go_package(path, source):
+    spans = noncode(path, source)
+    masked = mask_source(source, spans)
+    clean = mask_source(source, spans, comments_only=True)
+    package = GO_PACKAGE.search(masked)
+    key = (posixpath.dirname(path), package[1]) if package else (path, None)
+    return key, go_definitions(clean, masked)
+
+
+def go_checked_calls(calls, definitions):
+    for call in calls:
+        if call.name not in definitions:
+            continue
+        wrapper = definitions[call.name]
+        if wrapper is None:
+            yield call
+            continue
+        params, children = wrapper
+        if len(call.args) != len(params):
+            continue
+        bindings = dict(zip(params, call.args))
+        for child in children:
+            if child.name in definitions and definitions[child.name] is None:
+                args = tuple(expression(a, bindings) for a in child.args)
+                yield GoCall(child.name, args, call.scope + child.scope, call.line)
+
+
+def go_package_index(root, base, changes, candidates):
+    """Keep old and new definitions separate, sharing unchanged siblings."""
+    before, after = collections.defaultdict(dict), collections.defaultdict(dict)
+    old_files, new_files = {}, {}
+    for change in changes:
+        if (change.old_path or "").endswith(".go"):
+            key, definitions = go_package(change.old_path, change.old)
+            old_files[change.path] = key
+            before[key].update(definitions)
+        if (change.new_path or "").endswith(".go"):
+            key, definitions = go_package(change.new_path, change.new)
+            new_files[change.path] = key
+            after[key].update(definitions)
+
+    # Query size is independent of the number of distinct helper names.
+    folders = {old_files[path][0] for path in candidates if old_files[path][1]}
+    changed = {c.old_path for c in changes}
+    for folder in folders:
         hits = git(
-            root, "grep", *options, base, "--", ":(literal)" + (folder or "."), optional=True
+            root,
+            "grep",
+            "-Ilz",
+            "--no-textconv",
+            "--max-depth=0",
+            "-F",
+            "-e",
+            "testing.T",
+            base,
+            "--",
+            ":(literal)" + (folder or "."),
+            optional=True,
         )
         for hit in os.fsdecode(hits or b"").split("\0"):
-            sibling = hit.partition(":")[2]
-            if (
-                sibling == path
-                or posixpath.dirname(sibling) != folder
-                or not sibling.endswith(".go")
-            ):
+            path = hit.partition(":")[2]
+            if path in changed or not path.endswith(".go") or posixpath.dirname(path) != folder:
                 continue
-            text = Change.decode(git(root, "cat-file", "blob", hit))
-            masked = mask_source(text, noncode(sibling, text))
-            other = package.search(masked)
-            if other and other[1] == declaration[1]:
-                checks.update(go_check_helpers(masked, names))
-    return checks
+            key, definitions = go_package(path, Change.decode(git(root, "cat-file", "blob", hit)))
+            helpers = dict(definitions)
+            before[key].update(helpers)
+            after[key].update(helpers)
+    return before, after, old_files, new_files
 
 
-def go_helper_losses(root, base, change, pairs):
-    """Count dropped checks per caller, independently of helper extraction credit."""
-    lost = []
-    for case, target in pairs.values():
-        if not target or len(case.go_calls) <= len(target.go_calls):
-            continue
-        if len(case.assertions) != len(target.assertions):
-            continue  # A direct loss is already visible, or the check may have been inlined.
-        before = mask_source(case.body, noncode(change.path, case.body))
-        after = mask_source(target.body, noncode(change.path, target.body))
-        if len(re.findall(GO_FAILURE_METHOD, after)) > len(re.findall(GO_FAILURE_METHOD, before)):
-            continue
-        # Moving the call into a subtest also removes it from the top-level calls.
-        kept = collections.Counter(re.findall(r"(?<!\.)\b(\w+)\s*\(", after))
-        # Reserve matching arguments first so the snippet points at the lost input.
-        retained = {call.operand for call in target.go_calls}
-        for call in sorted(case.go_calls, key=lambda call: call.operand not in retained):
-            if kept[call.subject]:
-                kept[call.subject] -= 1
+def unmatched_go_calls(old, new):
+    """Reserve identical inputs first. Only exact calls can move between scopes."""
+    for key in (
+        lambda c: c,
+        lambda c: (c.name, c.args),
+        lambda c: (c.scope, c.name),
+        lambda c: (c.scope, c.args),
+    ):
+        if not old or not new:
+            break
+        available = collections.defaultdict(list)
+        for call in new:
+            available[key(call)].append(call)
+        missing = []
+        for call in old:
+            if available[key(call)]:
+                available[key(call)].pop()
             else:
-                lost.append((case, call))
-    if lost:
-        names = {call.subject for _, call in lost}
-        checks = go_package_checks(root, base, change.old_path, change.old, names)
-        for case, call in lost:
-            if call.subject in checks:
-                case.assertions.append(call)
+                missing.append(call)
+        old = missing
+        new = [c for calls in available.values() for c in calls]
+    return old
+
+
+def go_helper_losses(root, base, changes, pairs, additions):
+    """Allow a new runnable test to take over a specific call only once."""
+    candidates = collections.defaultdict(list)
+    for path, cases in pairs.items():
+        if path.endswith(".go"):
+            for case, target in cases.values():
+                if target and case.go_calls and case.go_calls != target.go_calls:
+                    candidates[path].append((case, target))
+    if not candidates:
+        return
+    before, after, old_files, new_files = go_package_index(root, base, changes, candidates)
+    moved = collections.defaultdict(collections.Counter)
+    for path, cases in additions.items():
+        if path in new_files:
+            key = new_files[path]
+            for name, test in cases.items():
+                if GO_RUNNABLE.fullmatch(name):
+                    moved[key].update(
+                        (c.name, c.args) for c in go_checked_calls(test.go_calls, after[key])
+                    )
+
+    for path, cases in candidates.items():
+        for case, target in cases:
+            key = old_files[path]
+            old = list(go_checked_calls(case.go_calls, before[key]))
+            new = list(go_checked_calls(target.go_calls, after[new_files.get(path)]))
+            inlined = max(0, target.go_failures - case.go_failures)
+            for call in unmatched_go_calls(old, new):
+                identity = (call.name, call.args)
+                if moved[key][identity]:
+                    moved[key][identity] -= 1
+                elif not call.scope and inlined:
+                    inlined -= 1
+                elif case.lost_go_call is None:
+                    case.lost_go_call = call
 
 
 def swapped_nunit_equality(case):
@@ -2520,7 +2662,7 @@ def pair_cases(parts):
             # Only credit an unclaimed, runnable test with the entire original body.
             copies = collections.defaultdict(list)
             for key, candidate in available.items():
-                if re.fullmatch(r"Test(?:[A-Z0-9_]\w*)?", key):
+                if GO_RUNNABLE.fullmatch(key):
                     copies[candidate.body].append(key)
             for name, (case, target) in cases.items():
                 if not name or not target:
@@ -2727,11 +2869,11 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
                     "no-throw": "Check replaced with a negated throw assertion",
                 }.get(weaker.kind, "Equality check became less specific")
                 report.add("assertion-weakened", weaker.line, message)
-        if len(original) > len(current):
-            lost = missing[0]
+        if case.lost_go_call or len(original) > len(current):
+            lost = case.lost_go_call or missing[0]
             message = f"{name or 'File'} lost assertions ({len(original)} to {len(current)})"
-            if lost.kind == "helper":
-                message = f"{name} lost a call to assertion helper {lost.subject}"
+            if case.lost_go_call:
+                message = f"{name} lost a call to assertion helper {lost.name}"
             report.add(
                 "assertion-removed",
                 location(lost.line),
@@ -4050,6 +4192,7 @@ def audit(root, base, changes, globs, skipped=None):
 
     literals = set(test_literals(root, base, globs, parts))
     pairs, skips, additions = pair_cases(parts)
+    go_helper_losses(root, base, changes, pairs, additions)
     runners = workflow_runners(root, base, changes)
     lint = lint_tasks(root, base, changes)
     removed_limits, added_limits = [], collections.defaultdict(list)
@@ -4069,8 +4212,6 @@ def audit(root, base, changes, globs, skipped=None):
 
     for change, old_tests, tests, old_code, code in parts:
         report = Report(change, findings)
-        if change.path.endswith(".go") and change.path in pairs:
-            go_helper_losses(root, base, change, pairs[change.path])
         if (
             old_tests != tests
             or change.path in pairs
