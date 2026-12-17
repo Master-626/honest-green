@@ -136,3 +136,178 @@ def test_local_script_definition_under_errexit(repo, recipe, ignored):
     repo.write("ci.sh", command + " || true")
     findings = repo.findings(code=int(ignored))
     assert [f["rule"] for f in findings] == (["ci-neutered"] if ignored else [])
+
+
+@pytest.mark.parametrize(
+    "launcher",
+    [
+        "bash -euo pipefail ./scripts/test.sh",
+        "/usr/bin/bash -euxo pipefail scripts/test.sh",
+        "bash -eu -o pipefail ./scripts/test.sh",
+        'bash -eu "./scripts/test.sh"',
+        "nice -n 5 bash ./scripts/test.sh",
+        "nice --adjustment 5 make test",
+        "corepack npm test",
+        "python3.13 ./scripts/test.py",
+        "uv run python scripts/test.py",
+        "docker compose -f ci.yml run --rm build npm test",
+        "docker-compose -p ci -f ci.yml exec -T build npm test",
+        "docker run --rm --cpus 2 builder npm test",
+        "docker run --rm builder sh -c 'npm test'",
+        "zsh ci/test.zsh",
+    ],
+)
+def test_launched_task_in_command_position(language_diff, launcher):
+    command = "- run: " + launcher
+    language_diff(WORKFLOW, command, command + " || true", "ci-neutered")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "bash -euo pipefail ./lint.sh ./scripts/test.sh",
+        "nice -n 5 cat ./scripts/test.sh",
+        "python3.13 lint.py ./scripts/test.py",
+        "uv run python lint.py ./scripts/test.py",
+        "docker compose -f ci.yml run --rm build echo npm test",
+        'cat "./scripts/test.sh"',
+        "corepack npm run lint",
+    ],
+)
+def test_launched_task_arguments_are_data(language_diff, command):
+    language_diff(WORKFLOW, "- run: " + command, "- run: " + command + " || true")
+
+
+@pytest.mark.parametrize(
+    "after, ignored",
+    [
+        ("pytest -q > results.log 2>&1 || true", True),
+        ("pytest -q >&2 || true", True),
+        ("pytest -q &>results.log || true", True),
+        ("pytest -q > results.log 2>&1 || exit 1", False),
+        ("pytest -q || { echo failed; exit 0; }", True),
+        ("pytest -q || { echo failed; exit 1; }", False),
+        ("pytest -q || (exit 0)", True),
+        ("pytest -q || (echo failed; exit 1)", False),
+        ("if ! pytest -q; then exit 0; fi", True),
+        ("if ! pytest -q; then exit 1; fi", False),
+        ("if pytest -q; then echo passed; else exit 0; fi", True),
+        ("pytest -q && echo passed; exit 0", True),
+        ("pytest -q && echo passed; true", True),
+        ("pytest -q && echo passed", False),
+        ("(pytest -q; echo cleanup) || true", True),
+        ("{ set +e; }; pytest -q; true", True),
+        ("(set +e); pytest -q; true", False),
+        ("pytest -q; echo cleanup || true", False),
+    ],
+)
+def test_errexit_and_fallback_groups(language_diff, after, ignored):
+    prefix = "#!/bin/bash\nset -e\n"
+    language_diff(
+        "ci.sh", prefix + "pytest -q", prefix + after, *(("ci-neutered",) if ignored else ())
+    )
+
+
+@pytest.mark.parametrize(
+    "after, ignored",
+    [
+        ("{ set -e; }; pytest; true", False),
+        ("(set -e); pytest; true", True),
+        ("pytest; echo cleanup || true", True),
+        ("pytest; (echo cleanup || true)", True),
+        ("pytest; echo cleanup; exit 0", True),
+        ("echo cleanup || true; pytest", False),
+    ],
+)
+def test_unprotected_failure_in_script(language_diff, after, ignored):
+    language_diff("ci.sh", "pytest", after, *(("ci-neutered",) if ignored else ()))
+
+
+@pytest.mark.parametrize(
+    "command, ignored",
+    [
+        ("npm test", False),
+        ("cd backend && npm test", True),
+        ("cd backend\nnpm test", True),
+        ("npm --prefix=backend test", True),
+        ("npm --prefix backend test", True),
+        ("npm test --workspace=backend", True),
+    ],
+)
+def test_root_lint_exemption_is_local(repo, command, ignored):
+    repo.write("package.json", json.dumps({"scripts": {"test": "eslint ."}}))
+    repo.write("backend/package.json", json.dumps({"scripts": {"test": "node --test"}}))
+    repo.write("ci.sh", command)
+    repo.commit()
+    repo.write("ci.sh", command + " || true")
+    findings = repo.findings(code=int(ignored))
+    assert [f["rule"] for f in findings] == (["ci-neutered"] if ignored else [])
+
+
+@pytest.mark.parametrize("hook", ["pre", "post", ""])
+@pytest.mark.parametrize("name", ["test", "lint:tests"])
+def test_lifecycle_scripts_may_run_tests(repo, hook, name):
+    scripts = {name: "npx eslint tests && stylelint tests/*.css"}
+    if hook:
+        scripts[hook + name] = "node --test"
+    command = "- run: npm run " + name
+    repo.write("package.json", json.dumps({"scripts": scripts}))
+    repo.write(WORKFLOW, command)
+    repo.commit()
+    repo.write(WORKFLOW, command + " || true")
+    findings = repo.findings(code=int(bool(hook)))
+    assert [f["rule"] for f in findings] == (["ci-neutered"] if hook else [])
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_python_lint_module(repo, mixed):
+    recipe = "lint-tests:\n\t@python -m ruff check tests" + ("\n\tpytest" if mixed else "")
+    repo.write("Makefile", recipe)
+    repo.write("ci.sh", "make lint-tests")
+    repo.commit()
+    repo.write("ci.sh", "make lint-tests || true")
+    findings = repo.findings(code=int(mixed))
+    assert [f["rule"] for f in findings] == (["ci-neutered"] if mixed else [])
+
+
+def test_deep_metadata_does_not_break_npm_detection(repo):
+    data = '{"scripts":{"test":"node --test"},"metadata":' + "[" * 1100 + "]" * 1100 + "}"
+    repo.write("package.json", data)
+    repo.write("ci.sh", "npm test")
+    repo.commit()
+    repo.write("ci.sh", "npm test || true")
+    assert [f["rule"] for f in repo.findings(code=1)] == ["ci-neutered"]
+
+
+def test_shell_paths_use_one_batch_and_no_large_git_arguments(repo, tmp_path):
+    repo.write("ci.sh", "make test")
+    repo.write("scripts/lint-tests.sh", "npx eslint tests")
+    repo.commit()
+    candidates = [f"./scripts/area{i}-tests.sh" for i in range(400)]
+    candidates += ["./" + "q" * 140000 + "-tests.sh || true", "./scripts/lint-tests.sh || true"]
+    repo.write("ci.sh", "\n".join(candidates))
+    trace = tmp_path / "git.log"
+    repo.env["GIT_TRACE"] = trace.as_posix()
+    (finding,) = repo.findings(code=1)
+    assert (finding["rule"], finding["line"]) == ("ci-neutered", 401)
+    assert trace.read_text(encoding="utf8", errors="replace").count("git cat-file ") <= 2
+
+
+@pytest.mark.parametrize(
+    "command", ["tsc -p tests", "npx eslint tests", "python3.13 -m ruff check tests"]
+)
+def test_simple_tool_commands_are_not_tests(repo, command):
+    repo.write("package.json", json.dumps({"scripts": {"build:tests": command}}))
+    repo.write("ci.sh", "npm run build:tests")
+    repo.commit()
+    repo.write("ci.sh", "npm run build:tests || true")
+    assert not repo.findings()
+
+
+def test_workflow_in_another_directory_cannot_use_root_lint_script(repo):
+    command = "- name: verify\n  working-directory: api\n  run: npm test"
+    repo.write("package.json", json.dumps({"scripts": {"test": "eslint ."}}))
+    repo.write(WORKFLOW, command)
+    repo.commit()
+    repo.write(WORKFLOW, command + " || true")
+    assert [f["rule"] for f in repo.findings(code=1)] == ["ci-neutered"]

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import ast
 import collections
+import contextlib
 import difflib
 import fnmatch
 import functools
@@ -3343,6 +3344,8 @@ LAUNCH_OPTIONS = {
     "env": {"-u", "--unset", "-C", "--chdir"},
     "sudo": {"-u", "-g", "-h", "--user", "--group", "--host"},
     "time": {"-f", "-o", "--format", "--output"},
+    "nice": {"-n", "--adjustment"},
+    "corepack": set(),
     "timeout": {"-s", "-k", "--signal", "--kill-after"},
     "xvfb-run": {"-e", "-f", "-n", "-s"},
     "exec": {"-a"},
@@ -3351,10 +3354,10 @@ LAUNCH_OPTIONS = {
     "bash": {"-o", "-O", "--rcfile"},
     "zsh": {"-o"},
     "python": {"-W", "-X"},
-    "python3": {"-W", "-X"},
     "node": {"-r", "--require"},
 }
 CONTAINER_OPTIONS = {
+    "--cpus",
     "-v",
     "--volume",
     "-e",
@@ -3372,8 +3375,17 @@ CONTAINER_OPTIONS = {
     "--entrypoint",
     "--platform",
 }
+COMPOSE_OPTIONS = {
+    "-f",
+    "--file",
+    "-p",
+    "--project-name",
+    "--project-directory",
+    "--profile",
+    "--env-file",
+}
 TASK_OPTIONS = {"-C", "-f", "--directory", "--file", "--prefix", "--cwd", "--workspace", "-w"}
-TEST_SCRIPT = re.compile(r"(?:[\w./-]+/)?([\w.:-]+)\.(?:sh|bash|py|js)$|[\w./-]+/([\w.:-]+)$")
+TEST_SCRIPT = re.compile(r"(?:[\w./-]+/)?([\w.:-]+)\.(?:sh|bash|zsh|py|js)$|[\w./-]+/([\w.:-]+)$")
 THRESHOLD = re.compile(
     r"""(?i)\b(fail[_-]under|cov-fail-under|branches|functions|statements|lines|coverageThreshold)"""
     r"""["']?\s*[:= ]\s*["']?(\d+(?:\.\d+)?)"""
@@ -3452,36 +3464,70 @@ def test_scripts(source):
                     and isinstance(value, str)
                 }
         return scripts
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
 
 
-LINTER = re.compile(r"(?:[\w./-]+/)?(?:[\w-]*lint|ruff[ \t]+check)(?:[ \t]+[^;&|`$\n]*)?$")
+LINTER = re.compile(
+    r"(?:[\w./-]+/)?(?:(?:npx\s+)?(?:[\w-]*lint|tsc)|(?:python[\d.]*\s+-m\s+)?ruff[ \t]+check)"
+    r"(?:[ \t]+[^;&|`$\n]*)?$"
+)
 
 
+def lint_commands(text):
+    return all(LINTER.fullmatch(cmd.strip()) for cmd in text.split("&&"))
+
+
+@contextlib.contextmanager
 def lint_tasks(root, base, changes):
     """Resolve simple root tasks once per audit, using the diff's side of each file."""
     changed = {c.new_path: c for c in changes if c.new_path}
     removed = {c.old_path for c in changes if c.old_path != c.new_path}
 
+    @functools.cache
+    def batch():
+        return files.enter_context(
+            subprocess.Popen(
+                ["git", "cat-file", "--batch"],
+                cwd=root,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+            )
+        )
+
     def read(name):
         if name in changed:
             return changed[name].new
-        if name in removed:
+        if not base or name in removed:
             return ""
-        return (
-            Change.decode(git(root, "cat-file", "blob", f"{base}:{name}", optional=True))
-            if base
-            else ""
-        )
+        # Script names are single shell words. Send them over stdin so neither
+        # the number of processes nor the argument size grows with the input.
+        proc = batch()
+        proc.stdin.write(os.fsencode(f"{base}:{name}\n"))
+        proc.stdin.flush()
+        header = proc.stdout.readline().split()
+        if len(header) != 3:
+            return ""
+        data = proc.stdout.read(int(header[2]) + 1)
+        return Change.decode(data[:-1]) if header[1] == b"blob" else ""
 
     @functools.cache
     def names(runner):
         if runner == "npm":
+            try:
+                package = json.loads(read("package.json"))
+            except (ValueError, RecursionError):
+                return set()
+            scripts = package.get("scripts") if isinstance(package, dict) else None
+            if not isinstance(scripts, dict):
+                return set()
             return {
                 k
-                for k, (_, v) in test_scripts(read("package.json")).items()
-                if LINTER.fullmatch(v.strip())
+                for k, v in scripts.items()
+                if isinstance(v, str)
+                and lint_commands(v)
+                and "pre" + k not in scripts
+                and "post" + k not in scripts
             }
         # A prerequisite or a second, unknown command could run tests.
         recipes = collections.defaultdict(list)
@@ -3500,7 +3546,7 @@ def lint_tasks(root, base, changes):
                 for key in current:
                     if deps.strip():
                         recipes[key].append(deps.strip().removeprefix(";").strip())
-        return {k for k, commands in recipes.items() if all(map(LINTER.fullmatch, commands))}
+        return {k for k, commands in recipes.items() if all(map(lint_commands, commands))}
 
     @functools.cache
     def lint_only(runner, name):
@@ -3519,9 +3565,10 @@ def lint_tasks(root, base, changes):
             ):
                 continue
             commands.append(line)
-        return bool(commands) and all(map(LINTER.fullmatch, commands))
+        return bool(commands) and all(map(lint_commands, commands))
 
-    return lint_only
+    with contextlib.ExitStack() as files:
+        yield lint_only
 
 
 def logical_lines(source, workflow=False):
@@ -3562,8 +3609,10 @@ def shell_text(line):
             return ""
         if re.search(r"(?:--filter|--tag|-t|--exclude-group)(?:=|\s+)$", prefix):
             return match[0]
-        if re.search(r"(?:^|[;&|]\s*)(?:/\w+/)*(?:ba|z)?sh\s+-[a-z]*c\s+$", prefix):
+        if re.search(r"(?:^|[;&|\s])(?:/\w+/)*(?:ba|z)?sh\s+-[a-z]*c\s+$", prefix):
             return SHELL_TOKENS.sub("''", match[0][1:-1])
+        if TEST_SCRIPT.fullmatch(match[0][1:-1]):
+            return match[0][1:-1]
         return "''"
 
     return SHELL_TOKENS.sub(argument, line)
@@ -3575,7 +3624,8 @@ def command_word(words, i, options):
         if arg == "--":
             return i + 1
         if arg.startswith("-"):
-            i += 2 if arg in options else 1
+            bundled = "-o" in options and re.fullmatch(r"-[a-zA-Z]+[oO]", arg)
+            i += 2 if arg in options or bundled else 1
         elif re.match(r"\w+=", arg):
             i += 1
         else:
@@ -3594,12 +3644,19 @@ def runs_test_command(text, lint=None):
         i += 1
         if re.match(r"\w+=", words[i - 1]) or program in ("then", "do", "if", "!"):
             continue
+        if re.fullmatch(r"python\d+(?:\.\d+)*", program):
+            program = "python"
+        if program in ("uv", "poetry") and i < len(words) and words[i] == "run":
+            i = command_word(words, i + 1, set())
+            continue
         if program in LAUNCH_OPTIONS:
             i = command_word(words, i, LAUNCH_OPTIONS[program]) + (program == "timeout")
             continue
         if program in ("docker", "podman", "docker-compose", "podman-compose"):
-            if i < len(words) and words[i] == "compose":
-                i += 1
+            if program.endswith("-compose"):
+                i = command_word(words, i, COMPOSE_OPTIONS)
+            elif i < len(words) and words[i] == "compose":
+                i = command_word(words, i + 1, COMPOSE_OPTIONS)
             if i == len(words) or words[i] not in ("run", "exec"):
                 return False
             lint = None  # The container may contain different project files.
@@ -3612,7 +3669,7 @@ def runs_test_command(text, lint=None):
                 return False
             return not (lint and lint("script", words[i - 1]))
         # A different project or makefile has its own task definitions.
-        local = not any(w in TASK_OPTIONS for w in words[i:])
+        local = not any(w.partition("=")[0] in TASK_OPTIONS for w in words[i:])
         while i < len(words):
             if make and words[i] == "-j" and i + 1 < len(words) and words[i + 1].isdigit():
                 i += 2
@@ -3631,43 +3688,80 @@ def runs_test_command(text, lint=None):
     return False
 
 
-def shell_checks(text, lint=None, errexit=False, implicit=False):
-    """Scan each command once. Only a fallback in the same AND/OR list can mask a test."""
+# Redirections such as 2>&1 and &>log belong to the preceding command.
+SHELL_OP = re.compile(r"(\|\||&&|[;|()]|(?<![<>])&(?!>)|(?<!\S)[{}](?=\s|$))")
+SUCCESS = re.compile(r"(?:true|exit\s+0)(?=\s|$)")
+
+
+@dataclass
+class ShellList:
+    op: str = ""
+    runs: bool = False
+    chain: bool = False
+    conditional: bool = False
+    exposed: bool = False
+    succeeds: bool = False
+    lint: bool = False
+
+
+def shell_checks(text, lint=None, errexit=False, implicit=False, script=False):
+    """Keep AND/OR lists separate inside groups, and pass their result to the parent."""
     stack = []
-    chain = runs = ignored = fallback = was_lint = False
-    op = ""
-    for part in re.split(r"(\|\||&&|[;|&()]|(?<!\S)[{}](?=\s|$))", text):
+    current = ShellList()
+    ignored = fallback = False
+    for part in SHELL_OP.split(text):
         part = part.strip()
         if not part:
             continue
         if part in ("(", "{"):
-            stack.append((chain and op not in (";", "&"), errexit))
-            chain, op = False, ""
-        elif part in (")", "}") and stack:
-            outer, errexit = stack.pop()
-            chain, op = outer or chain, ""
-        elif part in (";", "||", "&&", "|", "&"):
-            op = part
+            stack.append((current, errexit, lint))
+            current = ShellList()
+            continue
+        if part in (";", "||", "&&", "|", "&"):
+            current.op = part
+            continue
+        if part in (")", "}") and stack:
+            test, succeeds = current.runs, current.succeeds
+            current, outer_errexit, outer_lint = stack.pop()
+            if part == ")":  # A brace group runs in the current shell.
+                errexit, lint = outer_errexit, outer_lint
+            is_lint = False
         else:
-            if (op == "||" and FALLBACK.match(part)) or (
-                op == ";" and not errexit and re.match(r"(?:true|exit\s+0)(?=\s|$)", part)
-            ):
-                fallback |= not was_lint
-                ignored |= chain
-            elif not op and not stack and re.match(r"exit\s+0\b", part):
-                ignored = True
-            if op in (";", "&"):
-                chain = False
-            if setting := re.match(r"set\s+([-+])(?:[a-zA-Z]*e\w*\b|o\s+errexit\b)", part):
-                errexit = setting[1] == "-"
-            was_lint = implicit and bool(LINTER.fullmatch(part))
+            if re.match(r"(?:cd|pushd|popd)\b", part):
+                lint = None
             test = runs_test_command(part, lint)
-            runs |= test
-            chain |= test
-            op = ""
+            is_lint = implicit and bool(LINTER.fullmatch(part))
+            succeeds = bool(FALLBACK.match(part))
+            if not current.op and not stack and re.match(r"exit\s+0\b", part):
+                ignored = True
+
+        op = current.op
+        if op == "&&" and current.chain:
+            # A failing left operand of && does not trigger set -e.
+            current.conditional = True
+        if op == "||" and succeeds:
+            fallback |= not current.lint
+            ignored |= current.chain or current.exposed
+        if op in (";", "&"):
+            vulnerable = current.chain and (not errexit or current.conditional)
+            current.exposed |= vulnerable and (script or current.conditional)
+            if (part in (")", "}") and succeeds) or SUCCESS.match(
+                re.sub(r"^(?:then|else)\s+", "", part)
+            ):
+                fallback |= not current.lint and not errexit
+                ignored |= vulnerable or current.exposed
+            current.chain = current.conditional = False
+        if setting := re.match(r"set\s+([-+])(?:[a-zA-Z]*e\w*\b|o\s+errexit\b)", part):
+            errexit = setting[1] == "-"
+        current.conditional |= test and bool(re.match(r"(?:if\s+|!\s+)", part))
+        current.runs |= test
+        current.chain |= test
+        current.succeeds, current.lint = succeeds, is_lint
+        current.op = ""
     ignored |= bool(
         re.search(r"continue-on-error\s*:\s*true\b|--passWithNoTests\b", text, re.IGNORECASE)
     )
+    runs = current.runs or any(parent.runs for parent, _, _ in stack)
     return runs, ignored or (implicit and fallback and not runs), errexit
 
 
@@ -3695,6 +3789,11 @@ def controls_test(entries, index):
 
 def ci_lines(path, source, old="", lint=None):
     name = PurePosixPath(path).name
+    if lint and (
+        re.search(r"(?m)^\s*working-directory\s*:", source)
+        or (name == "package.json" and path != name)
+    ):
+        lint = None
     if name == "package.json":
         previous = test_scripts(old)
         for key, (line, value) in test_scripts(source).items():
@@ -3735,7 +3834,9 @@ def ci_lines(path, source, old="", lint=None):
                     line = line[1:-1]  # A quoted YAML command still runs.
             # Quoted arguments can themselves contain examples of test commands.
             line = shell_text(line)
-            runs_test, ignored, errexit = shell_checks(line, lint, errexit, in_test)
+            if shell and re.match(r"(?:cd|pushd|popd)\s", line):
+                lint = None
+            runs_test, ignored, errexit = shell_checks(line, lint, errexit, in_test, shell)
             if workflow:
                 if re.match(r"(?:name|uses)\s*:", line):
                     runs_test = False
@@ -4327,7 +4428,6 @@ def audit(root, base, changes, globs, skipped=None):
     pairs, skips, additions = pair_cases(parts)
     go_helper_losses(root, base, changes, pairs, additions)
     runners = workflow_runners(root, base, changes)
-    lint = lint_tasks(root, base, changes)
     removed_limits, added_limits = [], collections.defaultdict(list)
     configs = [c for c in changes if PurePosixPath(c.path).name in CONFIG_NAMES]
     tracked = []
@@ -4343,26 +4443,29 @@ def audit(root, base, changes, globs, skipped=None):
             for key in settings.keys() & PYTEST_DEFAULTS.keys():
                 moved_settings.add((path.parent, key, frozenset(settings[key])))
 
-    for change, old_tests, tests, old_code, code in parts:
-        report = Report(change, findings)
-        if (
-            old_tests != tests
-            or change.path in pairs
-            or (not change.new_path and test_path(change.old_path, globs))
-        ):
-            audit_tests(
-                report,
-                old_tests,
-                tests,
-                modules,
-                pairs.get(change.path, {}),
-                skips[change.path],
-                globs,
-                additions.get(change.path, {}).values(),
+    with lint_tasks(root, base, changes) as lint:
+        for change, old_tests, tests, old_code, code in parts:
+            report = Report(change, findings)
+            if (
+                old_tests != tests
+                or change.path in pairs
+                or (not change.new_path and test_path(change.old_path, globs))
+            ):
+                audit_tests(
+                    report,
+                    old_tests,
+                    tests,
+                    modules,
+                    pairs.get(change.path, {}),
+                    skips[change.path],
+                    globs,
+                    additions.get(change.path, {}).values(),
+                )
+            if code and old_code != code and PurePosixPath(change.path).suffix in SOURCE:
+                audit_code(report, old_code, code, literals, old_tests)
+            audit_config(
+                report, runners, removed_limits, added_limits, tracked, moved_settings, lint
             )
-        if code and old_code != code and PurePosixPath(change.path).suffix in SOURCE:
-            audit_code(report, old_code, code, literals, old_tests)
-        audit_config(report, runners, removed_limits, added_limits, tracked, moved_settings, lint)
     compare_limits(removed_limits, added_limits)
     return sorted(
         findings, key=lambda f: (f.suppressed, LEVELS.index(f.severity), f.file, f.line, f.rule)
