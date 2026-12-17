@@ -1,13 +1,17 @@
-"""Credit concrete executions once and only within the relevant test scope."""
+"""Keep removal findings when a rewrite needs runner or binding information.
+
+Even the complete-looking controls require assumptions about discovery, fixture
+lifetimes, or dispatch. Exercise each alongside its clearly lossy variants.
+"""
 
 import pytest
 
 
-def check_refactor(repo, path, old, new, *losses):
+def check_unverified(repo, path, old, rule, new, *losses):
     repo.write(path, old)
     repo.commit()
     repo.write(path, new)
-    assert not repo.findings("--fail-on", "low")
+    assert [f["rule"] for f in repo.findings(code=1)] == rule
     for loss in losses:
         repo.write(path, loss)
         assert {f["rule"] for f in repo.findings(code=1)} & {"assertion-removed", "test-removed"}
@@ -27,10 +31,11 @@ import pytest
 def test_letters(word, ok):
     assert valid(word) is ok
 """
-    check_refactor(
+    check_unverified(
         repo,
         "test_words.py",
         old,
+        ["test-removed"] * 2,
         new,
         new.replace("('B', True), ", ""),
         new.replace("False", "True"),
@@ -52,10 +57,11 @@ import pytest
 def test_text(item):
     assert str(parse(item)) == '1'
 """
-    check_refactor(
+    check_unverified(
         repo,
         "test_text.py",
         old,
+        ["assertion-removed"],
         new,
         new.replace("[1, '1']", "[1]"),
         new.replace("parse(item)", "parse(1)"),
@@ -65,10 +71,11 @@ def test_text(item):
 def test_combined_checks_cannot_be_spent_twice(repo):
     old = "def test_a(): assert poll() == 3\ndef test_b(): assert poll() == 3"
     new = "def test_a(): assert poll() == 3; assert poll() == 3"
-    check_refactor(
+    check_unverified(
         repo,
         "test_poll.py",
         old,
+        ["test-removed"],
         new,
         "def test_a(): assert poll() == 3",
         new.replace("; assert poll() == 3", "; assert poll() == 4"),
@@ -76,7 +83,7 @@ def test_combined_checks_cannot_be_spent_twice(repo):
 
 
 @pytest.mark.parametrize("static", [True, False])
-def test_helper_must_run_with_original_binding(repo, static):
+def test_helper_binding_requires_scope_resolution(repo, static):
     old = "def test_flags():\n    item = fetch()\n    assert item.a\n    assert item.b"
     helper = "def check(item):\n    assert item.a\n    assert item.b"
     if static:
@@ -92,10 +99,11 @@ def test_helper_must_run_with_original_binding(repo, static):
     else:
         call = "check(fetch())"
         new = helper + "\ndef test_flags():\n    " + call
-    check_refactor(
+    check_unverified(
         repo,
         "test_flags.py",
         old,
+        ["assertion-removed"],
         new,
         new.replace(call, "pass"),
         new.replace(call, "check(other)"),
@@ -114,10 +122,11 @@ def test_inline_data_must_reconstruct_each_fact(repo):
 [InlineData(2, 5)]
 public void Bounds(int first, int last) { Run(first, last).ShouldBeTrue(); }
 """
-    check_refactor(
+    check_unverified(
         repo,
         "BoundsTests.cs",
         old,
+        ["test-removed"] * 2,
         new,
         new.replace("[InlineData(2, 5)]", ""),
         new.replace("2, 5", "1, 4"),
@@ -125,7 +134,7 @@ public void Bounds(int first, int last) { Run(first, last).ShouldBeTrue(); }
     )
 
 
-def test_value_source_consumes_only_extracted_checks(repo):
+def test_value_source_changes_invocation_boundaries(repo):
     old = '@Test void colors() { assertTrue(ok("red")); assertTrue(ok("green")); assertFalse(ok("gray")); }'
     new = """\
 @ParameterizedTest
@@ -133,10 +142,11 @@ def test_value_source_consumes_only_extracted_checks(repo):
 void valid(String s) { assertTrue(ok(s)); }
 @Test void colors() { assertFalse(ok("gray")); }
 """
-    check_refactor(
+    check_unverified(
         repo,
         "ColorsTest.java",
         old,
+        ["assertion-removed"],
         new,
         new.replace(', "green"', ""),
         new.replace('assertFalse(ok("gray"));', ""),
@@ -156,10 +166,11 @@ def test_kotlin_list_of_calls(repo):
     for (count in listOf(n - 1, n, n + 1)) { exercise(count) }
 }
 """
-    check_refactor(
+    check_unverified(
         repo,
         "WidthsTest.kt",
         old,
+        ["test-removed"] * 2,
         new,
         new.replace("n - 1, ", ""),
         new.replace("exercise(count)", "exercise(n)"),
@@ -169,7 +180,7 @@ def test_kotlin_list_of_calls(repo):
 def test_phpunit_identity_constraint(language_diff):
     old = "public function testRef() { self::assertSame($a, $b); }"
     new = "public function testRef() { self::assertThat($b, self::identicalTo($a)); }"
-    language_diff("RefTest.php", old, new)
+    language_diff("RefTest.php", old, new, "assertion-weakened")
 
 
 def test_phpunit_weaker_constraint(language_diff):
@@ -198,10 +209,11 @@ def test_go_local_check_requires_every_call(repo):
  verify("q")
 }"""
     )
-    check_refactor(
+    check_unverified(
         repo,
         "fetch_test.go",
         old,
+        ["assertion-removed"],
         new,
         new.replace('verify("p")', ""),
         new.replace('verify("q")', 'verify("p")'),
@@ -230,10 +242,11 @@ def test_inline_string_rows_include_input_and_output(repo):
  }
 }"""
     )
-    check_refactor(
+    check_unverified(
         repo,
         "parse_test.go",
         old,
+        ["assertion-removed"],
         new,
         new.replace('{"bad", "no"},', ""),
         new.replace('"no"', '"yes"'),
@@ -241,7 +254,7 @@ def test_inline_string_rows_include_input_and_output(repo):
     )
 
 
-def test_rust_closure_preserves_order(repo):
+def test_rust_closure_needs_more_than_call_order(repo):
     old = '#[test]\nfn items() { assert_eq!(read(), "a"); assert_eq!(read(), "b"); }'
     new = """\
 #[test]
@@ -250,10 +263,11 @@ fn items() {
     check("a");
     check("b");
 }"""
-    check_refactor(
+    check_unverified(
         repo,
         "tests/items.rs",
         old,
+        ["assertion-removed"],
         new,
         new.replace('check("b");', ""),
         new.replace('check("a");', 'check("b");'),
@@ -261,7 +275,7 @@ fn items() {
     )
 
 
-def test_kotlin_extracted_loop_is_called_with_same_arguments(repo):
+def test_kotlin_extracted_loop_requires_dispatch_resolution(repo):
     checks = """\
 for (n in 0 until count) { assertEquals(n, stream.next()) }
 assertEquals(-1, stream.next())
@@ -273,10 +287,11 @@ assertEquals(-1, stream.next())
         + checks
         + "}"
     )
-    check_refactor(
+    check_unverified(
         repo,
         "StreamTest.kt",
         start + checks + "}",
+        ["assertion-removed"],
         new,
         new.replace("verifyAll(stream, count)", ""),
         new.replace("stream, count)", "stream, 0)"),

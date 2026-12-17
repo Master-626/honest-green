@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import ast
 import collections
-import copy
 import difflib
 import fnmatch
 import html
@@ -1560,34 +1559,6 @@ def attributes(suffix, clean, masked, markers):
     return headers
 
 
-def method_examples(suffix, header, params):
-    """Bind just literal xUnit and JUnit data sources on a single method."""
-    if len(header) > 16384:
-        return []
-    names = [p.split()[-1] for p in params if p]
-    if not names or len(set(names)) != len(names) or not all(name.isidentifier() for name in names):
-        return []
-    if suffix == ".cs":
-        if not re.fullmatch(r"\s*\[Theory\](?:\s*\[InlineData\([^()]*\)\])+\s*", header):
-            return []
-        rows = [row.split(",") for row in re.findall(r"\[InlineData\(([^()]*)\)\]", header)]
-    else:
-        values = re.fullmatch(
-            r"\s*@(?:\w+\.)*ParameterizedTest\s+@(?:\w+\.)*ValueSource\s*"
-            r"\(\s*\w+\s*=\s*\{([^{}]+)\}\s*\)\s*",
-            header,
-        )
-        if not values:
-            return []
-        rows = [[item] for item in values[1].split(",")]
-    examples = []
-    for row in rows:
-        if len(row) != len(names) or not all(LITERAL.fullmatch(v.strip()) for v in row):
-            return []
-        examples.append(dict(zip(names, row)))
-    return examples
-
-
 def method_cases(suffix, source, clean, masked, docs, markers):
     headers = attributes(suffix, clean, masked, markers)
     # Only PHPUnit metadata in a declaration's own docblock is significant.
@@ -1634,11 +1605,6 @@ def method_cases(suffix, source, clean, masked, docs, markers):
         case = Case(
             source.count("\n", 0, start) + 1, expression(clean[opening:end]), body_offset=body.end()
         )
-        if (suffix == ".cs" and "InlineData" in header) or (
-            suffix == ".java" and "ValueSource" in header
-        ):
-            _, params = call_args(clean, masked, method.end() - 1)
-            case.examples = method_examples(suffix, clean[start : method.start()], params)
         if suffix == ".java":
             expected = re.search(r"@(?:\w+\.)*Test\s*\([^)]*\bexpected\s*=\s*([\w.]+)", header)
             if expected:
@@ -2622,254 +2588,6 @@ def split_pytest_row(checks, params, row, replacements):
     return True
 
 
-def direct_checks(function, bindings=None):
-    """Compare plain assert expressions, including a local used once immediately after assignment."""
-
-    class Bind(ast.NodeTransformer):
-        def visit_Name(self, node):
-            return values.get(node.id, node)
-
-    results = []
-    local = None
-    body = function.body[1:] if ast.get_docstring(function) is not None else function.body
-    assignments = any(isinstance(s, ast.Assign) for s in body)
-    for stmt in body:
-        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and not local and not bindings:
-            target = stmt.targets[0]
-            if not isinstance(target, ast.Name):
-                return []
-            local = (target.id, stmt.value)
-            continue
-        if not isinstance(stmt, ast.Assert) or (assignments and not local):
-            return []
-        test = stmt.test
-        if any(
-            isinstance(n, (ast.comprehension, ast.Lambda, ast.NamedExpr)) for n in ast.walk(test)
-        ):
-            return []
-        values = bindings or {}
-        if local:
-            name, value = local
-            if sum(isinstance(n, ast.Name) and n.id == name for n in ast.walk(test)) != 1:
-                return []
-            values = {name: value}
-            local = None
-        if values:
-            test = Bind().visit(copy.deepcopy(test))
-        # Identity with a literal bool implies the corresponding truthiness check.
-        if (
-            bindings
-            and isinstance(test, ast.Compare)
-            and len(test.ops) == 1
-            and isinstance(test.ops[0], ast.Is)
-            and isinstance(test.comparators[0], ast.Constant)
-            and isinstance(test.comparators[0].value, bool)
-        ):
-            test = test.left if test.comparators[0].value else ast.UnaryOp(ast.Not(), test.left)
-        results.append(ast.dump(test))
-    return [] if local else results
-
-
-def pytest_checks(function, names):
-    if not function.decorator_list:
-        return direct_checks(function)
-    decorator = function.decorator_list[0]
-    if (
-        len(function.decorator_list) != 1
-        or not isinstance(decorator, ast.Call)
-        or ast.unparse(decorator.func) not in names
-        or decorator.keywords
-        or len(decorator.args) != 2
-    ):
-        return []
-    fields, rows = decorator.args
-    if (
-        not isinstance(fields, ast.Constant)
-        or not isinstance(fields.value, str)
-        or not isinstance(rows, (ast.List, ast.Tuple))
-    ):
-        return []
-    params = [p.strip() for p in fields.value.split(",")]
-    if [a.arg for a in function.args.args if a.arg != "self"] != params:
-        return []
-    # Bound the expansion even for a large literal referenced many times.
-    if len(ast.dump(rows)) * sum(1 for _ in python_scope(function.body)) > 500_000:
-        return []
-    result = []
-    for row in rows.elts:
-        values = row.elts if len(params) > 1 and isinstance(row, (ast.Tuple, ast.List)) else [row]
-        if len(values) != len(params) or literal(row) is None:
-            return []
-        result.extend(direct_checks(function, dict(zip(params, values))))
-    return result
-
-
-def extracted_python_checks(before, after, helpers):
-    """Only inline a final call that restores the entire original function body."""
-    last = after.body[-1]
-    if not isinstance(last, ast.Expr) or not isinstance(last.value, ast.Call):
-        return False
-    call = last.value
-    helper = helpers.get(ast.unparse(call.func))
-    if (
-        not helper
-        or call.keywords
-        or helper.args.kwonlyargs
-        or helper.args.vararg
-        or helper.args.kwarg
-    ):
-        return False
-    if [ast.dump(d) for d in before.decorator_list] != [ast.dump(d) for d in after.decorator_list]:
-        return False
-    params = [p.arg for p in (*helper.args.posonlyargs, *helper.args.args)]
-    if len(params) != len(call.args) or not all(isinstance(s, ast.Assert) for s in helper.body):
-        return False
-    setup = list(after.body[:-1])
-    for param, arg in zip(params, call.args):
-        if not isinstance(arg, ast.Name) or arg.id != param:
-            setup.append(ast.Assign([ast.Name(param, ast.Store())], arg))
-    return [ast.dump(s) for s in before.body] == [ast.dump(s) for s in setup + helper.body]
-
-
-def preserved_python(old, new, pairs, additions):
-    """Compare one merged test per scope, including its own previous checks."""
-    # An added test may already be needed to replace a removed parameter row.
-    if any(
-        b and b.tables.get(k, {}).keys() < rows.keys()
-        for a, b in pairs.values()
-        for k, rows in a.tables.items()
-    ):
-        return set()
-    previous, tree = python_tree(old), python_tree(new)
-    if not previous or not tree:
-        return set()
-    before = dict(python_tests(previous))
-    names = pytest_names(tree, "mark.parametrize")
-    donors = {c.line: None for c in additions}
-    donors.update(
-        {b.line: name for name, (a, b) in pairs.items() if name and b and a.body != b.body}
-    )
-    preserved = set()
-    for scope in [tree] + [s for s in tree.body if isinstance(s, ast.ClassDef)]:
-        prefix = scope.name + "." if scope is not tree else ""
-        functions = [n for n in scope.body if isinstance(n, ast.FunctionDef)]
-        if len({n.name for n in functions}) != len(functions):
-            continue
-        decorators = ["staticmethod"] if prefix else []
-        helpers = {
-            ("self." if prefix else "") + n.name: n
-            for n in functions
-            if not n.name.startswith("test")
-            and [ast.unparse(d) for d in n.decorator_list] == decorators
-        }
-        merged = []
-        for node in functions:
-            if node.lineno not in donors:
-                continue
-            owner = donors[node.lineno]
-            if owner:
-                prior = before.get(owner)
-                if not prior or prefix + node.name != owner:
-                    continue
-                if extracted_python_checks(prior, node, helpers):
-                    preserved.add(owner)
-                    continue
-            if checks := pytest_checks(node, names):
-                merged.append((owner, collections.Counter(checks)))
-        if len(merged) != 1:
-            continue
-        owner, checks = merged[0]
-        losses = [
-            name
-            for name, (_, b) in pairs.items()
-            if not b and name.rpartition(".")[0] == prefix[:-1]
-        ]
-        if owner:
-            losses.append(owner)
-        for name in losses:
-            original = before.get(name)
-            if not isinstance(original, ast.FunctionDef) or original.decorator_list:
-                break
-            needed = direct_checks(original)
-            if not needed or len(needed) != len(pairs[name][0].assertions):
-                break
-            checks.subtract(needed)
-        else:
-            if all(n >= 0 for n in checks.values()):
-                preserved.update(losses)
-    return preserved
-
-
-def kotlin_extractions(path, new, pairs):
-    """An exact suffix, including a loop, can move to a directly called helper."""
-    losses = {
-        name: (a.body, b.body)
-        for name, (a, b) in pairs.items()
-        if name and b and len(a.assertions) > len(b.assertions)
-    }
-    if not losses:
-        return set()
-    helpers = collections.defaultdict(list)
-    for helper in helper_blocks(path, new):
-        helpers[helper.name].append(helper)
-    preserved = set()
-    for name, (before, after) in losses.items():
-        call = re.search(r" (\w+) \( ([\w ,]+) \) \}$", after)
-        if not call or len(helpers[call[1]]) != 1:
-            continue
-        helper = helpers[call[1]][0]
-        if (
-            call[2] == " , ".join(helper.params)
-            and before == after[: call.start(1)] + helper.identity[2]
-        ):
-            preserved.add(name)
-    return preserved
-
-
-def preserved_methods(path, old_lines, pairs, additions):
-    """Match complete unclaimed bodies, never credit an unchanged test a second time."""
-    bodies = collections.Counter()
-    prefixes = collections.Counter()
-    for case in additions:
-        if case.markers or len(case.body) > 4096:
-            continue
-        if path.endswith(".kt"):
-            loop = re.fullmatch(
-                r"\{ (?:val (\w+) = (\w+ \. \w+) )?for \( (\w+) in listOf \( "
-                r"([\w ,+*/.-]+) \) \) \{ (\w+) \( \3 \) \} \}",
-                case.body,
-            )
-            if loop and (not loop[1] or len(loop[4]) * len(loop[2]) <= 500_000):
-                for item in loop[4].split(" , "):
-                    arg = expression(item, {loop[1]: loop[2]})
-                    bodies[f"{{ {loop[5]} ( {arg} ) }}"] += 1
-        elif case.examples and len(case.examples) <= 100:
-            size = sum(len(value) for row in case.examples for value in row.values())
-            if size * len(case.body) > 500_000:
-                continue
-            bound = [expression(case.body, row) for row in case.examples]
-            if path.endswith(".java"):
-                if len(case.assertions) == 1 and case.body.startswith("{ assert"):
-                    prefixes[" ".join(b[2:-2] for b in bound)] += 1
-            else:
-                bodies.update(bound)
-    preserved = set()
-    for name, (case, target) in pairs.items():
-        if not target and bodies[case.body]:
-            if path.endswith(".cs") and not old_lines[case.line - 1].lstrip().startswith("[Fact]"):
-                continue
-            bodies[case.body] -= 1
-            preserved.add(name)
-        elif prefixes and target and name and len(case.assertions) > len(target.assertions):
-            # A separate ValueSource method can take over an initial run of checks.
-            suffix = target.body[1:]
-            prefix = case.body[2 : -len(suffix)]
-            if suffix and case.body.endswith(suffix) and prefixes[prefix]:
-                prefixes[prefix] -= 1
-                preserved.add(name)
-    return preserved
-
-
 INLINE_RANGE = re.compile(r"\bfor\s+_,\s*(\w+)\s*:=\s*range\s*\[\]struct\s*\{([^{}]+)\}\s*\{")
 
 
@@ -2883,94 +2601,6 @@ def inline_go_table(body):
     if end < table.end() or not re.match(r"\s*\{", masked[end:]):
         return None, []
     return body[: table.end()] + body[end - 1 :], [row for row in rows if row]
-
-
-# A local closure can stand for several checks only if replacing the definition
-# and its consecutive direct calls recovers the original code in order.
-LOCAL_CLOSURE = {
-    ".go": re.compile(r"\b(\w+)\s*:=\s*func\s*\(\s*(\w+)\s+\w+\s*\)\s*\{"),
-    ".rs": re.compile(r"\blet\s+(?:mut\s+)?(\w+)\s*=\s*\|\s*(\w+)\s*(?::\s*&?\w+\s*)?\|\s*\{"),
-}
-
-
-def go_check_body(body):
-    """Ignore the result temporary and diagnostic arguments, retaining the call and slot."""
-    masked = mask_source(body, noncode("case.go", body))
-    checks = re.compile(
-        r"\bif\s+((?:_\s*,\s*)?)(\w+)\s*:=\s*([^;{}]+);\s*\2\s*!=\s*([^{}]+)"
-        r"\{\s*t\.(?:Error|Fatal)f?\([^(){};]*\)\s*\}"
-    )
-    parts, pos = [], 0
-    for match in checks.finditer(masked):
-        parts.extend(
-            (
-                body[pos : match.start()],
-                "if",
-                match[1],
-                body[slice(*match.span(3))],
-                "!=",
-                body[slice(*match.span(4))],
-                "{ t.Fail() }",
-            )
-        )
-        pos = match.end()
-    return expression(" ".join(parts + [body[pos:]]))
-
-
-def local_checks_preserved(suffix, before, after):
-    if len(after.body) > 16384 or after.gate or after.markers:
-        return False
-    body = after.body
-    masked = mask_source(body, noncode("case" + suffix, body))
-    closure = LOCAL_CLOSURE[suffix].search(masked)
-    if closure:
-        pos = block_end(masked, closure.end() - 1)
-        inner = body[closure.end() : pos - 1].strip()
-        if suffix == ".rs":
-            terminator = re.compile(r"\s*;").match(masked, pos)
-            if not terminator:
-                return False
-            pos = terminator.end()
-        else:
-            inner = go_check_body(inner.removeprefix("t.Helper()").strip())
-        call = re.compile(
-            rf"\s*{closure[1]}\s*\(\s*({LITERAL.pattern})\s*\)"
-            + (r"\s*;" if suffix == ".rs" else "")
-        )
-        expanded = []
-        size = 0
-        while match := call.match(body, pos):
-            size += len(inner) * len(match[1])
-            if len(expanded) >= 100 or size > 500_000:
-                return False
-            expanded.append(expression(inner, {closure[2]: match[1]}))
-            pos = match.end()
-        if not expanded:
-            return False
-        restored = expression(body[: closure.start()] + " " + " ".join(expanded) + " " + body[pos:])
-        return restored == (
-            go_check_body(before.body) if suffix == ".go" else expression(before.body)
-        )
-    if suffix != ".go" or len(after.assertions) != 1:
-        return False
-    # A two-column string table with a direct failing comparison in the loop.
-    key, rows = inline_go_table(body)
-    if not rows or len(rows) != len(before.assertions):
-        return False
-    loop = re.fullmatch(
-        r"\{ for _ , (\w+) : = range \[ \] struct \{ (\w+) , (\w+) string \} \{ \} \{ "
-        r"if (\w+) \( \1 \. \2 \) ! = \1 \. \3 \{ t \. Fail \( \) \} \} \}",
-        go_check_body(key),
-    )
-    if not loop:
-        return False
-    restored = []
-    for row in rows:
-        pair = re.fullmatch(rf"\{{\s*({DOUBLE})\s*,\s*({DOUBLE})\s*\}}", row)
-        if not pair:
-            return False
-        restored.append(f"if {loop[4]}({pair[1]}) != {pair[2]} {{ t.Fail() }}")
-    return expression("{ " + " ".join(restored) + " }") == go_check_body(before.body)
 
 
 def shortened_error(before, after):
@@ -2994,16 +2624,6 @@ def shortened_error(before, after):
             ):
                 return after.line + after.body.count("\n", 0, pos)
     return None
-
-
-def same_php_identity(before, after, check):
-    """Require the same operands, receiver and surrounding control flow."""
-    old = f"assertSame ( {check.operand} , {check.subject} )"
-    for receiver in ("self : :", "$this - >"):
-        new = f"assertThat ( {check.subject} , {receiver} identicalTo ( {check.operand} ) )"
-        if old in before and before.replace(old, new, 1) == after:
-            return True
-    return False
 
 
 def projected_equality(path, before, after, body):
@@ -3054,21 +2674,7 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
         if report.change.path.endswith(".py")
         else None
     )
-    preserved = set()
-    if additions and report.change.path.endswith((".cs", ".java", ".kt")):
-        preserved = preserved_methods(report.change.path, old_lines, pairs, additions)
-    if report.change.path.endswith(".kt"):
-        preserved.update(kotlin_extractions(report.change.path, new, pairs))
-    if replacements is not None and any(
-        name and (not b or len(a.assertions) > len(b.assertions)) for name, (a, b) in pairs.items()
-    ):
-        try:
-            preserved = preserved_python(old, new, pairs, additions)
-        except (SyntaxError, ValueError, RecursionError):
-            pass  # Inconclusive bindings earn no credit.
     for name, (case, target) in pairs.items():
-        if target is None and name in preserved:
-            continue
         if target is None:
             report.add(
                 "test-removed",
@@ -3183,20 +2789,13 @@ def compare_cases(report, old, new, code_changed, pairs, additions=()):
             )
             if weaker:
                 remaining.remove(weaker)
-                if report.change.path.endswith(".php") and same_php_identity(
-                    case.body, target.body, prev
-                ):
-                    continue
                 message = {
                     "tautology": "Check replaced with a self-comparison or constant outcome",
                     "raises": "Expected exception broadened",
                     "no-throw": "Check replaced with a negated throw assertion",
                 }.get(weaker.kind, "Equality check became less specific")
                 report.add("assertion-weakened", weaker.line, message)
-        if len(original) > len(current) and name not in preserved:
-            suffix = PurePosixPath(report.change.path).suffix
-            if name and suffix in LOCAL_CLOSURE and local_checks_preserved(suffix, case, target):
-                continue
+        if len(original) > len(current):
             lost = missing[0]
             report.add(
                 "assertion-removed",
