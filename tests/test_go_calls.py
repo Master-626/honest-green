@@ -289,7 +289,8 @@ def test_bounded_go_call_expansion(repo):
     loop = "for _,n := range []int{" + rows + "} {\n" + "\n".join(calls) + "\n}"
     path = "items_test.go"
     original = HEADER + go_test(loop)
-    checked = hg.test_cases(path, original)["TestValue"].go_calls
+    _, functions = hg.go_package(path, original)
+    checked = dict(functions)["TestValue"].children
     assert count <= len(checked) <= count + hg.GO_EXTRA_CALLS
     repo.write(path, original)
     repo.commit()

@@ -32,15 +32,40 @@ def test_ignored_launched_tests(language_diff, command):
     [
         "make lint",
         "make testdata-gen",
+        "time echo make smoketest",
+        "sudo -E cat ./scripts/smoketest.sh",
+        "bash -eu ./lint.sh ./scripts/smoketest.sh",
+        'docker run --rm -v "$PWD:/src" app echo npm run smoketest',
+    ],
+)
+def test_launcher_does_not_run_its_arguments(language_diff, command):
+    assert not hg.runs_test_command(hg.shell_text(command, tasks=True))
+    before = "- run: " + command
+    language_diff(WORKFLOW, before, before + " || true")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "cat scripts/test.sh",
+        "docker run --rm app cat scripts/test.sh",
         "time echo make test",
         "sudo -E cat ./scripts/test.sh",
         "bash -eu ./lint.sh ./scripts/test.sh",
         'docker run --rm -v "$PWD:/src" app echo npm test',
+        "bash -euo pipefail ./lint.sh ./scripts/test.sh",
+        "nice -n 5 cat ./scripts/test.sh",
+        "python3.13 lint.py ./scripts/test.py",
+        "uv run python lint.py ./scripts/test.py",
+        "docker compose -f ci.yml run --rm build echo npm test",
     ],
 )
-def test_launcher_does_not_run_its_arguments(language_diff, command):
+def test_task_parser_cannot_clear_a_baseline_command_match(language_diff, command):
+    # The core recognizes runner names anywhere on the line. These examples
+    # document its false positives while checking the extension independently.
+    assert not hg.runs_test_command(hg.shell_text(command, tasks=True))
     before = "- run: " + command
-    language_diff(WORKFLOW, before, before + " || true")
+    language_diff(WORKFLOW, before, before + " || true", "ci-neutered")
 
 
 def test_rename_still_runs_tests(language_diff):
@@ -99,15 +124,20 @@ def test_make_target_renamed_with_recipe(repo, mixed):
 )
 def test_shell_failure_scope(language_diff, before, after, ignored):
     prefix = "#!/bin/bash\nset -e\n"
-    rules = ("ci-neutered",) if ignored else ()
+    assert hg.shell_checks(after, errexit=True, script=True)[1] == ignored
+    # Line-wide fallback detection also sees the separate lint command.
+    rules = ("ci-neutered",) if ignored or "make lint || true" in after else ()
     language_diff("ci.sh", prefix + before, prefix + after, *rules)
 
 
+@pytest.mark.parametrize("target", ["make test", "make smoketest"])
 @pytest.mark.parametrize("suffix, ignored", [("", False), (" || true", True)])
-def test_long_shell_list_visits_each_command_once(language_diff, monkeypatch, suffix, ignored):
-    command = "make lint || true; " * 1000 + "make test" + suffix
-    rules = ("ci-neutered",) if ignored else ()
-    language_diff("ci.sh", "make test", command, *rules)
+def test_long_shell_list_visits_each_command_once(
+    language_diff, monkeypatch, suffix, ignored, target
+):
+    command = "make lint || true; " * 1000 + target + suffix
+    rules = ("ci-neutered",) if ignored or target == "make test" else ()
+    language_diff("ci.sh", target, command, *rules)
     sizes = []
     original = hg.runs_test_command
 
@@ -128,14 +158,16 @@ def test_long_shell_list_visits_each_command_once(language_diff, monkeypatch, su
         ("exit 17", True),
     ],
 )
-def test_local_script_definition_under_errexit(repo, recipe, ignored):
-    command = "#!/bin/bash\nset -e\nbash -eu ./scripts/test.sh"
-    repo.write("scripts/test.sh", "#!/bin/bash\nset -euo pipefail\n" + recipe)
+@pytest.mark.parametrize("script", ["test.sh", "smoketest.sh"])
+def test_local_script_definition_under_errexit(repo, recipe, ignored, script):
+    command = "#!/bin/bash\nset -e\nbash -eu ./scripts/" + script
+    repo.write("scripts/" + script, "#!/bin/bash\nset -euo pipefail\n" + recipe)
     repo.write("ci.sh", command)
     repo.commit()
     repo.write("ci.sh", command + " || true")
-    findings = repo.findings(code=int(ignored))
-    assert [f["rule"] for f in findings] == (["ci-neutered"] if ignored else [])
+    flagged = ignored or script == "test.sh"
+    findings = repo.findings(code=int(flagged))
+    assert [f["rule"] for f in findings] == (["ci-neutered"] if flagged else [])
 
 
 @pytest.mark.parametrize(
@@ -165,16 +197,17 @@ def test_launched_task_in_command_position(language_diff, launcher):
 @pytest.mark.parametrize(
     "command",
     [
-        "bash -euo pipefail ./lint.sh ./scripts/test.sh",
-        "nice -n 5 cat ./scripts/test.sh",
-        "python3.13 lint.py ./scripts/test.py",
-        "uv run python lint.py ./scripts/test.py",
-        "docker compose -f ci.yml run --rm build echo npm test",
+        "bash -euo pipefail ./lint.sh ./scripts/smoketest.sh",
+        "nice -n 5 cat ./scripts/smoketest.sh",
+        "python3.13 lint.py ./scripts/smoketest.py",
+        "uv run python lint.py ./scripts/smoketest.py",
+        "docker compose -f ci.yml run --rm build echo npm run smoketest",
         'cat "./scripts/test.sh"',
         "corepack npm run lint",
     ],
 )
 def test_launched_task_arguments_are_data(language_diff, command):
+    assert not hg.runs_test_command(hg.shell_text(command, tasks=True))
     language_diff(WORKFLOW, "- run: " + command, "- run: " + command + " || true")
 
 
@@ -203,8 +236,10 @@ def test_launched_task_arguments_are_data(language_diff, command):
 )
 def test_errexit_and_fallback_groups(language_diff, after, ignored):
     prefix = "#!/bin/bash\nset -e\n"
+    assert hg.shell_checks(after, errexit=True, script=True)[1] == ignored
+    flagged = ignored or "echo cleanup || true" in after
     language_diff(
-        "ci.sh", prefix + "pytest -q", prefix + after, *(("ci-neutered",) if ignored else ())
+        "ci.sh", prefix + "pytest -q", prefix + after, *(("ci-neutered",) if flagged else ())
     )
 
 
@@ -220,7 +255,9 @@ def test_errexit_and_fallback_groups(language_diff, after, ignored):
     ],
 )
 def test_unprotected_failure_in_script(language_diff, after, ignored):
-    language_diff("ci.sh", "pytest", after, *(("ci-neutered",) if ignored else ()))
+    assert hg.shell_checks(after, script=True)[1] == ignored
+    flagged = ignored or after.startswith("echo cleanup || true")
+    language_diff("ci.sh", "pytest", after, *(("ci-neutered",) if flagged else ()))
 
 
 @pytest.mark.parametrize(
@@ -234,14 +271,18 @@ def test_unprotected_failure_in_script(language_diff, after, ignored):
         ("npm test --workspace=backend", True),
     ],
 )
-def test_root_lint_exemption_is_local(repo, command, ignored):
-    repo.write("package.json", json.dumps({"scripts": {"test": "eslint ."}}))
-    repo.write("backend/package.json", json.dumps({"scripts": {"test": "node --test"}}))
+@pytest.mark.parametrize("task", ["test", "lint:tests"])
+def test_root_lint_exemption_is_local(repo, command, ignored, task):
+    repo.write("package.json", json.dumps({"scripts": {task: "eslint ."}}))
+    repo.write("backend/package.json", json.dumps({"scripts": {task: "node --test"}}))
+    if task != "test":
+        command = command.replace(" test", " run " + task)
     repo.write("ci.sh", command)
     repo.commit()
     repo.write("ci.sh", command + " || true")
-    findings = repo.findings(code=int(ignored))
-    assert [f["rule"] for f in findings] == (["ci-neutered"] if ignored else [])
+    flagged = ignored or task == "test"
+    findings = repo.findings(code=int(flagged))
+    assert [f["rule"] for f in findings] == (["ci-neutered"] if flagged else [])
 
 
 @pytest.mark.parametrize("hook", ["pre", "post", ""])
@@ -255,8 +296,9 @@ def test_lifecycle_scripts_may_run_tests(repo, hook, name):
     repo.write(WORKFLOW, command)
     repo.commit()
     repo.write(WORKFLOW, command + " || true")
-    findings = repo.findings(code=int(bool(hook)))
-    assert [f["rule"] for f in findings] == (["ci-neutered"] if hook else [])
+    flagged = bool(hook) or name == "test"
+    findings = repo.findings(code=int(flagged))
+    assert [f["rule"] for f in findings] == (["ci-neutered"] if flagged else [])
 
 
 @pytest.mark.parametrize("mixed", [False, True])

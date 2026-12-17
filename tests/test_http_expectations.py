@@ -261,8 +261,14 @@ OBJECT = "expect(res).toMatchObject({status: 200, body: {id: 1}});"
         "expect({status: res.status, body: res.body}).toEqual({status: 200, body: {id: 1}});",
     ],
 )
-def test_equivalent_response_fields(language_diff, checks):
-    language_diff("api.test.js", response_test(SEPARATE), response_test(checks))
+def test_supertest_cannot_change_jest_assertion_counts(language_diff, checks):
+    # The core counts one matcher even for an exact tuple, and does not
+    # recognize Chai. In particular a subset matcher is never two equalities.
+    (finding,) = language_diff(
+        "api.test.js", response_test(SEPARATE), response_test(checks), "assertion-removed"
+    )
+    count = 0 if ".to.eq(" in checks else 1
+    assert finding["message"] == f"item lost assertions (2 to {count})"
 
 
 @pytest.mark.parametrize(
@@ -301,6 +307,7 @@ def test_extraction_cannot_hide_weakening(language_diff, after):
     language_diff("api.test.js", response_test(SEPARATE), response_test(after), "assertion-removed")
 
 
-def test_exact_empty_object_in_tuple_is_still_equality(language_diff):
+def test_exact_empty_object_in_tuple_is_one_equality(language_diff):
     before, after = (response_test(s.replace("{id: 1}", "{}")) for s in (SEPARATE, TUPLE))
-    language_diff("api.test.js", before, after)
+    (finding,) = language_diff("api.test.js", before, after, "assertion-removed")
+    assert finding["message"] == "item lost assertions (2 to 1)"
